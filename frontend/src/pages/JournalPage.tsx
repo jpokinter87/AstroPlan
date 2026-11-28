@@ -99,17 +99,17 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
     <div className="col" style={{ gap: "1rem" }}>
       {error && <div className="alert alert-error">{error}</div>}
 
-      <form className="card row" onSubmit={(e) => void handleAddProject(e)}>
-        <label className="field" style={{ flex: "1 1 180px" }}>
-          Ajouter une cible au suivi (ex. M31, NGC7000, IC1805)
+      <form className="card row" style={{ alignItems: "flex-end" }} onSubmit={(e) => void handleAddProject(e)}>
+        <label className="field" style={{ flex: "1 1 200px" }}>
+          Ajouter une cible au suivi
           <input
             required
-            placeholder="M31, NGC7000, IC434..."
+            placeholder="Ex: M31, NGC7000, IC434..."
             value={newTargetId}
             onChange={(e) => setNewTargetId(e.target.value)}
           />
         </label>
-        <label className="field" style={{ width: 140 }}>
+        <label className="field" style={{ width: 155 }}>
           Objectif (heures)
           <input
             type="number"
@@ -120,7 +120,7 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
             onChange={(e) => setNewGoalHours(Number(e.target.value))}
           />
         </label>
-        <label className="field" style={{ width: 150 }}>
+        <label className="field" style={{ width: 160 }}>
           Statut initial
           <select
             value={newStatus}
@@ -131,7 +131,7 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
             <option value="completed">Terminé</option>
           </select>
         </label>
-        <button type="submit" className="btn btn-primary" style={{ alignSelf: "flex-end" }}>
+        <button type="submit" className="btn btn-primary" style={{ minHeight: 38 }}>
           + Ajouter au journal
         </button>
       </form>

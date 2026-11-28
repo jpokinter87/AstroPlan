@@ -117,9 +117,9 @@ export function CatalogPage({
 
   return (
     <div className="col" style={{ gap: "1rem" }}>
-      <div className="card row">
+      <div className="card row" style={{ alignItems: "flex-end" }}>
         <label className="field" style={{ flex: "1 1 220px" }}>
-          Rechercher (Messier, NGC, IC, Sharpless, nom français...)
+          Rechercher une cible
           <input
             placeholder="Ex: M31, Andromède, NGC 7000, Cheval, Dentelle..."
             value={query}
@@ -150,7 +150,7 @@ export function CatalogPage({
             ))}
           </select>
         </label>
-        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
           <input
             type="checkbox"
             checked={visibleOnly}
@@ -158,7 +158,7 @@ export function CatalogPage({
           />
           Visibles hors-horizon ce soir
         </label>
-        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
           <input
             type="checkbox"
             checked={curatedOnly}
