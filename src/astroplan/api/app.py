@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, FastAPI
+import time
+import traceback
+from collections.abc import Awaitable, Callable
+
+from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -45,6 +49,50 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @app.middleware("http")
+    async def log_api_activity(
+        request: Request,
+        call_next: Callable[[Request], Awaitable[Response]],
+    ) -> Response:
+        path = request.url.path
+        if not path.startswith("/api/") or path == "/api/system/client-logs":
+            return await call_next(request)
+
+        req_body: str | None = None
+        if request.method in ("POST", "PUT", "PATCH"):
+            ctype = request.headers.get("content-type", "")
+            if "application/json" in ctype:
+                raw = await request.body()
+                if raw:
+                    req_body = raw.decode("utf-8", errors="replace")
+
+        t0 = time.perf_counter()
+        try:
+            response = await call_next(request)
+        except Exception:
+            duration_ms = (time.perf_counter() - t0) * 1000.0
+            container.diagnostics.log_http_request(
+                method=request.method,
+                path=path,
+                query=request.url.query,
+                status_code=500,
+                duration_ms=duration_ms,
+                request_body=req_body,
+                error_detail=traceback.format_exc(),
+            )
+            raise
+
+        duration_ms = (time.perf_counter() - t0) * 1000.0
+        container.diagnostics.log_http_request(
+            method=request.method,
+            path=path,
+            query=request.url.query,
+            status_code=response.status_code,
+            duration_ms=duration_ms,
+            request_body=req_body,
+        )
+        return response
 
     api = APIRouter(prefix="/api")
 

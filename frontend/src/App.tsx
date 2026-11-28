@@ -14,6 +14,7 @@ import type {
   VersionInfo,
 } from "./types/astro";
 import { todayIsoDate } from "./utils/format";
+import { logClientEvent } from "./utils/logger";
 import { resolveThemeChoice, type ThemeChoice } from "./utils/theme";
 
 type TabId = "planner" | "catalog" | "sites" | "rigs" | "journal";
@@ -48,6 +49,7 @@ export function App() {
   const [updating, setUpdating] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateApplyResult | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [exportingLogs, setExportingLogs] = useState(false);
 
   // Horloge pied de page (style DriftApp)
   const [clock, setClock] = useState(() =>
@@ -147,6 +149,33 @@ export function App() {
     }
   };
 
+  useEffect(() => {
+    logClientEvent("ui_context", `Onglet ${tab}`, {
+      tab,
+      siteId: activeSiteId,
+      rigId: activeRigId,
+      nightDate,
+      twilightMode,
+      themeChoice,
+    });
+  }, [tab, activeSiteId, activeRigId, nightDate, twilightMode, themeChoice]);
+
+  const handleDownloadLogs = async () => {
+    setExportingLogs(true);
+    try {
+      await api.downloadLogsZip();
+    } catch (err) {
+      logClientEvent(
+        "logs_export_error",
+        err instanceof Error ? err.message : "Échec de l'export logs.zip",
+        {},
+        "error",
+      );
+    } finally {
+      setExportingLogs(false);
+    }
+  };
+
   const majReady = Boolean(versionInfo?.update_available);
   const majTooltip = versionInfo
     ? versionInfo.message_fr
@@ -220,6 +249,16 @@ export function App() {
                 </button>
               ))}
             </div>
+
+            <button
+              type="button"
+              className="maj-btn"
+              disabled={exportingLogs}
+              title="Télécharger l'archive de diagnostic logs.zip (activité, erreurs, configuration)"
+              onClick={() => void handleDownloadLogs()}
+            >
+              {exportingLogs ? "⏳ Logs" : "↓ Logs"}
+            </button>
 
             <button
               type="button"

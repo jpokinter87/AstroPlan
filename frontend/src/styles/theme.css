@@ -379,6 +379,12 @@ body {
   cursor: not-allowed;
 }
 
+.maj-btn:not(:disabled):hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
 .maj-btn.update-ready {
   background: var(--accent);
   border-color: var(--accent);

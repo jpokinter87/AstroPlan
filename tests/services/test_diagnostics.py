@@ -1,0 +1,97 @@
+"""Tests pour la journalisation structurée (backend + frontend) et l'export logs.zip."""
+
+from __future__ import annotations
+
+import io
+import json
+import zipfile
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from astroplan.api.app import create_app
+from astroplan.config import AppConfig
+
+
+def test_diagnostics_logs_api_client_and_zip_export(tmp_path: Path) -> None:
+    cfg = AppConfig.from_env(data_dir=tmp_path)
+    app = create_app(cfg, seed_starter=True)
+    client = TestClient(app)
+
+    # 1. Déclenche quelques appels API (succès + 404) pour alimenter backend.jsonl
+    assert client.get("/api/sites").status_code == 200
+    assert client.get("/api/catalog/OBJET_INEXISTANT_XYZ").status_code == 404
+
+    # 2. Envoie un lot de logs navigateur (action UI + erreur JS)
+    res_client = client.post(
+        "/api/system/client-logs",
+        json={
+            "user_agent": "TestBrowser/1.0",
+            "viewport": "1920x1080",
+            "timezone": "Europe/Paris",
+            "entries": [
+                {
+                    "level": "info",
+                    "kind": "ui_context",
+                    "message": "Onglet catalog",
+                    "context": {"tab": "catalog", "rigId": "demo"},
+                },
+                {
+                    "level": "error",
+                    "kind": "js_error",
+                    "message": "TypeError: test simulé",
+                    "context": {"lineno": 42},
+                },
+            ],
+        },
+    )
+    assert res_client.status_code == 200
+    assert res_client.json() == {"accepted": 2}
+
+    # 3. Télécharge l'archive logs.zip et inspecte son contenu complet
+    res_zip = client.get("/api/system/logs/export")
+    assert res_zip.status_code == 200
+    assert res_zip.headers["content-type"] == "application/zip"
+    assert "astroplan-logs-" in res_zip.headers["content-disposition"]
+
+    with zipfile.ZipFile(io.BytesIO(res_zip.content)) as zf:
+        names = set(zf.namelist())
+        assert "README.txt" in names
+        assert "environment.json" in names
+        assert "state_snapshot.json" in names
+        assert "logs/backend.jsonl" in names
+        assert "logs/frontend.jsonl" in names
+
+        env = json.loads(zf.read("environment.json").decode("utf-8"))
+        assert env["catalog_total_targets"] > 1000
+        assert env["catalog_curated_targets"] >= 300
+
+        snapshot = json.loads(zf.read("state_snapshot.json").decode("utf-8"))
+        assert len(snapshot["sites"]) >= 1
+        assert len(snapshot["rigs"]) >= 1
+        assert "optics" in snapshot["rigs"][0]
+
+        backend_lines = [
+            json.loads(line)
+            for line in zf.read("logs/backend.jsonl").decode("utf-8").splitlines()
+            if line.strip()
+        ]
+        paths_logged = {
+            (e.get("path"), e.get("status")) for e in backend_lines if e.get("kind") == "http"
+        }
+        assert ("/api/sites", 200) in paths_logged
+        assert ("/api/catalog/OBJET_INEXISTANT_XYZ", 404) in paths_logged
+        # /api/system/client-logs ne doit pas s'auto-logger en boucle
+        assert all(e.get("path") != "/api/system/client-logs" for e in backend_lines)
+
+        frontend_lines = [
+            json.loads(line)
+            for line in zf.read("logs/frontend.jsonl").decode("utf-8").splitlines()
+            if line.strip()
+        ]
+        assert len(frontend_lines) == 2
+        assert frontend_lines[0]["kind"] == "ui_context"
+        assert frontend_lines[1]["level"] == "error"
+        assert frontend_lines[1]["user_agent"] == "TestBrowser/1.0"
+
+    app.state.container.diagnostics.close()

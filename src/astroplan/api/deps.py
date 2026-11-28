@@ -8,6 +8,7 @@ from fastapi import Request
 
 from astroplan.catalog.repository import CatalogRepository, get_default_catalog
 from astroplan.config import AppConfig
+from astroplan.services.diagnostics import DiagnosticsService
 from astroplan.services.sky_preview import SkyPreviewService
 from astroplan.services.updater import UpdateService
 from astroplan.services.weather import WeatherService
@@ -33,6 +34,7 @@ class AppContainer:
     sky_preview: SkyPreviewService
     weather: WeatherService
     updater: UpdateService
+    diagnostics: DiagnosticsService
 
     @classmethod
     def build(cls, config: AppConfig, seed_starter: bool = True) -> AppContainer:
@@ -51,6 +53,7 @@ class AppContainer:
             sky_preview=SkyPreviewService(config.sky_cache_dir),
             weather=WeatherService(config.weather_cache_dir),
             updater=UpdateService(),
+            diagnostics=DiagnosticsService(config.logs_dir),
         )
 
 

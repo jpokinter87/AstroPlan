@@ -22,6 +22,7 @@ import type {
   VersionInfo,
   WeatherForecast,
 } from "../types/astro";
+import { flushClientLogs, logClientEvent } from "../utils/logger";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
@@ -36,6 +37,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // ignore
     }
+    logClientEvent(
+      "api_error",
+      `${init?.method ?? "GET"} ${path} -> ${res.status}: ${detail}`,
+      { path, method: init?.method ?? "GET", status: res.status },
+      "error",
+    );
     throw new Error(detail);
   }
   if (res.status === 204) return undefined as T;
@@ -206,10 +213,16 @@ export const api = {
   deleteLog: (logId: string) =>
     request<void>(`/api/journal/logs/${logId}`, { method: "DELETE" }),
 
-  // System / Versioning / MAJ
+  // System / Versioning / MAJ / Logs
   getVersion: (refresh = false) =>
     request<VersionInfo>(`/api/system/version${refresh ? "?refresh=true" : ""}`),
   applyUpdate: () => request<UpdateApplyResult>("/api/system/update", { method: "POST" }),
+  downloadLogsZip: async () => {
+    logClientEvent("logs_export", "Téléchargement de l'archive logs.zip demandé");
+    await flushClientLogs();
+    const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
+    await downloadFile("/api/system/logs/export", `astroplan-logs-${stamp}.zip`);
+  },
 
   // Exports
   exportSession: (

@@ -15,6 +15,7 @@ class AppConfig:
     db_path: Path
     sky_cache_dir: Path
     weather_cache_dir: Path
+    logs_dir: Path
     frontend_dist_dir: Path
 
     @classmethod
@@ -27,6 +28,7 @@ class AppConfig:
             db_path=base / "astroplan.db",
             sky_cache_dir=base / "cache" / "sky",
             weather_cache_dir=base / "cache" / "weather",
+            logs_dir=base / "logs",
             frontend_dist_dir=project_root / "frontend" / "dist",
         )
 
@@ -34,3 +36,4 @@ class AppConfig:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.sky_cache_dir.mkdir(parents=True, exist_ok=True)
         self.weather_cache_dir.mkdir(parents=True, exist_ok=True)
+        self.logs_dir.mkdir(parents=True, exist_ok=True)
