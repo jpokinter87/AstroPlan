@@ -1,0 +1,162 @@
+"""Tests unitaires et de précision pour le moteur astronomique hors-ligne."""
+
+from __future__ import annotations
+
+import time
+from datetime import date
+
+import astropy.units as u
+import pytest
+from astropy.coordinates import AltAz, EarthLocation, SkyCoord
+from astropy.time import Time
+
+from astroplan.domain.astronomy import (
+    compute_moon_ephemeris,
+    compute_night_bounds,
+    compute_targets_visibility,
+)
+from astroplan.domain.models import (
+    HorizonPoint,
+    ObjectType,
+    Site,
+    Target,
+    TwilightMode,
+)
+
+
+def _lyon_site(horizon: list[HorizonPoint] | None = None, min_alt: float = 20.0) -> Site:
+    return Site(
+        id="lyon",
+        name="Lyon",
+        latitude_deg=45.764,
+        longitude_deg=4.8357,
+        elevation_m=200.0,
+        timezone="Europe/Paris",
+        bortle_class=5,
+        min_useful_altitude_deg=min_alt,
+        horizon_points=horizon or [],
+    )
+
+
+def test_winter_night_bounds_lyon() -> None:
+    site = _lyon_site()
+    bounds = compute_night_bounds(site, date(2026, 12, 15), TwilightMode.ASTRONOMICAL)
+    assert bounds.effective_twilight_mode == TwilightMode.ASTRONOMICAL
+    assert bounds.warning_fr is None
+    assert bounds.sunset_utc is not None
+    assert bounds.sunrise_utc is not None
+    assert bounds.night_start_utc > bounds.sunset_utc
+    assert bounds.night_end_utc < bounds.sunrise_utc
+    # Mi-décembre à 45.7°N : nuit astronomique d'environ 11h30–12h30
+    assert 650.0 <= bounds.duration_minutes <= 780.0
+
+
+def test_high_latitude_summer_graceful_fallback() -> None:
+    # Oslo (59.9°N) au solstice d'été : pas de nuit astronomique (-18°)
+    oslo = Site(
+        id="oslo",
+        name="Oslo",
+        latitude_deg=59.91,
+        longitude_deg=10.75,
+        timezone="Europe/Oslo",
+    )
+    bounds = compute_night_bounds(oslo, date(2026, 6, 21), TwilightMode.ASTRONOMICAL)
+    assert bounds.effective_twilight_mode != TwilightMode.ASTRONOMICAL
+    assert bounds.warning_fr is not None
+    assert bounds.duration_minutes > 0
+
+
+def test_moon_ephemeris_reasonable_values() -> None:
+    site = _lyon_site()
+    bounds = compute_night_bounds(site, date(2026, 11, 24))  # Proche pleine Lune nov 2026
+    moon = compute_moon_ephemeris(site, bounds)
+    assert 0.0 <= moon.illumination_pct <= 100.0
+    assert moon.illumination_pct > 90.0
+    assert len(moon.sample_times_utc) == len(moon.sample_altitudes_deg)
+    assert moon.phase_name_fr in {
+        "Pleine Lune",
+        "Gibbeuse croissante",
+        "Gibbeuse décroissante",
+    }
+
+
+def test_vectorized_altaz_matches_astropy_reference() -> None:
+    site = _lyon_site(min_alt=0.0)
+    bounds = compute_night_bounds(site, date(2026, 11, 28))
+    m42 = Target(
+        id="M42",
+        ra_deg=83.8221,
+        dec_deg=-5.3911,
+        major_axis_arcmin=85.0,
+        minor_axis_arcmin=60.0,
+        object_type=ObjectType.MIX,
+    )
+    vis = compute_targets_visibility(site, [m42], bounds, step_minutes=30)["M42"]
+    loc = EarthLocation(
+        lat=site.latitude_deg * u.deg,
+        lon=site.longitude_deg * u.deg,
+        height=site.elevation_m * u.m,
+    )
+    ref_times = Time(vis.sample_times_utc)
+    ref = SkyCoord(ra=m42.ra_deg * u.deg, dec=m42.dec_deg * u.deg).transform_to(
+        AltAz(obstime=ref_times, location=loc)
+    )
+    for alt_calc, az_calc, alt_ref, az_ref in zip(
+        vis.sample_altitudes_deg,
+        vis.sample_azimuths_deg,
+        ref.alt.deg,
+        ref.az.deg,
+        strict=True,
+    ):
+        assert alt_calc == pytest.approx(float(alt_ref), abs=0.15)
+        az_diff = abs((az_calc - float(az_ref) + 180.0) % 360.0 - 180.0)
+        assert az_diff < 0.2
+
+
+def test_south_obstacle_splits_visibility_into_two_intervals() -> None:
+    # Un grand obstacle (arbre / clocher) exactement au Sud (170°–190°) à 55° d'altitude
+    # coupe la trajectoire de M42 (qui culmine à ~38.8° depuis Lyon) en 2 fenêtres distinctes
+    horizon = [
+        HorizonPoint(azimuth_deg=0.0, altitude_deg=5.0),
+        HorizonPoint(azimuth_deg=165.0, altitude_deg=5.0),
+        HorizonPoint(azimuth_deg=172.0, altitude_deg=55.0),
+        HorizonPoint(azimuth_deg=188.0, altitude_deg=55.0),
+        HorizonPoint(azimuth_deg=195.0, altitude_deg=5.0),
+        HorizonPoint(azimuth_deg=359.0, altitude_deg=5.0),
+    ]
+    site = _lyon_site(horizon=horizon, min_alt=15.0)
+    bounds = compute_night_bounds(site, date(2026, 12, 15))
+    m42 = Target(
+        id="M42",
+        ra_deg=83.8221,
+        dec_deg=-5.3911,
+        major_axis_arcmin=85.0,
+        minor_axis_arcmin=60.0,
+        object_type=ObjectType.MIX,
+    )
+    vis = compute_targets_visibility(site, [m42], bounds, step_minutes=5)["M42"]
+    assert len(vis.intervals) == 2
+    assert vis.intervals[0].end_utc < vis.intervals[1].start_utc
+    assert vis.transit_utc is not None
+    assert vis.transit_altitude_deg == pytest.approx(38.8, abs=0.5)
+
+
+def test_performance_300_targets_under_half_second() -> None:
+    site = _lyon_site()
+    bounds = compute_night_bounds(site, date(2026, 11, 28))
+    targets = [
+        Target(
+            id=f"T{i}",
+            ra_deg=(i * 1.19) % 360.0,
+            dec_deg=-30.0 + (i % 110),
+            major_axis_arcmin=20.0,
+            minor_axis_arcmin=15.0,
+            object_type=ObjectType.G,
+        )
+        for i in range(300)
+    ]
+    t0 = time.perf_counter()
+    res = compute_targets_visibility(site, targets, bounds, step_minutes=5, include_samples=False)
+    elapsed = time.perf_counter() - t0
+    assert len(res) == 300
+    assert elapsed < 0.5, f"Calcul trop lent : {elapsed:.3f}s"
