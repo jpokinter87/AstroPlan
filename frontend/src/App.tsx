@@ -5,18 +5,32 @@ import { JournalPage } from "./pages/JournalPage";
 import { PlannerPage } from "./pages/PlannerPage";
 import { RigsPage } from "./pages/RigsPage";
 import { SitesPage } from "./pages/SitesPage";
-import type { PresetsResponse, RigWithOptics, Site, TwilightMode } from "./types/astro";
+import type {
+  PresetsResponse,
+  RigWithOptics,
+  Site,
+  TwilightMode,
+  UpdateApplyResult,
+  VersionInfo,
+} from "./types/astro";
 import { todayIsoDate } from "./utils/format";
+import { resolveThemeChoice, type ThemeChoice } from "./utils/theme";
 
 type TabId = "planner" | "catalog" | "sites" | "rigs" | "journal";
-type ThemeMode = "dark" | "red";
+
+const THEME_STORAGE_KEY = "astroplan-theme";
+
+function loadStoredThemeChoice(): ThemeChoice {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === "auto" || saved === "night" || saved === "dusk" || saved === "day") {
+    return saved;
+  }
+  return "dusk"; // Bois sombre ambré (Crépuscule DriftApp) par défaut
+}
 
 export function App() {
   const [tab, setTab] = useState<TabId>("planner");
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem("astroplan_theme");
-    return saved === "red" ? "red" : "dark";
-  });
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
 
   const [sites, setSites] = useState<Site[]>([]);
   const [rigs, setRigs] = useState<RigWithOptics[]>([]);
@@ -28,10 +42,51 @@ export function App() {
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
   const [bootError, setBootError] = useState<string | null>(null);
 
+  // Version & mise à jour (style DriftApp)
+  const [versionInfo, setVersionInfo] = useState<VersionInfo | null>(null);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const [updating, setUpdating] = useState(false);
+  const [updateResult, setUpdateResult] = useState<UpdateApplyResult | null>(null);
+  const [updateError, setUpdateError] = useState<string | null>(null);
+
+  // Horloge pied de page (style DriftApp)
+  const [clock, setClock] = useState(() =>
+    new Date().toLocaleTimeString("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }),
+  );
+
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("astroplan_theme", theme);
-  }, [theme]);
+    const id = setInterval(() => {
+      setClock(
+        new Date().toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+      );
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0] ?? null;
+
+  // Application du thème (Auto / Nuit / Crép. / Jour) avec réévaluation chaque minute
+  useEffect(() => {
+    localStorage.setItem(THEME_STORAGE_KEY, themeChoice);
+    const apply = () => {
+      const resolved = resolveThemeChoice(
+        themeChoice,
+        activeSite ? { lat: activeSite.latitude_deg, lon: activeSite.longitude_deg } : null,
+      );
+      document.documentElement.dataset.theme = resolved;
+    };
+    apply();
+    const timer = setInterval(apply, 60_000);
+    return () => clearInterval(timer);
+  }, [themeChoice, activeSite]);
 
   const refreshSites = useCallback(async () => {
     const list = await api.listSites();
@@ -50,7 +105,12 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    Promise.all([refreshSites(), refreshRigs(), api.getPresets().then(setPresets)]).catch((err) => {
+    Promise.all([
+      refreshSites(),
+      refreshRigs(),
+      api.getPresets().then(setPresets),
+      api.getVersion().then(setVersionInfo).catch(() => null),
+    ]).catch((err) => {
       setBootError(err instanceof Error ? err.message : "Impossible de joindre l'API AstroPlan.");
     });
   }, [refreshSites, refreshRigs]);
@@ -61,43 +121,110 @@ export function App() {
     );
   };
 
+  const handleApplyUpdate = async () => {
+    setUpdating(true);
+    setUpdateError(null);
+    setUpdateResult(null);
+    try {
+      const res = await api.applyUpdate();
+      setUpdateResult(res);
+      setVersionInfo(await api.getVersion(true));
+    } catch (err) {
+      setUpdateError(err instanceof Error ? err.message : "Échec de la mise à jour.");
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const majReady = Boolean(versionInfo?.update_available);
+  const majTooltip = versionInfo
+    ? versionInfo.message_fr
+    : "Vérification de version en cours...";
+
   return (
     <div className="app-shell">
+      {/* Filtre SVG DriftApp : en mode nuit, ne laisse passer que le canal rouge pur */}
+      <svg
+        width="0"
+        height="0"
+        style={{ position: "absolute" }}
+        aria-hidden="true"
+        focusable="false"
+      >
+        <filter id="night-red" colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0.6 0.2 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
+          />
+        </filter>
+      </svg>
+
       <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark">✦</span>
-          <span>AstroPlan</span>
-        </div>
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="brand-mark">✦</span>
+            <span className="brand-title">AstroPlan</span>
+            <span className="brand-sub">Observatoire</span>
+          </div>
 
-        <nav className="nav-tabs" aria-label="Navigation principale">
-          {(
-            [
-              ["planner", "Planifier une nuit"],
-              ["catalog", "Catalogue & Cadrage"],
-              ["sites", "Sites & Horizons"],
-              ["rigs", "Matériel (Rigs)"],
-              ["journal", "Journal"],
-            ] as const
-          ).map(([id, label]) => (
+          <nav className="nav-tabs" aria-label="Navigation principale">
+            {(
+              [
+                ["planner", "Planifier"],
+                ["catalog", "Catalogue"],
+                ["sites", "Sites & Horizons"],
+                ["rigs", "Matériel"],
+                ["journal", "Journal"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`nav-tab ${tab === id ? "active" : ""}`}
+                onClick={() => setTab(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="row" style={{ gap: "0.5rem" }}>
+            <div className="theme-switch" role="group" aria-label="Thème d'affichage">
+              {(
+                [
+                  ["auto", "Auto", "Automatique selon la hauteur du Soleil"],
+                  ["night", "Nuit", "Mode nuit rouge pur"],
+                  ["dusk", "Crép.", "Crépuscule (bois sombre ambré)"],
+                  ["day", "Jour", "Carnet d'observation clair"],
+                ] as const
+              ).map(([choice, label, title]) => (
+                <button
+                  key={choice}
+                  type="button"
+                  title={title}
+                  aria-pressed={themeChoice === choice}
+                  onClick={() => setThemeChoice(choice)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
             <button
-              key={id}
               type="button"
-              className={`nav-tab ${tab === id ? "active" : ""}`}
-              onClick={() => setTab(id)}
+              className={`maj-btn ${majReady ? "update-ready" : ""}`}
+              disabled={!majReady}
+              title={majTooltip}
+              onClick={() => {
+                setUpdateResult(null);
+                setUpdateError(null);
+                setUpdateModalOpen(true);
+              }}
             >
-              {label}
+              ↻ {majReady && versionInfo?.latest_version ? `MAJ v${versionInfo.latest_version}` : "MAJ"}
             </button>
-          ))}
-        </nav>
-
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={() => setTheme((t) => (t === "dark" ? "red" : "dark"))}
-          title="Basculer entre le thème sombre et le mode vision nocturne rouge"
-        >
-          {theme === "dark" ? "● Mode Vision Nocturne Rouge" : "◐ Mode Sombre Standard"}
-        </button>
+          </div>
+        </div>
       </header>
 
       <main className="main-content">
@@ -141,6 +268,113 @@ export function App() {
 
         {tab === "journal" && <JournalPage sites={sites} rigs={rigs} presets={presets} />}
       </main>
+
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <span>
+            AstroPlan v{versionInfo?.current_version ?? "0.1.0"}
+            {versionInfo?.local_commit ? ` (${versionInfo.local_commit})` : ""}
+          </span>
+          <span>
+            {versionInfo
+              ? versionInfo.status === "update_available"
+                ? `Nouvelle version v${versionInfo.latest_version} disponible`
+                : versionInfo.status === "up_to_date"
+                  ? "Version à jour"
+                  : versionInfo.status === "offline"
+                    ? "Hors-ligne"
+                    : "Mode local"
+              : ""}
+          </span>
+          <span>{clock}</span>
+        </div>
+      </footer>
+
+      {/* Modale de mise à jour (style DriftApp) */}
+      {updateModalOpen && versionInfo && (
+        <div className="modal-backdrop" onClick={() => !updating && setUpdateModalOpen(false)}>
+          <div className="modal-box col" onClick={(e) => e.stopPropagation()}>
+            <div className="card-header">
+              <h3 className="card-title">Mise à jour disponible</h3>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={updating}
+                onClick={() => setUpdateModalOpen(false)}
+              >
+                Fermer
+              </button>
+            </div>
+
+            <div className="grid-2">
+              <div className="stat-box" style={{ textAlign: "center" }}>
+                <div className="stat-label">Version installée</div>
+                <div className="stat-value mono">v{versionInfo.current_version}</div>
+                {versionInfo.local_commit && (
+                  <div className="muted mono">{versionInfo.local_commit}</div>
+                )}
+              </div>
+              <div className="stat-box" style={{ textAlign: "center" }}>
+                <div className="stat-label">Nouvelle version</div>
+                <div className="stat-value mono" style={{ color: "var(--success)" }}>
+                  v{versionInfo.latest_version}
+                </div>
+                {versionInfo.remote_commit && (
+                  <div className="muted mono">{versionInfo.remote_commit}</div>
+                )}
+              </div>
+            </div>
+
+            {versionInfo.commit_messages.length > 0 && (
+              <div className="stat-box col" style={{ gap: "0.35rem" }}>
+                <div className="stat-label">
+                  Changements ({versionInfo.commits_behind} commit(s))
+                </div>
+                <ul className="mono" style={{ margin: 0, paddingLeft: "1.1rem", fontSize: "0.8rem" }}>
+                  {versionInfo.commit_messages.map((msg, i) => (
+                    <li key={i}>{msg}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {updateError && <div className="alert alert-error">{updateError}</div>}
+
+            {updateResult && (
+              <div className="stat-box col">
+                <strong style={{ color: "var(--success)" }}>{updateResult.message_fr}</strong>
+                <ul className="muted mono" style={{ margin: 0, paddingLeft: "1.1rem" }}>
+                  {updateResult.steps.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="row" style={{ justifyContent: "flex-end" }}>
+              {versionInfo.release_url && (
+                <a
+                  href={versionInfo.release_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-sm"
+                  style={{ textDecoration: "none" }}
+                >
+                  Voir sur GitHub
+                </a>
+              )}
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={updating || Boolean(updateResult?.success)}
+                onClick={() => void handleApplyUpdate()}
+              >
+                {updating ? "Mise à jour en cours..." : "Appliquer la mise à jour"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

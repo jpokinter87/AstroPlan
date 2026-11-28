@@ -18,6 +18,8 @@ import type {
   TargetNightDetail,
   TargetVisibility,
   TwilightMode,
+  UpdateApplyResult,
+  VersionInfo,
   WeatherForecast,
 } from "../types/astro";
 
@@ -201,6 +203,11 @@ export const api = {
     }),
   deleteLog: (logId: string) =>
     request<void>(`/api/journal/logs/${logId}`, { method: "DELETE" }),
+
+  // System / Versioning / MAJ
+  getVersion: (refresh = false) =>
+    request<VersionInfo>(`/api/system/version${refresh ? "?refresh=true" : ""}`),
+  applyUpdate: () => request<UpdateApplyResult>("/api/system/update", { method: "POST" }),
 
   // Exports
   exportSession: (

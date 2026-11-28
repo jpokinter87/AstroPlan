@@ -1,81 +1,232 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   AstroPlan — Charte visuelle alignée sur DriftApp (Observatoire Ubik)
+   - Défaut / Crép. (`dusk`) : bois sombre ambré + constellations subtiles
+   - Nuit (`night`)          : rouge pur (G=B=0) + filtre SVG #night-red
+   - Jour (`day`)            : carnet d'observation papier / encre graphite
+   ═══════════════════════════════════════════════════════════════════════════ */
+
 :root {
   color-scheme: dark;
-  --bg: #070b14;
-  --bg-elevated: #0f172a;
-  --bg-subtle: #162036;
-  --border: #1e2d4a;
-  --border-strong: #2d4269;
-  --text: #e2e8f0;
-  --text-muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-soft: rgba(56, 189, 248, 0.14);
-  --accent-contrast: #04121f;
-  --success: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.14);
-  --warning: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.14);
 
-  --chart-bg: #0a1120;
-  --chart-grid: #1e293b;
-  --horizon-fill: rgba(148, 163, 184, 0.22);
-  --horizon-stroke: #64748b;
-  --floor-stroke: #f59e0b;
-  --moon-stroke: #cbd5e1;
-  --chart-1: #38bdf8;
-  --chart-2: #34d399;
-  --chart-3: #f59e0b;
-  --mosaic-stroke: #38bdf8;
-  --mosaic-fill: rgba(56, 189, 248, 0.12);
+  --font-display: "JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace;
+  --font-body: "IBM Plex Sans", "SF Pro Text", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+
+  /* ── Surfaces (Crépuscule — bois sombre DriftApp) ── */
+  --bg: #1a1612;
+  --bg-elevated: #241e18;
+  --bg-input: #2d261e;
+  --bg-subtle: #342c22;
+  --bg-hover: #3d3428;
+  --border: #4a3d2e;
+  --border-strong: #5a4d3e;
+
+  /* ── Texte ── */
+  --text: #e8e4df;
+  --text-secondary: #a09080;
+  --text-muted: #9e8b77;
+
+  /* ── Accents ── */
+  --accent: #d4a055;
+  --accent-light: #e8b870;
+  --accent-dark: #b08040;
+  --accent-soft: rgba(212, 160, 85, 0.15);
+  --accent-contrast: #1a1612;
+
+  --success: #00d26a;
+  --success-soft: rgba(0, 210, 106, 0.14);
+  --warning: #ffa502;
+  --warning-soft: rgba(255, 165, 2, 0.14);
+  --danger: #ff4757;
+  --danger-soft: rgba(255, 71, 87, 0.18);
+  --info: #4aa3ff;
+
+  --shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+  --panel-pattern: url("/img/constellations-pattern.svg");
+
+  /* ── Graphiques SVG ── */
+  --chart-bg: #16120e;
+  --chart-grid: rgba(74, 61, 46, 0.55);
+  --horizon-fill: rgba(160, 144, 128, 0.2);
+  --horizon-stroke: #a09080;
+  --floor-stroke: #ffa502;
+  --moon-stroke: #a09080;
+  --chart-1: #d4a055;
+  --chart-2: #00d26a;
+  --chart-3: #4aa3ff;
+  --mosaic-stroke: #d4a055;
+  --mosaic-fill: rgba(212, 160, 85, 0.14);
 }
 
-[data-theme="red"] {
-  --bg: #040000;
-  --bg-elevated: #110202;
-  --bg-subtle: #1c0404;
-  --border: #420909;
-  --border-strong: #6b1111;
-  --text: #ff5c5c;
-  --text-muted: #b83333;
-  --accent: #ff2e2e;
-  --accent-soft: rgba(255, 46, 46, 0.18);
-  --accent-contrast: #120000;
-  --success: #ff5c5c;
-  --success-soft: rgba(255, 92, 92, 0.15);
-  --warning: #ff7755;
-  --warning-soft: rgba(255, 119, 85, 0.16);
-  --danger: #ff2222;
-  --danger-soft: rgba(255, 34, 34, 0.2);
+/* ═══ Mode Nuit Rouge (rouges purs G=B=0 + filet SVG #night-red) ═══ */
+html[data-theme="night"] {
+  color-scheme: dark;
 
-  --chart-bg: #090101;
-  --chart-grid: #330707;
-  --horizon-fill: rgba(180, 24, 24, 0.28);
-  --horizon-stroke: #9e1b1b;
-  --floor-stroke: #ff5555;
-  --moon-stroke: #a82a2a;
-  --chart-1: #ff3b3b;
-  --chart-2: #d9381e;
-  --chart-3: #ff6b6b;
-  --mosaic-stroke: #ff3b3b;
-  --mosaic-fill: rgba(255, 59, 59, 0.14);
+  --bg: #070000;
+  --bg-elevated: #0d0000;
+  --bg-input: #1e0000;
+  --bg-subtle: #220000;
+  --bg-hover: #2a0000;
+  --border: #4a0000;
+  --border-strong: #6a0000;
+
+  --text: #ff0000;
+  --text-secondary: #f80000;
+  --text-muted: #f40000;
+
+  --accent: #f60000;
+  --accent-light: #ff0000;
+  --accent-dark: #c00000;
+  --accent-soft: rgba(246, 0, 0, 0.15);
+  --accent-contrast: #000000;
+
+  --success: #f00000;
+  --success-soft: rgba(240, 0, 0, 0.14);
+  --warning: #ff0000;
+  --warning-soft: rgba(255, 0, 0, 0.14);
+  --danger: #ff0000;
+  --danger-soft: rgba(255, 0, 0, 0.2);
+  --info: #f00000;
+
+  --shadow-panel: none;
+  --panel-pattern: none;
+
+  --chart-bg: #070000;
+  --chart-grid: #3a0000;
+  --horizon-fill: rgba(180, 0, 0, 0.25);
+  --horizon-stroke: #9e0000;
+  --floor-stroke: #ff0000;
+  --moon-stroke: #a80000;
+  --chart-1: #ff0000;
+  --chart-2: #d00000;
+  --chart-3: #f60000;
+  --mosaic-stroke: #ff0000;
+  --mosaic-fill: rgba(255, 0, 0, 0.14);
+
+  filter: url(#night-red);
 }
 
+html[data-theme="night"] *,
+html[data-theme="night"] *::before,
+html[data-theme="night"] *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+}
+
+html[data-theme="night"] .brand-title,
+html[data-theme="night"] .card-title {
+  background: none !important;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+}
+
+html[data-theme="night"] .btn-primary {
+  background: transparent;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+html[data-theme="night"] .btn-primary:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--accent-light);
+}
+
+/* ═══ Thème Jour « Carnet d'observation » (DriftApp day) ═══ */
+html[data-theme="day"] {
+  color-scheme: light;
+
+  --bg: #efece6;
+  --bg-elevated: #fdfcf9;
+  --bg-input: #f3f0ea;
+  --bg-subtle: #f7f5f0;
+  --bg-hover: #e9e5dc;
+  --border: #d8d1c4;
+  --border-strong: #c9c1b2;
+
+  --text: #1f1d1a;
+  --text-secondary: #4f4a42;
+  --text-muted: #625c52;
+
+  --accent: #8c5a14;
+  --accent-light: #7a4e10;
+  --accent-dark: #6f470f;
+  --accent-soft: rgba(140, 90, 20, 0.12);
+  --accent-contrast: #ffffff;
+
+  --success: #0f6b3b;
+  --success-soft: #e1f1e6;
+  --warning: #985000;
+  --warning-soft: #f9e9d4;
+  --danger: #b0172f;
+  --danger-soft: #fbe3e5;
+  --info: #1d5a9e;
+
+  --shadow-panel: none;
+  --panel-pattern: none;
+
+  --chart-bg: #f7f5f0;
+  --chart-grid: rgba(31, 29, 26, 0.14);
+  --horizon-fill: rgba(79, 74, 66, 0.15);
+  --horizon-stroke: #625c52;
+  --floor-stroke: #985000;
+  --moon-stroke: #625c52;
+  --chart-1: #8c5a14;
+  --chart-2: #0f6b3b;
+  --chart-3: #1d5a9e;
+  --mosaic-stroke: #8c5a14;
+  --mosaic-fill: rgba(140, 90, 20, 0.12);
+}
+
+html[data-theme="day"] .brand-title {
+  background: none !important;
+  color: var(--accent) !important;
+  -webkit-text-fill-color: var(--accent) !important;
+}
+
+html[data-theme="day"] .card-title {
+  background: none !important;
+  color: var(--text) !important;
+  -webkit-text-fill-color: var(--text) !important;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 2px;
+}
+
+/* ═══ Base & Scrollbars ═══ */
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  background: var(--bg);
+  font-family: var(--font-body);
+  background-color: var(--bg);
   color: var(--text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
 }
 
 .mono {
-  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -85,32 +236,37 @@ body {
   flex-direction: column;
 }
 
+/* ═══ Topbar (alignée DriftApp) ═══ */
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 30;
+  z-index: 40;
+  background: color-mix(in oklab, var(--bg-elevated) 95%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--bg-elevated);
-  border-bottom: 1px solid var(--border);
+  gap: 0.85rem;
   flex-wrap: wrap;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.02em;
+  gap: 0.65rem;
 }
 
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
   background: var(--accent-soft);
   border: 1px solid var(--accent);
@@ -120,50 +276,165 @@ body {
   font-size: 0.95rem;
 }
 
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  background: linear-gradient(90deg, #ff6b00 0%, #ff8c00 30%, #ffa500 50%, #d4a055 80%, #c09050 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.brand-sub {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 .nav-tabs {
   display: flex;
-  gap: 0.35rem;
+  gap: 0.25rem;
   flex-wrap: wrap;
 }
 
 .nav-tab {
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   border: 1px solid transparent;
   border-radius: 8px;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.9rem;
+  padding: 0.4rem 0.78rem;
+  font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: color 0.18s ease, background-color 0.18s ease;
 }
 
 .nav-tab:hover {
   color: var(--text);
-  background: var(--bg-subtle);
+  background: var(--bg-hover);
 }
 
 .nav-tab.active {
   color: var(--accent);
   background: var(--accent-soft);
-  border-color: var(--accent);
 }
 
+/* Sélecteur Auto / Nuit / Crép. / Jour (identique DriftApp) */
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.theme-switch button {
+  min-height: 32px;
+  padding: 0 0.55rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s, background-color 0.18s;
+}
+
+.theme-switch button:hover {
+  color: var(--text);
+}
+
+.theme-switch button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.maj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.maj-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.maj-btn.update-ready {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.maj-btn.update-ready:hover {
+  background: var(--accent-light);
+}
+
+/* ═══ Main & Footer ═══ */
 .main-content {
-  max-width: 1400px;
+  flex: 1;
+  max-width: 1480px;
   width: 100%;
   margin: 0 auto;
-  padding: 1.25rem 1.5rem 3rem;
+  padding: 1.15rem 1.25rem 2.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.1rem;
 }
 
+.app-footer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklab, var(--bg-elevated) 60%, transparent);
+}
+
+.app-footer-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0.55rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+/* ═══ Cards / Panels (DriftApp .panel-astro) ═══ */
 .card {
-  background: var(--bg-elevated);
+  background-color: var(--bg-elevated);
+  background-image: var(--panel-pattern);
+  background-size: 400px 400px;
+  background-repeat: repeat;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-panel);
+  transition: border-color 0.2s ease, box-shadow 0.25s ease;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
 }
 
 .card-header {
@@ -175,39 +446,50 @@ body {
   flex-wrap: wrap;
 }
 
+/* Titres de section feu DriftApp (.section-title-fire) */
 .card-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: linear-gradient(90deg, #ff6b00 0%, #ff8c00 30%, #ffa500 50%, #d4a055 80%, #c09050 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
 .muted {
   color: var(--text-muted);
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }
 
+/* ═══ Grilles & Layouts ═══ */
 .grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
+  gap: 1rem;
 }
 
 .grid-3 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 0.95rem;
 }
 
 .grid-4 {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
+  gap: 0.8rem;
 }
 
 .split-layout {
   display: grid;
-  grid-template-columns: 360px minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 1.1rem;
   align-items: start;
 }
 
@@ -223,7 +505,7 @@ body {
 .row {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   flex-wrap: wrap;
 }
 
@@ -233,11 +515,15 @@ body {
   gap: 0.65rem;
 }
 
+/* ═══ Champs & Contrôles ═══ */
 .field {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
 }
 
@@ -249,45 +535,50 @@ input[type="range"] {
 input,
 select,
 textarea {
-  background: var(--bg);
+  background: var(--bg-input);
   color: var(--text);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.45rem 0.65rem;
-  font-size: 0.9rem;
-  font-family: inherit;
+  font-size: 0.88rem;
+  font-family: var(--font-mono);
+  transition: border-color 0.15s ease;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
+  outline: none;
+  border-color: var(--accent);
 }
 
+/* ═══ Boutons (DriftApp) ═══ */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  background: var(--bg-subtle);
+  background: var(--bg-input);
   color: var(--text);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.45rem 0.85rem;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
+  font-family: var(--font-mono);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s ease;
 }
 
 .btn:hover:not(:disabled) {
+  background: var(--bg-hover);
   border-color: var(--accent);
   color: var(--accent);
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
+  filter: grayscale(0.85);
   cursor: not-allowed;
 }
 
@@ -299,25 +590,32 @@ textarea:focus {
 }
 
 .btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
+  background: var(--accent-light);
+  border-color: var(--accent-light);
   color: var(--accent-contrast);
 }
 
 .btn-danger {
   color: var(--danger);
-  border-color: var(--danger);
+  border-color: color-mix(in oklab, var(--danger) 55%, transparent);
   background: var(--danger-soft);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--danger) 28%, transparent);
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .btn-sm {
   padding: 0.3rem 0.6rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .segmented {
   display: inline-flex;
   background: var(--bg);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 2px;
 }
@@ -325,12 +623,18 @@ textarea:focus {
 .segmented button {
   border: none;
   background: transparent;
-  color: var(--text-muted);
-  padding: 0.35rem 0.75rem;
+  color: var(--text-secondary);
+  padding: 0.35rem 0.72rem;
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.segmented button:hover {
+  color: var(--text);
 }
 
 .segmented button.active {
@@ -339,66 +643,71 @@ textarea:focus {
   font-weight: 600;
 }
 
+/* ═══ Badges & Stat Boxes ═══ */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   font-weight: 600;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
 }
 
 .badge-accent {
   color: var(--accent);
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
 }
 
 .badge-success {
   color: var(--success);
   background: var(--success-soft);
-  border-color: var(--success);
+  border-color: color-mix(in oklab, var(--success) 45%, transparent);
 }
 
 .badge-warning {
   color: var(--warning);
   background: var(--warning-soft);
-  border-color: var(--warning);
+  border-color: color-mix(in oklab, var(--warning) 45%, transparent);
 }
 
 .badge-danger {
   color: var(--danger);
   background: var(--danger-soft);
-  border-color: var(--danger);
+  border-color: color-mix(in oklab, var(--danger) 45%, transparent);
 }
 
 .stat-box {
-  background: var(--bg);
+  background: var(--bg-input);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  padding: 0.65rem 0.8rem;
 }
 
 .stat-label {
-  font-size: 0.76rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
 }
 
 .stat-value {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 700;
+  color: var(--accent);
   margin-top: 0.15rem;
 }
 
 .alert {
-  padding: 0.65rem 0.9rem;
+  padding: 0.6rem 0.85rem;
   border-radius: 8px;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   border: 1px solid var(--warning);
   background: var(--warning-soft);
   color: var(--text);
@@ -409,42 +718,47 @@ textarea:focus {
   background: var(--danger-soft);
 }
 
+/* ═══ Tables & Listes ═══ */
 table.data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
 }
 
 table.data-table th,
 table.data-table td {
-  padding: 0.5rem 0.6rem;
+  padding: 0.48rem 0.6rem;
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
 
 table.data-table th {
   color: var(--text-muted);
+  font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
+  background: var(--bg-input);
 }
 
 .list-item {
   width: 100%;
   text-align: left;
-  background: var(--bg);
+  background: var(--bg-input);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  padding: 0.6rem 0.78rem;
   color: var(--text);
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .list-item:hover {
+  background: var(--bg-hover);
   border-color: var(--border-strong);
 }
 
@@ -463,31 +777,39 @@ table.data-table th {
 
 .progress-fill {
   height: 100%;
-  background: var(--accent);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--success) 100%);
   transition: width 0.25s ease;
 }
 
+/* ═══ Modales (DriftApp style) ═══ */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 16, 0.78);
+  background: rgba(10, 8, 6, 0.82);
+  backdrop-filter: blur(4px);
   display: grid;
   place-items: center;
   z-index: 60;
   padding: 1rem;
 }
 
+html[data-theme="day"] .modal-backdrop {
+  background: rgba(31, 29, 26, 0.45);
+}
+
 .modal-box {
   background: var(--bg-elevated);
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--accent);
   border-radius: 14px;
   max-width: 720px;
   width: 100%;
   max-height: 92vh;
   overflow-y: auto;
   padding: 1.25rem;
+  box-shadow: 0 0 28px rgba(212, 160, 85, 0.22);
 }
 
+/* ═══ Météo & Checkboxes ═══ */
 .weather-strip {
   display: flex;
   gap: 0.45rem;
@@ -497,12 +819,12 @@ table.data-table th {
 
 .weather-cell {
   min-width: 68px;
-  background: var(--bg);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.4rem 0.45rem;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
 }
 
 .weather-cell.dew-risk {
@@ -519,14 +841,10 @@ table.data-table th {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  background: var(--bg);
+  background: var(--bg-input);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.4rem 0.6rem;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   cursor: pointer;
-}
-
-[data-theme="red"] .sky-photo {
-  filter: grayscale(100%) sepia(100%) hue-rotate(-50deg) saturate(450%) brightness(0.55);
 }

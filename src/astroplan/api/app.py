@@ -9,7 +9,16 @@ from fastapi.staticfiles import StaticFiles
 
 from astroplan import __version__
 from astroplan.api.deps import AppContainer
-from astroplan.api.routes import catalog, exports, journal, planner, rigs, sites, weather
+from astroplan.api.routes import (
+    catalog,
+    exports,
+    journal,
+    planner,
+    rigs,
+    sites,
+    system,
+    weather,
+)
 from astroplan.config import AppConfig
 
 
@@ -50,6 +59,7 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
     api.include_router(journal.router)
     api.include_router(weather.router)
     api.include_router(exports.router)
+    api.include_router(system.router)
     app.include_router(api)
 
     # Servir le frontend compilé (Vite dist/) si présent
@@ -60,12 +70,14 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
             app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
 
         index_html = dist_dir / "index.html"
+        resolved_dist = dist_dir.resolve()
 
         @app.get("/{full_path:path}", include_in_schema=False)
         def serve_spa(full_path: str) -> FileResponse:
-            candidate = dist_dir / full_path
-            if full_path and candidate.is_file():
-                return FileResponse(candidate)
+            if full_path:
+                candidate = (dist_dir / full_path).resolve()
+                if candidate.is_relative_to(resolved_dist) and candidate.is_file():
+                    return FileResponse(candidate)
             return FileResponse(index_html)
 
     return app

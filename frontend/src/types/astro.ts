@@ -358,3 +358,29 @@ export interface ObservationProject {
   minutes_by_filter: Record<string, number>;
   logs: ObservationLog[];
 }
+
+export type UpdateCheckStatus = "up_to_date" | "update_available" | "offline" | "unconfigured";
+
+export interface VersionInfo {
+  current_version: string;
+  local_commit: string | null;
+  latest_version: string | null;
+  remote_commit: string | null;
+  commits_behind: number;
+  commit_messages: string[];
+  update_available: boolean;
+  status: UpdateCheckStatus;
+  repo_slug: string | null;
+  release_url: string | null;
+  message_fr: string;
+  from_cache: boolean;
+}
+
+export interface UpdateApplyResult {
+  success: boolean;
+  old_version: string;
+  new_version: string;
+  steps: string[];
+  restart_required: boolean;
+  message_fr: string;
+}
