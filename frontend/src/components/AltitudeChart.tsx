@@ -18,6 +18,7 @@ interface AltitudeChartProps {
     visibility: TargetVisibility;
     color?: string;
   }>;
+  isSmartTelescope?: boolean;
   height?: number;
 }
 
@@ -50,6 +51,7 @@ export function AltitudeChart({
   moon,
   slots = [],
   curves,
+  isSmartTelescope = false,
   height = 260,
 }: AltitudeChartProps) {
   const W = 760;
@@ -235,7 +237,7 @@ export function AltitudeChart({
                   transform={`translate(${xOf(v.transit_utc)}, ${yOf(v.transit_altitude_deg)})`}
                 >
                   <polygon points="0,-6 5,0 0,6 -5,0" fill={col} stroke="var(--bg)" strokeWidth={1.2}>
-                    <title>{`Méridien ${c.id} : ${formatLocalTime(v.transit_utc, site.timezone)} (${v.transit_altitude_deg}°)`}</title>
+                    <title>{`${isSmartTelescope ? "Culmination" : "Méridien"} ${c.id} : ${formatLocalTime(v.transit_utc, site.timezone)} (${v.transit_altitude_deg}°)`}</title>
                   </polygon>
                 </g>
               )}
@@ -270,7 +272,9 @@ export function AltitudeChart({
           />
           Lune ({moon.illumination_pct.toFixed(0)} %)
         </span>
-        <span className="muted">◆ Passage au méridien</span>
+        <span className="muted">
+          ◆ {isSmartTelescope ? "Culmination (alt. max)" : "Passage au méridien"}
+        </span>
       </div>
     </div>
   );

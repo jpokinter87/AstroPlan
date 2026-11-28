@@ -170,3 +170,34 @@ def test_exclude_completed_and_custom_plan_evaluation() -> None:
     )
     assert len(custom.slots) == 2
     assert any("Chevauchement" in w for w in custom.warnings_fr)
+
+
+def test_smart_telescope_disables_meridian_flip_warnings() -> None:
+    from astroplan.domain.models import RigCategory
+
+    catalog = get_default_catalog()
+    curated = catalog.list_curated()
+    site = _site_france()
+    refractor = _rig_redcat().model_copy(update={"category": RigCategory.REFRACTOR})
+    smartscope = _rig_redcat().model_copy(update={"category": RigCategory.SMART_TELESCOPE})
+
+    # M42 transite au milieu de la nuit du 15 décembre -> créneau complet couvre le méridien
+    req_eq = PlanRequest(
+        site=site,
+        rig=refractor,
+        night_date=date(2026, 12, 15),
+        target_count=1,
+        pinned_target_ids=["M42"],
+    )
+    req_smart = req_eq.model_copy(update={"rig": smartscope})
+
+    slot_eq = plan_night(req_eq, curated).plans[0].slots[0]
+    slot_smart = plan_night(req_smart, curated).plans[0].slots[0]
+
+    assert slot_eq.transit_utc is not None
+    assert slot_eq.meridian_flip_in_slot is True
+    assert any("retournement" in w for w in slot_eq.warnings_fr)
+
+    assert slot_smart.transit_utc is not None
+    assert slot_smart.meridian_flip_in_slot is False
+    assert not any("retournement" in w or "méridien" in w.lower() for w in slot_smart.warnings_fr)

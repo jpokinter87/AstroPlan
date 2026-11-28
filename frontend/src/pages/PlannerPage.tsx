@@ -83,6 +83,7 @@ export function PlannerPage({
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
   const activeRigEntry = rigs.find((r) => r.rig.id === activeRigId) ?? rigs[0];
+  const isSmartTelescope = activeRigEntry?.rig.category === "smart_telescope";
 
   const loadSessions = async () => {
     try {
@@ -624,6 +625,7 @@ export function PlannerPage({
             moon={planResp.moon}
             slots={displayedPlan.slots}
             curves={chartCurves}
+            isSmartTelescope={isSmartTelescope}
             height={270}
           />
         </div>
@@ -668,13 +670,16 @@ export function PlannerPage({
 
               <div className="grid-2" style={{ gap: "0.65rem" }}>
                 <div className="stat-box">
-                  <div className="stat-label">Position & Méridien</div>
+                  <div className="stat-label">
+                    {isSmartTelescope ? "Position & Culmination" : "Position & Méridien"}
+                  </div>
                   <div className="mono" style={{ fontSize: "0.82rem", marginTop: "0.2rem" }}>
                     AD {formatRaHms(slot.target.ra_deg)} · Déc {formatDecDms(slot.target.dec_deg)}
                   </div>
                   <div className="muted mono">
-                    Alt max {slot.max_altitude_deg.toFixed(0)}° (moy {slot.mean_altitude_deg.toFixed(0)}°) ·
-                    Méridien {formatLocalTime(slot.transit_utc, activeSite.timezone)}
+                    Alt max {slot.max_altitude_deg.toFixed(0)}° (moy {slot.mean_altitude_deg.toFixed(0)}°) ·{" "}
+                    {isSmartTelescope ? "Culmination" : "Méridien"}{" "}
+                    {formatLocalTime(slot.transit_utc, activeSite.timezone)}
                     {slot.meridian_flip_in_slot ? " (Flip)" : ""}
                   </div>
                 </div>

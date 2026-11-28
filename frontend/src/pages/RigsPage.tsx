@@ -283,6 +283,22 @@ export function RigsPage({ rigs, presets, onRefresh }: RigsPageProps) {
               />
             </label>
             <label className="field">
+              Catégorie d'instrument
+              <select
+                value={form.category}
+                onChange={(e) =>
+                  setForm({ ...form, category: e.target.value as Rig["category"] })
+                }
+              >
+                <option value="refractor">Lunette apochromatique</option>
+                <option value="newtonian">Télescope Newton</option>
+                <option value="sct">Schmidt-Cassegrain / Maksutov</option>
+                <option value="lens">Objectif photo</option>
+                <option value="smart_telescope">Smartscope (sans retournement méridien)</option>
+                <option value="other">Autre</option>
+              </select>
+            </label>
+            <label className="field">
               Focale native (mm)
               <input
                 type="number"

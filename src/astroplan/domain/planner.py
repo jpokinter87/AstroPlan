@@ -31,6 +31,7 @@ from astroplan.domain.models import (
     PlannedSlot,
     ProjectStatus,
     Rig,
+    RigCategory,
     ScoreBreakdown,
     Site,
     Target,
@@ -309,7 +310,10 @@ def _build_planned_slot(
     )
 
     transit = cand.vis.transit_utc
-    meridian_in_slot = transit is not None and start_utc < transit < end_utc
+    requires_meridian_flip = request.rig.category != RigCategory.SMART_TELESCOPE
+    meridian_in_slot = (
+        requires_meridian_flip and transit is not None and start_utc < transit < end_utc
+    )
     warnings: list[str] = []
     if meridian_in_slot and transit is not None:
         warnings.append(

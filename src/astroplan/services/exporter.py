@@ -467,7 +467,7 @@ def export_session_pdf(
             [
                 "Coordonnées J2000",
                 f"AD {format_ra_hms(t.ra_deg)} | Déc {format_dec_dms(t.dec_deg)}",
-                "Méridien (transit)",
+                "Culmination" if rig.category.value == "smart_telescope" else "Méridien (transit)",
                 f"{_fmt_local_hm(slot.transit_utc, site.timezone)}"
                 + (" (Flip dans le créneau)" if slot.meridian_flip_in_slot else ""),
             ],
