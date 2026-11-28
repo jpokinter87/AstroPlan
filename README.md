@@ -1,21 +1,135 @@
 # AstroPlan
 
-Planificateur local de sessions d'astrophotographie en ciel profond (Python **FastAPI** + **Astropy** + **SQLite** + **React / TypeScript**).
+**Planificateur local de sessions d'astrophotographie en ciel profond** — pensé pour fonctionner **100 % hors-ligne sur le terrain**, du débutant en smartscope à l'astrophotographe aguerri en setup équatorial.
 
-## Fonctionnalités
+> **Dépôt officiel** : https://github.com/jpokinter87/AstroPlan  
+> **Stack** : Python 3.12+ (**FastAPI** + **Astropy** + **SQLite** + **ReportLab**) & **React / TypeScript / Vite**  
+> **Interface locale** : http://127.0.0.1:8765 (aucun compte, aucun cloud obligatoire, données 100 % locales)
 
-- **100 % utilisable hors-ligne sur le terrain** : calculs astronomiques `astropy` sans dépendance réseau (`iers.conf.auto_download = False`), catalogue embarqué de **370 cibles curatées en français** (Messier, NGC/IC, Sharpless, VdB, LDN, Barnard, Abell, Wolf-Rayet, Arp/Hickson) et **4 022 cibles OpenNGC** en complément.
-- **Sites d'observation & occultation d'horizon** : gestion multi-sites (latitude, longitude, altitude, classe de Bortle, plancher d'altitude minimale utile), **éditeur SVG interactif d'horizon** (clic / glisser-déposer / suppression) et **import/export `.hrz`** compatible Stellarium / N.I.N.A. / KStars.
-- **Matériel optique (multi-rigs) & mosaïques** : bibliothèque de préréglages modifiables (lunettes, Newtons, SCT, caméras/APN, télescopes intelligents Seestar/Dwarf/Vespera), calcul automatique du champ de vision (FOV) et de l'échantillonnage (`"/px`), analyse de cadrage, calcul de grille mosaïque `N×M` avec recouvrement, orientation capteur (PA) et coordonnées J2000 de chaque panneau.
-- **Planificateur de nuit (1, 2 ou 3 objets)** : crépuscules (astronomique/nautique/civil), phase et séparation angulaire de la Lune, passage au méridien (*meridian flip*), recommandations de filtres adaptées (OSC vs Mono, Bortle, Lune et filtres possédés), cibles épinglables, plans alternatifs et ajustement manuel sur la timeline.
-- **Aperçus ciel réel & météo** : vignettes DSS2 (CDS `hips2fits`) mises en cache sur disque avec repli schématique hors-ligne ; prévisions horaires Open-Meteo (nuages, vent, alerte risque de buée `T - T_dew < 3 °C`).
-- **Journal d'observations multi-nuits** : suivi `À faire` / `En cours` / `Terminé`, objectif d'intégration en heures, cumul par filtre.
-- **Mode Vision Nocturne Rouge** : bascule instantanée entre le thème sombre standard et le mode monochrome rouge pour préserver l'adaptation nocturne.
-- **Exports** : fiche de soirée imprimable **PDF** (avec graphique vectoriel d'altitude et tableau des panneaux de mosaïque), **JSON** et **CSV**.
+---
 
-## Installation & Lancement
+## Sommaire
 
-Prérequis : Python 3.12+, [`uv`](https://docs.astral.sh/uv/), Git et Node.js 20+ (pour compiler l'interface web).
+1. [Niveau 1 — L'essentiel en un coup d'œil](#niveau-1--lessentiel-en-un-coup-dœil)
+2. [Niveau 2 — Guide détaillé des fonctionnalités](#niveau-2--guide-détaillé-des-fonctionnalités)
+3. [Installation & démarrage rapide](#installation--démarrage-rapide)
+4. [Guide des testeurs : remonter un bug (`↓ Logs`)](#guide-des-testeurs--remonter-un-bug--logs)
+5. [Développement, tests & versionning](#développement-tests--versionning)
+6. [Crédits données astronomiques](#crédits-données-astronomiques)
+
+---
+
+## Niveau 1 — L'essentiel en un coup d'œil
+
+| Domaine | Ce que fait AstroPlan |
+| :--- | :--- |
+| **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**370 cibles curatées en français** + **4 022 objets OpenNGC**) fonctionnent sans connexion Internet. |
+| **Horizon réel de votre site** | Dessinez votre horizon d'obstacles à la souris ou importez un fichier `.hrz` (Stellarium / N.I.N.A. / KStars) : AstroPlan ne propose que ce qui passe réellement au-dessus de vos murs et arbres. |
+| **Matériel & smartscopes** | Lunettes, Newtons, SCT, caméras/APN **et** smartscopes (**Seestar S50 / S50 Pro / S30 / S30 Pro, Dwarf 3, DWARFLAB Draco / Draco SHO, Vespera II**) avec calcul FOV, échantillonnage et mosaïques. |
+| **Planning de nuit (1 à 3 cibles)** | Génère automatiquement le meilleur enchaînement de la soirée (avec 3 alternatives), tient compte de la Lune, de votre horizon, de vos filtres et permet d'ajuster manuellement chaque créneau. |
+| **Aperçu ciel & mosaïque** | Visualisation sur image ciel réel (DSS2) avec **zoom à la molette**, bascule **Mosaïque / Champ natif 1×1**, coordonnées J2000 des panneaux et rotation capteur (selon matériel). |
+| **Météo & filtres** | Prévisions horaires Open-Meteo (nuages, vent, alerte buée) et conseils de filtres adaptés à votre ciel (Bortle), la Lune et vos filtres possédés. |
+| **Journal & Exports** | Suivi de vos projets multi-nuits (`À faire` / `En cours` / `Terminé`) et export en **PDF imprimable**, **JSON** ou **CSV**. |
+| **Ergonomie terrain** | 4 thèmes (**Auto / Nuit rouge pur / Crépuscule / Jour**), mises à jour en 1 clic (`↻ MAJ`) et export diagnostic **`↓ Logs`** (`logs.zip`) pour le support. |
+
+---
+
+## Niveau 2 — Guide détaillé des fonctionnalités
+
+<details open>
+<summary><strong>1. Sites d'observation & masque d'occultation d'horizon</strong></summary>
+
+- **Multi-sites** : enregistrez autant de lieux que souhaité (jardin, balcon, site nomade) avec latitude, longitude, altitude, fuseau horaire détecté automatiquement, classe de pollution lumineuse (**Bortle 1 à 9**) et **plancher d'altitude minimale utile** (ex. `20°`).
+- **Site / horizon par défaut** : choisissez votre site par défaut en un clic et copiez l'horizon d'un site existant vers un autre.
+- **Éditeur SVG interactif** : cliquez sur le profil `0°–360°` pour ajouter un obstacle, glissez un point pour l'ajuster, clic droit pour le supprimer, ou éditez les couples `(azimut, hauteur)` au degré près dans le tableau.
+- **Import / Export `.hrz`** : compatible directement avec les fichiers d'horizon de **Stellarium**, **N.I.N.A.** et **KStars**.
+- **Visibilité multi-intervalles réelle** : une cible qui passe derrière un immeuble ou un arbre puis réapparaît est découpée en plusieurs plages horaires réelles, jamais surestimée.
+
+</details>
+
+<details>
+<summary><strong>2. Matériel optique (rigs classiques & smartscopes)</strong></summary>
+
+- **Préréglages prêts à l'emploi et entièrement modifiables** :
+  - *Optiques classiques* : lunettes apochromatiques, Newtons, Schmidt-Cassegrain (avec facteur de réducteur/correcteur).
+  - *Caméras & APN* : IMX533, IMX571, IMX585, IMX294, APS-C, Plein Format (OSC ou Monochrome).
+  - *Smartscopes tout-en-un* : **ZWO Seestar S50**, **S50 Pro**, **S30**, **S30 Pro** (avec leur capteur natif en **portrait 9:16**), **Dwarflab Dwarf 3**, **DWARFLAB Draco**, **DWARFLAB Draco SHO** et **Vaonis Vespera II**.
+- **Calculs optiques en temps réel** : focale effective, rapport `F/D`, champ de vision (`FOV largeur × hauteur`), diagonale et échantillonnage (`"/px`).
+- **Spécificités smartscopes gérées automatiquement** :
+  - Désactivation des rappels et icônes de **retournement de méridien** (*meridian flip*) pour les télescopes intelligents (remplacés par l'heure de *culmination*).
+  - Verrouillage de l'**angle de cadrage (`0°`)** pour les smartscopes sans rotateur ; rotation capteur activée pour le **DWARFLAB Draco / Draco SHO** et les rigs classiques.
+- **Filtres possédés** : renseignez votre roue/tiroir à filtres (`UV/IR Cut`, `Dual Hα/OIII`, `Dual SII/OIII`, `Anti-PL`, `LRGB`, `Hα`, `OIII`, `SII`) pour des recommandations personnalisées.
+- **Changement rapide** : basculez d'un télescope à l'autre directement depuis **Planifier**, **Catalogue** ou **Matériel** (avec recalcul automatique immédiat).
+
+</details>
+
+<details>
+<summary><strong>3. Catalogue DSO embarqué & aperçu de cadrage / mosaïque</strong></summary>
+
+- **Double catalogue embarqué (hors-ligne)** :
+  - **370 cibles curatées en français** couvrant tous les niveaux : grands classiques (Messier, NGC/IC) **et** objets exigeants pour astrophotographes aguerris (**Sharpless Sh2**, nébuleuses par réflexion **VdB**, nébuleuses obscures **LDN / Barnard**, nébuleuses planétaires **Abell**, bulles **Wolf-Rayet**, groupes de galaxies **Arp / Hickson**).
+  - **4 022 objets OpenNGC** accessibles instantanément via la recherche dès qu'on tape un identifiant ou qu'on décoche le filtre curaté.
+- **Filtrage intelligent** : par texte (nom français ou identifiant Messier/NGC/IC/Sh2), type d'objet (`HII`, `SNR`, `Galaxie`, `PN`, `RN`, `DN`, amas…), et visibilité réelle hors-horizon pour la nuit choisie.
+- **Aperçu ciel réel (DSS2) & cadrage interactif** :
+  - Fond de ciel réel téléchargé via CDS `hips2fits` et **mis en cache sur disque** (repli schématique propre en mode hors-ligne).
+  - **Zoom à la molette (`1×` à `8×`)**, déplacement au cliquer-glisser, double-clic pour réinitialiser.
+  - **Bascule `Mosaïque R×C` / `Champ natif`** : désactivez instantanément la mosaïque proposée pour vérifier visuellement ce que donne le champ natif `1×1` de votre capteur.
+  - **Rotation capteur (`PA`)** interactive (sur les rigs équipés d'un rotateur) et **tableau des coordonnées J2000** (`AD` / `Déc`) de chaque panneau de mosaïque.
+
+</details>
+
+<details>
+<summary><strong>4. Planificateur de soirée intelligent (1, 2 ou 3 cibles)</strong></summary>
+
+- **Éphémérides 100 % hors-ligne** (`Astropy`, `iers.conf.auto_download = False`, éphémérides planétaires intégrées) : crépuscules **astronomique (-18°)**, **nautique (-12°)** ou **civil (-6°)**, lever/coucher et illumination de la Lune, séparation angulaire cible-Lune, culmination / transit au méridien.
+- **Optimisation transparente sur 5 critères** : durée visible utile, hauteur moyenne, cadrage optique, séparation lunaire & adéquation spectrale, et statut dans votre journal (les objets `En cours` sont encouragés, les `Terminés` peuvent être masqués).
+- **Contrôle complet** :
+  - Choisissez **1, 2 ou 3 cibles**, la durée minimale par cible, le temps de transition entre cibles (**5 min** par défaut) et l'autorisation des mosaïques.
+  - **Épinglez** une ou plusieurs cibles prioritaires pour les imposer au planning.
+  - Comparez **3 plans alternatifs** diversifiés et ajustez manuellement début/fin de chaque créneau par pas de `±15 min` avec réévaluation instantanée du score.
+- **Graphique d'altitude interactif** :
+  - Silhouette continue de **votre horizon réel** sur toute la nuit (y compris pendant les transitions), accompagnée des **plages d'azimut/cap** au-dessus de chaque créneau (`NE 56° → N 9°`, `NO 321° → NO 313°`…).
+  - **Survol à la souris** : curseur vertical et infobulle en direct affichant l'heure locale, l'azimut/cap, la hauteur de la cible, la hauteur exacte de l'obstacle à cet azimut (avec la marge disponible) et la hauteur de la Lune.
+- **Météo nocturne (optionnelle, mise en cache)** : couverture nuageuse horaire, vent et **alerte de risque de buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo).
+- **Sauvegarde locale** : enregistrez vos soirées planifiées dans la base SQLite locale.
+
+</details>
+
+<details>
+<summary><strong>5. Journal d'observations multi-nuits & exports terrain</strong></summary>
+
+- **Suivi de projets** : ajoutez n'importe quelle cible au journal (`À faire`, `En cours`, `Terminé`), fixez un objectif d'intégration (ex. `6 h`) et consignez vos poses par nuit, filtre, temps unitaire et nombre d'images.
+- **Export PDF imprimable** : fiche de soirée structurée avec résumé site/matériel/Lune, **graphique vectoriel d'altitude**, paramètres de chaque créneau, filtres recommandés et tableau complet des panneaux de mosaïque.
+- **Exports JSON & CSV** : exploitables directement dans un tableur ou des scripts d'automatisation.
+
+</details>
+
+<details>
+<summary><strong>6. Thèmes de terrain, mises à jour & diagnostic (`logs.zip`)</strong></summary>
+
+- **4 modes visuels** (alignés sur DriftApp) :
+  - **Auto** : bascule automatiquement entre *Jour*, *Crépuscule* et *Nuit* selon la hauteur du Soleil sur votre site.
+  - **Nuit** : rouge pur (`G = B = 0`) avec filtre SVG `#night-red` appliqué aux aperçus ciel pour préserver la vision scotopique.
+  - **Crép.** *(défaut)* : bois sombre ambré reposant pour les yeux.
+  - **Jour** : carnet d'observation clair haute lisibilité.
+- **Polices auto-hébergées** (`IBM Plex Sans` & `JetBrains Mono`) : rendu identique même sans Internet.
+- **Mises à jour intégrées (`↻ MAJ`)** : détecte les nouvelles releases GitHub et permet de mettre à jour en un clic (lorsque l'installation provient d'un clone Git).
+- **Diagnostic en un clic (`↓ Logs`)** : enregistre en continu (avec rotation disque limitée) les requêtes API, les erreurs serveur, les actions UI et les erreurs navigateur, et génère une archive `astroplan-logs-YYYYMMDD-HHMMSS.zip` prête à partager.
+
+</details>
+
+---
+
+## Installation & démarrage rapide
+
+### Prérequis
+
+- **Python 3.12+**
+- **[`uv`](https://docs.astral.sh/uv/getting-started/installation/)** (gestionnaire d'environnement Python)
+- **Git**
+- **Node.js 20+** (uniquement pour compiler l'interface web lors de l'installation ou d'une mise à jour)
+
+### Étapes (Linux / macOS / Windows)
 
 ```bash
 # 1. Cloner le dépôt
@@ -25,32 +139,56 @@ cd AstroPlan
 # 2. Installer les dépendances Python
 uv sync
 
-# 3. Compiler l'interface web (une seule fois, ou après modification du frontend)
+# 3. Compiler l'interface web (une seule fois, ou après une mise à jour)
 cd frontend && npm install && npm run build && cd ..
 
-# 4. Démarrer AstroPlan (ouvre http://127.0.0.1:8765)
+# 4. Lancer AstroPlan (ouvre automatiquement http://127.0.0.1:8765)
 uv run astroplan
 ```
 
-Options CLI utiles :
+### Options de lancement utiles
 
 ```bash
+# Changer le port ou le dossier des données locales, sans ouvrir le navigateur
 uv run astroplan --host 127.0.0.1 --port 8765 --data-dir ./data --no-browser
 ```
 
-### Mode développement (hot-reload frontend)
+> Toutes vos données (base SQLite `astroplan.db`, cache DSS/météo et journaux rotatifs) sont stockées localement dans `./data/`.
+
+---
+
+## Guide des testeurs : remonter un bug (`↓ Logs`)
+
+Si vous rencontrez un comportement inattendu, un cadrage bizarre ou une erreur pendant vos tests :
+
+1. Cliquez simplement sur le bouton **`↓ Logs`** en haut à droite de l'interface (juste à côté de `↻ MAJ`).
+2. Un fichier **`astroplan-logs-YYYYMMDD-HHMMSS.zip`** est immédiatement téléchargé.
+3. Transmettez ce fichier `.zip` accompagné de 2 ou 3 lignes expliquant ce que vous faisiez (et éventuellement une capture d'écran).
+
+**Que contient cette archive ?**
+- `environment.json` : version d'AstroPlan, OS, Python, état du cache.
+- `state_snapshot.json` : vos sites/horizons et configurations matériel (pour reproduire exactement votre cadrage et vos calculs).
+- `logs/backend.jsonl` & `logs/frontend.jsonl` : historique technique récent des requêtes, actions UI et erreurs éventuelles.
+- Aucun mot de passe ni aucun fichier personnel hors AstroPlan n'est inclus.
+
+---
+
+## Développement, tests & versionning
+
+### Mode développement (hot-reload)
 
 ```bash
-# Terminal 1 : backend API
+# Terminal 1 : API FastAPI sur le port 8765
 uv run astroplan --no-browser
 
-# Terminal 2 : Vite dev server (proxy /api -> :8765)
+# Terminal 2 : serveur Vite (proxy /api -> :8765)
 cd frontend && npm run dev
 ```
 
-## Qualité & Tests
+### Qualité & suite de tests
 
 ```bash
+uv sync --extra dev
 uv run --extra dev ruff format --check src tests
 uv run --extra dev ruff check src tests
 uv run --extra dev mypy src
@@ -58,8 +196,18 @@ uv run --extra dev pytest
 cd frontend && npm run build && npm test
 ```
 
+### Versionning automatique (SemVer)
+
+Le dépôt inclut un hook Git `.githooks/post-commit` (`git config core.hooksPath .githooks`) et un workflow GitHub Actions (`.github/workflows/release.yml`) :
+- `fix:` / `perf:` / `refactor:` → incrémente `PATCH` (`vX.Y.Z+1`)
+- `feat:` → incrémente `MINOR` (`vX.Y+1.0`)
+- `feat!:` ou `BREAKING CHANGE` → incrémente `MAJOR` (`vX+1.0.0`)
+- Mise à jour automatique de `pyproject.toml`, `frontend/package.json`, `CHANGELOG.md`, `uv.lock`, tag Git et publication de la release GitHub.
+
+---
+
 ## Crédits données astronomiques
 
-- Données catalogue : [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0).
-- Aperçus ciel (en ligne optionnel) : CDS Strasbourg `hips2fits` (DSS2 color).
-- Météo nocturne (en ligne optionnel) : [Open-Meteo](https://open-meteo.com/).
+- **Catalogue DSO** : [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0), enrichi d'une sélection curatée de 370 objets en français.
+- **Aperçus ciel réel** *(en ligne, optionnel)* : CDS Strasbourg — service `hips2fits` (DSS2 color).
+- **Météo nocturne** *(en ligne, optionnel)* : [Open-Meteo](https://open-meteo.com/).
