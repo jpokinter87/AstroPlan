@@ -10,7 +10,7 @@ dist/
 build/
 
 # Local AstroPlan runtime data & caches
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm

@@ -1,0 +1,3086 @@
+[
+  {
+    "id": "M31",
+    "catalog_ids": [
+      "M31",
+      "NGC224"
+    ],
+    "common_name_fr": "Galaxie d'Andromède",
+    "constellation": "And",
+    "ra_deg": 10.68479,
+    "dec_deg": 41.26906,
+    "major_axis_arcmin": 178.0,
+    "minor_axis_arcmin": 63.0,
+    "position_angle_deg": 35.0,
+    "magnitude": 3.44,
+    "surface_brightness": 23.63,
+    "object_type": "G",
+    "description_fr": "Notre grande voisine spirale accompagnée de M32 et M110. Très étendue (3°) : idéale aux courtes focales ou en mosaïque, avec poses HDR pour le noyau.",
+    "difficulty": "facile",
+    "curated_rank": 1
+  },
+  {
+    "id": "M42",
+    "catalog_ids": [
+      "M42",
+      "NGC1976"
+    ],
+    "common_name_fr": "Grande Nébuleuse d'Orion",
+    "constellation": "Ori",
+    "ra_deg": 83.81867,
+    "dec_deg": -5.38967,
+    "major_axis_arcmin": 85.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 4.0,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "La reine du ciel d'hiver. Dynamique extrême : combiner poses courtes (10–15 s) pour le Trapèze et poses longues (120–300 s) pour les poussières périphériques.",
+    "difficulty": "facile",
+    "curated_rank": 2
+  },
+  {
+    "id": "NGC7000",
+    "catalog_ids": [
+      "NGC7000"
+    ],
+    "common_name_fr": "Nébuleuse de l'Amérique du Nord",
+    "constellation": "Cyg",
+    "ra_deg": 314.82142,
+    "dec_deg": 44.52878,
+    "major_axis_arcmin": 120.0,
+    "minor_axis_arcmin": 100.0,
+    "position_angle_deg": null,
+    "magnitude": 4.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Immense région HII du Cygne dominée par le Mur du Cygne (Cygnus Wall). Parfaite en Dual-Band / SHO, souvent associée au Pélican (IC 5070).",
+    "difficulty": "facile",
+    "curated_rank": 3
+  },
+  {
+    "id": "IC434",
+    "catalog_ids": [
+      "IC434"
+    ],
+    "common_name_fr": "Nébuleuse de la Tête de Cheval & Flamme",
+    "constellation": "Ori",
+    "ra_deg": 85.25367,
+    "dec_deg": -2.45378,
+    "major_axis_arcmin": 90.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": null,
+    "magnitude": 11.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Silhouette obscure B33 devant le rideau Hα IC 434, à côté de la Flamme (NGC 2024). Attention aux reflets de l'étoile brillante Alnitak.",
+    "difficulty": "facile",
+    "curated_rank": 4
+  },
+  {
+    "id": "M45",
+    "catalog_ids": [
+      "M45",
+      "MEL022"
+    ],
+    "common_name_fr": "Les Pléiades",
+    "constellation": "Tau",
+    "ra_deg": 56.86917,
+    "dec_deg": 24.10528,
+    "major_axis_arcmin": 120.0,
+    "minor_axis_arcmin": 100.0,
+    "position_angle_deg": 90.0,
+    "magnitude": 1.2,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Célèbre amas ouvert baigné de nébulosités bleues par réflexion. À photographier en spectre large (UV/IR Cut / LRGB) sous ciel sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 4
+  },
+  {
+    "id": "VEIL_FULL",
+    "catalog_ids": [
+      "NGC6960",
+      "NGC6992",
+      "NGC6979"
+    ],
+    "common_name_fr": "Boucle complète des Dentelles du Cygne",
+    "constellation": "Cyg",
+    "ra_deg": 312.75,
+    "dec_deg": 30.7,
+    "major_axis_arcmin": 185.0,
+    "minor_axis_arcmin": 165.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 7.0,
+    "object_type": "SNR",
+    "difficulty": "facile",
+    "curated_rank": 4,
+    "description_fr": "Ensemble complet des Dentelles du Cygne (Petite Dentelle, Triangle de Pickering et Grande Dentelle). Grand champ < 300 mm ou mosaïque 2×2."
+  },
+  {
+    "id": "NGC2237",
+    "catalog_ids": [
+      "NGC2237"
+    ],
+    "common_name_fr": "Nébuleuse de la Rosette",
+    "constellation": "Mon",
+    "ra_deg": 97.72754,
+    "dec_deg": 5.04917,
+    "major_axis_arcmin": 80.0,
+    "minor_axis_arcmin": 80.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Incontournable couronne HII hivernale dans la Licorne entourant NGC 2244. Globules de Bok et superbe palette SHO / HOO.",
+    "difficulty": "facile",
+    "curated_rank": 5
+  },
+  {
+    "id": "NGC6960",
+    "catalog_ids": [
+      "NGC6960"
+    ],
+    "common_name_fr": "Petite Dentelle du Cygne (Balai de la Sorcière)",
+    "constellation": "Cyg",
+    "ra_deg": 311.49242,
+    "dec_deg": 30.59514,
+    "major_axis_arcmin": 70.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": 15.0,
+    "magnitude": 7.0,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Arc ouest du rémanent de supernova des Dentelles du Cygne traversant l'étoile 52 Cygni. Filaments Ha et OIII d'une finesse exceptionnelle.",
+    "difficulty": "facile",
+    "curated_rank": 5
+  },
+  {
+    "id": "IC1805",
+    "catalog_ids": [
+      "IC1805"
+    ],
+    "common_name_fr": "Nébuleuse du Cœur",
+    "constellation": "Cas",
+    "ra_deg": 38.17296,
+    "dec_deg": 61.45689,
+    "major_axis_arcmin": 150.0,
+    "minor_axis_arcmin": 130.0,
+    "position_angle_deg": null,
+    "magnitude": 6.5,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Vaste nébuleuse en émission de Cassiopée entourant l'amas Melotte 15. Excellente cible d'automne en Dual-Band ou SHO (mosaïque aux focales > 500 mm).",
+    "difficulty": "intermediaire",
+    "curated_rank": 6
+  },
+  {
+    "id": "M8",
+    "catalog_ids": [
+      "M8",
+      "NGC6523",
+      "NGC6533"
+    ],
+    "common_name_fr": "Nébuleuse de la Lagune",
+    "constellation": "Sgr",
+    "ra_deg": 270.92196,
+    "dec_deg": -24.38017,
+    "major_axis_arcmin": 90.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": null,
+    "magnitude": 5.8,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Immense nébuleuse en émission d'été dans le Sagittaire, très brillante. Souvent cadrée avec la Trifide (M20) aux courtes focales.",
+    "difficulty": "facile",
+    "curated_rank": 6
+  },
+  {
+    "id": "M81",
+    "catalog_ids": [
+      "M81",
+      "NGC3031"
+    ],
+    "common_name_fr": "Galaxie de Bode (couple M81 / M82)",
+    "constellation": "UMa",
+    "ra_deg": 148.88821,
+    "dec_deg": 69.06531,
+    "major_axis_arcmin": 26.9,
+    "minor_axis_arcmin": 14.1,
+    "position_angle_deg": 157.0,
+    "magnitude": 6.92,
+    "surface_brightness": 22.78,
+    "object_type": "G",
+    "description_fr": "Superbe spirale de la Grande Ourse, souvent cadrée avec la galaxie du Cigare (M82) et entourée de cirrus galactiques (IFN) sous ciel noir.",
+    "difficulty": "facile",
+    "curated_rank": 7
+  },
+  {
+    "id": "NGC6992",
+    "catalog_ids": [
+      "NGC6992"
+    ],
+    "common_name_fr": "Grande Dentelle du Cygne (Est)",
+    "constellation": "Cyg",
+    "ra_deg": 314.07946,
+    "dec_deg": 31.74275,
+    "major_axis_arcmin": 75.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": 155.0,
+    "magnitude": 7.0,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Arc oriental brillant des Dentelles du Cygne. Superbe en HOO / Dual-Band Ha-OIII, même sous une Lune modérée.",
+    "difficulty": "facile",
+    "curated_rank": 7
+  },
+  {
+    "id": "M51",
+    "catalog_ids": [
+      "M51",
+      "NGC5194"
+    ],
+    "common_name_fr": "Galaxie du Tourbillon",
+    "constellation": "CVn",
+    "ra_deg": 202.46962,
+    "dec_deg": 47.19517,
+    "major_axis_arcmin": 11.2,
+    "minor_axis_arcmin": 6.9,
+    "position_angle_deg": 163.0,
+    "magnitude": 8.36,
+    "surface_brightness": 22.9,
+    "object_type": "G",
+    "description_fr": "Spirale en interaction avec NGC 5195 dans les Chiens de Chasse. Bras spiraux très contrastés et pont de marée spectaculaire.",
+    "difficulty": "facile",
+    "curated_rank": 8
+  },
+  {
+    "id": "NGC3372",
+    "catalog_ids": [
+      "NGC3372"
+    ],
+    "common_name_fr": "Nébuleuse de la Carène (Eta Carinae)",
+    "constellation": "Car",
+    "ra_deg": 161.28554,
+    "dec_deg": -59.86669,
+    "major_axis_arcmin": 120.0,
+    "minor_axis_arcmin": 120.0,
+    "position_angle_deg": null,
+    "magnitude": 3.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Colossale nébuleuse de l'hémisphère Sud, encore plus grande et brillante qu'Orion.",
+    "difficulty": "facile",
+    "curated_rank": 8
+  },
+  {
+    "id": "IC1396",
+    "catalog_ids": [
+      "IC1396"
+    ],
+    "common_name_fr": "Nébuleuse de la Trompe d'Éléphant",
+    "constellation": "Cep",
+    "ra_deg": 324.74008,
+    "dec_deg": 57.48906,
+    "major_axis_arcmin": 170.0,
+    "minor_axis_arcmin": 140.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Gigantesque complexe HII de Céphée abritant le célèbre globule de la Trompe d'Éléphant (IC 1396A). Cible reine de l'été/automne.",
+    "difficulty": "intermediaire",
+    "curated_rank": 9
+  },
+  {
+    "id": "M16",
+    "catalog_ids": [
+      "M16",
+      "NGC6611"
+    ],
+    "common_name_fr": "Nébuleuse de l'Aigle (Piliers de la Création)",
+    "constellation": "Se2",
+    "ra_deg": 274.70071,
+    "dec_deg": -13.80722,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 28.0,
+    "position_angle_deg": null,
+    "magnitude": 6.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII emblématique abritant les Piliers de la Création. Spectaculaire en Dual-Band Ha/OIII comme en palette SHO.",
+    "difficulty": "facile",
+    "curated_rank": 9
+  },
+  {
+    "id": "IC1318",
+    "catalog_ids": [
+      "IC1318",
+      "IC1318A",
+      "IC1318B",
+      "Sh2-108"
+    ],
+    "common_name_fr": "Nébuleuse du Papillon (région Sadr)",
+    "constellation": "Cyg",
+    "ra_deg": 305.557,
+    "dec_deg": 40.257,
+    "major_axis_arcmin": 160.0,
+    "minor_axis_arcmin": 120.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "facile",
+    "curated_rank": 10,
+    "description_fr": "Vaste région HII autour de l'étoile Sadr au cœur du Cygne, sillonnée de chenaux sombres très contrastés."
+  },
+  {
+    "id": "M33",
+    "catalog_ids": [
+      "M33",
+      "NGC598"
+    ],
+    "common_name_fr": "Galaxie du Triangle",
+    "constellation": "Tri",
+    "ra_deg": 23.46204,
+    "dec_deg": 30.66022,
+    "major_axis_arcmin": 68.0,
+    "minor_axis_arcmin": 42.0,
+    "position_angle_deg": 23.0,
+    "magnitude": 5.79,
+    "surface_brightness": 23.61,
+    "object_type": "G",
+    "description_fr": "Spirale vue de face de faible brillance de surface mais riche en nébuleuses HII (NGC 604). Nécessite un ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 10
+  },
+  {
+    "id": "M101",
+    "catalog_ids": [
+      "M101",
+      "NGC5457"
+    ],
+    "common_name_fr": "Galaxie du Moulinet",
+    "constellation": "UMa",
+    "ra_deg": 210.80225,
+    "dec_deg": 54.34894,
+    "major_axis_arcmin": 28.8,
+    "minor_axis_arcmin": 26.9,
+    "position_angle_deg": 28.0,
+    "magnitude": 7.9,
+    "surface_brightness": 23.97,
+    "object_type": "G",
+    "description_fr": "Grande galaxie spirale vue de face dans la Grande Ourse, ponctuée de nombreuses régions HII roses. Demande un bon temps de pose total.",
+    "difficulty": "intermediaire",
+    "curated_rank": 11
+  },
+  {
+    "id": "NGC1499",
+    "catalog_ids": [
+      "NGC1499"
+    ],
+    "common_name_fr": "Nébuleuse Californie",
+    "constellation": "Per",
+    "ra_deg": 60.81008,
+    "dec_deg": 36.36747,
+    "major_axis_arcmin": 145.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": 135.0,
+    "magnitude": 5.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Grand nuage Hα très étendu dans Persée, presque purement Hα. Idéale en grand champ ou mosaïque 2 panneaux.",
+    "difficulty": "facile",
+    "curated_rank": 11
+  },
+  {
+    "id": "M20",
+    "catalog_ids": [
+      "M20",
+      "NGC6514"
+    ],
+    "common_name_fr": "Nébuleuse Trifide",
+    "constellation": "Sgr",
+    "ra_deg": 270.67546,
+    "dec_deg": -22.97189,
+    "major_axis_arcmin": 28.0,
+    "minor_axis_arcmin": 28.0,
+    "position_angle_deg": null,
+    "magnitude": 8.5,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Superbe contraste entre nébuleuse en émission rouge divisée en trois lobes sombres et nébuleuse par réflexion bleue. Idéale en spectre large.",
+    "difficulty": "facile",
+    "curated_rank": 12
+  },
+  {
+    "id": "RHO_OPH",
+    "catalog_ids": [
+      "IC4604",
+      "IC4603",
+      "M4"
+    ],
+    "common_name_fr": "Complexe de Rho Ophiuchi",
+    "constellation": "Oph",
+    "ra_deg": 246.4,
+    "dec_deg": -24.5,
+    "major_axis_arcmin": 240.0,
+    "minor_axis_arcmin": 180.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "RN",
+    "difficulty": "intermediaire",
+    "curated_rank": 12,
+    "description_fr": "L'une des régions les plus colorées du ciel (poussières dorées autour d'Antarès, réflexion bleue, nébuleuses obscures et M4). Très basse au Sud en France."
+  },
+  {
+    "id": "M65",
+    "catalog_ids": [
+      "M65",
+      "NGC3623"
+    ],
+    "common_name_fr": "Triplet du Lion (M65 / M66 / NGC 3628)",
+    "constellation": "Leo",
+    "ra_deg": 169.733,
+    "dec_deg": 13.09236,
+    "major_axis_arcmin": 42.0,
+    "minor_axis_arcmin": 32.0,
+    "position_angle_deg": 173.0,
+    "magnitude": 9.32,
+    "surface_brightness": 22.73,
+    "object_type": "G",
+    "description_fr": "Trio de galaxies emblématique du printemps. Cadrer légèrement vers l'Est pour réunir M65, M66 et la galaxie du Hamburger (NGC 3628).",
+    "difficulty": "facile",
+    "curated_rank": 13
+  },
+  {
+    "id": "IC1848",
+    "catalog_ids": [
+      "IC1848"
+    ],
+    "common_name_fr": "Nébuleuse de l'Âme",
+    "constellation": "Cas",
+    "ra_deg": 42.79413,
+    "dec_deg": 60.40247,
+    "major_axis_arcmin": 150.0,
+    "minor_axis_arcmin": 75.0,
+    "position_angle_deg": 90.0,
+    "magnitude": 6.5,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Compagne de la nébuleuse du Cœur dans Cassiopée. Très riche en Hα et OIII, superbe en grand champ ou mosaïque.",
+    "difficulty": "intermediaire",
+    "curated_rank": 14
+  },
+  {
+    "id": "M17",
+    "catalog_ids": [
+      "M17",
+      "NGC6618"
+    ],
+    "common_name_fr": "Nébuleuse Oméga (du Cygne)",
+    "constellation": "Sgr",
+    "ra_deg": 275.19629,
+    "dec_deg": -16.17153,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": 7.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission très lumineuse dans le Sagittaire, riche en volutes sombres et extensions faibles autour du cœur.",
+    "difficulty": "facile",
+    "curated_rank": 14
+  },
+  {
+    "id": "M1",
+    "catalog_ids": [
+      "M1",
+      "NGC1952"
+    ],
+    "common_name_fr": "Nébuleuse du Crabe",
+    "constellation": "Tau",
+    "ra_deg": 83.63321,
+    "dec_deg": 22.01447,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 4.0,
+    "position_angle_deg": null,
+    "magnitude": 8.4,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Rémanent de la supernova de 1054 dans le Taureau. Filaments Hα et OIII très fins qui récompensent les focales moyennes à longues.",
+    "difficulty": "intermediaire",
+    "curated_rank": 15
+  },
+  {
+    "id": "NGC6888",
+    "catalog_ids": [
+      "NGC6888"
+    ],
+    "common_name_fr": "Nébuleuse du Croissant",
+    "constellation": "Cyg",
+    "ra_deg": 303.02729,
+    "dec_deg": 38.35494,
+    "major_axis_arcmin": 18.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": 35.0,
+    "magnitude": 7.44,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Coquille d'une étoile Wolf-Rayet au cœur du Cygne. Superbe enveloppe bleutée en OIII autour des filaments Ha rouges.",
+    "difficulty": "intermediaire",
+    "curated_rank": 15
+  },
+  {
+    "id": "M27",
+    "catalog_ids": [
+      "M27",
+      "NGC6853"
+    ],
+    "common_name_fr": "Nébuleuse de l'Haltère (Dumbbell)",
+    "constellation": "Vul",
+    "ra_deg": 299.90158,
+    "dec_deg": 22.72103,
+    "major_axis_arcmin": 8.0,
+    "minor_axis_arcmin": 5.7,
+    "position_angle_deg": null,
+    "magnitude": 7.4,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Grande nébuleuse planétaire brillante du Petit Renard. De longues poses en OIII/Ha révèlent une coquille externe très étendue.",
+    "difficulty": "facile",
+    "curated_rank": 16
+  },
+  {
+    "id": "NGC281",
+    "catalog_ids": [
+      "NGC281",
+      "IC11"
+    ],
+    "common_name_fr": "Nébuleuse Pacman",
+    "constellation": "Cas",
+    "ra_deg": 13.24729,
+    "dec_deg": 56.62189,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission compacte de Cassiopée découpée par une bande sombre et parsemée de globules de Bok.",
+    "difficulty": "facile",
+    "curated_rank": 16
+  },
+  {
+    "id": "M82",
+    "catalog_ids": [
+      "M82",
+      "NGC3034"
+    ],
+    "common_name_fr": "Galaxie du Cigare",
+    "constellation": "UMa",
+    "ra_deg": 148.96971,
+    "dec_deg": 69.67939,
+    "major_axis_arcmin": 11.2,
+    "minor_axis_arcmin": 4.3,
+    "position_angle_deg": 65.0,
+    "magnitude": 8.3,
+    "surface_brightness": 22.22,
+    "object_type": "G",
+    "description_fr": "Galaxie à sursaut de formation d'étoiles éjectant d'impressionnants filaments Hα perpendiculaires à son disque.",
+    "difficulty": "facile",
+    "curated_rank": 17
+  },
+  {
+    "id": "M13",
+    "catalog_ids": [
+      "M13",
+      "NGC6205"
+    ],
+    "common_name_fr": "Grand Amas d'Hercule",
+    "constellation": "Her",
+    "ra_deg": 250.42346,
+    "dec_deg": 36.46131,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": 5.8,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Le plus célèbre amas globulaire boréal. Prévoir des poses courtes (30–60 s) pour ne pas saturer le cœur et conserver la couleur des étoiles.",
+    "difficulty": "facile",
+    "curated_rank": 18
+  },
+  {
+    "id": "NGC2264",
+    "catalog_ids": [
+      "NGC2264"
+    ],
+    "common_name_fr": "Nébuleuse du Cône & Arbre de Noël",
+    "constellation": "Mon",
+    "ra_deg": 100.24271,
+    "dec_deg": 9.89547,
+    "major_axis_arcmin": 60.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": null,
+    "magnitude": 3.9,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Complexe hivernal fascinant mêlant émission Hα (Fourrure de Renard, Cône) et réflexion bleutée dans la Licorne.",
+    "difficulty": "intermediaire",
+    "curated_rank": 18
+  },
+  {
+    "id": "IC5070",
+    "catalog_ids": [
+      "IC5070"
+    ],
+    "common_name_fr": "Nébuleuse du Pélican",
+    "constellation": "Cyg",
+    "ra_deg": 312.753,
+    "dec_deg": 44.4015,
+    "major_axis_arcmin": 70.0,
+    "minor_axis_arcmin": 55.0,
+    "position_angle_deg": null,
+    "magnitude": 8.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Voisine immédiate de NGC 7000, riche en piliers de poussière ionisés et fronts d'ionisation très photogéniques en bande étroite.",
+    "difficulty": "facile",
+    "curated_rank": 19
+  },
+  {
+    "id": "NGC7023",
+    "catalog_ids": [
+      "NGC7023"
+    ],
+    "common_name_fr": "Nébuleuse de l'Iris",
+    "constellation": "Cep",
+    "ra_deg": 315.39842,
+    "dec_deg": 68.16956,
+    "major_axis_arcmin": 18.0,
+    "minor_axis_arcmin": 18.0,
+    "position_angle_deg": null,
+    "magnitude": 7.2,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Cœur bleu lumineux enchâssé dans de riches nuages de poussière brune dans Céphée. Exige un ciel noir sans Lune en large bande.",
+    "difficulty": "intermediaire",
+    "curated_rank": 19
+  },
+  {
+    "id": "IC443",
+    "catalog_ids": [
+      "IC443"
+    ],
+    "common_name_fr": "Nébuleuse de la Méduse",
+    "constellation": "Gem",
+    "ra_deg": 94.15588,
+    "dec_deg": 22.53167,
+    "major_axis_arcmin": 50.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": null,
+    "magnitude": 12.0,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Rémanent de supernova hivernal dans les Gémeaux. Riche en filaments Hα et OIII délicats.",
+    "difficulty": "intermediaire",
+    "curated_rank": 20
+  },
+  {
+    "id": "NGC7635",
+    "catalog_ids": [
+      "NGC7635"
+    ],
+    "common_name_fr": "Nébuleuse de la Bulle",
+    "constellation": "Cas",
+    "ra_deg": 350.19,
+    "dec_deg": 61.21236,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": 11.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Bulle soufflée par une étoile massive de Cassiopée, souvent cadrée avec l'amas ouvert M52 et la nébuleuse voisine NGC 7538.",
+    "difficulty": "intermediaire",
+    "curated_rank": 20
+  },
+  {
+    "id": "M106",
+    "catalog_ids": [
+      "M106",
+      "NGC4258"
+    ],
+    "common_name_fr": "Galaxie M106",
+    "constellation": "CVn",
+    "ra_deg": 184.73958,
+    "dec_deg": 47.30397,
+    "major_axis_arcmin": 18.6,
+    "minor_axis_arcmin": 7.2,
+    "position_angle_deg": 150.0,
+    "magnitude": 9.29,
+    "surface_brightness": 23.36,
+    "object_type": "G",
+    "description_fr": "Grande spirale active des Chiens de Chasse possédant deux bras anomaux riches en Hα émanant de son noyau.",
+    "difficulty": "intermediaire",
+    "curated_rank": 21
+  },
+  {
+    "id": "NGC7380",
+    "catalog_ids": [
+      "NGC7380"
+    ],
+    "common_name_fr": "Nébuleuse du Sorcier",
+    "constellation": "Cep",
+    "ra_deg": 341.83754,
+    "dec_deg": 58.13242,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": 7.2,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII très structurée de Céphée, magnifique en palette SHO ou Dual-Band Ha/OIII.",
+    "difficulty": "intermediaire",
+    "curated_rank": 21
+  },
+  {
+    "id": "IC405",
+    "catalog_ids": [
+      "IC405"
+    ],
+    "common_name_fr": "Nébuleuse de l'Étoile Flamboyante",
+    "constellation": "Aur",
+    "ra_deg": 79.12283,
+    "dec_deg": 34.35617,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": 10.0,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Mélange d'émission Hα et de réflexion bleue autour de AE Aurigae dans le Cocher, souvent cadrée avec les Têtards (IC 410).",
+    "difficulty": "intermediaire",
+    "curated_rank": 22
+  },
+  {
+    "id": "M104",
+    "catalog_ids": [
+      "M104",
+      "NGC4594"
+    ],
+    "common_name_fr": "Galaxie du Sombrero",
+    "constellation": "Vir",
+    "ra_deg": 189.99762,
+    "dec_deg": -11.62306,
+    "major_axis_arcmin": 8.7,
+    "minor_axis_arcmin": 3.5,
+    "position_angle_deg": 89.0,
+    "magnitude": 8.59,
+    "surface_brightness": 22.26,
+    "object_type": "G",
+    "description_fr": "Disque de poussière très net vu presque par la tranche devant un halo lumineux impressionnant.",
+    "difficulty": "intermediaire",
+    "curated_rank": 22
+  },
+  {
+    "id": "NGC5128",
+    "catalog_ids": [
+      "NGC5128"
+    ],
+    "common_name_fr": "Centaurus A",
+    "constellation": "Cen",
+    "ra_deg": 201.36508,
+    "dec_deg": -43.01911,
+    "major_axis_arcmin": 25.7,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": 33.0,
+    "magnitude": 7.22,
+    "surface_brightness": 23.59,
+    "object_type": "G",
+    "description_fr": "Galaxie active spectaculaire de l'hémisphère Sud barrée d'une épaisse bande de poussière sombre.",
+    "difficulty": "facile",
+    "curated_rank": 22
+  },
+  {
+    "id": "IC410",
+    "catalog_ids": [
+      "IC410"
+    ],
+    "common_name_fr": "Nébuleuse des Têtards",
+    "constellation": "Aur",
+    "ra_deg": 80.675,
+    "dec_deg": 33.36667,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission du Cocher célèbre pour ses deux têtards de gaz ionisé. Superbe en SHO et Dual-Band.",
+    "difficulty": "intermediaire",
+    "curated_rank": 23
+  },
+  {
+    "id": "NGC4565",
+    "catalog_ids": [
+      "NGC4565"
+    ],
+    "common_name_fr": "Galaxie de l'Aiguille",
+    "constellation": "Com",
+    "ra_deg": 189.08658,
+    "dec_deg": 25.98767,
+    "major_axis_arcmin": 15.9,
+    "minor_axis_arcmin": 1.9,
+    "position_angle_deg": 135.0,
+    "magnitude": 10.86,
+    "surface_brightness": 23.75,
+    "object_type": "G",
+    "description_fr": "Archétype de la galaxie vue par la tranche au printemps dans la Chevelure de Bérénice.",
+    "difficulty": "facile",
+    "curated_rank": 23
+  },
+  {
+    "id": "M78",
+    "catalog_ids": [
+      "M78",
+      "NGC2068"
+    ],
+    "common_name_fr": "Nébuleuse M78 (Orion)",
+    "constellation": "Ori",
+    "ra_deg": 86.69092,
+    "dec_deg": 0.07931,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": null,
+    "magnitude": 8.0,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "La plus brillante nébuleuse par réflexion d'Orion, entourée de sombres nuages moléculaires. Exige un bon ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 24
+  },
+  {
+    "id": "NGC7293",
+    "catalog_ids": [
+      "NGC7293"
+    ],
+    "common_name_fr": "Nébuleuse de l'Hélice",
+    "constellation": "Aqr",
+    "ra_deg": 337.41071,
+    "dec_deg": -20.83733,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": 7.3,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "La plus grande nébuleuse planétaire brillante du ciel (Verseau). Basse en France métropolitaine : prévoir un horizon Sud dégagé.",
+    "difficulty": "intermediaire",
+    "curated_rank": 24
+  },
+  {
+    "id": "NGC2174",
+    "catalog_ids": [
+      "NGC2174"
+    ],
+    "common_name_fr": "Nébuleuse de la Tête de Singe",
+    "constellation": "Ori",
+    "ra_deg": 92.34842,
+    "dec_deg": 20.65958,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII lumineuse d'Orion idéale en Dual-Band / SHO, accessible même avec une Lune modérée.",
+    "difficulty": "facile",
+    "curated_rank": 25
+  },
+  {
+    "id": "NGC2359",
+    "catalog_ids": [
+      "NGC2359"
+    ],
+    "common_name_fr": "Casque de Thor",
+    "constellation": "CMa",
+    "ra_deg": 109.62908,
+    "dec_deg": -13.22719,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 8.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Bulle Wolf-Rayet spectaculaire dans le Grand Chien, très brillante en OIII. Basse sur l'horizon en France : surveiller l'horizon Sud.",
+    "difficulty": "intermediaire",
+    "curated_rank": 25
+  },
+  {
+    "id": "NGC2024",
+    "catalog_ids": [
+      "NGC2024"
+    ],
+    "common_name_fr": "Nébuleuse de la Flamme",
+    "constellation": "Ori",
+    "ra_deg": 85.42737,
+    "dec_deg": -1.85628,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse dorée découpée par des chenaux de poussière juste à côté d'Alnitak dans Orion.",
+    "difficulty": "facile",
+    "curated_rank": 26
+  },
+  {
+    "id": "NGC7822",
+    "catalog_ids": [
+      "NGC7822"
+    ],
+    "common_name_fr": "Nébuleuse NGC 7822 (Point d'Interrogation)",
+    "constellation": "Cep",
+    "ra_deg": 0.89729,
+    "dec_deg": 67.16164,
+    "major_axis_arcmin": 75.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Piliers poussiéreux spectaculaires en bande étroite dans Céphée, magnifique en palette SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 26
+  },
+  {
+    "id": "IC5146",
+    "catalog_ids": [
+      "IC5146"
+    ],
+    "common_name_fr": "Nébuleuse du Cocon",
+    "constellation": "Cyg",
+    "ra_deg": 328.36983,
+    "dec_deg": 47.26692,
+    "major_axis_arcmin": 18.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": null,
+    "magnitude": 7.2,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse rosée au bout du long filament sombre Barnard 168 dans le Cygne.",
+    "difficulty": "intermediaire",
+    "curated_rank": 27
+  },
+  {
+    "id": "NGC253",
+    "catalog_ids": [
+      "NGC253"
+    ],
+    "common_name_fr": "Galaxie du Sculpteur",
+    "constellation": "Scl",
+    "ra_deg": 11.888,
+    "dec_deg": -25.28822,
+    "major_axis_arcmin": 27.5,
+    "minor_axis_arcmin": 6.8,
+    "position_angle_deg": 52.0,
+    "magnitude": 11.11,
+    "surface_brightness": 22.42,
+    "object_type": "G",
+    "description_fr": "Superbe spirale lumineuse très structurée, basse au Sud en automne depuis l'Europe.",
+    "difficulty": "intermediaire",
+    "curated_rank": 27
+  },
+  {
+    "id": "NGC891",
+    "catalog_ids": [
+      "NGC891"
+    ],
+    "common_name_fr": "Galaxie NGC 891 (par la tranche)",
+    "constellation": "And",
+    "ra_deg": 35.63921,
+    "dec_deg": 42.34914,
+    "major_axis_arcmin": 13.5,
+    "minor_axis_arcmin": 2.5,
+    "position_angle_deg": 22.0,
+    "magnitude": 10.01,
+    "surface_brightness": 24.17,
+    "object_type": "G",
+    "description_fr": "Galaxie spirale vue exactement par la tranche dans Andromède, barrée d'une fine bande de poussière sombre.",
+    "difficulty": "intermediaire",
+    "curated_rank": 28
+  },
+  {
+    "id": "SH2-155",
+    "catalog_ids": [
+      "SH2-155",
+      "Sh2-155",
+      "C9"
+    ],
+    "common_name_fr": "Nébuleuse de la Caverne",
+    "constellation": "Cep",
+    "ra_deg": 344.208,
+    "dec_deg": 62.617,
+    "major_axis_arcmin": 50.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": 10.0,
+    "magnitude": 7.7,
+    "object_type": "MIX",
+    "difficulty": "difficile",
+    "curated_rank": 28,
+    "description_fr": "Complexe émission/réflexion/poussières dans Céphée. Très photogénique en HaLRGB ou Dual-Band avec un temps de pose conséquent."
+  },
+  {
+    "id": "M63",
+    "catalog_ids": [
+      "M63",
+      "NGC5055"
+    ],
+    "common_name_fr": "Galaxie du Tournesol",
+    "constellation": "CVn",
+    "ra_deg": 198.95554,
+    "dec_deg": 42.02928,
+    "major_axis_arcmin": 12.6,
+    "minor_axis_arcmin": 7.5,
+    "position_angle_deg": 105.0,
+    "magnitude": 8.61,
+    "surface_brightness": 23.04,
+    "object_type": "G",
+    "description_fr": "Galaxie spirale floculente aux nombreux bras finement découpés et halo de marée faible pour les longues intégrations.",
+    "difficulty": "intermediaire",
+    "curated_rank": 29
+  },
+  {
+    "id": "NGC7331",
+    "catalog_ids": [
+      "NGC7331"
+    ],
+    "common_name_fr": "Galaxie NGC 7331 & Quintette de Stephan",
+    "constellation": "Peg",
+    "ra_deg": 339.26671,
+    "dec_deg": 34.41553,
+    "major_axis_arcmin": 10.5,
+    "minor_axis_arcmin": 3.7,
+    "position_angle_deg": 167.0,
+    "magnitude": 9.41,
+    "surface_brightness": 23.08,
+    "object_type": "G",
+    "description_fr": "Grande spirale de Pégase entourée de galaxies d'arrière-plan ; le Quintette de Stephan se trouve à seulement 30' au sud-ouest.",
+    "difficulty": "intermediaire",
+    "curated_rank": 29
+  },
+  {
+    "id": "SH2-101",
+    "catalog_ids": [
+      "SH2-101",
+      "Sh2-101"
+    ],
+    "common_name_fr": "Nébuleuse de la Tulipe",
+    "constellation": "Cyg",
+    "ra_deg": 299.98,
+    "dec_deg": 35.28,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 29,
+    "description_fr": "Jolie nébuleuse en émission du Cygne juste à côté du microquasar Cygnus X-1 et de son choc d'arc OIII."
+  },
+  {
+    "id": "NGC4631",
+    "catalog_ids": [
+      "NGC4631"
+    ],
+    "common_name_fr": "Galaxie de la Baleine",
+    "constellation": "CVn",
+    "ra_deg": 190.53337,
+    "dec_deg": 32.5415,
+    "major_axis_arcmin": 15.5,
+    "minor_axis_arcmin": 2.7,
+    "position_angle_deg": 86.0,
+    "magnitude": 9.24,
+    "surface_brightness": 22.44,
+    "object_type": "G",
+    "description_fr": "Grande spirale déformée accompagnée de la galaxie de la Crosse (NGC 4656) toute proche.",
+    "difficulty": "intermediaire",
+    "curated_rank": 30
+  },
+  {
+    "id": "SH2-129",
+    "catalog_ids": [
+      "SH2-129",
+      "Sh2-129",
+      "Ou4"
+    ],
+    "common_name_fr": "Nébuleuse de la Chauve-Souris & du Calamar (Ou4)",
+    "constellation": "Cep",
+    "ra_deg": 317.95,
+    "dec_deg": 60.15,
+    "major_axis_arcmin": 140.0,
+    "minor_axis_arcmin": 110.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "difficile",
+    "curated_rank": 30,
+    "description_fr": "Vaste nébuleuse Hα abritant le célèbre Calamar (Ou4), extrêmement faible en OIII : prévoir plusieurs nuits d'intégration."
+  },
+  {
+    "id": "IC2118",
+    "catalog_ids": [
+      "IC2118",
+      "NGC1909"
+    ],
+    "common_name_fr": "Nébuleuse de la Tête de Sorcière",
+    "constellation": "Eri",
+    "ra_deg": 75.5,
+    "dec_deg": -7.25,
+    "major_axis_arcmin": 180.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": 150.0,
+    "magnitude": null,
+    "object_type": "RN",
+    "difficulty": "difficile",
+    "curated_rank": 31,
+    "description_fr": "Nébuleuse par réflexion très faible illuminée par Rigel. Demande un ciel très noir sans Lune et une courte focale (ou mosaïque)."
+  },
+  {
+    "id": "NGC6946",
+    "catalog_ids": [
+      "NGC6946"
+    ],
+    "common_name_fr": "Galaxie du Feu d'Artifice",
+    "constellation": "Cyg",
+    "ra_deg": 308.718,
+    "dec_deg": 60.15392,
+    "major_axis_arcmin": 11.5,
+    "minor_axis_arcmin": 9.8,
+    "position_angle_deg": 52.0,
+    "magnitude": 9.05,
+    "surface_brightness": 23.73,
+    "object_type": "G",
+    "description_fr": "Spirale vue de face à la frontière Cygne/Céphée, souvent cadrée avec le riche amas ouvert NGC 6939.",
+    "difficulty": "intermediaire",
+    "curated_rank": 31
+  },
+  {
+    "id": "NGC1977",
+    "catalog_ids": [
+      "NGC1977"
+    ],
+    "common_name_fr": "Nébuleuse du Coureur (Running Man)",
+    "constellation": "Ori",
+    "ra_deg": 83.81583,
+    "dec_deg": -4.84433,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion bleue juste au nord de M42 dans l'épée d'Orion.",
+    "difficulty": "facile",
+    "curated_rank": 32
+  },
+  {
+    "id": "M97",
+    "catalog_ids": [
+      "M97",
+      "NGC3587"
+    ],
+    "common_name_fr": "Nébuleuse du Hibou",
+    "constellation": "UMa",
+    "ra_deg": 168.69879,
+    "dec_deg": 55.01903,
+    "major_axis_arcmin": 3.4,
+    "minor_axis_arcmin": 3.3,
+    "position_angle_deg": null,
+    "magnitude": 9.9,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Nébuleuse planétaire bleutée de la Grande Ourse, souvent photographiée en duo avec la galaxie spirale M108 juste à côté.",
+    "difficulty": "intermediaire",
+    "curated_rank": 33
+  },
+  {
+    "id": "SH2-171",
+    "catalog_ids": [
+      "SH2-171",
+      "NGC7822",
+      "Ced214"
+    ],
+    "common_name_fr": "Complexe Sh2-171 / Ced 214",
+    "constellation": "Cep",
+    "ra_deg": 0.85,
+    "dec_deg": 67.15,
+    "major_axis_arcmin": 120.0,
+    "minor_axis_arcmin": 90.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 33,
+    "description_fr": "Vaste région HII de Céphée riche en piliers sombres, complément naturel de NGC 7822 en grand champ."
+  },
+  {
+    "id": "NGC6820",
+    "catalog_ids": [
+      "NGC6820"
+    ],
+    "common_name_fr": "Nébuleuse NGC 6820 (Petit Renard)",
+    "constellation": "Vul",
+    "ra_deg": 295.61675,
+    "dec_deg": 23.08808,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": 15.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII entourant l'amas NGC 6823 avec un grand pilier sombre pointant vers le centre.",
+    "difficulty": "intermediaire",
+    "curated_rank": 34
+  },
+  {
+    "id": "SH2-240",
+    "catalog_ids": [
+      "SH2-240",
+      "Simeis147"
+    ],
+    "common_name_fr": "Nébuleuse du Spaghetti (Simeis 147)",
+    "constellation": "Tau",
+    "ra_deg": 84.75,
+    "dec_deg": 27.83,
+    "major_axis_arcmin": 180.0,
+    "minor_axis_arcmin": 180.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "SNR",
+    "difficulty": "difficile",
+    "curated_rank": 34,
+    "description_fr": "Immense et très faible rémanent de supernova (3°) à la frontière Taureau/Cocher. Exige bande étroite Ha/OIII et mosaïque ou très courte focale."
+  },
+  {
+    "id": "M57",
+    "catalog_ids": [
+      "M57",
+      "NGC6720"
+    ],
+    "common_name_fr": "Nébuleuse de la Lyre (Anneau)",
+    "constellation": "Lyr",
+    "ra_deg": 283.39587,
+    "dec_deg": 33.02858,
+    "major_axis_arcmin": 1.5,
+    "minor_axis_arcmin": 1.1,
+    "position_angle_deg": null,
+    "magnitude": 8.8,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Nébuleuse planétaire compacte et très brillante. Demande une longue focale pour révéler l'anneau et son faible halo externe.",
+    "difficulty": "intermediaire",
+    "curated_rank": 35
+  },
+  {
+    "id": "NGC1333",
+    "catalog_ids": [
+      "NGC1333"
+    ],
+    "common_name_fr": "Nébuleuse NGC 1333 (Persée)",
+    "constellation": "Per",
+    "ra_deg": 52.23,
+    "dec_deg": 31.37,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": 10.9,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Pouponnière d'étoiles noyée dans les poussières brunes et reflets bleus du nuage moléculaire de Persée. Ciel noir requis.",
+    "difficulty": "difficile",
+    "curated_rank": 36
+  },
+  {
+    "id": "NGC2403",
+    "catalog_ids": [
+      "NGC2403"
+    ],
+    "common_name_fr": "Galaxie NGC 2403 (Girafe)",
+    "constellation": "Cam",
+    "ra_deg": 114.21417,
+    "dec_deg": 65.60256,
+    "major_axis_arcmin": 21.9,
+    "minor_axis_arcmin": 12.3,
+    "position_angle_deg": 127.0,
+    "magnitude": 8.43,
+    "surface_brightness": 23.48,
+    "object_type": "G",
+    "description_fr": "Grande spirale brillante proche de la Voie Lactée, riche en grumeaux HII, circumpolaire en France.",
+    "difficulty": "intermediaire",
+    "curated_rank": 37
+  },
+  {
+    "id": "M64",
+    "catalog_ids": [
+      "M64",
+      "NGC4826"
+    ],
+    "common_name_fr": "Galaxie de l'Œil Noir",
+    "constellation": "Com",
+    "ra_deg": 194.18183,
+    "dec_deg": 21.68297,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 5.4,
+    "position_angle_deg": 115.0,
+    "magnitude": 8.52,
+    "surface_brightness": 22.68,
+    "object_type": "G",
+    "description_fr": "Célèbre bande de poussière sombre entourant le noyau brillant dans la Chevelure de Bérénice.",
+    "difficulty": "intermediaire",
+    "curated_rank": 38
+  },
+  {
+    "id": "LDN1251",
+    "catalog_ids": [
+      "LDN1251",
+      "LBN558"
+    ],
+    "common_name_fr": "Nébuleuse du Poisson Pourri (Rotten Fish)",
+    "constellation": "Cep",
+    "ra_deg": 339.15,
+    "dec_deg": 75.2,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": 80.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 39,
+    "description_fr": "Nuage moléculaire sombre très esthétique dans Céphée, parsemé de petites galaxies d'arrière-plan. Requiert un ciel noir sans Lune."
+  },
+  {
+    "id": "NGC3718",
+    "catalog_ids": [
+      "NGC3718"
+    ],
+    "common_name_fr": "Galaxie NGC 3718 & Groupe Hickson 56",
+    "constellation": "UMa",
+    "ra_deg": 173.14521,
+    "dec_deg": 53.06792,
+    "major_axis_arcmin": 8.1,
+    "minor_axis_arcmin": 4.0,
+    "position_angle_deg": 9.0,
+    "magnitude": 10.7,
+    "surface_brightness": 23.29,
+    "object_type": "G",
+    "description_fr": "Galaxie spirale tordue en S par interaction gravitationnelle, accompagnée de NGC 3729 et de la chaîne Hickson 56.",
+    "difficulty": "difficile",
+    "curated_rank": 40
+  },
+  {
+    "id": "M2",
+    "catalog_ids": [
+      "M2",
+      "NGC7089"
+    ],
+    "common_name_fr": "Amas globulaire M2",
+    "constellation": "Aqr",
+    "ra_deg": 323.36254,
+    "dec_deg": -0.82331,
+    "major_axis_arcmin": 8.4,
+    "minor_axis_arcmin": 8.4,
+    "position_angle_deg": null,
+    "magnitude": 6.25,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Grand amas globulaire dense et lumineux dans le Verseau.",
+    "difficulty": "facile",
+    "curated_rank": 52
+  },
+  {
+    "id": "M3",
+    "catalog_ids": [
+      "M3",
+      "NGC5272"
+    ],
+    "common_name_fr": "Amas globulaire M3",
+    "constellation": "CVn",
+    "ra_deg": 205.54679,
+    "dec_deg": 28.37544,
+    "major_axis_arcmin": 16.2,
+    "minor_axis_arcmin": 16.2,
+    "position_angle_deg": null,
+    "magnitude": 6.39,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "L'un des plus beaux amas globulaires du printemps dans les Chiens de Chasse.",
+    "difficulty": "facile",
+    "curated_rank": 53
+  },
+  {
+    "id": "M4",
+    "catalog_ids": [
+      "M4",
+      "NGC6121"
+    ],
+    "common_name_fr": "Amas globulaire M4",
+    "constellation": "Sco",
+    "ra_deg": 245.8975,
+    "dec_deg": -26.52553,
+    "major_axis_arcmin": 28.2,
+    "minor_axis_arcmin": 28.2,
+    "position_angle_deg": null,
+    "magnitude": 5.4,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire proche d'Antarès, facilement résolu en étoiles.",
+    "difficulty": "facile",
+    "curated_rank": 54
+  },
+  {
+    "id": "M5",
+    "catalog_ids": [
+      "M5",
+      "NGC5904"
+    ],
+    "common_name_fr": "Amas globulaire M5",
+    "constellation": "Se1",
+    "ra_deg": 229.64063,
+    "dec_deg": 2.08269,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": null,
+    "magnitude": 5.95,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Riche amas globulaire du Serpent rivalisant avec M13.",
+    "difficulty": "facile",
+    "curated_rank": 55
+  },
+  {
+    "id": "M6",
+    "catalog_ids": [
+      "M6",
+      "NGC6405"
+    ],
+    "common_name_fr": "Amas du Papillon",
+    "constellation": "Sco",
+    "ra_deg": 265.08646,
+    "dec_deg": -32.25417,
+    "major_axis_arcmin": 15.6,
+    "minor_axis_arcmin": 15.6,
+    "position_angle_deg": null,
+    "magnitude": 4.2,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Amas ouvert brillant du Scorpion aux étoiles orangées et bleutées.",
+    "difficulty": "facile",
+    "curated_rank": 56
+  },
+  {
+    "id": "M7",
+    "catalog_ids": [
+      "M7",
+      "NGC6475"
+    ],
+    "common_name_fr": "Amas de Ptolémée",
+    "constellation": "Sco",
+    "ra_deg": 268.46325,
+    "dec_deg": -34.79283,
+    "major_axis_arcmin": 22.2,
+    "minor_axis_arcmin": 22.2,
+    "position_angle_deg": null,
+    "magnitude": 3.3,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Vaste amas ouvert brillant sur fond riche de Voie Lactée dans le Scorpion.",
+    "difficulty": "facile",
+    "curated_rank": 57
+  },
+  {
+    "id": "M9",
+    "catalog_ids": [
+      "M9",
+      "NGC6333"
+    ],
+    "common_name_fr": "Amas globulaire M9",
+    "constellation": "Oph",
+    "ra_deg": 259.79908,
+    "dec_deg": -18.51625,
+    "major_axis_arcmin": 6.9,
+    "minor_axis_arcmin": 6.9,
+    "position_angle_deg": null,
+    "magnitude": 8.42,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire d'Ophiuchus bordé par la nébuleuse obscure B64.",
+    "difficulty": "facile",
+    "curated_rank": 59
+  },
+  {
+    "id": "M10",
+    "catalog_ids": [
+      "M10",
+      "NGC6254"
+    ],
+    "common_name_fr": "Amas globulaire M10",
+    "constellation": "Oph",
+    "ra_deg": 254.28746,
+    "dec_deg": -4.09933,
+    "major_axis_arcmin": 9.3,
+    "minor_axis_arcmin": 9.3,
+    "position_angle_deg": null,
+    "magnitude": 4.98,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire lumineux d'Ophiuchus, voisin de M12.",
+    "difficulty": "facile",
+    "curated_rank": 60
+  },
+  {
+    "id": "M11",
+    "catalog_ids": [
+      "M11",
+      "NGC6705"
+    ],
+    "common_name_fr": "Amas des Canards Sauvages",
+    "constellation": "Sct",
+    "ra_deg": 282.77496,
+    "dec_deg": -6.27003,
+    "major_axis_arcmin": 9.0,
+    "minor_axis_arcmin": 9.0,
+    "position_angle_deg": null,
+    "magnitude": 5.8,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Amas ouvert très dense et spectaculaire dans l'Écu de Sobieski.",
+    "difficulty": "facile",
+    "curated_rank": 61
+  },
+  {
+    "id": "M12",
+    "catalog_ids": [
+      "M12",
+      "NGC6218"
+    ],
+    "common_name_fr": "Amas globulaire M12",
+    "constellation": "Oph",
+    "ra_deg": 251.8105,
+    "dec_deg": -1.94783,
+    "major_axis_arcmin": 11.1,
+    "minor_axis_arcmin": 11.1,
+    "position_angle_deg": null,
+    "magnitude": 6.07,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire assez lâche et bien résolu dans Ophiuchus.",
+    "difficulty": "facile",
+    "curated_rank": 62
+  },
+  {
+    "id": "M14",
+    "catalog_ids": [
+      "M14",
+      "NGC6402"
+    ],
+    "common_name_fr": "Objet Messier M14",
+    "constellation": "Oph",
+    "ra_deg": 264.40067,
+    "dec_deg": -3.24592,
+    "major_axis_arcmin": 9.9,
+    "minor_axis_arcmin": 9.9,
+    "position_angle_deg": null,
+    "magnitude": 5.73,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M14) dans la constellation Oph.",
+    "difficulty": "facile",
+    "curated_rank": 64
+  },
+  {
+    "id": "M15",
+    "catalog_ids": [
+      "M15",
+      "NGC7078"
+    ],
+    "common_name_fr": "Amas globulaire M15",
+    "constellation": "Peg",
+    "ra_deg": 322.49325,
+    "dec_deg": 12.16683,
+    "major_axis_arcmin": 11.1,
+    "minor_axis_arcmin": 11.1,
+    "position_angle_deg": null,
+    "magnitude": 6.3,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire très concentré de Pégase au cœur extrêmement brillant.",
+    "difficulty": "facile",
+    "curated_rank": 65
+  },
+  {
+    "id": "M18",
+    "catalog_ids": [
+      "M18",
+      "NGC6613"
+    ],
+    "common_name_fr": "Objet Messier M18",
+    "constellation": "Sgr",
+    "ra_deg": 274.99371,
+    "dec_deg": -17.10197,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 6.0,
+    "position_angle_deg": null,
+    "magnitude": 6.9,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M18) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 68
+  },
+  {
+    "id": "M19",
+    "catalog_ids": [
+      "M19",
+      "NGC6273"
+    ],
+    "common_name_fr": "Objet Messier M19",
+    "constellation": "Oph",
+    "ra_deg": 255.657,
+    "dec_deg": -26.26794,
+    "major_axis_arcmin": 7.5,
+    "minor_axis_arcmin": 7.5,
+    "position_angle_deg": null,
+    "magnitude": 5.57,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M19) dans la constellation Oph.",
+    "difficulty": "facile",
+    "curated_rank": 69
+  },
+  {
+    "id": "M21",
+    "catalog_ids": [
+      "M21",
+      "NGC6531"
+    ],
+    "common_name_fr": "Objet Messier M21",
+    "constellation": "Sgr",
+    "ra_deg": 271.05604,
+    "dec_deg": -22.49006,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 6.0,
+    "position_angle_deg": null,
+    "magnitude": 5.9,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M21) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 71
+  },
+  {
+    "id": "M22",
+    "catalog_ids": [
+      "M22",
+      "NGC6656"
+    ],
+    "common_name_fr": "Amas globulaire M22",
+    "constellation": "Sgr",
+    "ra_deg": 279.10083,
+    "dec_deg": -23.90342,
+    "major_axis_arcmin": 12.6,
+    "minor_axis_arcmin": 12.6,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Immense amas globulaire brillant du Sagittaire, très spectaculaire.",
+    "difficulty": "intermediaire",
+    "curated_rank": 72
+  },
+  {
+    "id": "M23",
+    "catalog_ids": [
+      "M23",
+      "NGC6494"
+    ],
+    "common_name_fr": "Objet Messier M23",
+    "constellation": "Sgr",
+    "ra_deg": 269.26988,
+    "dec_deg": -18.98533,
+    "major_axis_arcmin": 16.8,
+    "minor_axis_arcmin": 16.8,
+    "position_angle_deg": null,
+    "magnitude": 5.5,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M23) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 73
+  },
+  {
+    "id": "M24",
+    "catalog_ids": [
+      "M24",
+      "IC4715"
+    ],
+    "common_name_fr": "Nuage stellaire du Sagittaire",
+    "constellation": "Sgr",
+    "ra_deg": 274.225,
+    "dec_deg": -18.55,
+    "major_axis_arcmin": 120.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 4.6,
+    "object_type": "OCl",
+    "difficulty": "facile",
+    "curated_rank": 74,
+    "description_fr": "Fenêtre spectaculaire sur la Voie Lactée dans le Sagittaire, riche en poussières sombres (B92/B93)."
+  },
+  {
+    "id": "M25",
+    "catalog_ids": [
+      "M25",
+      "IC4725"
+    ],
+    "common_name_fr": "Objet Messier M25",
+    "constellation": "Sgr",
+    "ra_deg": 277.94488,
+    "dec_deg": -19.11494,
+    "major_axis_arcmin": 14.1,
+    "minor_axis_arcmin": 14.1,
+    "position_angle_deg": null,
+    "magnitude": 4.6,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M25) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 75
+  },
+  {
+    "id": "M26",
+    "catalog_ids": [
+      "M26",
+      "NGC6694"
+    ],
+    "common_name_fr": "Objet Messier M26",
+    "constellation": "Sct",
+    "ra_deg": 281.32775,
+    "dec_deg": -9.38361,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 6.0,
+    "position_angle_deg": null,
+    "magnitude": 8.87,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M26) dans la constellation Sct.",
+    "difficulty": "intermediaire",
+    "curated_rank": 76
+  },
+  {
+    "id": "M28",
+    "catalog_ids": [
+      "M28",
+      "NGC6626"
+    ],
+    "common_name_fr": "Objet Messier M28",
+    "constellation": "Sgr",
+    "ra_deg": 276.13704,
+    "dec_deg": -24.86983,
+    "major_axis_arcmin": 5.1,
+    "minor_axis_arcmin": 5.1,
+    "position_angle_deg": null,
+    "magnitude": 6.9,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M28) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 78
+  },
+  {
+    "id": "M29",
+    "catalog_ids": [
+      "M29",
+      "NGC6913"
+    ],
+    "common_name_fr": "Objet Messier M29",
+    "constellation": "Cyg",
+    "ra_deg": 305.99071,
+    "dec_deg": 38.50767,
+    "major_axis_arcmin": 3.6,
+    "minor_axis_arcmin": 3.6,
+    "position_angle_deg": null,
+    "magnitude": 6.6,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M29) dans la constellation Cyg.",
+    "difficulty": "facile",
+    "curated_rank": 79
+  },
+  {
+    "id": "M30",
+    "catalog_ids": [
+      "M30",
+      "NGC7099"
+    ],
+    "common_name_fr": "Objet Messier M30",
+    "constellation": "Cap",
+    "ra_deg": 325.09175,
+    "dec_deg": -23.17908,
+    "major_axis_arcmin": 9.0,
+    "minor_axis_arcmin": 9.0,
+    "position_angle_deg": null,
+    "magnitude": 7.1,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M30) dans la constellation Cap.",
+    "difficulty": "facile",
+    "curated_rank": 80
+  },
+  {
+    "id": "M32",
+    "catalog_ids": [
+      "M32",
+      "NGC221"
+    ],
+    "common_name_fr": "Objet Messier M32",
+    "constellation": "And",
+    "ra_deg": 10.67429,
+    "dec_deg": 40.86528,
+    "major_axis_arcmin": 7.74,
+    "minor_axis_arcmin": 4.86,
+    "position_angle_deg": 170.0,
+    "magnitude": 8.13,
+    "surface_brightness": 22.17,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M32) dans la constellation And.",
+    "difficulty": "facile",
+    "curated_rank": 82
+  },
+  {
+    "id": "M34",
+    "catalog_ids": [
+      "M34",
+      "NGC1039"
+    ],
+    "common_name_fr": "Amas ouvert M34",
+    "constellation": "Per",
+    "ra_deg": 40.53083,
+    "dec_deg": 42.74614,
+    "major_axis_arcmin": 22.5,
+    "minor_axis_arcmin": 22.5,
+    "position_angle_deg": null,
+    "magnitude": 5.2,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Bel amas ouvert brillant de Persée, bien adapté aux focales moyennes.",
+    "difficulty": "facile",
+    "curated_rank": 84
+  },
+  {
+    "id": "M35",
+    "catalog_ids": [
+      "M35",
+      "NGC2168"
+    ],
+    "common_name_fr": "Amas ouvert M35 & NGC 2158",
+    "constellation": "Gem",
+    "ra_deg": 92.27108,
+    "dec_deg": 24.33864,
+    "major_axis_arcmin": 24.0,
+    "minor_axis_arcmin": 24.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Duo superbe dans les Gémeaux : grand amas bleu M35 collé au lointain amas doré NGC 2158.",
+    "difficulty": "intermediaire",
+    "curated_rank": 85
+  },
+  {
+    "id": "M36",
+    "catalog_ids": [
+      "M36",
+      "NGC1960"
+    ],
+    "common_name_fr": "Amas ouvert M36",
+    "constellation": "Aur",
+    "ra_deg": 84.07392,
+    "dec_deg": 34.14075,
+    "major_axis_arcmin": 7.2,
+    "minor_axis_arcmin": 7.2,
+    "position_angle_deg": null,
+    "magnitude": 6.0,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Jeune amas ouvert brillant au cœur du Cocher.",
+    "difficulty": "facile",
+    "curated_rank": 86
+  },
+  {
+    "id": "M37",
+    "catalog_ids": [
+      "M37",
+      "NGC2099"
+    ],
+    "common_name_fr": "Amas ouvert M37",
+    "constellation": "Aur",
+    "ra_deg": 88.07646,
+    "dec_deg": 32.553,
+    "major_axis_arcmin": 11.4,
+    "minor_axis_arcmin": 11.4,
+    "position_angle_deg": null,
+    "magnitude": 5.6,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Le plus riche des trois amas ouverts du Cocher, superbe en RGB.",
+    "difficulty": "facile",
+    "curated_rank": 87
+  },
+  {
+    "id": "M38",
+    "catalog_ids": [
+      "M38",
+      "NGC1912"
+    ],
+    "common_name_fr": "Amas ouvert M38",
+    "constellation": "Aur",
+    "ra_deg": 82.17704,
+    "dec_deg": 35.85492,
+    "major_axis_arcmin": 9.6,
+    "minor_axis_arcmin": 9.6,
+    "position_angle_deg": null,
+    "magnitude": 6.4,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Amas ouvert en croix du Cocher accompagné de NGC 1907.",
+    "difficulty": "facile",
+    "curated_rank": 88
+  },
+  {
+    "id": "M39",
+    "catalog_ids": [
+      "M39",
+      "NGC7092"
+    ],
+    "common_name_fr": "Objet Messier M39",
+    "constellation": "Cyg",
+    "ra_deg": 322.95133,
+    "dec_deg": 48.43817,
+    "major_axis_arcmin": 19.5,
+    "minor_axis_arcmin": 19.5,
+    "position_angle_deg": null,
+    "magnitude": 4.6,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M39) dans la constellation Cyg.",
+    "difficulty": "facile",
+    "curated_rank": 89
+  },
+  {
+    "id": "M41",
+    "catalog_ids": [
+      "M41",
+      "NGC2287"
+    ],
+    "common_name_fr": "Objet Messier M41",
+    "constellation": "CMa",
+    "ra_deg": 101.49975,
+    "dec_deg": -20.75422,
+    "major_axis_arcmin": 12.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": 4.5,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M41) dans la constellation CMa.",
+    "difficulty": "facile",
+    "curated_rank": 91
+  },
+  {
+    "id": "M43",
+    "catalog_ids": [
+      "M43",
+      "NGC1982"
+    ],
+    "common_name_fr": "Mairan's Nebula",
+    "constellation": "Ori",
+    "ra_deg": 83.88075,
+    "dec_deg": -5.26747,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": null,
+    "magnitude": 9.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Objet du catalogue Messier (M43) dans la constellation Ori.",
+    "difficulty": "intermediaire",
+    "curated_rank": 93
+  },
+  {
+    "id": "M44",
+    "catalog_ids": [
+      "M44",
+      "NGC2632"
+    ],
+    "common_name_fr": "Amas de la Crèche (Praesepe)",
+    "constellation": "Cnc",
+    "ra_deg": 130.0925,
+    "dec_deg": 19.67206,
+    "major_axis_arcmin": 108.6,
+    "minor_axis_arcmin": 108.6,
+    "position_angle_deg": null,
+    "magnitude": 3.1,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Vaste amas ouvert brillant du Cancer, idéal aux courtes focales.",
+    "difficulty": "facile",
+    "curated_rank": 94
+  },
+  {
+    "id": "M46",
+    "catalog_ids": [
+      "M46",
+      "NGC2437"
+    ],
+    "common_name_fr": "Amas ouvert M46 & NGC 2438",
+    "constellation": "Pup",
+    "ra_deg": 115.44508,
+    "dec_deg": -14.81,
+    "major_axis_arcmin": 21.0,
+    "minor_axis_arcmin": 21.0,
+    "position_angle_deg": null,
+    "magnitude": 6.1,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Riche amas de la Poupe contenant en avant-plan la nébuleuse planétaire NGC 2438.",
+    "difficulty": "facile",
+    "curated_rank": 96
+  },
+  {
+    "id": "M47",
+    "catalog_ids": [
+      "M47",
+      "NGC2422",
+      "NGC2478"
+    ],
+    "common_name_fr": "Objet Messier M47",
+    "constellation": "Pup",
+    "ra_deg": 114.14592,
+    "dec_deg": -14.48261,
+    "major_axis_arcmin": 19.8,
+    "minor_axis_arcmin": 19.8,
+    "position_angle_deg": null,
+    "magnitude": 4.4,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M47) dans la constellation Pup.",
+    "difficulty": "facile",
+    "curated_rank": 97
+  },
+  {
+    "id": "M48",
+    "catalog_ids": [
+      "M48",
+      "NGC2548"
+    ],
+    "common_name_fr": "Objet Messier M48",
+    "constellation": "Hya",
+    "ra_deg": 123.42992,
+    "dec_deg": -5.75044,
+    "major_axis_arcmin": 28.2,
+    "minor_axis_arcmin": 28.2,
+    "position_angle_deg": null,
+    "magnitude": 5.8,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M48) dans la constellation Hya.",
+    "difficulty": "facile",
+    "curated_rank": 98
+  },
+  {
+    "id": "M49",
+    "catalog_ids": [
+      "M49",
+      "NGC4472"
+    ],
+    "common_name_fr": "Objet Messier M49",
+    "constellation": "Vir",
+    "ra_deg": 187.44483,
+    "dec_deg": 8.00047,
+    "major_axis_arcmin": 10.21,
+    "minor_axis_arcmin": 8.38,
+    "position_angle_deg": 156.0,
+    "magnitude": 8.28,
+    "surface_brightness": 23.25,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M49) dans la constellation Vir.",
+    "difficulty": "facile",
+    "curated_rank": 99
+  },
+  {
+    "id": "M50",
+    "catalog_ids": [
+      "M50",
+      "NGC2323"
+    ],
+    "common_name_fr": "Objet Messier M50",
+    "constellation": "Mon",
+    "ra_deg": 105.66863,
+    "dec_deg": -8.36403,
+    "major_axis_arcmin": 14.1,
+    "minor_axis_arcmin": 14.1,
+    "position_angle_deg": null,
+    "magnitude": 5.9,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M50) dans la constellation Mon.",
+    "difficulty": "facile",
+    "curated_rank": 100
+  },
+  {
+    "id": "M52",
+    "catalog_ids": [
+      "M52",
+      "NGC7654"
+    ],
+    "common_name_fr": "Amas ouvert M52",
+    "constellation": "Cas",
+    "ra_deg": 351.20167,
+    "dec_deg": 61.59317,
+    "major_axis_arcmin": 9.9,
+    "minor_axis_arcmin": 9.9,
+    "position_angle_deg": null,
+    "magnitude": 6.9,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Riche amas ouvert de Cassiopée, voisin immédiat de la nébuleuse de la Bulle.",
+    "difficulty": "facile",
+    "curated_rank": 102
+  },
+  {
+    "id": "M53",
+    "catalog_ids": [
+      "M53",
+      "NGC5024"
+    ],
+    "common_name_fr": "Amas globulaire M53",
+    "constellation": "Com",
+    "ra_deg": 198.23012,
+    "dec_deg": 18.16911,
+    "major_axis_arcmin": 9.0,
+    "minor_axis_arcmin": 9.0,
+    "position_angle_deg": null,
+    "magnitude": 7.79,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire compact de la Chevelure de Bérénice.",
+    "difficulty": "facile",
+    "curated_rank": 103
+  },
+  {
+    "id": "M54",
+    "catalog_ids": [
+      "M54",
+      "NGC6715"
+    ],
+    "common_name_fr": "Objet Messier M54",
+    "constellation": "Sgr",
+    "ra_deg": 283.76363,
+    "dec_deg": -30.4785,
+    "major_axis_arcmin": 5.1,
+    "minor_axis_arcmin": 5.1,
+    "position_angle_deg": null,
+    "magnitude": 7.7,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M54) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 104
+  },
+  {
+    "id": "M55",
+    "catalog_ids": [
+      "M55",
+      "NGC6809"
+    ],
+    "common_name_fr": "Objet Messier M55",
+    "constellation": "Sgr",
+    "ra_deg": 294.9975,
+    "dec_deg": -30.96208,
+    "major_axis_arcmin": 12.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": 6.49,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M55) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 105
+  },
+  {
+    "id": "M56",
+    "catalog_ids": [
+      "M56",
+      "NGC6779"
+    ],
+    "common_name_fr": "Objet Messier M56",
+    "constellation": "Lyr",
+    "ra_deg": 289.14796,
+    "dec_deg": 30.1845,
+    "major_axis_arcmin": 5.8,
+    "minor_axis_arcmin": 5.8,
+    "position_angle_deg": null,
+    "magnitude": 8.4,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M56) dans la constellation Lyr.",
+    "difficulty": "facile",
+    "curated_rank": 106
+  },
+  {
+    "id": "M58",
+    "catalog_ids": [
+      "M58",
+      "NGC4579"
+    ],
+    "common_name_fr": "Objet Messier M58",
+    "constellation": "Vir",
+    "ra_deg": 189.43133,
+    "dec_deg": 11.81819,
+    "major_axis_arcmin": 5.01,
+    "minor_axis_arcmin": 3.84,
+    "position_angle_deg": 90.0,
+    "magnitude": 10.3,
+    "surface_brightness": 22.49,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M58) dans la constellation Vir.",
+    "difficulty": "intermediaire",
+    "curated_rank": 108
+  },
+  {
+    "id": "M59",
+    "catalog_ids": [
+      "M59",
+      "NGC4621"
+    ],
+    "common_name_fr": "Objet Messier M59",
+    "constellation": "Vir",
+    "ra_deg": 190.50933,
+    "dec_deg": 11.64703,
+    "major_axis_arcmin": 4.55,
+    "minor_axis_arcmin": 3.21,
+    "position_angle_deg": 165.0,
+    "magnitude": 9.56,
+    "surface_brightness": 22.71,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M59) dans la constellation Vir.",
+    "difficulty": "intermediaire",
+    "curated_rank": 109
+  },
+  {
+    "id": "M60",
+    "catalog_ids": [
+      "M60",
+      "NGC4649"
+    ],
+    "common_name_fr": "Objet Messier M60",
+    "constellation": "Vir",
+    "ra_deg": 190.91658,
+    "dec_deg": 11.55269,
+    "major_axis_arcmin": 6.78,
+    "minor_axis_arcmin": 5.45,
+    "position_angle_deg": 105.0,
+    "magnitude": 8.79,
+    "surface_brightness": 22.81,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M60) dans la constellation Vir.",
+    "difficulty": "intermediaire",
+    "curated_rank": 110
+  },
+  {
+    "id": "M61",
+    "catalog_ids": [
+      "M61",
+      "NGC4303"
+    ],
+    "common_name_fr": "Galaxie spirale M61",
+    "constellation": "Vir",
+    "ra_deg": 185.47875,
+    "dec_deg": 4.47364,
+    "major_axis_arcmin": 6.89,
+    "minor_axis_arcmin": 6.56,
+    "position_angle_deg": 20.0,
+    "magnitude": 10.25,
+    "surface_brightness": 23.05,
+    "object_type": "G",
+    "description_fr": "Belle spirale vue de face dans l'amas de la Vierge.",
+    "difficulty": "intermediaire",
+    "curated_rank": 111
+  },
+  {
+    "id": "M62",
+    "catalog_ids": [
+      "M62",
+      "NGC6266"
+    ],
+    "common_name_fr": "Objet Messier M62",
+    "constellation": "Oph",
+    "ra_deg": 255.3025,
+    "dec_deg": -30.11236,
+    "major_axis_arcmin": 7.8,
+    "minor_axis_arcmin": 7.8,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M62) dans la constellation Oph.",
+    "difficulty": "intermediaire",
+    "curated_rank": 112
+  },
+  {
+    "id": "M66",
+    "catalog_ids": [
+      "M66",
+      "NGC3627"
+    ],
+    "common_name_fr": "Galaxie M66 (Triplet du Lion)",
+    "constellation": "Leo",
+    "ra_deg": 170.06233,
+    "dec_deg": 12.99153,
+    "major_axis_arcmin": 10.28,
+    "minor_axis_arcmin": 4.61,
+    "position_angle_deg": 168.0,
+    "magnitude": 8.92,
+    "surface_brightness": 22.96,
+    "object_type": "G",
+    "description_fr": "Spirale brillante et asymétrique du Triplet du Lion.",
+    "difficulty": "intermediaire",
+    "curated_rank": 116
+  },
+  {
+    "id": "M67",
+    "catalog_ids": [
+      "M67",
+      "NGC2682"
+    ],
+    "common_name_fr": "Amas ouvert M67",
+    "constellation": "Cnc",
+    "ra_deg": 132.83388,
+    "dec_deg": 11.81194,
+    "major_axis_arcmin": 33.0,
+    "minor_axis_arcmin": 33.0,
+    "position_angle_deg": null,
+    "magnitude": 6.9,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Très vieil amas ouvert du Cancer aux nombreuses géantes orangées.",
+    "difficulty": "facile",
+    "curated_rank": 117
+  },
+  {
+    "id": "M68",
+    "catalog_ids": [
+      "M68",
+      "NGC4590"
+    ],
+    "common_name_fr": "Objet Messier M68",
+    "constellation": "Hya",
+    "ra_deg": 189.86671,
+    "dec_deg": -26.74303,
+    "major_axis_arcmin": 6.6,
+    "minor_axis_arcmin": 6.6,
+    "position_angle_deg": null,
+    "magnitude": 7.96,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M68) dans la constellation Hya.",
+    "difficulty": "facile",
+    "curated_rank": 118
+  },
+  {
+    "id": "M69",
+    "catalog_ids": [
+      "M69",
+      "NGC6637",
+      "NGC6634"
+    ],
+    "common_name_fr": "Objet Messier M69",
+    "constellation": "Sgr",
+    "ra_deg": 277.84679,
+    "dec_deg": -32.34797,
+    "major_axis_arcmin": 5.7,
+    "minor_axis_arcmin": 5.7,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M69) dans la constellation Sgr.",
+    "difficulty": "intermediaire",
+    "curated_rank": 119
+  },
+  {
+    "id": "M70",
+    "catalog_ids": [
+      "M70",
+      "NGC6681"
+    ],
+    "common_name_fr": "Objet Messier M70",
+    "constellation": "Sgr",
+    "ra_deg": 280.80267,
+    "dec_deg": -32.29189,
+    "major_axis_arcmin": 6.6,
+    "minor_axis_arcmin": 6.6,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M70) dans la constellation Sgr.",
+    "difficulty": "intermediaire",
+    "curated_rank": 120
+  },
+  {
+    "id": "M71",
+    "catalog_ids": [
+      "M71",
+      "NGC6838",
+      "NGC6839"
+    ],
+    "common_name_fr": "Objet Messier M71",
+    "constellation": "Sge",
+    "ra_deg": 298.44212,
+    "dec_deg": 18.77839,
+    "major_axis_arcmin": 6.9,
+    "minor_axis_arcmin": 6.9,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M71) dans la constellation Sge.",
+    "difficulty": "intermediaire",
+    "curated_rank": 121
+  },
+  {
+    "id": "M72",
+    "catalog_ids": [
+      "M72",
+      "NGC6981"
+    ],
+    "common_name_fr": "Objet Messier M72",
+    "constellation": "Aqr",
+    "ra_deg": 313.36629,
+    "dec_deg": -12.53706,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 4.5,
+    "position_angle_deg": null,
+    "magnitude": 8.96,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M72) dans la constellation Aqr.",
+    "difficulty": "intermediaire",
+    "curated_rank": 122
+  },
+  {
+    "id": "M74",
+    "catalog_ids": [
+      "M74",
+      "NGC628"
+    ],
+    "common_name_fr": "Galaxie du Fantôme",
+    "constellation": "Psc",
+    "ra_deg": 24.17396,
+    "dec_deg": 15.78367,
+    "major_axis_arcmin": 9.89,
+    "minor_axis_arcmin": 9.33,
+    "position_angle_deg": 87.0,
+    "magnitude": 9.31,
+    "surface_brightness": 23.37,
+    "object_type": "G",
+    "description_fr": "Spirale grand-design vue parfaitement de face dans les Poissons ; faible brillance de surface.",
+    "difficulty": "intermediaire",
+    "curated_rank": 124
+  },
+  {
+    "id": "M75",
+    "catalog_ids": [
+      "M75",
+      "NGC6864"
+    ],
+    "common_name_fr": "Objet Messier M75",
+    "constellation": "Sgr",
+    "ra_deg": 301.52017,
+    "dec_deg": -21.92222,
+    "major_axis_arcmin": 3.6,
+    "minor_axis_arcmin": 3.6,
+    "position_angle_deg": null,
+    "magnitude": 8.26,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M75) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 125
+  },
+  {
+    "id": "M76",
+    "catalog_ids": [
+      "M76",
+      "NGC650",
+      "NGC651"
+    ],
+    "common_name_fr": "Petite Haltère",
+    "constellation": "Per",
+    "ra_deg": 25.58204,
+    "dec_deg": 51.57547,
+    "major_axis_arcmin": 1.12,
+    "minor_axis_arcmin": 1.12,
+    "position_angle_deg": null,
+    "magnitude": 10.1,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Nébuleuse planétaire bipolaire compacte de Persée, riche en Ha/OIII.",
+    "difficulty": "intermediaire",
+    "curated_rank": 126
+  },
+  {
+    "id": "M77",
+    "catalog_ids": [
+      "M77",
+      "NGC1068"
+    ],
+    "common_name_fr": "Objet Messier M77",
+    "constellation": "Cet",
+    "ra_deg": 40.66963,
+    "dec_deg": -0.01328,
+    "major_axis_arcmin": 6.11,
+    "minor_axis_arcmin": 5.61,
+    "position_angle_deg": 12.0,
+    "magnitude": 9.29,
+    "surface_brightness": 22.35,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M77) dans la constellation Cet.",
+    "difficulty": "intermediaire",
+    "curated_rank": 127
+  },
+  {
+    "id": "M79",
+    "catalog_ids": [
+      "M79",
+      "NGC1904"
+    ],
+    "common_name_fr": "Objet Messier M79",
+    "constellation": "Lep",
+    "ra_deg": 81.04413,
+    "dec_deg": -24.52422,
+    "major_axis_arcmin": 7.2,
+    "minor_axis_arcmin": 7.2,
+    "position_angle_deg": null,
+    "magnitude": 8.16,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M79) dans la constellation Lep.",
+    "difficulty": "facile",
+    "curated_rank": 129
+  },
+  {
+    "id": "M80",
+    "catalog_ids": [
+      "M80",
+      "NGC6093"
+    ],
+    "common_name_fr": "Objet Messier M80",
+    "constellation": "Sco",
+    "ra_deg": 244.26046,
+    "dec_deg": -22.97511,
+    "major_axis_arcmin": 5.7,
+    "minor_axis_arcmin": 5.7,
+    "position_angle_deg": null,
+    "magnitude": 7.3,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M80) dans la constellation Sco.",
+    "difficulty": "facile",
+    "curated_rank": 130
+  },
+  {
+    "id": "M83",
+    "catalog_ids": [
+      "M83",
+      "NGC5236"
+    ],
+    "common_name_fr": "Galaxie du Moulinet Austral",
+    "constellation": "Hya",
+    "ra_deg": 204.25396,
+    "dec_deg": -29.86542,
+    "major_axis_arcmin": 13.61,
+    "minor_axis_arcmin": 13.21,
+    "position_angle_deg": 45.0,
+    "magnitude": 7.21,
+    "surface_brightness": 22.2,
+    "object_type": "G",
+    "description_fr": "Magnifique spirale barrée très riche en HII dans l'Hydre (basse au Sud en France).",
+    "difficulty": "facile",
+    "curated_rank": 133
+  },
+  {
+    "id": "M84",
+    "catalog_ids": [
+      "M84",
+      "NGC4374"
+    ],
+    "common_name_fr": "Chaîne de Markarian (M84 / M86)",
+    "constellation": "Vir",
+    "ra_deg": 186.26558,
+    "dec_deg": 12.88697,
+    "major_axis_arcmin": 7.41,
+    "minor_axis_arcmin": 6.44,
+    "position_angle_deg": 133.0,
+    "magnitude": 9.79,
+    "surface_brightness": 23.23,
+    "object_type": "G",
+    "description_fr": "Cœur de l'amas de la Vierge : dizaines de galaxies dans un seul champ grand/moyen.",
+    "difficulty": "intermediaire",
+    "curated_rank": 134
+  },
+  {
+    "id": "M85",
+    "catalog_ids": [
+      "M85",
+      "NGC4382"
+    ],
+    "common_name_fr": "Objet Messier M85",
+    "constellation": "Com",
+    "ra_deg": 186.35046,
+    "dec_deg": 18.1915,
+    "major_axis_arcmin": 6.95,
+    "minor_axis_arcmin": 5.35,
+    "position_angle_deg": 12.0,
+    "magnitude": 9.05,
+    "surface_brightness": 22.87,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M85) dans la constellation Com.",
+    "difficulty": "intermediaire",
+    "curated_rank": 135
+  },
+  {
+    "id": "M86",
+    "catalog_ids": [
+      "M86",
+      "NGC4406"
+    ],
+    "common_name_fr": "Galaxie M86 (Chaîne de Markarian)",
+    "constellation": "Vir",
+    "ra_deg": 186.54892,
+    "dec_deg": 12.94622,
+    "major_axis_arcmin": 11.53,
+    "minor_axis_arcmin": 8.43,
+    "position_angle_deg": 128.0,
+    "magnitude": 8.86,
+    "surface_brightness": 23.9,
+    "object_type": "G",
+    "description_fr": "Grande galaxie lenticulaire au centre de la Chaîne de Markarian.",
+    "difficulty": "intermediaire",
+    "curated_rank": 136
+  },
+  {
+    "id": "M87",
+    "catalog_ids": [
+      "M87",
+      "NGC4486"
+    ],
+    "common_name_fr": "Galaxie M87 (Vierge)",
+    "constellation": "Vir",
+    "ra_deg": 187.70592,
+    "dec_deg": 12.39111,
+    "major_axis_arcmin": 7.11,
+    "minor_axis_arcmin": 6.67,
+    "position_angle_deg": 153.0,
+    "magnitude": 9.0,
+    "surface_brightness": 22.79,
+    "object_type": "G",
+    "description_fr": "Géante elliptique célèbre pour son jet relativiste et son trou noir supermassif.",
+    "difficulty": "intermediaire",
+    "curated_rank": 137
+  },
+  {
+    "id": "M88",
+    "catalog_ids": [
+      "M88",
+      "NGC4501"
+    ],
+    "common_name_fr": "Galaxie spirale M88",
+    "constellation": "Com",
+    "ra_deg": 187.9965,
+    "dec_deg": 14.42039,
+    "major_axis_arcmin": 8.65,
+    "minor_axis_arcmin": 4.38,
+    "position_angle_deg": 138.0,
+    "magnitude": 10.33,
+    "surface_brightness": 23.17,
+    "object_type": "G",
+    "description_fr": "Élégante spirale inclinée de la Chevelure de Bérénice.",
+    "difficulty": "intermediaire",
+    "curated_rank": 138
+  },
+  {
+    "id": "M89",
+    "catalog_ids": [
+      "M89",
+      "NGC4552"
+    ],
+    "common_name_fr": "Objet Messier M89",
+    "constellation": "Vir",
+    "ra_deg": 188.91587,
+    "dec_deg": 12.55633,
+    "major_axis_arcmin": 8.13,
+    "minor_axis_arcmin": 8.0,
+    "position_angle_deg": 150.0,
+    "magnitude": 10.08,
+    "surface_brightness": 24.11,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M89) dans la constellation Vir.",
+    "difficulty": "intermediaire",
+    "curated_rank": 139
+  },
+  {
+    "id": "M90",
+    "catalog_ids": [
+      "M90",
+      "NGC4569"
+    ],
+    "common_name_fr": "Galaxie spirale M90",
+    "constellation": "Vir",
+    "ra_deg": 189.20746,
+    "dec_deg": 13.16294,
+    "major_axis_arcmin": 9.12,
+    "minor_axis_arcmin": 3.82,
+    "position_angle_deg": 22.0,
+    "magnitude": 9.54,
+    "surface_brightness": 23.16,
+    "object_type": "G",
+    "description_fr": "L'une des plus grandes spirales de l'amas de la Vierge.",
+    "difficulty": "intermediaire",
+    "curated_rank": 140
+  },
+  {
+    "id": "M91",
+    "catalog_ids": [
+      "M91",
+      "NGC4548"
+    ],
+    "common_name_fr": "Objet Messier M91",
+    "constellation": "Com",
+    "ra_deg": 188.86021,
+    "dec_deg": 14.49633,
+    "major_axis_arcmin": 5.55,
+    "minor_axis_arcmin": 4.52,
+    "position_angle_deg": 150.0,
+    "magnitude": 10.96,
+    "surface_brightness": 23.24,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M91) dans la constellation Com.",
+    "difficulty": "intermediaire",
+    "curated_rank": 141
+  },
+  {
+    "id": "M92",
+    "catalog_ids": [
+      "M92",
+      "NGC6341"
+    ],
+    "common_name_fr": "Amas globulaire M92",
+    "constellation": "Her",
+    "ra_deg": 259.28029,
+    "dec_deg": 43.13653,
+    "major_axis_arcmin": 14.4,
+    "minor_axis_arcmin": 14.4,
+    "position_angle_deg": null,
+    "magnitude": 6.52,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Superbe amas globulaire d'Hercule, presque aussi brillant que M13.",
+    "difficulty": "facile",
+    "curated_rank": 142
+  },
+  {
+    "id": "M93",
+    "catalog_ids": [
+      "M93",
+      "NGC2447"
+    ],
+    "common_name_fr": "Objet Messier M93",
+    "constellation": "Pup",
+    "ra_deg": 116.12179,
+    "dec_deg": -23.85308,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": null,
+    "magnitude": 6.2,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M93) dans la constellation Pup.",
+    "difficulty": "facile",
+    "curated_rank": 143
+  },
+  {
+    "id": "M94",
+    "catalog_ids": [
+      "M94",
+      "NGC4736"
+    ],
+    "common_name_fr": "Galaxie de l'Œil de Chat",
+    "constellation": "CVn",
+    "ra_deg": 192.72108,
+    "dec_deg": 41.12044,
+    "major_axis_arcmin": 7.74,
+    "minor_axis_arcmin": 6.68,
+    "position_angle_deg": 105.0,
+    "magnitude": 8.24,
+    "surface_brightness": 21.79,
+    "object_type": "G",
+    "description_fr": "Spirale très brillante dotée d'un anneau interne de formation d'étoiles et d'un halo externe faible.",
+    "difficulty": "facile",
+    "curated_rank": 144
+  },
+  {
+    "id": "M95",
+    "catalog_ids": [
+      "M95",
+      "NGC3351"
+    ],
+    "common_name_fr": "Galaxie spirale barrée M95",
+    "constellation": "Leo",
+    "ra_deg": 160.99042,
+    "dec_deg": 11.70381,
+    "major_axis_arcmin": 7.23,
+    "minor_axis_arcmin": 4.45,
+    "position_angle_deg": 11.0,
+    "magnitude": 9.77,
+    "surface_brightness": 23.26,
+    "object_type": "G",
+    "description_fr": "Belle spirale barrée du Lion formant un duo avec M96.",
+    "difficulty": "intermediaire",
+    "curated_rank": 145
+  },
+  {
+    "id": "M96",
+    "catalog_ids": [
+      "M96",
+      "NGC3368"
+    ],
+    "common_name_fr": "Galaxie spirale M96",
+    "constellation": "Leo",
+    "ra_deg": 161.69058,
+    "dec_deg": 11.81994,
+    "major_axis_arcmin": 8.26,
+    "minor_axis_arcmin": 5.51,
+    "position_angle_deg": 5.0,
+    "magnitude": 9.21,
+    "surface_brightness": 23.14,
+    "object_type": "G",
+    "description_fr": "Spirale lumineuse asymétrique au cœur du groupe du Lion.",
+    "difficulty": "intermediaire",
+    "curated_rank": 146
+  },
+  {
+    "id": "M98",
+    "catalog_ids": [
+      "M98",
+      "NGC4192"
+    ],
+    "common_name_fr": "Objet Messier M98",
+    "constellation": "Com",
+    "ra_deg": 183.45121,
+    "dec_deg": 14.90033,
+    "major_axis_arcmin": 11.04,
+    "minor_axis_arcmin": 2.66,
+    "position_angle_deg": 152.0,
+    "magnitude": 10.84,
+    "surface_brightness": 23.89,
+    "object_type": "G",
+    "description_fr": "Objet du catalogue Messier (M98) dans la constellation Com.",
+    "difficulty": "intermediaire",
+    "curated_rank": 148
+  },
+  {
+    "id": "M99",
+    "catalog_ids": [
+      "M99",
+      "NGC4254"
+    ],
+    "common_name_fr": "Galaxie du Moulinet de la Vierge",
+    "constellation": "Com",
+    "ra_deg": 184.70667,
+    "dec_deg": 14.4165,
+    "major_axis_arcmin": 5.04,
+    "minor_axis_arcmin": 4.74,
+    "position_angle_deg": 23.0,
+    "magnitude": 9.84,
+    "surface_brightness": 22.6,
+    "object_type": "G",
+    "description_fr": "Spirale asymétrique vue de face dans la Chevelure de Bérénice.",
+    "difficulty": "intermediaire",
+    "curated_rank": 149
+  },
+  {
+    "id": "M100",
+    "catalog_ids": [
+      "M100",
+      "NGC4321"
+    ],
+    "common_name_fr": "Galaxie spirale M100",
+    "constellation": "Com",
+    "ra_deg": 185.72846,
+    "dec_deg": 15.82181,
+    "major_axis_arcmin": 6.1,
+    "minor_axis_arcmin": 5.62,
+    "position_angle_deg": 108.0,
+    "magnitude": 9.47,
+    "surface_brightness": 22.61,
+    "object_type": "G",
+    "description_fr": "Grande spirale symétrique vue de face dans la Chevelure de Bérénice.",
+    "difficulty": "intermediaire",
+    "curated_rank": 150
+  },
+  {
+    "id": "M102",
+    "catalog_ids": [
+      "M102",
+      "NGC5866"
+    ],
+    "common_name_fr": "Galaxie du Fuseau (NGC 5866)",
+    "constellation": "Dra",
+    "ra_deg": 226.62292,
+    "dec_deg": 55.76322,
+    "major_axis_arcmin": 6.31,
+    "minor_axis_arcmin": 2.72,
+    "position_angle_deg": 126.0,
+    "magnitude": 9.89,
+    "surface_brightness": 23.4,
+    "object_type": "G",
+    "description_fr": "Galaxie lenticulaire vue par la tranche avec une très fine ligne de poussière.",
+    "difficulty": "intermediaire",
+    "curated_rank": 152
+  },
+  {
+    "id": "M103",
+    "catalog_ids": [
+      "M103",
+      "NGC581"
+    ],
+    "common_name_fr": "Objet Messier M103",
+    "constellation": "Cas",
+    "ra_deg": 23.34088,
+    "dec_deg": 60.658,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 4.5,
+    "position_angle_deg": null,
+    "magnitude": 7.4,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Objet du catalogue Messier (M103) dans la constellation Cas.",
+    "difficulty": "facile",
+    "curated_rank": 153
+  },
+  {
+    "id": "M105",
+    "catalog_ids": [
+      "M105",
+      "NGC3379"
+    ],
+    "common_name_fr": "Trio M105 / NGC 3384 / NGC 3389",
+    "constellation": "Leo",
+    "ra_deg": 161.95663,
+    "dec_deg": 12.58161,
+    "major_axis_arcmin": 4.89,
+    "minor_axis_arcmin": 4.25,
+    "position_angle_deg": 71.0,
+    "magnitude": 9.27,
+    "surface_brightness": 22.54,
+    "object_type": "G",
+    "description_fr": "Joli trio de galaxies elliptiques et spirales dans le Lion.",
+    "difficulty": "intermediaire",
+    "curated_rank": 155
+  },
+  {
+    "id": "M107",
+    "catalog_ids": [
+      "M107",
+      "NGC6171"
+    ],
+    "common_name_fr": "Objet Messier M107",
+    "constellation": "Oph",
+    "ra_deg": 248.133,
+    "dec_deg": -13.05364,
+    "major_axis_arcmin": 7.8,
+    "minor_axis_arcmin": 7.8,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Objet du catalogue Messier (M107) dans la constellation Oph.",
+    "difficulty": "intermediaire",
+    "curated_rank": 157
+  },
+  {
+    "id": "M108",
+    "catalog_ids": [
+      "M108",
+      "NGC3556"
+    ],
+    "common_name_fr": "Galaxie de la Planche de Surf",
+    "constellation": "UMa",
+    "ra_deg": 167.87904,
+    "dec_deg": 55.67411,
+    "major_axis_arcmin": 3.98,
+    "minor_axis_arcmin": 1.66,
+    "position_angle_deg": 79.0,
+    "magnitude": 10.05,
+    "surface_brightness": 21.7,
+    "object_type": "G",
+    "description_fr": "Galaxie spirale par la tranche très grumeleuse, voisine de la nébuleuse du Hibou (M97).",
+    "difficulty": "intermediaire",
+    "curated_rank": 158
+  },
+  {
+    "id": "M109",
+    "catalog_ids": [
+      "M109",
+      "NGC3992"
+    ],
+    "common_name_fr": "Galaxie spirale barrée M109",
+    "constellation": "UMa",
+    "ra_deg": 179.39992,
+    "dec_deg": 53.37453,
+    "major_axis_arcmin": 8.07,
+    "minor_axis_arcmin": 5.64,
+    "position_angle_deg": 78.0,
+    "magnitude": 9.88,
+    "surface_brightness": 23.45,
+    "object_type": "G",
+    "description_fr": "Belle spirale barrée juste à côté de Phecda dans la Grande Ourse.",
+    "difficulty": "intermediaire",
+    "curated_rank": 159
+  },
+  {
+    "id": "M110",
+    "catalog_ids": [
+      "M110",
+      "NGC205"
+    ],
+    "common_name_fr": "Galaxie satellite M110",
+    "constellation": "And",
+    "ra_deg": 10.092,
+    "dec_deg": 41.68531,
+    "major_axis_arcmin": 16.22,
+    "minor_axis_arcmin": 9.59,
+    "position_angle_deg": 170.0,
+    "magnitude": 8.15,
+    "surface_brightness": 23.78,
+    "object_type": "G",
+    "description_fr": "Galaxie elliptique naine satellite de M31 dans Andromède.",
+    "difficulty": "facile",
+    "curated_rank": 160
+  }
+]

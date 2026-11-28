@@ -1,0 +1,180 @@
+"""Chargement et recherche rapide dans le catalogue DSO embarqué (curaté FR + OpenNGC)."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import unicodedata
+from collections.abc import Sequence
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from astroplan.domain.models import ObjectType, Target
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
+
+OBJECT_TYPE_LABELS_FR: dict[ObjectType, str] = {
+    ObjectType.HII: "Nébuleuse en émission",
+    ObjectType.SNR: "Rémanent de supernova",
+    ObjectType.PN: "Nébuleuse planétaire",
+    ObjectType.RN: "Nébuleuse par réflexion",
+    ObjectType.DN: "Nébuleuse obscure",
+    ObjectType.G: "Galaxie",
+    ObjectType.GCL: "Amas globulaire",
+    ObjectType.OCL: "Amas ouvert",
+    ObjectType.MIX: "Nébuleuse mixte (émission & réflexion)",
+}
+
+
+def _normalize_text(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text)
+    ascii_only = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+    return ascii_only.lower().strip()
+
+
+def _normalize_code(text: str) -> str:
+    compact = _normalize_text(text).replace(" ", "").replace("-", "")
+    for prefix in ("ngc", "ic", "m"):
+        if compact.startswith(prefix) and len(compact) > len(prefix):
+            rest = compact[len(prefix) :]
+            digits = ""
+            suffix = ""
+            for ch in rest:
+                if ch.isdigit() and not suffix:
+                    digits += ch
+                else:
+                    suffix += ch
+            if digits:
+                return f"{prefix}{int(digits)}{suffix}"
+    return compact
+
+
+def _fallback_description_fr(target: Target) -> str:
+    label = OBJECT_TYPE_LABELS_FR.get(target.object_type, "Objet du ciel profond")
+    parts = [label]
+    if target.constellation:
+        parts.append(f"dans la constellation {target.constellation}")
+    details: list[str] = []
+    if target.magnitude is not None:
+        details.append(f"magnitude {target.magnitude:.1f}")
+    details.append(f"taille {target.major_axis_arcmin:.1f}' × {target.minor_axis_arcmin:.1f}'")
+    return f"{' '.join(parts)} ({', '.join(details)})."
+
+
+class CatalogRepository:
+    """Catalogue en mémoire indexé (cibles curatées prioritaires + OpenNGC complet)."""
+
+    def __init__(self, targets: Sequence[Target]) -> None:
+        self._targets: list[Target] = list(targets)
+        self._curated: list[Target] = [t for t in self._targets if t.curated_rank is not None]
+        self._by_id: dict[str, Target] = {}
+        self._by_alias: dict[str, Target] = {}
+        self._search_index: list[tuple[Target, str, set[str]]] = []
+
+        for t in self._targets:
+            self._by_id[t.id.upper()] = t
+            codes: set[str] = {_normalize_code(t.id)}
+            for alias in t.catalog_ids:
+                code = _normalize_code(alias)
+                codes.add(code)
+                if code not in self._by_alias or t.curated_rank is not None:
+                    self._by_alias[code] = t
+            self._by_alias[_normalize_code(t.id)] = t
+
+            haystack = " ".join(
+                [
+                    _normalize_text(t.id),
+                    _normalize_text(t.common_name_fr),
+                    _normalize_text(t.constellation),
+                    *(_normalize_text(a) for a in t.catalog_ids),
+                ]
+            )
+            self._search_index.append((t, haystack, codes))
+
+    @classmethod
+    def load_bundled(cls, data_dir: Path | None = None) -> CatalogRepository:
+        base = data_dir or DATA_DIR
+        curated_raw: list[dict[str, Any]] = json.loads(
+            (base / "curated_fr.json").read_text(encoding="utf-8")
+        )
+        compact_path = base / "openngc_compact.json.gz"
+        with gzip.open(compact_path, "rt", encoding="utf-8") as fh:
+            openngc_raw: list[dict[str, Any]] = json.load(fh)
+
+        targets: list[Target] = []
+        seen: set[str] = set()
+        for raw in (*curated_raw, *openngc_raw):
+            tid = str(raw["id"])
+            if tid in seen:
+                continue
+            seen.add(tid)
+            target = Target.model_validate(raw)
+            if not target.description_fr:
+                target = target.model_copy(
+                    update={"description_fr": _fallback_description_fr(target)}
+                )
+            targets.append(target)
+        return cls(targets)
+
+    def __len__(self) -> int:
+        return len(self._targets)
+
+    def list_curated(self) -> list[Target]:
+        return list(self._curated)
+
+    def list_all(self) -> list[Target]:
+        return list(self._targets)
+
+    def get(self, identifier: str) -> Target | None:
+        direct = self._by_id.get(identifier.strip().upper())
+        if direct is not None:
+            return direct
+        return self._by_alias.get(_normalize_code(identifier))
+
+    def search(
+        self,
+        query: str = "",
+        object_types: Sequence[ObjectType] | None = None,
+        curated_only: bool = False,
+        constellation: str | None = None,
+        limit: int = 100,
+    ) -> list[Target]:
+        q_norm = _normalize_text(query)
+        q_code = _normalize_code(query) if query.strip() else ""
+        type_set = set(object_types) if object_types else None
+        const_norm = _normalize_text(constellation) if constellation else None
+
+        exact_matches: list[Target] = []
+        prefix_matches: list[Target] = []
+        other_matches: list[Target] = []
+
+        for target, haystack, codes in self._search_index:
+            if curated_only and target.curated_rank is None:
+                continue
+            if type_set is not None and target.object_type not in type_set:
+                continue
+            if const_norm and _normalize_text(target.constellation) != const_norm:
+                continue
+
+            if not q_norm:
+                other_matches.append(target)
+                continue
+
+            if q_code in codes:
+                exact_matches.append(target)
+            elif any(c.startswith(q_code) for c in codes) or _normalize_text(
+                target.common_name_fr
+            ).startswith(q_norm):
+                prefix_matches.append(target)
+            elif q_norm in haystack:
+                other_matches.append(target)
+
+        ordered = [*exact_matches, *prefix_matches, *other_matches]
+        return ordered[:limit]
+
+
+@lru_cache(maxsize=1)
+def get_default_catalog() -> CatalogRepository:
+    """Retourne le catalogue embarqué mis en cache en mémoire."""
+    return CatalogRepository.load_bundled()
