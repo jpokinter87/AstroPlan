@@ -4,8 +4,10 @@ import type { FilterCode, PresetsResponse, Rig, RigWithOptics } from "../types/a
 
 interface RigsPageProps {
   rigs: RigWithOptics[];
+  activeRigId: string;
   presets: PresetsResponse | null;
-  onRefresh: () => Promise<void>;
+  onSelectActiveRig: (rigId: string) => void;
+  onRefresh: (selectRigId?: string) => Promise<void>;
 }
 
 const EMPTY_RIG: Rig = {
@@ -27,9 +29,16 @@ const EMPTY_RIG: Rig = {
   is_default: false,
 };
 
-export function RigsPage({ rigs, presets, onRefresh }: RigsPageProps) {
-  const [selectedId, setSelectedId] = useState<string | "new">(rigs[0]?.rig.id ?? "new");
-  const [form, setForm] = useState<Rig>(rigs[0]?.rig ?? EMPTY_RIG);
+export function RigsPage({
+  rigs,
+  activeRigId,
+  presets,
+  onSelectActiveRig,
+  onRefresh,
+}: RigsPageProps) {
+  const initialRig = rigs.find((r) => r.rig.id === activeRigId) ?? rigs[0];
+  const [selectedId, setSelectedId] = useState<string | "new">(initialRig?.rig.id ?? "new");
+  const [form, setForm] = useState<Rig>(initialRig?.rig ?? EMPTY_RIG);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +71,10 @@ export function RigsPage({ rigs, presets, onRefresh }: RigsPageProps) {
     if (id === "new") setForm({ ...EMPTY_RIG, name: "Nouveau rig" });
     else {
       const found = rigs.find((r) => r.rig.id === id);
-      if (found) setForm(found.rig);
+      if (found) {
+        setForm(found.rig);
+        onSelectActiveRig(found.rig.id);
+      }
     }
   };
 
@@ -130,15 +142,15 @@ export function RigsPage({ rigs, presets, onRefresh }: RigsPageProps) {
     try {
       if (selectedId === "new") {
         const res = await api.createRig(form);
-        await onRefresh();
+        await onRefresh(res.rig.id);
         setSelectedId(res.rig.id);
         setForm(res.rig);
-        setMessage("Rig créé.");
+        setMessage("Rig créé et activé.");
       } else {
         const res = await api.updateRig(selectedId, form);
-        await onRefresh();
+        await onRefresh(res.rig.id);
         setForm(res.rig);
-        setMessage("Rig enregistré.");
+        setMessage("Rig enregistré et activé.");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur d'enregistrement.");
@@ -184,7 +196,10 @@ export function RigsPage({ rigs, presets, onRefresh }: RigsPageProps) {
                 {rig.sensor_type}
               </div>
             </div>
-            {rig.is_default && <span className="badge badge-accent">Défaut</span>}
+            <div className="row" style={{ gap: "0.3rem" }}>
+              {rig.id === activeRigId && <span className="badge badge-success">Actif</span>}
+              {rig.is_default && <span className="badge badge-accent">Défaut</span>}
+            </div>
           </button>
         ))}
       </div>

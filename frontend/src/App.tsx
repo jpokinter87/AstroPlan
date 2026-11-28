@@ -100,12 +100,19 @@ export function App() {
     });
   }, []);
 
-  const refreshRigs = useCallback(async () => {
+  const refreshRigs = useCallback(async (selectRigId?: string) => {
     const list = await api.listRigs();
     setRigs(list);
-    setActiveRigId((prev) =>
-      prev && list.some((r) => r.rig.id === prev) ? prev : (list[0]?.rig.id ?? ""),
-    );
+    setActiveRigId((prev) => {
+      if (selectRigId && list.some((r) => r.rig.id === selectRigId)) {
+        return selectRigId;
+      }
+      if (prev && list.some((r) => r.rig.id === prev)) {
+        return prev;
+      }
+      const def = list.find((r) => r.rig.is_default) ?? list[0];
+      return def?.rig.id ?? "";
+    });
   }, []);
 
   useEffect(() => {
@@ -255,6 +262,7 @@ export function App() {
         {tab === "catalog" && (
           <CatalogPage
             sites={sites}
+            rigs={rigs}
             activeSiteId={activeSiteId}
             activeRigId={activeRigId}
             activeRigAllowRotation={
@@ -263,6 +271,7 @@ export function App() {
             nightDate={nightDate}
             twilightMode={twilightMode}
             pinnedTargetIds={pinnedTargetIds}
+            onChangeRig={setActiveRigId}
             onTogglePin={togglePin}
           />
         )}
@@ -270,7 +279,13 @@ export function App() {
         {tab === "sites" && <SitesPage sites={sites} onRefresh={refreshSites} />}
 
         {tab === "rigs" && (
-          <RigsPage rigs={rigs} presets={presets} onRefresh={refreshRigs} />
+          <RigsPage
+            rigs={rigs}
+            activeRigId={activeRigId}
+            presets={presets}
+            onSelectActiveRig={setActiveRigId}
+            onRefresh={refreshRigs}
+          />
         )}
 
         {tab === "journal" && <JournalPage sites={sites} rigs={rigs} presets={presets} />}

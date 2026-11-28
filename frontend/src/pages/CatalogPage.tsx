@@ -5,6 +5,7 @@ import { MosaicPreview } from "../components/MosaicPreview";
 import type {
   CatalogTonightResponse,
   ObjectType,
+  RigWithOptics,
   Site,
   TargetNightDetail,
   TwilightMode,
@@ -21,12 +22,14 @@ import {
 
 interface CatalogPageProps {
   sites: Site[];
+  rigs: RigWithOptics[];
   activeSiteId: string;
   activeRigId: string;
   activeRigAllowRotation: boolean;
   nightDate: string;
   twilightMode: TwilightMode;
   pinnedTargetIds: string[];
+  onChangeRig: (rigId: string) => void;
   onTogglePin: (targetId: string) => void;
 }
 
@@ -34,12 +37,14 @@ const ALL_TYPES: ObjectType[] = ["HII", "SNR", "G", "MIX", "RN", "PN", "GCl", "O
 
 export function CatalogPage({
   sites,
+  rigs,
   activeSiteId,
   activeRigId,
   activeRigAllowRotation,
   nightDate,
   twilightMode,
   pinnedTargetIds,
+  onChangeRig,
   onTogglePin,
 }: CatalogPageProps) {
   const [query, setQuery] = useState("");
@@ -119,6 +124,16 @@ export function CatalogPage({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+        </label>
+        <label className="field" style={{ flex: "1 1 220px", maxWidth: 290 }}>
+          Matériel actif
+          <select value={activeRigId} onChange={(e) => onChangeRig(e.target.value)}>
+            {rigs.map(({ rig, optics }) => (
+              <option key={rig.id} value={rig.id}>
+                {rig.name} ({optics.fov_width_deg.toFixed(2)}°×{optics.fov_height_deg.toFixed(2)}°)
+              </option>
+            ))}
+          </select>
         </label>
         <label className="field" style={{ width: 200 }}>
           Type d'objet

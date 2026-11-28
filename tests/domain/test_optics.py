@@ -152,3 +152,54 @@ def test_framing_rotation_reduces_panels() -> None:
     # Si la rotation est désactivée, custom_pa_deg est ignoré (cadrage fixe à 0°)
     f_fixed_custom = analyze_framing(elongated, rig_fixed, custom_pa_deg=90.0)
     assert f_fixed_custom.camera_pa_deg == 0.0
+
+
+def test_seestar_s30_pro_fits_m31_single_frame() -> None:
+    """Le Seestar S30 Pro (portrait 9:16, 2.24°×3.99°) cadre M31 en 1 pose (pas le S50 Pro)."""
+    from astroplan.storage.presets import SMART_TELESCOPE_PRESETS
+
+    by_id = {p.id: p for p in SMART_TELESCOPE_PRESETS}
+    s30_pro = by_id["seestar_s30_pro"]
+    s50_pro = by_id["seestar_s50_pro"]
+
+    # Les deux modèles Pro ont un capteur portrait natif 9:16 (6.26 × 11.14 mm)
+    assert s30_pro.sensor_width_mm < s30_pro.sensor_height_mm
+    assert s50_pro.sensor_width_mm < s50_pro.sensor_height_mm
+
+    m31 = Target(
+        id="M31",
+        ra_deg=10.6847,
+        dec_deg=41.2687,
+        major_axis_arcmin=178.0,
+        minor_axis_arcmin=63.0,
+        position_angle_deg=35.0,
+        object_type=ObjectType.G,
+    )
+    rig_s30 = Rig(
+        id="s30p",
+        name=s30_pro.name,
+        focal_length_mm=s30_pro.focal_length_mm,
+        aperture_mm=s30_pro.aperture_mm,
+        sensor_width_mm=s30_pro.sensor_width_mm,
+        sensor_height_mm=s30_pro.sensor_height_mm,
+        pixel_size_um=s30_pro.pixel_size_um,
+        sensor_type=s30_pro.sensor_type,
+        allow_camera_rotation=s30_pro.allow_camera_rotation,
+    )
+    rig_s50 = Rig(
+        id="s50p",
+        name=s50_pro.name,
+        focal_length_mm=s50_pro.focal_length_mm,
+        aperture_mm=s50_pro.aperture_mm,
+        sensor_width_mm=s50_pro.sensor_width_mm,
+        sensor_height_mm=s50_pro.sensor_height_mm,
+        pixel_size_um=s50_pro.pixel_size_um,
+        sensor_type=s50_pro.sensor_type,
+        allow_camera_rotation=s50_pro.allow_camera_rotation,
+    )
+    f_s30 = analyze_framing(m31, rig_s30)
+    f_s50 = analyze_framing(m31, rig_s50)
+    assert f_s30.total_panels == 1
+    assert f_s30.status in (FramingStatus.OPTIMAL, FramingStatus.TIGHT)
+    assert f_s50.total_panels > 1
+    assert f_s50.status == FramingStatus.MOSAIC_REQUIRED
