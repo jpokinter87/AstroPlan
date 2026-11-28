@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont document√©es ici (versioning s√
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.5.0** | 2026-11-28 | [ui,planner] shorten default transition to 5 min, draw continuous full-night horizon, and add mouse-wheel zoom/pan on sky preview |
 | **0.4.0** | 2026-11-28 | [ui] display dynamic horizon obstacles on multi-target altitude chart and azimuth ranges on slot cards |
 | **0.3.0** | 2026-11-28 | [catalog] expand curated deep-sky catalog from 156 to 370 targets for intermediate and advanced imagers |
 | **0.2.0** | 2026-11-28 | [release] add automatic SemVer versioning hook, changelog, and GitHub workflows |
