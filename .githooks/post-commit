@@ -41,6 +41,10 @@ git add "$ROOT/pyproject.toml" "$ROOT/CHANGELOG.md"
 if [ -f "$ROOT/frontend/package.json" ]; then
   git add "$ROOT/frontend/package.json"
 fi
+if command -v uv >/dev/null 2>&1 && [ -f "$ROOT/uv.lock" ]; then
+  uv lock --quiet >/dev/null 2>&1 || true
+  git add "$ROOT/uv.lock"
+fi
 
 ASTROPLAN_SKIP_BUMP=1 git commit --no-verify -m "chore(release): v${NEW_VER}" >/dev/null
 git tag -f "v${NEW_VER}" >/dev/null
