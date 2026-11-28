@@ -62,7 +62,7 @@ def test_plan_1_2_3_targets_non_overlapping_and_fast() -> None:
     site = _site_france()
     rig = _rig_redcat()
 
-    for count, min_slot in [(1, 120), (2, 90), (3, 75)]:
+    for count, min_slot in [(1, 120), (2, 90), (3, 75), (4, 60)]:
         t0 = time.perf_counter()
         resp = plan_night(
             PlanRequest(
@@ -109,6 +109,29 @@ def test_pinned_target_always_included() -> None:
     assert resp.plans
     for plan in resp.plans:
         assert "M42" in [sl.target.id for sl in plan.slots]
+
+
+def test_four_targets_with_three_pinned_fills_night() -> None:
+    curated = get_default_catalog().list_curated()
+    resp = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 11, 28),
+            target_count=4,
+            min_slot_minutes=60,
+            transition_minutes=5,
+            pinned_target_ids=["B150", "IC434", "NGC2238"],
+        ),
+        curated,
+    )
+    assert resp.plans
+    best = resp.plans[0]
+    ids = [sl.target.id for sl in best.slots]
+    assert len(ids) == 4
+    assert len(set(ids)) == 4
+    assert {"B150", "IC434", "NGC2238"}.issubset(set(ids))
+    assert best.coverage_pct > 75.0
 
 
 def test_full_moon_prefers_emission_over_galaxies() -> None:

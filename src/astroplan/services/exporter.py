@@ -283,6 +283,7 @@ def _build_altitude_chart_drawing(
         colors.HexColor("#2563eb"),
         colors.HexColor("#059669"),
         colors.HexColor("#d97706"),
+        colors.HexColor("#9333ea"),
     ]
     targets = [sl.target for sl in plan.slots]
     vis_map = compute_targets_visibility(site, targets, night_bounds, step_minutes=10)

@@ -1,4 +1,4 @@
-"""Routes REST pour le planificateur de nuit (1/2/3 objets) et sessions sauvegardées."""
+"""Routes REST pour le planificateur de nuit (1 à 4 objets) et sessions sauvegardées."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class ApiPlanRequest(BaseModel):
     site_id: str
     rig_id: str
     night_date: date
-    target_count: int = Field(default=1, ge=1, le=3)
+    target_count: int = Field(default=1, ge=1, le=4)
     twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
     min_slot_minutes: int = Field(default=90, ge=30, le=600)
     transition_minutes: int = Field(default=5, ge=0, le=60)
@@ -140,7 +140,7 @@ def evaluate_plan(
         site=site,
         rig=rig,
         night_date=req.night_date,
-        target_count=max(1, min(3, len(normalized_specs))),
+        target_count=max(1, min(4, len(normalized_specs))),
         twilight_mode=req.twilight_mode,
         transition_minutes=req.transition_minutes,
         meridian_flip_margin_min=req.meridian_flip_margin_min,

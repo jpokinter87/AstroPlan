@@ -1,4 +1,4 @@
-"""Scoring multi-critères et planificateur optimal de nuit (1, 2 ou 3 objets)."""
+"""Scoring multi-critères et planificateur optimal de nuit (1 à 4 objets)."""
 
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ class PlanRequest(BaseModel):
     site: Site
     rig: Rig
     night_date: date
-    target_count: int = Field(default=1, ge=1, le=3)
+    target_count: int = Field(default=1, ge=1, le=4)
     twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
     min_slot_minutes: int = Field(default=90, ge=30, le=600)
     transition_minutes: int = Field(default=5, ge=0, le=60)
@@ -165,7 +165,7 @@ def score_target_slot(
     project_status: ProjectStatus | None = None,
 ) -> ScoreBreakdown:
     """Calcule le score composite transparent (0..100) d'une cible sur un créneau donné."""
-    ideal_minutes = {1: 240.0, 2: 180.0, 3: 130.0}.get(target_count, 180.0)
+    ideal_minutes = {1: 240.0, 2: 180.0, 3: 130.0, 4: 100.0}.get(target_count, 180.0)
     dur_score = min(100.0, (slot_minutes / ideal_minutes) * 100.0)
     alt_score = max(0.0, min(100.0, ((mean_altitude_deg - 15.0) / 50.0) * 80.0 + 20.0))
     if max_altitude_deg < 30.0:
@@ -245,7 +245,7 @@ def _eval_cand_on_window(
         return None
     s, e, mean_alt, max_alt = sub
     dur = e - s
-    ideal_minutes = {1: 240.0, 2: 180.0, 3: 130.0}.get(target_count, 180.0)
+    ideal_minutes = {1: 240.0, 2: 180.0, 3: 130.0, 4: 100.0}.get(target_count, 180.0)
     dur_score = min(100.0, (dur / ideal_minutes) * 100.0)
     alt_score = max(0.0, min(100.0, ((mean_alt - 15.0) / 50.0) * 80.0 + 20.0))
     if max_alt < 30.0:
@@ -357,9 +357,9 @@ def _select_diverse_pool(
     candidates: list[_CandidateData],
     night_dur: float,
     pinned_ids: set[str],
-    max_pool: int = 36,
+    max_pool: int = 40,
 ) -> list[_CandidateData]:
-    """Sélectionne un pool diversifié (début, milieu, fin de nuit + épinglées) pour l'optimiseur."""
+    """Sélectionne un pool diversifié sur toute la nuit (+ épinglées) pour l'optimiseur."""
     if len(candidates) <= max_pool:
         return candidates
 
@@ -368,17 +368,14 @@ def _select_diverse_pool(
         if c.target.id in pinned_ids:
             selected[c.target.id] = c
 
-    # 3 tranches de la nuit pour garantir de bons candidats tôt, milieu et tard
-    slices = [
-        (0.0, night_dur / 3.0),
-        (night_dur / 3.0, 2.0 * night_dur / 3.0),
-        (2.0 * night_dur / 3.0, night_dur),
-    ]
-    per_slice = max(8, max_pool // 3)
+    # 4 tranches de la nuit pour garantir de bons candidats du début à la fin (1 à 4 cibles)
+    quarter = night_dur / 4.0
+    slices = [(k * quarter, (k + 1) * quarter) for k in range(4)]
+    per_slice = max(8, max_pool // 4)
     for w_s, w_e in slices:
         scored: list[tuple[float, _CandidateData]] = []
         for c in candidates:
-            ev = _eval_cand_on_window(c, w_s, w_e, 30.0, 3)
+            ev = _eval_cand_on_window(c, w_s, w_e, 30.0, 4)
             if ev is not None:
                 scored.append((ev[0], c))
         scored.sort(key=lambda x: x[0], reverse=True)
@@ -409,7 +406,7 @@ def _optimize_schedule(
     pinned_ids: set[str],
     excluded_ids: set[str],
 ) -> list[tuple[_CandidateData, float, float, float, float]] | None:
-    """Trouve la planification optimale exacte pour 1, 2 ou 3 cibles sur la nuit."""
+    """Trouve la planification optimale exacte pour 1 à 4 cibles sur la nuit."""
     active = [c for c in pool if c.target.id not in excluded_ids]
     if len(active) < target_count:
         return None
@@ -483,71 +480,203 @@ def _optimize_schedule(
         return best_2_res
 
     # Mode 3 objets : 2 points de coupure (cut1, cut2) avec pré-calcul O(T*N + T^2*N)
-    first_by_cut: dict[float, list[tuple[float, _CandidateData, float, float, float, float]]] = {}
-    last_by_cut: dict[float, list[tuple[float, _CandidateData, float, float, float, float]]] = {}
+    if target_count == 3:
+        first_by_cut: dict[
+            float, list[tuple[float, _CandidateData, float, float, float, float]]
+        ] = {}
+        last_by_cut: dict[
+            float, list[tuple[float, _CandidateData, float, float, float, float]]
+        ] = {}
 
-    for cut in ticks:
-        f_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
-        l_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
-        for c in active:
-            ev_f = _eval_cand_on_window(c, 0.0, cut, min_slot_min, 3)
-            if ev_f is not None:
-                f_list.append((ev_f[0], c, ev_f[1], ev_f[2], ev_f[3], ev_f[4]))
-            if cut + transition_min + min_slot_min <= night_dur + 1e-6:
-                ev_l = _eval_cand_on_window(c, cut + transition_min, night_dur, min_slot_min, 3)
-                if ev_l is not None:
-                    l_list.append((ev_l[0], c, ev_l[1], ev_l[2], ev_l[3], ev_l[4]))
-        f_list.sort(key=lambda x: x[0], reverse=True)
-        l_list.sort(key=lambda x: x[0], reverse=True)
-        first_by_cut[cut] = f_list[:3] + [x for x in f_list[3:] if x[1].target.id in pinned_ids]
-        last_by_cut[cut] = l_list[:3] + [x for x in l_list[3:] if x[1].target.id in pinned_ids]
-
-    best_3_obj = -1.0
-    best_3_res: list[tuple[_CandidateData, float, float, float, float]] | None = None
-
-    for i, cut1 in enumerate(ticks):
-        first_opts = first_by_cut.get(cut1)
-        if not first_opts:
-            continue
-        for cut2 in ticks[i + 1 :]:
-            if cut2 - (cut1 + transition_min) < min_slot_min - 1e-6:
-                continue
-            last_opts = last_by_cut.get(cut2)
-            if not last_opts:
-                continue
-
-            mid_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
+        for cut in ticks:
+            f_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
+            l_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
             for c in active:
-                ev_m = _eval_cand_on_window(c, cut1 + transition_min, cut2, min_slot_min, 3)
-                if ev_m is not None:
-                    mid_list.append((ev_m[0], c, ev_m[1], ev_m[2], ev_m[3], ev_m[4]))
-            if not mid_list:
+                ev_f = _eval_cand_on_window(c, 0.0, cut, min_slot_min, 3)
+                if ev_f is not None:
+                    f_list.append((ev_f[0], c, ev_f[1], ev_f[2], ev_f[3], ev_f[4]))
+                if cut + transition_min + min_slot_min <= night_dur + 1e-6:
+                    ev_l = _eval_cand_on_window(c, cut + transition_min, night_dur, min_slot_min, 3)
+                    if ev_l is not None:
+                        l_list.append((ev_l[0], c, ev_l[1], ev_l[2], ev_l[3], ev_l[4]))
+            f_list.sort(key=lambda x: x[0], reverse=True)
+            l_list.sort(key=lambda x: x[0], reverse=True)
+            first_by_cut[cut] = f_list[:3] + [x for x in f_list[3:] if x[1].target.id in pinned_ids]
+            last_by_cut[cut] = l_list[:3] + [x for x in l_list[3:] if x[1].target.id in pinned_ids]
+
+        best_3_obj = -1.0
+        best_3_res: list[tuple[_CandidateData, float, float, float, float]] | None = None
+
+        for i, cut1 in enumerate(ticks):
+            first_opts = first_by_cut.get(cut1)
+            if not first_opts:
                 continue
-            mid_list.sort(key=lambda x: x[0], reverse=True)
-            mid_opts = mid_list[:3] + [x for x in mid_list[3:] if x[1].target.id in pinned_ids]
+            for cut2 in ticks[i + 1 :]:
+                if cut2 - (cut1 + transition_min) < min_slot_min - 1e-6:
+                    continue
+                last_opts = last_by_cut.get(cut2)
+                if not last_opts:
+                    continue
 
-            for a in first_opts:
-                for b in mid_opts:
-                    if b[1].target.id == a[1].target.id:
+                mid_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
+                for c in active:
+                    ev_m = _eval_cand_on_window(c, cut1 + transition_min, cut2, min_slot_min, 3)
+                    if ev_m is not None:
+                        mid_list.append((ev_m[0], c, ev_m[1], ev_m[2], ev_m[3], ev_m[4]))
+                if not mid_list:
+                    continue
+                mid_list.sort(key=lambda x: x[0], reverse=True)
+                mid_opts = mid_list[:3] + [x for x in mid_list[3:] if x[1].target.id in pinned_ids]
+
+                for a in first_opts:
+                    for b in mid_opts:
+                        if b[1].target.id == a[1].target.id:
+                            continue
+                        for d in last_opts:
+                            if d[1].target.id in (a[1].target.id, b[1].target.id):
+                                continue
+                            ids = {a[1].target.id, b[1].target.id, d[1].target.id}
+                            if not pinned_ids.issubset(ids):
+                                continue
+                            used = (a[3] - a[2]) + (b[3] - b[2]) + (d[3] - d[2])
+                            coverage = used / max(1.0, night_dur)
+                            obj = (a[0] + b[0] + d[0]) / 3.0 + 12.0 * coverage
+                            if obj > best_3_obj:
+                                best_3_obj = obj
+                                best_3_res = [
+                                    (a[1], a[2], a[3], a[4], a[5]),
+                                    (b[1], b[2], b[3], b[4], b[5]),
+                                    (d[1], d[2], d[3], d[4], d[5]),
+                                ]
+
+        return best_3_res
+
+    # Mode 4 objets : meet-in-the-middle exact autour du point de coupure médian `cut2`
+    # L'objectif (somme scores/4 + 12*couverture) est strictement additif entre paires G et D.
+    pinned_list = sorted(pinned_ids)
+    pin_bit = {tid: (1 << idx) for idx, tid in enumerate(pinned_list)}
+    full_pin_mask = (1 << len(pinned_list)) - 1
+    inv_night = 12.0 / max(1.0, night_dur)
+
+    EvalRec = tuple[float, _CandidateData, float, float, float, float]
+    PairRec = tuple[float, EvalRec, EvalRec]
+
+    def _top_on_window(w_start: float, w_end: float, k: int = 3) -> list[EvalRec]:
+        out: list[EvalRec] = []
+        for c in active:
+            ev = _eval_cand_on_window(c, w_start, w_end, min_slot_min, 4)
+            if ev is not None:
+                out.append((ev[0], c, ev[1], ev[2], ev[3], ev[4]))
+        if not out:
+            return []
+        out.sort(key=lambda x: x[0], reverse=True)
+        return out[:k] + [x for x in out[k:] if x[1].target.id in pinned_ids]
+
+    first4_by_cut: dict[float, list[EvalRec]] = {}
+    last4_by_cut: dict[float, list[EvalRec]] = {}
+    for cut in ticks:
+        first4_by_cut[cut] = _top_on_window(0.0, cut)
+        if cut + transition_min + min_slot_min <= night_dur + 1e-6:
+            last4_by_cut[cut] = _top_on_window(cut + transition_min, night_dur)
+
+    mid4_by_pair: dict[tuple[float, float], list[EvalRec]] = {}
+    for i, c1 in enumerate(ticks):
+        for c2 in ticks[i + 1 :]:
+            if c2 - (c1 + transition_min) >= min_slot_min - 1e-6:
+                mid4_by_pair[(c1, c2)] = _top_on_window(c1 + transition_min, c2)
+
+    def _pair_score(x: EvalRec, y: EvalRec) -> float:
+        return (x[0] + y[0]) / 4.0 + inv_night * ((x[3] - x[2]) + (y[3] - y[2]))
+
+    def _keep_top_pairs(pairs_by_mask: dict[int, list[PairRec]], limit: int = 6) -> None:
+        for mask, lst in list(pairs_by_mask.items()):
+            lst.sort(key=lambda p: p[0], reverse=True)
+            # Dédupliquer sur les paires de cibles pour éviter d'encombrer avec les mêmes cibles
+            dedup: list[PairRec] = []
+            seen_keys: set[tuple[str, str]] = set()
+            for item in lst:
+                key = (item[1][1].target.id, item[2][1].target.id)
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                dedup.append(item)
+                if len(dedup) >= limit:
+                    break
+            pairs_by_mask[mask] = dedup
+
+    best_4_obj = -1.0
+    best_4_res: list[tuple[_CandidateData, float, float, float, float]] | None = None
+
+    for j, cut2 in enumerate(ticks):
+        # Construire les meilleures paires gauche (A, B) dans [0, cut2] par masque d'épinglées
+        left_by_mask: dict[int, list[PairRec]] = {}
+        for cut1 in ticks[:j]:
+            f_opts = first4_by_cut.get(cut1)
+            m_opts = mid4_by_pair.get((cut1, cut2))
+            if not f_opts or not m_opts:
+                continue
+            for a in f_opts:
+                a_id = a[1].target.id
+                a_bit = pin_bit.get(a_id, 0)
+                for b in m_opts:
+                    b_id = b[1].target.id
+                    if b_id == a_id:
                         continue
-                    for d in last_opts:
-                        if d[1].target.id in (a[1].target.id, b[1].target.id):
-                            continue
-                        ids = {a[1].target.id, b[1].target.id, d[1].target.id}
-                        if not pinned_ids.issubset(ids):
-                            continue
-                        used = (a[3] - a[2]) + (b[3] - b[2]) + (d[3] - d[2])
-                        coverage = used / max(1.0, night_dur)
-                        obj = (a[0] + b[0] + d[0]) / 3.0 + 12.0 * coverage
-                        if obj > best_3_obj:
-                            best_3_obj = obj
-                            best_3_res = [
-                                (a[1], a[2], a[3], a[4], a[5]),
-                                (b[1], b[2], b[3], b[4], b[5]),
-                                (d[1], d[2], d[3], d[4], d[5]),
-                            ]
+                    mask = a_bit | pin_bit.get(b_id, 0)
+                    left_by_mask.setdefault(mask, []).append((_pair_score(a, b), a, b))
+        if not left_by_mask:
+            continue
+        _keep_top_pairs(left_by_mask)
 
-    return best_3_res
+        # Construire les meilleures paires droite (C, D) dans [cut2 + tr, night_dur]
+        right_by_mask: dict[int, list[PairRec]] = {}
+        for cut3 in ticks[j + 1 :]:
+            m_opts = mid4_by_pair.get((cut2, cut3))
+            l_opts = last4_by_cut.get(cut3)
+            if not m_opts or not l_opts:
+                continue
+            for c_rec in m_opts:
+                c_id = c_rec[1].target.id
+                c_bit = pin_bit.get(c_id, 0)
+                for d_rec in l_opts:
+                    d_id = d_rec[1].target.id
+                    if d_id == c_id:
+                        continue
+                    mask = c_bit | pin_bit.get(d_id, 0)
+                    right_by_mask.setdefault(mask, []).append(
+                        (_pair_score(c_rec, d_rec), c_rec, d_rec)
+                    )
+        if not right_by_mask:
+            continue
+        _keep_top_pairs(right_by_mask)
+
+        # Combiner gauche + droite en couvrant toutes les cibles épinglées sans doublon
+        for mask_l, l_pairs in left_by_mask.items():
+            for mask_r, r_pairs in right_by_mask.items():
+                if (mask_l | mask_r) != full_pin_mask:
+                    continue
+                if l_pairs[0][0] + r_pairs[0][0] <= best_4_obj:
+                    continue
+                for val_l, a, b in l_pairs:
+                    a_id = a[1].target.id
+                    b_id = b[1].target.id
+                    for val_r, c_rec, d_rec in r_pairs:
+                        obj = val_l + val_r
+                        if obj <= best_4_obj:
+                            break
+                        c_id = c_rec[1].target.id
+                        d_id = d_rec[1].target.id
+                        if c_id in (a_id, b_id) or d_id in (a_id, b_id):
+                            continue
+                        best_4_obj = obj
+                        best_4_res = [
+                            (a[1], a[2], a[3], a[4], a[5]),
+                            (b[1], b[2], b[3], b[4], b[5]),
+                            (c_rec[1], c_rec[2], c_rec[3], c_rec[4], c_rec[5]),
+                            (d_rec[1], d_rec[2], d_rec[3], d_rec[4], d_rec[5]),
+                        ]
+
+    return best_4_res
 
 
 def _build_candidates(

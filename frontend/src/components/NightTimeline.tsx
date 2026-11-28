@@ -8,7 +8,7 @@ interface NightTimelineProps {
   onShiftSlot?: (index: number, edge: "start" | "end", deltaMinutes: number) => void;
 }
 
-const SLOT_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
+const SLOT_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
 export function NightTimeline({
   nightBounds,

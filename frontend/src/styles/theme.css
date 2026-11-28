@@ -54,6 +54,7 @@
   --chart-1: #d4a055;
   --chart-2: #00d26a;
   --chart-3: #4aa3ff;
+  --chart-4: #c084fc;
   --mosaic-stroke: #d4a055;
   --mosaic-fill: rgba(212, 160, 85, 0.14);
 }
@@ -100,6 +101,7 @@ html[data-theme="night"] {
   --chart-1: #ff0000;
   --chart-2: #d00000;
   --chart-3: #f60000;
+  --chart-4: #b80000;
   --mosaic-stroke: #ff0000;
   --mosaic-fill: rgba(255, 0, 0, 0.14);
 
@@ -174,6 +176,7 @@ html[data-theme="day"] {
   --chart-1: #8c5a14;
   --chart-2: #0f6b3b;
   --chart-3: #1d5a9e;
+  --chart-4: #7c3aed;
   --mosaic-stroke: #8c5a14;
   --mosaic-fill: rgba(140, 90, 20, 0.12);
 }

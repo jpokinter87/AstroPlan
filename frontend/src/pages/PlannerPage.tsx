@@ -59,7 +59,7 @@ export function PlannerPage({
   onTogglePin,
   onClearPins,
 }: PlannerPageProps) {
-  const [targetCount, setTargetCount] = useState<1 | 2 | 3>(2);
+  const [targetCount, setTargetCount] = useState<1 | 2 | 3 | 4>(2);
   const [minSlotMinutes, setMinSlotMinutes] = useState<number>(90);
   const [transitionMinutes, setTransitionMinutes] = useState<number>(5);
   const [allowMosaics, setAllowMosaics] = useState<boolean>(true);
@@ -128,7 +128,7 @@ export function PlannerPage({
     };
   }, [activeSiteId, nightDate, twilightMode]);
 
-  const runPlan = async (countOverride?: 1 | 2 | 3) => {
+  const runPlan = async (countOverride?: 1 | 2 | 3 | 4) => {
     if (!activeSiteId || !activeRigId) return;
     const reqId = ++planReqIdRef.current;
     const count = countOverride ?? targetCount;
@@ -241,9 +241,9 @@ export function PlannerPage({
     }
   };
 
-  const handleTargetCountClick = (count: 1 | 2 | 3) => {
+  const handleTargetCountClick = (count: 1 | 2 | 3 | 4) => {
     setTargetCount(count);
-    const suggestedMin = count === 3 ? 60 : count === 2 ? 90 : 120;
+    const suggestedMin = count >= 3 ? 60 : count === 2 ? 90 : 120;
     setMinSlotMinutes(suggestedMin);
   };
 
@@ -314,7 +314,7 @@ export function PlannerPage({
               Nombre d'objets sur la nuit
             </span>
             <div className="segmented" style={{ marginTop: "0.25rem" }}>
-              {([1, 2, 3] as const).map((n) => (
+              {([1, 2, 3, 4] as const).map((n) => (
                 <button
                   key={n}
                   type="button"

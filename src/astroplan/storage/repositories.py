@@ -49,7 +49,7 @@ class SavedSession(BaseModel):
     night_date: date
     site_id: str
     rig_id: str
-    target_count: int = Field(ge=1, le=3)
+    target_count: int = Field(ge=1, le=4)
     twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
     plan: NightPlan
     notes: str = ""

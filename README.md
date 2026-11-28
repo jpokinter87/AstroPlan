@@ -26,7 +26,7 @@
 | **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**370 cibles curatées en français** + **4 022 objets OpenNGC**) fonctionnent sans connexion Internet. |
 | **Horizon réel de votre site** | Dessinez votre horizon d'obstacles à la souris ou importez un fichier `.hrz` (Stellarium / N.I.N.A. / KStars) : AstroPlan ne propose que ce qui passe réellement au-dessus de vos murs et arbres. |
 | **Matériel & smartscopes** | Lunettes, Newtons, SCT, caméras/APN **et** smartscopes (**Seestar S50 / S50 Pro / S30 / S30 Pro, Dwarf 3, DWARFLAB Draco / Draco SHO, Vespera II**) avec calcul FOV, échantillonnage et mosaïques. |
-| **Planning de nuit (1 à 3 cibles)** | Génère automatiquement le meilleur enchaînement de la soirée (avec 3 alternatives), tient compte de la Lune, de votre horizon, de vos filtres et permet d'ajuster manuellement chaque créneau. |
+| **Planning de nuit (1 à 4 cibles)** | Génère automatiquement le meilleur enchaînement de la soirée (avec 3 alternatives), tient compte de la Lune, de votre horizon, de vos filtres et permet d'ajuster manuellement chaque créneau. |
 | **Aperçu ciel & mosaïque** | Visualisation sur image ciel réel (DSS2) avec **zoom à la molette**, bascule **Mosaïque / Champ natif 1×1**, coordonnées J2000 des panneaux et rotation capteur (selon matériel). |
 | **Météo & filtres** | Prévisions horaires Open-Meteo (nuages, vent, alerte buée) et conseils de filtres adaptés à votre ciel (Bortle), la Lune et vos filtres possédés. |
 | **Journal & Exports** | Suivi de vos projets multi-nuits (`À faire` / `En cours` / `Terminé`) et export en **PDF imprimable**, **JSON** ou **CSV**. |
@@ -79,12 +79,12 @@
 </details>
 
 <details>
-<summary><strong>4. Planificateur de soirée intelligent (1, 2 ou 3 cibles)</strong></summary>
+<summary><strong>4. Planificateur de soirée intelligent (1 à 4 cibles)</strong></summary>
 
 - **Éphémérides 100 % hors-ligne** (`Astropy`, `iers.conf.auto_download = False`, éphémérides planétaires intégrées) : crépuscules **astronomique (-18°)**, **nautique (-12°)** ou **civil (-6°)**, lever/coucher et illumination de la Lune, séparation angulaire cible-Lune, culmination / transit au méridien.
 - **Optimisation transparente sur 5 critères** : durée visible utile, hauteur moyenne, cadrage optique, séparation lunaire & adéquation spectrale, et statut dans votre journal (les objets `En cours` sont encouragés, les `Terminés` peuvent être masqués).
 - **Contrôle complet** :
-  - Choisissez **1, 2 ou 3 cibles**, la durée minimale par cible, le temps de transition entre cibles (**5 min** par défaut) et l'autorisation des mosaïques.
+  - Choisissez **1, 2, 3 ou 4 cibles**, la durée minimale par cible, le temps de transition entre cibles (**5 min** par défaut) et l'autorisation des mosaïques.
   - **Épinglez** une ou plusieurs cibles prioritaires pour les imposer au planning.
   - Comparez **3 plans alternatifs** diversifiés et ajustez manuellement début/fin de chaque créneau par pas de `±15 min` avec réévaluation instantanée du score.
 - **Graphique d'altitude interactif** :
