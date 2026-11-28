@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> None:
         description="Démarre l'application web locale AstroPlan.",
     )
     parser.add_argument("--host", default="127.0.0.1", help="Adresse d'écoute (défaut: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8000, help="Port HTTP (défaut: 8000)")
+    parser.add_argument("--port", type=int, default=8765, help="Port HTTP (défaut: 8765)")
     parser.add_argument("--data-dir", type=Path, default=None, help="Répertoire de données SQLite")
     parser.add_argument(
         "--no-browser",

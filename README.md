@@ -28,14 +28,14 @@ uv sync
 # 3. Compiler l'interface web (une seule fois, ou après modification du frontend)
 cd frontend && npm install && npm run build && cd ..
 
-# 4. Démarrer AstroPlan (ouvre http://127.0.0.1:8000)
+# 4. Démarrer AstroPlan (ouvre http://127.0.0.1:8765)
 uv run astroplan
 ```
 
 Options CLI utiles :
 
 ```bash
-uv run astroplan --host 127.0.0.1 --port 8000 --data-dir ./data --no-browser
+uv run astroplan --host 127.0.0.1 --port 8765 --data-dir ./data --no-browser
 ```
 
 ### Mode développement (hot-reload frontend)
@@ -44,7 +44,7 @@ uv run astroplan --host 127.0.0.1 --port 8000 --data-dir ./data --no-browser
 # Terminal 1 : backend API
 uv run astroplan --no-browser
 
-# Terminal 2 : Vite dev server (proxy /api -> :8000)
+# Terminal 2 : Vite dev server (proxy /api -> :8765)
 cd frontend && npm run dev
 ```
 
