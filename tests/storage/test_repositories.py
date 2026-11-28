@@ -55,6 +55,12 @@ def test_site_crud_and_default_switch(tmp_path: Path) -> None:
 
     updated = repo.update(s1.id, reloaded_s1.model_copy(update={"bortle_class": 3}))
     assert updated is not None and updated.bortle_class == 3
+
+    switched = repo.set_default(s1.id)
+    assert switched is not None and switched.is_default is True
+    reloaded_s2 = repo.get(s2.id)
+    assert reloaded_s2 is not None and reloaded_s2.is_default is False
+
     assert repo.delete(s2.id) is True
     assert len(repo.list_all()) == 1
 
@@ -62,7 +68,17 @@ def test_site_crud_and_default_switch(tmp_path: Path) -> None:
 def test_rig_crud_and_presets(tmp_path: Path) -> None:
     assert len(TELESCOPE_PRESETS) >= 8
     assert len(CAMERA_PRESETS) >= 6
-    assert len(SMART_TELESCOPE_PRESETS) >= 3
+    smart_ids = {p.id for p in SMART_TELESCOPE_PRESETS}
+    assert {
+        "seestar_s50",
+        "seestar_s50_pro",
+        "seestar_s30",
+        "seestar_s30_pro",
+        "dwarf_3",
+        "dwarf_draco",
+        "dwarf_draco_sho",
+        "vespera_2",
+    }.issubset(smart_ids)
 
     db = Database(tmp_path / "test.db")
     repo = RigRepository(db)

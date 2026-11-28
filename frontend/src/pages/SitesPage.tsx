@@ -5,7 +5,7 @@ import type { HorizonPoint, Site } from "../types/astro";
 
 interface SitesPageProps {
   sites: Site[];
-  onRefresh: () => Promise<void>;
+  onRefresh: (selectDefault?: boolean) => Promise<void>;
 }
 
 const EMPTY_SITE: Site = {
@@ -38,16 +38,54 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
     }
   }, [sites, selectedId]);
 
+  const defaultSite = sites.find((s) => s.is_default) ?? sites[0] ?? null;
+
   const handleSelect = (id: string | "new") => {
     setMessage(null);
     setError(null);
     setSelectedId(id);
     if (id === "new") {
-      setForm({ ...EMPTY_SITE, name: "Nouveau site" });
+      setForm({
+        ...EMPTY_SITE,
+        name: "Nouveau site",
+        min_useful_altitude_deg: defaultSite?.min_useful_altitude_deg ?? 20,
+        horizon_points: defaultSite ? defaultSite.horizon_points.map((p) => ({ ...p })) : [],
+      });
+      if (defaultSite && defaultSite.horizon_points.length > 0) {
+        setMessage(
+          `Horizon pré-rempli depuis le site par défaut « ${defaultSite.name} ».`,
+        );
+      }
     } else {
       const found = sites.find((s) => s.id === id);
       if (found) setForm(found);
     }
+  };
+
+  const handleSetDefaultSite = async (siteId: string) => {
+    if (!siteId) return;
+    setError(null);
+    setMessage(null);
+    try {
+      const updated = await api.setDefaultSite(siteId);
+      await onRefresh(true);
+      setMessage(`« ${updated.name} » défini comme site et horizon par défaut.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de changer le site par défaut.");
+    }
+  };
+
+  const handleCopyHorizonFrom = (sourceSiteId: string) => {
+    const src = sites.find((s) => s.id === sourceSiteId);
+    if (!src) return;
+    setForm((prev) => ({
+      ...prev,
+      min_useful_altitude_deg: src.min_useful_altitude_deg,
+      horizon_points: src.horizon_points.map((p) => ({ ...p })),
+    }));
+    setMessage(
+      `Horizon copié depuis « ${src.name} » (${src.horizon_points.length} points). Pense à enregistrer.`,
+    );
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -58,13 +96,13 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
     try {
       if (selectedId === "new") {
         const created = await api.createSite(form);
-        await onRefresh();
+        await onRefresh(created.is_default);
         setSelectedId(created.id);
         setForm(created);
         setMessage("Site créé avec succès.");
       } else {
         const updated = await api.updateSite(selectedId, form);
-        await onRefresh();
+        await onRefresh(updated.is_default);
         setForm(updated);
         setMessage("Site enregistré.");
       }
@@ -119,6 +157,23 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
             + Nouveau
           </button>
         </div>
+
+        {sites.length > 0 && (
+          <label className="field">
+            Site / horizon par défaut
+            <select
+              value={defaultSite?.id ?? ""}
+              onChange={(e) => void handleSetDefaultSite(e.target.value)}
+            >
+              {sites.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.horizon_points.length} pts)
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
         {sites.map((s) => (
           <button
             key={s.id}
@@ -241,6 +296,24 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
           <div className="card-header">
             <h3 className="card-title">Masque d'occultation horizon (obstacles naturels)</h3>
             <div className="row">
+              {sites.length > 0 && (
+                <select
+                  aria-label="Copier l'horizon d'un site"
+                  value=""
+                  onChange={(e) => handleCopyHorizonFrom(e.target.value)}
+                  style={{ fontSize: "0.78rem", padding: "0.3rem 0.55rem" }}
+                >
+                  <option value="">Copier l'horizon d'un site…</option>
+                  {sites
+                    .filter((s) => s.id !== selectedId)
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                        {s.is_default ? " ★ défaut" : ""} ({s.horizon_points.length} pts)
+                      </option>
+                    ))}
+                </select>
+              )}
               <label className="btn btn-sm" style={{ cursor: "pointer" }}>
                 Importer .hrz
                 <input

@@ -50,6 +50,17 @@ def update_site(
     return updated
 
 
+@router.post("/{site_id}/set-default", response_model=Site)
+def set_default_site(
+    site_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Site:
+    updated = c.sites.set_default(site_id)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return updated
+
+
 @router.delete("/{site_id}", status_code=204)
 def delete_site(site_id: str, c: AppContainer = Depends(get_container)) -> Response:  # noqa: B008
     if not c.sites.delete(site_id):

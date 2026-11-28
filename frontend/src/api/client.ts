@@ -63,6 +63,8 @@ export const api = {
     request<Site>("/api/sites", { method: "POST", body: JSON.stringify(site) }),
   updateSite: (id: string, site: Site) =>
     request<Site>(`/api/sites/${id}`, { method: "PUT", body: JSON.stringify(site) }),
+  setDefaultSite: (id: string) =>
+    request<Site>(`/api/sites/${id}/set-default`, { method: "POST" }),
   deleteSite: (id: string) => request<void>(`/api/sites/${id}`, { method: "DELETE" }),
   parseHrz: (content: string) =>
     request<{ points: HorizonPoint[] }>("/api/sites/parse-hrz", {

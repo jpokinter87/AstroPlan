@@ -88,12 +88,16 @@ export function App() {
     return () => clearInterval(timer);
   }, [themeChoice, activeSite]);
 
-  const refreshSites = useCallback(async () => {
+  const refreshSites = useCallback(async (selectDefault = false) => {
     const list = await api.listSites();
     setSites(list);
-    setActiveSiteId((prev) =>
-      prev && list.some((s) => s.id === prev) ? prev : (list[0]?.id ?? ""),
-    );
+    setActiveSiteId((prev) => {
+      if (selectDefault) {
+        const def = list.find((s) => s.is_default) ?? list[0];
+        return def?.id ?? "";
+      }
+      return prev && list.some((s) => s.id === prev) ? prev : (list[0]?.id ?? "");
+    });
   }, []);
 
   const refreshRigs = useCallback(async () => {

@@ -158,6 +158,14 @@ class SiteRepository:
             )
         return self.get(site_id)
 
+    def set_default(self, site_id: str) -> Site | None:
+        if self.get(site_id) is None:
+            return None
+        with self.db.connect() as conn:
+            conn.execute("UPDATE sites SET is_default = 0")
+            conn.execute("UPDATE sites SET is_default = 1 WHERE id = ?", (site_id,))
+        return self.get(site_id)
+
     def delete(self, site_id: str) -> bool:
         with self.db.connect() as conn:
             cur = conn.execute("DELETE FROM sites WHERE id = ?", (site_id,))

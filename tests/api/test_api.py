@@ -39,10 +39,24 @@ def test_full_api_workflow(tmp_path: Path) -> None:
     assert exp_hrz.status_code == 200
     assert "0.0 15.0" in exp_hrz.text
 
-    # Préréglages matériel
+    # Préréglages matériel (incluant S50 Pro, S30 Pro, Draco)
     presets = client.get("/api/rigs/presets").json()
     assert len(presets["telescopes"]) >= 8
-    assert len(presets["smart_telescopes"]) >= 3
+    smart_ids = {s["id"] for s in presets["smart_telescopes"]}
+    assert {"seestar_s50_pro", "seestar_s30_pro", "dwarf_draco", "dwarf_draco_sho"}.issubset(
+        smart_ids
+    )
+
+    # Création d'un second site et passage en site / horizon par défaut
+    s2 = client.post(
+        "/api/sites",
+        json={"name": "Montagne", "latitude_deg": 44.5, "longitude_deg": 6.0},
+    ).json()
+    def_res = client.post(f"/api/sites/{s2['id']}/set-default")
+    assert def_res.status_code == 200
+    assert def_res.json()["is_default"] is True
+    # Remettre le site 1 par défaut pour la suite du test
+    assert client.post(f"/api/sites/{site_id}/set-default").status_code == 200
 
     # Catalogue + visibilité ce soir + détail d'une cible
     search = client.get("/api/catalog/search", params={"q": "andromede"}).json()
