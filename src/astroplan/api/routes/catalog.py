@@ -98,7 +98,7 @@ def catalog_tonight(
     curated_only: bool = True,
     visible_only: bool = True,
     min_visible_minutes: float = Query(default=30.0, ge=0.0),
-    limit: int = Query(default=400, ge=1, le=600),
+    limit: int = Query(default=1500, ge=1, le=2000),
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> CatalogTonightResponse:
     site = c.sites.get(site_id)

@@ -13,8 +13,8 @@ def test_catalog_loads_quickly_and_is_valid() -> None:
     repo = CatalogRepository.load_bundled()
     elapsed = time.perf_counter() - t0
 
-    assert len(repo) > 4000
-    assert 350 <= len(repo.list_curated()) <= 450
+    assert len(repo) > 5000
+    assert 1200 <= len(repo.list_curated()) <= 1600
     assert elapsed < 0.5, f"Chargement trop lent : {elapsed:.3f}s"
 
     seen_ids: set[str] = set()
@@ -46,9 +46,25 @@ def test_catalog_lookup_aliases_and_normalization() -> None:
     assert cave is not None
     assert "Caverne" in cave.common_name_fr
 
-    for adv_id in ("SH2-308", "WR134", "CTB1", "LDN1235", "VDB141", "NGC7318"):
+    for adv_id in (
+        "SH2-308",
+        "WR134",
+        "CTB1",
+        "LDN1235",
+        "VDB141",
+        "NGC7318",
+        "HCG44",
+        "VDB142",
+        "B33",
+    ):
         found = repo.get(adv_id)
         assert found is not None and found.curated_rank is not None
+
+    # Cross-IDs enrichis depuis Stellarium
+    sh2_190 = repo.get("SH2-190")
+    assert sh2_190 is not None and sh2_190.id == "IC1805"
+    c14 = repo.get("C14")
+    assert c14 is not None and c14.id == "NGC869"
 
 
 def test_catalog_search_accent_and_type_filter() -> None:

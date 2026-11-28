@@ -23,7 +23,7 @@
 
 | Domaine | Ce que fait AstroPlan |
 | :--- | :--- |
-| **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**370 cibles curatées en français** + **4 022 objets OpenNGC**) fonctionnent sans connexion Internet. |
+| **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**1 285 cibles curatées en français** + **3 972 objets OpenNGC**, soit **5 257 objets**) fonctionnent sans connexion Internet. |
 | **Horizon réel de votre site** | Dessinez votre horizon d'obstacles à la souris ou importez un fichier `.hrz` (Stellarium / N.I.N.A. / KStars) : AstroPlan ne propose que ce qui passe réellement au-dessus de vos murs et arbres. |
 | **Matériel & smartscopes** | Lunettes, Newtons, SCT, caméras/APN **et** smartscopes (**Seestar S50 / S50 Pro / S30 / S30 Pro, Dwarf 3, DWARFLAB Draco / Draco SHO, Vespera II**) avec calcul FOV, échantillonnage et mosaïques. |
 | **Planning de nuit (1 à 4 cibles)** | Génère automatiquement le meilleur enchaînement de la soirée (avec 3 alternatives), tient compte de la Lune, de votre horizon, de vos filtres et permet d'ajuster manuellement chaque créneau. |
@@ -66,9 +66,9 @@
 <details>
 <summary><strong>3. Catalogue DSO embarqué & aperçu de cadrage / mosaïque</strong></summary>
 
-- **Double catalogue embarqué (hors-ligne)** :
-  - **370 cibles curatées en français** couvrant tous les niveaux : grands classiques (Messier, NGC/IC) **et** objets exigeants pour astrophotographes aguerris (**Sharpless Sh2**, nébuleuses par réflexion **VdB**, nébuleuses obscures **LDN / Barnard**, nébuleuses planétaires **Abell**, bulles **Wolf-Rayet**, groupes de galaxies **Arp / Hickson**).
-  - **4 022 objets OpenNGC** accessibles instantanément via la recherche dès qu'on tape un identifiant ou qu'on décoche le filtre curaté.
+- **Double catalogue embarqué (hors-ligne, 5 257 objets)** :
+  - **1 285 cibles curatées en français** couvrant tous les niveaux : grands classiques (Messier, Caldwell, NGC/IC) **et** catalogues spécialisés pour astrophotographes aguerris (**Sharpless Sh2**, nébuleuses par réflexion **VdB**, nébuleuses obscures **Barnard / LDN**, nébuleuses brillantes **LBN / Cederblad**, nébuleuses planétaires **Abell**, rémanents **SNR**, bulles **Wolf-Rayet**, galaxies particulières **Arp** et groupes compacts **Hickson HCG**).
+  - **3 972 objets OpenNGC** complémentaires accessibles instantanément via la recherche dès qu'on tape un identifiant ou qu'on décoche le filtre curaté.
 - **Filtrage intelligent** : par texte (nom français ou identifiant Messier/NGC/IC/Sh2), type d'objet (`HII`, `SNR`, `Galaxie`, `PN`, `RN`, `DN`, amas…), et visibilité réelle hors-horizon pour la nuit choisie.
 - **Aperçu ciel réel (DSS2) & cadrage interactif** :
   - Fond de ciel réel téléchargé via CDS `hips2fits` et **mis en cache sur disque** (repli schématique propre en mode hors-ligne).
@@ -208,6 +208,6 @@ Le dépôt inclut un hook Git `.githooks/post-commit` (`git config core.hooksPat
 
 ## Crédits données astronomiques
 
-- **Catalogue DSO** : [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0), enrichi d'une sélection curatée de 370 objets en français.
+- **Catalogue DSO** : [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0) et catalogue DSO [Stellarium](https://github.com/Stellarium/stellarium) v3.23, enrichis d'une sélection curatée de 1 285 objets en français.
 - **Aperçus ciel réel** *(en ligne, optionnel)* : CDS Strasbourg — service `hips2fits` (DSS2 color).
 - **Météo nocturne** *(en ligne, optionnel)* : [Open-Meteo](https://open-meteo.com/).

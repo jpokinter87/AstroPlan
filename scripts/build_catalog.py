@@ -17,6 +17,7 @@ from typing import Any
 import httpx
 
 from scripts.advanced_targets import ADVANCED_EXTRA_TARGETS, ADVANCED_OPENNGC_OVERRIDES
+from scripts.stellarium_catalog import enrich_curated_with_stellarium
 
 NGC_URL = "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv"
 ADDENDUM_URL = (
@@ -1126,7 +1127,17 @@ def main() -> None:
             seen_curated_ids.add(cand["id"])
         _ = needed
 
-    curated_targets.sort(key=lambda t: (t["curated_rank"] or 999, t["id"]))
+    # Enrichir la base avec les catalogues spécialisés complets (Caldwell, Sharpless Sh2,
+    # VdB, Barnard, Arp, Hickson HCG, Lynds LBN/LDN, Cederblad, SNR) depuis Stellarium v3.23
+    added_stellarium = enrich_curated_with_stellarium(
+        curated_targets,
+        compact_targets,
+        seen_curated_ids,
+        rank_start=len(curated_targets) + 1,
+    )
+    print(f"Specialized catalog targets added from Stellarium: {added_stellarium}")
+
+    curated_targets.sort(key=lambda t: (t["curated_rank"] or 9999, t["id"]))
     all_compact = [t for tid, t in sorted(compact_targets.items()) if tid not in seen_curated_ids]
 
     curated_path = out_dir / "curated_fr.json"
