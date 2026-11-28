@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { MosaicPreview } from "../components/MosaicPreview";
@@ -81,6 +81,7 @@ export function PlannerPage({
 
   // Modal aperçu cadrage / mosaïque
   const [previewSlot, setPreviewSlot] = useState<PlannedSlot | null>(null);
+  const planReqIdRef = useRef(0);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
   const activeRigEntry = rigs.find((r) => r.rig.id === activeRigId) ?? rigs[0];
@@ -129,11 +130,13 @@ export function PlannerPage({
 
   const runPlan = async (countOverride?: 1 | 2 | 3) => {
     if (!activeSiteId || !activeRigId) return;
+    const reqId = ++planReqIdRef.current;
     const count = countOverride ?? targetCount;
     setLoading(true);
     setError(null);
     setSaveMsg(null);
     setCustomPlan(null);
+    setPreviewSlot(null);
     try {
       const res = await api.generatePlan({
         site_id: activeSiteId,
@@ -148,22 +151,24 @@ export function PlannerPage({
         object_types: typeFilter === "all" ? null : [typeFilter],
         exclude_completed: excludeCompleted,
       });
+      if (reqId !== planReqIdRef.current) return;
       setPlanResp(res);
       setActivePlanIdx(0);
       setCurves(res.curves_by_target);
     } catch (err) {
+      if (reqId !== planReqIdRef.current) return;
       setError(err instanceof Error ? err.message : "Erreur de calcul du plan.");
     } finally {
-      setLoading(false);
+      if (reqId === planReqIdRef.current) setLoading(false);
     }
   };
 
-  // Calcul initial dès que site + rig sont prêts
+  // Recalcule automatiquement le plan dès que site, matériel, date ou crépuscule change
   useEffect(() => {
-    if (activeSiteId && activeRigId && !planResp) {
+    if (activeSiteId && activeRigId) {
       void runPlan();
     }
-  }, [activeSiteId, activeRigId]);
+  }, [activeSiteId, activeRigId, nightDate, twilightMode]);
 
   const displayedPlan: NightPlan | null =
     customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
@@ -809,6 +814,7 @@ export function PlannerPage({
               <h3 className="card-title">
                 Cadrage & Mosaïque — {previewSlot.target.id}{" "}
                 {previewSlot.target.common_name_fr ? `(${previewSlot.target.common_name_fr})` : ""}
+                {activeRigEntry ? ` · ${activeRigEntry.rig.name}` : ""}
               </h3>
               <button type="button" className="btn btn-sm" onClick={() => setPreviewSlot(null)}>
                 Fermer

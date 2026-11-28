@@ -58,6 +58,7 @@ export function CatalogPage({
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
+  const activeRig = rigs.find((r) => r.rig.id === activeRigId)?.rig ?? rigs[0]?.rig;
 
   useEffect(() => {
     if (!activeSiteId || !activeRigId) return;
@@ -351,7 +352,9 @@ export function CatalogPage({
                 </div>
 
                 <div className="card col">
-                  <h3 className="card-title">Aperçu cadrage & mosaïque</h3>
+                  <h3 className="card-title">
+                    Aperçu cadrage & mosaïque{activeRig ? ` — ${activeRig.name}` : ""}
+                  </h3>
                   <MosaicPreview
                     target={detail.target}
                     rigId={activeRigId}
