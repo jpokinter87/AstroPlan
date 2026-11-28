@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.4.0** | 2026-11-28 | [ui] display dynamic horizon obstacles on multi-target altitude chart and azimuth ranges on slot cards |
 | **0.3.0** | 2026-11-28 | [catalog] expand curated deep-sky catalog from 156 to 370 targets for intermediate and advanced imagers |
 | **0.2.0** | 2026-11-28 | [release] add automatic SemVer versioning hook, changelog, and GitHub workflows |
 | **0.1.0** | 2026-11-28 | Version initiale d'AstroPlan : moteur astronomique hors-ligne Astropy, profil d'horizon `.hrz` interactif, catalogue curaté FR + OpenNGC, planificateur 1/2/3 objets, cadrage & mosaïque sur fond DSS2, météo Open-Meteo, journal multi-nuits, exports PDF/JSON/CSV, thème DriftApp (`Auto/Nuit/Crép./Jour`), smartscopes (S50/S50 Pro/S30/S30 Pro/Dwarf 3/Draco/Vespera II), port 8765 et bouton `↻ MAJ`. |
