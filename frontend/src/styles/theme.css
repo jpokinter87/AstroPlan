@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   --bg: #070b14;
   --bg-elevated: #0f172a;
   --bg-subtle: #162036;
@@ -232,12 +233,17 @@ body {
   gap: 0.65rem;
 }
 
-label.field {
+.field {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
   font-size: 0.82rem;
   color: var(--text-muted);
+}
+
+input[type="checkbox"],
+input[type="range"] {
+  accent-color: var(--accent);
 }
 
 input,
@@ -259,7 +265,11 @@ textarea:focus {
   outline-offset: 1px;
 }
 
-button.btn {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   background: var(--bg-subtle);
   color: var(--text);
   border: 1px solid var(--border-strong);
@@ -271,35 +281,35 @@ button.btn {
   transition: all 0.15s ease;
 }
 
-button.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
 
-button.btn:disabled {
+.btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-button.btn-primary {
+.btn-primary {
   background: var(--accent);
   color: var(--accent-contrast);
   border-color: var(--accent);
   font-weight: 600;
 }
 
-button.btn-primary:hover:not(:disabled) {
+.btn-primary:hover:not(:disabled) {
   filter: brightness(1.08);
   color: var(--accent-contrast);
 }
 
-button.btn-danger {
+.btn-danger {
   color: var(--danger);
   border-color: var(--danger);
   background: var(--danger-soft);
 }
 
-button.btn-sm {
+.btn-sm {
   padding: 0.3rem 0.6rem;
   font-size: 0.8rem;
 }

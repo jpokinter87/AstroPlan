@@ -128,3 +128,12 @@ def test_full_api_workflow(tmp_path: Path) -> None:
     assert log_res.status_code == 201
     assert log_res.json()["total_minutes"] == 90.0
     assert log_res.json()["status"] == "in_progress"
+
+
+def test_spa_static_serving_when_dist_present(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    cfg = AppConfig.from_env(data_dir=tmp_path / "data")
+    if (cfg.frontend_dist_dir / "index.html").is_file():
+        res = client.get("/")
+        assert res.status_code == 200
+        assert "AstroPlan" in res.text
