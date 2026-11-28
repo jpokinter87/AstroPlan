@@ -328,9 +328,12 @@ export function PlannerPage({
           </div>
         </div>
 
-        <div className="row" style={{ justifyContent: "space-between", marginTop: "0.25rem" }}>
-          <div className="row">
-            <label className="field" style={{ width: 155 }}>
+        <div
+          className="row"
+          style={{ justifyContent: "space-between", alignItems: "flex-end", marginTop: "0.25rem" }}
+        >
+          <div className="row" style={{ alignItems: "flex-end" }}>
+            <label className="field" style={{ width: 185 }}>
               Crépuscule
               <select
                 value={twilightMode}
@@ -341,7 +344,7 @@ export function PlannerPage({
                 <option value="civil">Civil (-6°)</option>
               </select>
             </label>
-            <label className="field" style={{ width: 120 }}>
+            <label className="field" style={{ width: 155 }}>
               Min / objet (min)
               <input
                 type="number"
@@ -352,7 +355,7 @@ export function PlannerPage({
                 onChange={(e) => setMinSlotMinutes(Number(e.target.value))}
               />
             </label>
-            <label className="field" style={{ width: 115 }}>
+            <label className="field" style={{ width: 145 }}>
               Transition (min)
               <input
                 type="number"
@@ -363,7 +366,7 @@ export function PlannerPage({
                 onChange={(e) => setTransitionMinutes(Number(e.target.value))}
               />
             </label>
-            <label className="field" style={{ width: 175 }}>
+            <label className="field" style={{ width: 180 }}>
               Type de cible
               <select
                 value={typeFilter}
@@ -377,7 +380,7 @@ export function PlannerPage({
                 ))}
               </select>
             </label>
-            <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+            <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}>
               <input
                 type="checkbox"
                 checked={allowMosaics}
@@ -385,7 +388,7 @@ export function PlannerPage({
               />
               Autoriser mosaïques
             </label>
-            <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+            <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}>
               <input
                 type="checkbox"
                 checked={excludeCompleted}
@@ -400,7 +403,7 @@ export function PlannerPage({
             className="btn btn-primary"
             disabled={loading || !activeSiteId || !activeRigId}
             onClick={() => void runPlan()}
-            style={{ alignSelf: "flex-end" }}
+            style={{ minHeight: 38 }}
           >
             {loading ? "Calcul astronomique..." : "Planifier la soirée"}
           </button>
