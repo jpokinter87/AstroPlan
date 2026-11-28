@@ -8,6 +8,7 @@ interface MosaicPreviewProps {
   rigId: string;
   optics: OpticsSummary;
   initialFraming: FramingAnalysis;
+  allowCameraRotation?: boolean;
   slotMinutes?: number | null;
 }
 
@@ -19,6 +20,7 @@ export function MosaicPreview({
   rigId,
   optics,
   initialFraming,
+  allowCameraRotation = true,
   slotMinutes = null,
 }: MosaicPreviewProps) {
   const [framing, setFraming] = useState<FramingAnalysis>(initialFraming);
@@ -355,21 +357,27 @@ export function MosaicPreview({
         réinitialiser
       </div>
 
-      {/* Contrôle interactif d'angle de rotation PA */}
-      <label className="field">
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <span>Angle de rotation capteur (PA)</span>
-          <span className="mono">{paDeg}°</span>
+      {/* Contrôle interactif d'angle de rotation PA (masqué si le rig ne permet pas la rotation) */}
+      {allowCameraRotation ? (
+        <label className="field">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <span>Angle de rotation capteur (PA)</span>
+            <span className="mono">{paDeg}°</span>
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={179}
+            step={5}
+            value={paDeg}
+            onChange={(e) => void handlePaChange(Number(e.target.value))}
+          />
+        </label>
+      ) : (
+        <div className="muted mono" style={{ fontSize: "0.78rem" }}>
+          Cadrage fixe (0° — ce rig ne dispose pas de rotation du capteur).
         </div>
-        <input
-          type="range"
-          min={0}
-          max={179}
-          step={5}
-          value={paDeg}
-          onChange={(e) => void handlePaChange(Number(e.target.value))}
-        />
-      </label>
+      )}
 
       <div className="muted">{framing.note_fr}</div>
 

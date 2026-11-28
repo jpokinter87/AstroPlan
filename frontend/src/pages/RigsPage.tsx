@@ -410,7 +410,7 @@ export function RigsPage({ rigs, presets, onRefresh }: RigsPageProps) {
                   checked={form.allow_camera_rotation}
                   onChange={(e) => setForm({ ...form, allow_camera_rotation: e.target.checked })}
                 />
-                Rotation capteur possible
+                Rotation capteur possible (rotateur / cadrage libre)
               </label>
               <label className="row" style={{ fontSize: "0.85rem", cursor: "pointer" }}>
                 <input

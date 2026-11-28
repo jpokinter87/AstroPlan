@@ -155,15 +155,15 @@ def analyze_framing(
     req_min = minor_deg * framing_margin
     target_pa = target.position_angle_deg if target.position_angle_deg is not None else 0.0
 
-    if custom_pa_deg is not None:
+    if not rig.allow_camera_rotation:
+        candidate_pas = [0.0]
+    elif custom_pa_deg is not None:
         candidate_pas = [custom_pa_deg % 180.0]
-    elif rig.allow_camera_rotation:
+    else:
         candidate_pas = [
             target_pa % 180.0,
             (target_pa + 90.0) % 180.0,
         ]
-    else:
-        candidate_pas = [0.0]
 
     best_choice: tuple[int, float, float, int, int, float, float] | None = None
     for pa in candidate_pas:

@@ -257,6 +257,9 @@ export function App() {
             sites={sites}
             activeSiteId={activeSiteId}
             activeRigId={activeRigId}
+            activeRigAllowRotation={
+              rigs.find((r) => r.rig.id === activeRigId)?.rig.allow_camera_rotation ?? true
+            }
             nightDate={nightDate}
             twilightMode={twilightMode}
             pinnedTargetIds={pinnedTargetIds}

@@ -68,7 +68,7 @@ def test_site_crud_and_default_switch(tmp_path: Path) -> None:
 def test_rig_crud_and_presets(tmp_path: Path) -> None:
     assert len(TELESCOPE_PRESETS) >= 8
     assert len(CAMERA_PRESETS) >= 6
-    smart_ids = {p.id for p in SMART_TELESCOPE_PRESETS}
+    smart_by_id = {p.id: p for p in SMART_TELESCOPE_PRESETS}
     assert {
         "seestar_s50",
         "seestar_s50_pro",
@@ -78,7 +78,18 @@ def test_rig_crud_and_presets(tmp_path: Path) -> None:
         "dwarf_draco",
         "dwarf_draco_sho",
         "vespera_2",
-    }.issubset(smart_ids)
+    }.issubset(smart_by_id)
+    assert smart_by_id["dwarf_draco"].allow_camera_rotation is True
+    assert smart_by_id["dwarf_draco_sho"].allow_camera_rotation is True
+    for fixed_id in (
+        "seestar_s50",
+        "seestar_s50_pro",
+        "seestar_s30",
+        "seestar_s30_pro",
+        "dwarf_3",
+        "vespera_2",
+    ):
+        assert smart_by_id[fixed_id].allow_camera_rotation is False
 
     db = Database(tmp_path / "test.db")
     repo = RigRepository(db)

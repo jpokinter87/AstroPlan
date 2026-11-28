@@ -271,7 +271,7 @@ SMART_TELESCOPE_PRESETS: list[SmartTelescopePreset] = [
         sensor_height_mm=7.37,
         pixel_size_um=2.4,
         sensor_type=SensorType.OSC,
-        allow_camera_rotation=False,
+        allow_camera_rotation=True,
         owned_filters=[FilterCode.UV_IR_CUT, FilterCode.DUAL_HA_OIII],
     ),
     SmartTelescopePreset(
@@ -284,7 +284,7 @@ SMART_TELESCOPE_PRESETS: list[SmartTelescopePreset] = [
         sensor_height_mm=7.37,
         pixel_size_um=2.4,
         sensor_type=SensorType.OSC,
-        allow_camera_rotation=False,
+        allow_camera_rotation=True,
         owned_filters=[
             FilterCode.UV_IR_CUT,
             FilterCode.DUAL_HA_OIII,

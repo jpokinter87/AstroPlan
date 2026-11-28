@@ -23,6 +23,7 @@ interface CatalogPageProps {
   sites: Site[];
   activeSiteId: string;
   activeRigId: string;
+  activeRigAllowRotation: boolean;
   nightDate: string;
   twilightMode: TwilightMode;
   pinnedTargetIds: string[];
@@ -35,6 +36,7 @@ export function CatalogPage({
   sites,
   activeSiteId,
   activeRigId,
+  activeRigAllowRotation,
   nightDate,
   twilightMode,
   pinnedTargetIds,
@@ -340,6 +342,7 @@ export function CatalogPage({
                     rigId={activeRigId}
                     optics={detail.optics}
                     initialFraming={detail.framing}
+                    allowCameraRotation={activeRigAllowRotation}
                     slotMinutes={detail.visibility.total_visible_minutes || null}
                   />
                 </div>

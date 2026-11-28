@@ -149,3 +149,6 @@ def test_framing_rotation_reduces_panels() -> None:
     f_fixed = analyze_framing(elongated, rig_fixed)
     assert f_rot.total_panels == 1
     assert f_fixed.total_panels == 2
+    # Si la rotation est désactivée, custom_pa_deg est ignoré (cadrage fixe à 0°)
+    f_fixed_custom = analyze_framing(elongated, rig_fixed, custom_pa_deg=90.0)
+    assert f_fixed_custom.camera_pa_deg == 0.0

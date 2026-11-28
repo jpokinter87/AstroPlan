@@ -819,6 +819,7 @@ export function PlannerPage({
               rigId={activeRigId}
               optics={planResp.optics}
               initialFraming={previewSlot.framing}
+              allowCameraRotation={activeRigEntry?.rig.allow_camera_rotation ?? true}
               slotMinutes={previewSlot.duration_minutes}
             />
           </div>
