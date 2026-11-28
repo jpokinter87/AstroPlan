@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Hook post-commit AstroPlan : incrémentation SemVer automatique sur main
+# selon Conventional Commits (feat! -> major, feat -> minor, fix/perf/refactor -> patch).
+# Activation : git config core.hooksPath .githooks
+# Désactivation ponctuelle : ASTROPLAN_SKIP_BUMP=1 git commit ...
+
+set -euo pipefail
+
+if [ "${ASTROPLAN_SKIP_BUMP:-0}" = "1" ]; then
+  exit 0
+fi
+
+# Ne rien faire pendant un rebase, cherry-pick ou merge
+GIT_DIR="$(git rev-parse --git-dir)"
+if [ -d "$GIT_DIR/rebase-merge" ] || [ -d "$GIT_DIR/rebase-apply" ] || [ -f "$GIT_DIR/MERGE_HEAD" ]; then
+  exit 0
+fi
+
+# Bumper uniquement sur la branche main
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
+if [ "$BRANCH" != "main" ]; then
+  exit 0
+fi
+
+# Ne pas re-bumper si pyproject.toml a déjà changé de version dans ce commit
+if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+  if git diff HEAD~1 HEAD -- pyproject.toml | grep -qE '^\+version\s*='; then
+    exit 0
+  fi
+fi
+
+COMMIT_MSG="$(git log -1 --pretty=%B)"
+ROOT="$(git rev-parse --show-toplevel)"
+
+NEW_VER="$(python3 "$ROOT/scripts/bump_version.py" --project-root "$ROOT" --from-message "$COMMIT_MSG" || true)"
+if [ -z "$NEW_VER" ]; then
+  exit 0
+fi
+
+git add "$ROOT/pyproject.toml" "$ROOT/CHANGELOG.md"
+if [ -f "$ROOT/frontend/package.json" ]; then
+  git add "$ROOT/frontend/package.json"
+fi
+
+ASTROPLAN_SKIP_BUMP=1 git commit --no-verify -m "chore(release): v${NEW_VER}" >/dev/null
+git tag -f "v${NEW_VER}" >/dev/null
+echo "[AstroPlan] Version incrémentée automatiquement -> v${NEW_VER} (tag v${NEW_VER} créé)"

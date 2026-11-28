@@ -1,0 +1,47 @@
+name: Auto Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "pyproject.toml"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract version and create GitHub Release if untagged
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          TAG="v${VER}"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            echo "Tag ${TAG} existe déjà, rien à publier."
+            exit 0
+          fi
+          NOTES="$(python3 - "$VER" <<'PY'
+          import re, sys
+          ver = sys.argv[1]
+          try:
+              text = open("CHANGELOG.md", encoding="utf-8").read()
+          except OSError:
+              print(f"Release v{ver}")
+              sys.exit(0)
+          m = re.search(rf"^\|\s*\*\*{re.escape(ver)}\*\*\s*\|\s*([^|]+)\|\s*(.+?)\s*\|$", text, re.M)
+          if m:
+              print(f"### AstroPlan v{ver} ({m.group(1).strip()})\n\n{m.group(2).strip()}")
+          else:
+              print(f"Release AstroPlan v{ver}")
+          PY
+          )"
+          git tag -a "${TAG}" -m "Release ${TAG}"
+          git push origin "${TAG}"
+          gh release create "${TAG}" --title "AstroPlan ${TAG}" --notes "${NOTES}"

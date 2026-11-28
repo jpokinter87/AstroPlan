@@ -16,7 +16,8 @@ from astroplan.services.updater import (
 
 def test_version_reads_from_pyproject() -> None:
     assert __version__ == get_app_version()
-    assert __version__ == "0.1.0"
+    parts = __version__.split(".")
+    assert len(parts) == 3 and all(p.isdigit() for p in parts)
 
 
 def test_version_comparison_and_slug_extraction() -> None:

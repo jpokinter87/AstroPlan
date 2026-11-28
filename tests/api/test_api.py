@@ -145,10 +145,12 @@ def test_full_api_workflow(tmp_path: Path) -> None:
 
 
 def test_spa_static_serving_when_dist_present(tmp_path: Path) -> None:
+    from astroplan import get_app_version
+
     client = _make_client(tmp_path)
     ver = client.get("/api/system/version")
     assert ver.status_code == 200
-    assert ver.json()["current_version"] == "0.1.0"
+    assert ver.json()["current_version"] == get_app_version()
 
     cfg = AppConfig.from_env(data_dir=tmp_path / "data")
     if (cfg.frontend_dist_dir / "index.html").is_file():

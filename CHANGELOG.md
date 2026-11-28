@@ -1,0 +1,7 @@
+# Changelog AstroPlan
+
+Toutes les modifications notables du projet sont documentées ici (versioning sémantique automatique via Conventional Commits).
+
+| Version | Date | Changements |
+| :--- | :--- | :--- |
+| **0.1.0** | 2026-11-28 | Version initiale d'AstroPlan : moteur astronomique hors-ligne Astropy, profil d'horizon `.hrz` interactif, catalogue curaté FR + OpenNGC, planificateur 1/2/3 objets, cadrage & mosaïque sur fond DSS2, météo Open-Meteo, journal multi-nuits, exports PDF/JSON/CSV, thème DriftApp (`Auto/Nuit/Crép./Jour`), smartscopes (S50/S50 Pro/S30/S30 Pro/Dwarf 3/Draco/Vespera II), port 8765 et bouton `↻ MAJ`. |
