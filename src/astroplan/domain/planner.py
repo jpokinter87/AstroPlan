@@ -1,0 +1,820 @@
+"""Scoring multi-critères et planificateur optimal de nuit (1, 2 ou 3 objets)."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+
+from pydantic import BaseModel, Field
+
+from astroplan.domain.astronomy import (
+    compute_moon_ephemeris,
+    compute_night_bounds,
+    compute_targets_visibility,
+)
+from astroplan.domain.filters import (
+    BROADBAND_FAINT_TYPES,
+    NARROWBAND_TYPES,
+    compute_moon_severity,
+    recommend_filters,
+)
+from astroplan.domain.models import (
+    FilterCode,
+    FramingAnalysis,
+    FramingStatus,
+    MoonSummary,
+    NightBounds,
+    NightPlan,
+    ObjectType,
+    OpticsSummary,
+    PlannedSlot,
+    ProjectStatus,
+    Rig,
+    ScoreBreakdown,
+    Site,
+    Target,
+    TargetVisibility,
+    TwilightMode,
+)
+from astroplan.domain.optics import analyze_framing, compute_optics
+
+NARROWBAND_FILTERS = {
+    FilterCode.DUAL_HA_OIII,
+    FilterCode.DUAL_SII_OIII,
+    FilterCode.HA,
+    FilterCode.OIII,
+    FilterCode.SII,
+}
+
+
+class PlanRequest(BaseModel):
+    site: Site
+    rig: Rig
+    night_date: date
+    target_count: int = Field(default=1, ge=1, le=3)
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
+    min_slot_minutes: int = Field(default=90, ge=30, le=600)
+    transition_minutes: int = Field(default=15, ge=0, le=60)
+    allow_mosaics: bool = True
+    pinned_target_ids: list[str] = Field(default_factory=list)
+    object_types: list[ObjectType] | None = None
+    exclude_completed: bool = False
+    meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
+
+
+class CustomSlotSpec(BaseModel):
+    target_id: str
+    start_utc: datetime
+    end_utc: datetime
+    camera_pa_deg: float | None = None
+
+
+class PlanResponse(BaseModel):
+    night_bounds: NightBounds
+    moon: MoonSummary
+    optics: OpticsSummary
+    plans: list[NightPlan]
+    candidate_count: int
+    warnings_fr: list[str] = Field(default_factory=list)
+
+
+def _score_framing(framing: FramingAnalysis, slot_minutes: float) -> float:
+    if framing.status == FramingStatus.OPTIMAL:
+        return 100.0
+    if framing.status == FramingStatus.TIGHT:
+        return 82.0
+    if framing.status == FramingStatus.MOSAIC_REQUIRED:
+        base = max(38.0, 86.0 - 10.0 * (framing.total_panels - 1))
+        per_panel = slot_minutes / max(1, framing.total_panels)
+        if per_panel < 30.0:
+            base *= 0.65
+        elif per_panel < 45.0:
+            base *= 0.85
+        return round(base, 1)
+    if framing.status == FramingStatus.TOO_SMALL:
+        return 25.0
+    return 15.0  # MOSAIC_TOO_LARGE
+
+
+def _score_conditions(
+    target: Target,
+    rig: Rig,
+    site: Site,
+    moon: MoonSummary,
+    vis: TargetVisibility,
+) -> float:
+    severity = compute_moon_severity(
+        moon.illumination_pct,
+        vis.min_moon_separation_deg,
+        vis.moon_up_during_visibility,
+    )
+    has_nb = bool(set(rig.owned_filters) & NARROWBAND_FILTERS)
+    bortle_pen = max(0.0, (site.bortle_class - 4) * 5.0)
+
+    if target.object_type in NARROWBAND_TYPES:
+        moon_pen = severity * (18.0 if has_nb else 42.0)
+        pl_pen = bortle_pen * (0.25 if has_nb else 0.7)
+    elif target.object_type in BROADBAND_FAINT_TYPES:
+        moon_pen = severity * 82.0
+        pl_pen = bortle_pen * 1.15
+    elif target.object_type == ObjectType.MIX:
+        moon_pen = severity * (48.0 if has_nb else 65.0)
+        pl_pen = bortle_pen * 0.8
+    else:  # Amas
+        moon_pen = severity * 35.0
+        pl_pen = bortle_pen * 0.5
+
+    return round(max(5.0, min(100.0, 100.0 - moon_pen - pl_pen)), 1)
+
+
+def _score_interest(target: Target) -> float:
+    if target.curated_rank is not None:
+        if target.curated_rank <= 15:
+            return 100.0
+        if target.curated_rank <= 40:
+            return 90.0
+        if target.curated_rank <= 100:
+            return 78.0
+        return 70.0
+    if target.magnitude is not None:
+        return round(max(35.0, min(75.0, 90.0 - target.magnitude * 4.0)), 1)
+    return 50.0
+
+
+def _score_journal(status: ProjectStatus | None) -> float:
+    if status == ProjectStatus.IN_PROGRESS:
+        return 100.0
+    if status == ProjectStatus.COMPLETED:
+        return 10.0
+    return 50.0
+
+
+def score_target_slot(
+    target: Target,
+    rig: Rig,
+    site: Site,
+    moon: MoonSummary,
+    vis: TargetVisibility,
+    framing: FramingAnalysis,
+    slot_minutes: float,
+    mean_altitude_deg: float,
+    max_altitude_deg: float,
+    target_count: int,
+    project_status: ProjectStatus | None = None,
+) -> ScoreBreakdown:
+    """Calcule le score composite transparent (0..100) d'une cible sur un créneau donné."""
+    ideal_minutes = {1: 240.0, 2: 180.0, 3: 130.0}.get(target_count, 180.0)
+    dur_score = min(100.0, (slot_minutes / ideal_minutes) * 100.0)
+    alt_score = max(0.0, min(100.0, ((mean_altitude_deg - 15.0) / 50.0) * 80.0 + 20.0))
+    if max_altitude_deg < 30.0:
+        alt_score *= 0.75
+    vis_score = round(0.6 * dur_score + 0.4 * alt_score, 1)
+
+    frame_score = _score_framing(framing, slot_minutes)
+    cond_score = _score_conditions(target, rig, site, moon, vis)
+    interest_score = _score_interest(target)
+    journal_score = _score_journal(project_status)
+
+    total = round(
+        0.35 * vis_score
+        + 0.25 * frame_score
+        + 0.20 * cond_score
+        + 0.15 * interest_score
+        + 0.05 * journal_score,
+        1,
+    )
+    return ScoreBreakdown(
+        total=total,
+        visibility=vis_score,
+        framing=frame_score,
+        conditions=cond_score,
+        interest=interest_score,
+        journal=journal_score,
+    )
+
+
+@dataclass
+class _CandidateData:
+    target: Target
+    vis: TargetVisibility
+    framing: FramingAnalysis
+    static_score: float  # framing + conditions + interest + journal (indépendant des bornes)
+    intervals_min: list[tuple[float, float]]  # intervalles [start_min, end_min] depuis night_start
+    alt_samples: list[float]  # altitudes échantillonnées
+    step_minutes: float
+    project_status: ProjectStatus | None
+    logged_hours: float
+
+
+def _best_subinterval(
+    cand: _CandidateData,
+    win_start_min: float,
+    win_end_min: float,
+    min_slot_min: float,
+) -> tuple[float, float, float, float] | None:
+    """Meilleur créneau visible (s_min, e_min, mean_alt, max_alt) dans [win_start, win_end]."""
+    best: tuple[float, float, float, float] | None = None
+    best_dur = 0.0
+    for iv_s, iv_e in cand.intervals_min:
+        s = max(iv_s, win_start_min)
+        e = min(iv_e, win_end_min)
+        dur = e - s
+        if dur >= min_slot_min and dur > best_dur:
+            i0 = max(0, int(s / cand.step_minutes))
+            i1 = min(len(cand.alt_samples), max(i0 + 1, int(e / cand.step_minutes) + 1))
+            seg = cand.alt_samples[i0:i1]
+            mean_alt = sum(seg) / len(seg) if seg else cand.vis.max_altitude_deg
+            max_alt = max(seg) if seg else cand.vis.max_altitude_deg
+            best = (s, e, mean_alt, max_alt)
+            best_dur = dur
+    return best
+
+
+def _eval_cand_on_window(
+    cand: _CandidateData,
+    win_start_min: float,
+    win_end_min: float,
+    min_slot_min: float,
+    target_count: int,
+) -> tuple[float, float, float, float, float] | None:
+    """Retourne (score_total, s_min, e_min, mean_alt, max_alt) ou None si non plaçable."""
+    sub = _best_subinterval(cand, win_start_min, win_end_min, min_slot_min)
+    if sub is None:
+        return None
+    s, e, mean_alt, max_alt = sub
+    dur = e - s
+    ideal_minutes = {1: 240.0, 2: 180.0, 3: 130.0}.get(target_count, 180.0)
+    dur_score = min(100.0, (dur / ideal_minutes) * 100.0)
+    alt_score = max(0.0, min(100.0, ((mean_alt - 15.0) / 50.0) * 80.0 + 20.0))
+    if max_alt < 30.0:
+        alt_score *= 0.75
+    vis_score = 0.6 * dur_score + 0.4 * alt_score
+
+    # Ajuste léger si mosaïque trop courte par panneau
+    frame_adj = 0.0
+    if cand.framing.status == FramingStatus.MOSAIC_REQUIRED:
+        per_panel = dur / max(1, cand.framing.total_panels)
+        if per_panel < 30.0:
+            frame_adj = -7.0
+        elif per_panel < 45.0:
+            frame_adj = -3.0
+
+    total = 0.35 * vis_score + cand.static_score + frame_adj
+    return (total, s, e, mean_alt, max_alt)
+
+
+def _build_planned_slot(
+    cand: _CandidateData,
+    s_min: float,
+    e_min: float,
+    mean_alt: float,
+    max_alt: float,
+    request: PlanRequest,
+    night_bounds: NightBounds,
+    moon: MoonSummary,
+    custom_pa_deg: float | None = None,
+) -> PlannedSlot:
+    start_utc = night_bounds.night_start_utc + timedelta(minutes=s_min)
+    end_utc = night_bounds.night_start_utc + timedelta(minutes=e_min)
+    dur = round(e_min - s_min, 1)
+
+    framing = analyze_framing(
+        cand.target,
+        request.rig,
+        slot_minutes=dur,
+        custom_pa_deg=custom_pa_deg,
+    )
+    filters = recommend_filters(
+        target_type=cand.target.object_type,
+        sensor_type=request.rig.sensor_type,
+        bortle_class=request.site.bortle_class,
+        moon_illumination_pct=moon.illumination_pct,
+        moon_separation_deg=cand.vis.min_moon_separation_deg,
+        moon_up=cand.vis.moon_up_during_visibility,
+        owned_filters=request.rig.owned_filters,
+    )
+    score = score_target_slot(
+        target=cand.target,
+        rig=request.rig,
+        site=request.site,
+        moon=moon,
+        vis=cand.vis,
+        framing=framing,
+        slot_minutes=dur,
+        mean_altitude_deg=mean_alt,
+        max_altitude_deg=max_alt,
+        target_count=request.target_count,
+        project_status=cand.project_status,
+    )
+
+    transit = cand.vis.transit_utc
+    meridian_in_slot = transit is not None and start_utc < transit < end_utc
+    warnings: list[str] = []
+    if meridian_in_slot and transit is not None:
+        warnings.append(
+            f"Passage au méridien pendant le créneau "
+            f"(prévoir ~{request.meridian_flip_margin_min} min de retournement)."
+        )
+    if filters.moon_warning:
+        warnings.append(filters.moon_warning)
+    if framing.status in (FramingStatus.MOSAIC_TOO_LARGE, FramingStatus.TOO_SMALL):
+        warnings.append(framing.note_fr)
+    elif (
+        framing.status == FramingStatus.MOSAIC_REQUIRED
+        and framing.minutes_per_panel is not None
+        and framing.minutes_per_panel < 30.0
+    ):
+        warnings.append(
+            f"Temps par panneau court ({framing.minutes_per_panel:.0f} min/panneau) : "
+            "envisager de répartir la mosaïque sur plusieurs nuits."
+        )
+
+    return PlannedSlot(
+        target=cand.target,
+        start_utc=start_utc,
+        end_utc=end_utc,
+        duration_minutes=dur,
+        max_altitude_deg=round(max_alt, 1),
+        mean_altitude_deg=round(mean_alt, 1),
+        transit_utc=transit,
+        meridian_flip_in_slot=meridian_in_slot,
+        min_moon_separation_deg=cand.vis.min_moon_separation_deg,
+        framing=framing,
+        filters=filters,
+        score=score,
+        warnings_fr=warnings,
+        project_status=cand.project_status,
+        logged_hours=round(cand.logged_hours, 2),
+    )
+
+
+def _select_diverse_pool(
+    candidates: list[_CandidateData],
+    night_dur: float,
+    pinned_ids: set[str],
+    max_pool: int = 36,
+) -> list[_CandidateData]:
+    """Sélectionne un pool diversifié (début, milieu, fin de nuit + épinglées) pour l'optimiseur."""
+    if len(candidates) <= max_pool:
+        return candidates
+
+    selected: dict[str, _CandidateData] = {}
+    for c in candidates:
+        if c.target.id in pinned_ids:
+            selected[c.target.id] = c
+
+    # 3 tranches de la nuit pour garantir de bons candidats tôt, milieu et tard
+    slices = [
+        (0.0, night_dur / 3.0),
+        (night_dur / 3.0, 2.0 * night_dur / 3.0),
+        (2.0 * night_dur / 3.0, night_dur),
+    ]
+    per_slice = max(8, max_pool // 3)
+    for w_s, w_e in slices:
+        scored: list[tuple[float, _CandidateData]] = []
+        for c in candidates:
+            ev = _eval_cand_on_window(c, w_s, w_e, 30.0, 3)
+            if ev is not None:
+                scored.append((ev[0], c))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        for _, c in scored[:per_slice]:
+            selected[c.target.id] = c
+
+    # Compléter avec les meilleurs globaux sur la nuit entière
+    if len(selected) < max_pool:
+        by_global = sorted(
+            candidates,
+            key=lambda c: c.static_score + min(35.0, c.vis.total_visible_minutes / 8.0),
+            reverse=True,
+        )
+        for c in by_global:
+            selected[c.target.id] = c
+            if len(selected) >= max_pool:
+                break
+
+    return list(selected.values())
+
+
+def _optimize_schedule(
+    pool: list[_CandidateData],
+    night_dur: float,
+    target_count: int,
+    min_slot_min: float,
+    transition_min: float,
+    pinned_ids: set[str],
+    excluded_ids: set[str],
+) -> list[tuple[_CandidateData, float, float, float, float]] | None:
+    """Trouve la planification optimale exacte pour 1, 2 ou 3 cibles sur la nuit."""
+    active = [c for c in pool if c.target.id not in excluded_ids]
+    if len(active) < target_count:
+        return None
+    if not pinned_ids.issubset({c.target.id for c in active}):
+        return None
+
+    # Mode 1 objet
+    if target_count == 1:
+        best_1: tuple[float, _CandidateData, float, float, float, float] | None = None
+        for c in active:
+            if pinned_ids and c.target.id not in pinned_ids:
+                continue
+            ev = _eval_cand_on_window(c, 0.0, night_dur, min_slot_min, 1)
+            if ev is not None and (best_1 is None or ev[0] > best_1[0]):
+                best_1 = (ev[0], c, ev[1], ev[2], ev[3], ev[4])
+        if best_1 is None:
+            return None
+        return [(best_1[1], best_1[2], best_1[3], best_1[4], best_1[5])]
+
+    # Discrétisation en pas de 15 minutes
+    tick = 15.0
+    ticks: list[float] = []
+    t = min_slot_min
+    while t <= night_dur - min_slot_min:
+        ticks.append(t)
+        t += tick
+    if not ticks:
+        return None
+
+    # Mode 2 objets : exactement 1 point de coupure `cut`
+    if target_count == 2:
+        best_2_obj = -1.0
+        best_2_res: list[tuple[_CandidateData, float, float, float, float]] | None = None
+
+        for cut in ticks:
+            if cut + transition_min + min_slot_min > night_dur + 1e-6:
+                continue
+            first_cands: list[tuple[float, _CandidateData, float, float, float, float]] = []
+            second_cands: list[tuple[float, _CandidateData, float, float, float, float]] = []
+            for c in active:
+                ev1 = _eval_cand_on_window(c, 0.0, cut, min_slot_min, 2)
+                if ev1 is not None:
+                    first_cands.append((ev1[0], c, ev1[1], ev1[2], ev1[3], ev1[4]))
+                ev2 = _eval_cand_on_window(c, cut + transition_min, night_dur, min_slot_min, 2)
+                if ev2 is not None:
+                    second_cands.append((ev2[0], c, ev2[1], ev2[2], ev2[3], ev2[4]))
+            if not first_cands or not second_cands:
+                continue
+
+            # Garder top 4 + toutes les cibles épinglées dans chaque moitié
+            first_cands.sort(key=lambda x: x[0], reverse=True)
+            second_cands.sort(key=lambda x: x[0], reverse=True)
+            top1 = first_cands[:4] + [x for x in first_cands[4:] if x[1].target.id in pinned_ids]
+            top2 = second_cands[:4] + [x for x in second_cands[4:] if x[1].target.id in pinned_ids]
+
+            for a in top1:
+                for b in top2:
+                    if a[1].target.id == b[1].target.id:
+                        continue
+                    ids = {a[1].target.id, b[1].target.id}
+                    if not pinned_ids.issubset(ids):
+                        continue
+                    coverage = ((a[3] - a[2]) + (b[3] - b[2])) / max(1.0, night_dur)
+                    obj = (a[0] + b[0]) / 2.0 + 12.0 * coverage
+                    if obj > best_2_obj:
+                        best_2_obj = obj
+                        best_2_res = [
+                            (a[1], a[2], a[3], a[4], a[5]),
+                            (b[1], b[2], b[3], b[4], b[5]),
+                        ]
+        return best_2_res
+
+    # Mode 3 objets : 2 points de coupure (cut1, cut2) avec pré-calcul O(T*N + T^2*N)
+    first_by_cut: dict[float, list[tuple[float, _CandidateData, float, float, float, float]]] = {}
+    last_by_cut: dict[float, list[tuple[float, _CandidateData, float, float, float, float]]] = {}
+
+    for cut in ticks:
+        f_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
+        l_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
+        for c in active:
+            ev_f = _eval_cand_on_window(c, 0.0, cut, min_slot_min, 3)
+            if ev_f is not None:
+                f_list.append((ev_f[0], c, ev_f[1], ev_f[2], ev_f[3], ev_f[4]))
+            if cut + transition_min + min_slot_min <= night_dur + 1e-6:
+                ev_l = _eval_cand_on_window(c, cut + transition_min, night_dur, min_slot_min, 3)
+                if ev_l is not None:
+                    l_list.append((ev_l[0], c, ev_l[1], ev_l[2], ev_l[3], ev_l[4]))
+        f_list.sort(key=lambda x: x[0], reverse=True)
+        l_list.sort(key=lambda x: x[0], reverse=True)
+        first_by_cut[cut] = f_list[:3] + [x for x in f_list[3:] if x[1].target.id in pinned_ids]
+        last_by_cut[cut] = l_list[:3] + [x for x in l_list[3:] if x[1].target.id in pinned_ids]
+
+    best_3_obj = -1.0
+    best_3_res: list[tuple[_CandidateData, float, float, float, float]] | None = None
+
+    for i, cut1 in enumerate(ticks):
+        first_opts = first_by_cut.get(cut1)
+        if not first_opts:
+            continue
+        for cut2 in ticks[i + 1 :]:
+            if cut2 - (cut1 + transition_min) < min_slot_min - 1e-6:
+                continue
+            last_opts = last_by_cut.get(cut2)
+            if not last_opts:
+                continue
+
+            mid_list: list[tuple[float, _CandidateData, float, float, float, float]] = []
+            for c in active:
+                ev_m = _eval_cand_on_window(c, cut1 + transition_min, cut2, min_slot_min, 3)
+                if ev_m is not None:
+                    mid_list.append((ev_m[0], c, ev_m[1], ev_m[2], ev_m[3], ev_m[4]))
+            if not mid_list:
+                continue
+            mid_list.sort(key=lambda x: x[0], reverse=True)
+            mid_opts = mid_list[:3] + [x for x in mid_list[3:] if x[1].target.id in pinned_ids]
+
+            for a in first_opts:
+                for b in mid_opts:
+                    if b[1].target.id == a[1].target.id:
+                        continue
+                    for d in last_opts:
+                        if d[1].target.id in (a[1].target.id, b[1].target.id):
+                            continue
+                        ids = {a[1].target.id, b[1].target.id, d[1].target.id}
+                        if not pinned_ids.issubset(ids):
+                            continue
+                        used = (a[3] - a[2]) + (b[3] - b[2]) + (d[3] - d[2])
+                        coverage = used / max(1.0, night_dur)
+                        obj = (a[0] + b[0] + d[0]) / 3.0 + 12.0 * coverage
+                        if obj > best_3_obj:
+                            best_3_obj = obj
+                            best_3_res = [
+                                (a[1], a[2], a[3], a[4], a[5]),
+                                (b[1], b[2], b[3], b[4], b[5]),
+                                (d[1], d[2], d[3], d[4], d[5]),
+                            ]
+
+    return best_3_res
+
+
+def _build_candidates(
+    request: PlanRequest,
+    targets: Sequence[Target],
+    night_bounds: NightBounds,
+    moon: MoonSummary,
+    project_statuses: dict[str, tuple[ProjectStatus, float]],
+) -> tuple[list[_CandidateData], list[str]]:
+    warnings: list[str] = []
+    pinned_set = set(request.pinned_target_ids)
+    type_filter = set(request.object_types) if request.object_types else None
+
+    filtered_targets: list[Target] = []
+    for t in targets:
+        is_pinned = t.id in pinned_set
+        if not is_pinned:
+            if type_filter is not None and t.object_type not in type_filter:
+                continue
+            proj = project_statuses.get(t.id)
+            if (
+                request.exclude_completed
+                and proj is not None
+                and proj[0] == ProjectStatus.COMPLETED
+            ):
+                continue
+        filtered_targets.append(t)
+
+    vis_map = compute_targets_visibility(
+        request.site,
+        filtered_targets,
+        night_bounds,
+        step_minutes=5,
+        include_samples=True,
+    )
+
+    candidates: list[_CandidateData] = []
+    for t in filtered_targets:
+        vis = vis_map[t.id]
+        is_pinned = t.id in pinned_set
+        intervals_min: list[tuple[float, float]] = [
+            (
+                (iv.start_utc - night_bounds.night_start_utc).total_seconds() / 60.0,
+                (iv.end_utc - night_bounds.night_start_utc).total_seconds() / 60.0,
+            )
+            for iv in vis.intervals
+        ]
+        max_iv_dur = max((e - s for s, e in intervals_min), default=0.0)
+        if max_iv_dur < request.min_slot_minutes:
+            if is_pinned:
+                warnings.append(
+                    f"La cible épinglée {t.id} n'est visible hors-horizon que "
+                    f"{max_iv_dur:.0f} min (minimum demandé : {request.min_slot_minutes} min)."
+                )
+            continue
+
+        framing = analyze_framing(t, request.rig)
+        if not is_pinned:
+            if not request.allow_mosaics and framing.total_panels > 1:
+                continue
+            if framing.status == FramingStatus.MOSAIC_TOO_LARGE:
+                continue
+
+        proj = project_statuses.get(t.id)
+        p_status = proj[0] if proj is not None else None
+        p_hours = proj[1] if proj is not None else 0.0
+
+        static = (
+            0.25 * _score_framing(framing, max_iv_dur)
+            + 0.20 * _score_conditions(t, request.rig, request.site, moon, vis)
+            + 0.15 * _score_interest(t)
+            + 0.05 * _score_journal(p_status)
+        )
+        candidates.append(
+            _CandidateData(
+                target=t,
+                vis=vis,
+                framing=framing,
+                static_score=static,
+                intervals_min=intervals_min,
+                alt_samples=vis.sample_altitudes_deg,
+                step_minutes=5.0,
+                project_status=p_status,
+                logged_hours=p_hours,
+            )
+        )
+
+    return candidates, warnings
+
+
+def plan_night(
+    request: PlanRequest,
+    targets: Sequence[Target],
+    project_statuses: dict[str, tuple[ProjectStatus, float]] | None = None,
+    max_alternatives: int = 3,
+) -> PlanResponse:
+    """Calcule le plan optimal (et jusqu'à 2 alternatives diversifiées) pour 1, 2 ou 3 cibles."""
+    night_bounds = compute_night_bounds(request.site, request.night_date, request.twilight_mode)
+    moon = compute_moon_ephemeris(request.site, night_bounds)
+    optics = compute_optics(request.rig)
+    statuses = project_statuses or {}
+
+    warnings: list[str] = []
+    if night_bounds.warning_fr:
+        warnings.append(night_bounds.warning_fr)
+
+    if len(request.pinned_target_ids) > request.target_count:
+        warnings.append(
+            f"Plus de cibles épinglées ({len(request.pinned_target_ids)}) que le nombre demandé "
+            f"({request.target_count}) : seules les {request.target_count} premières sont retenues."
+        )
+    pinned_ids = set(request.pinned_target_ids[: request.target_count])
+
+    candidates, cand_warnings = _build_candidates(request, targets, night_bounds, moon, statuses)
+    warnings.extend(cand_warnings)
+
+    pool = _select_diverse_pool(candidates, night_bounds.duration_minutes, pinned_ids)
+
+    plans: list[NightPlan] = []
+    excluded: set[str] = set()
+    for rank in range(1, max_alternatives + 1):
+        chosen = _optimize_schedule(
+            pool=pool,
+            night_dur=night_bounds.duration_minutes,
+            target_count=request.target_count,
+            min_slot_min=float(request.min_slot_minutes),
+            transition_min=float(request.transition_minutes),
+            pinned_ids=pinned_ids,
+            excluded_ids=excluded,
+        )
+        if chosen is None:
+            break
+
+        slots = [
+            _build_planned_slot(c, s, e, m_alt, mx_alt, request, night_bounds, moon)
+            for c, s, e, m_alt, mx_alt in chosen
+        ]
+        used_min = sum(sl.duration_minutes for sl in slots)
+        coverage = round(
+            min(100.0, (used_min / max(1.0, night_bounds.duration_minutes)) * 100.0), 1
+        )
+        avg_score = round(sum(sl.score.total for sl in slots) / len(slots), 1)
+
+        plans.append(
+            NightPlan(
+                rank=rank,
+                total_score=avg_score,
+                coverage_pct=coverage,
+                slots=slots,
+            )
+        )
+
+        # Diversifier l'alternative suivante en écartant une cible non épinglée du plan trouvé
+        non_pinned = [c.target.id for c, *_ in chosen if c.target.id not in pinned_ids]
+        if not non_pinned:
+            break
+        excluded.add(non_pinned[0])
+
+    if not plans:
+        warnings.append(
+            "Aucun plan ne satisfait tous les critères pour cette nuit "
+            "(vérifier la durée minimale par objet, l'horizon ou les cibles épinglées)."
+        )
+
+    return PlanResponse(
+        night_bounds=night_bounds,
+        moon=moon,
+        optics=optics,
+        plans=plans,
+        candidate_count=len(candidates),
+        warnings_fr=warnings,
+    )
+
+
+def evaluate_custom_plan(
+    request: PlanRequest,
+    slot_specs: Sequence[CustomSlotSpec],
+    targets_by_id: dict[str, Target],
+    project_statuses: dict[str, tuple[ProjectStatus, float]] | None = None,
+) -> NightPlan:
+    """Réévalue un plan édité manuellement (scores, alertes d'horizon, chevauchement, méridien)."""
+    night_bounds = compute_night_bounds(request.site, request.night_date, request.twilight_mode)
+    moon = compute_moon_ephemeris(request.site, night_bounds)
+    statuses = project_statuses or {}
+
+    targets = [targets_by_id[s.target_id] for s in slot_specs if s.target_id in targets_by_id]
+    vis_map = compute_targets_visibility(
+        request.site, targets, night_bounds, step_minutes=5, include_samples=True
+    )
+
+    slots: list[PlannedSlot] = []
+    plan_warnings: list[str] = []
+
+    ordered = sorted(slot_specs, key=lambda s: s.start_utc)
+    for idx, spec in enumerate(ordered):
+        target = targets_by_id.get(spec.target_id)
+        if target is None:
+            plan_warnings.append(f"Cible inconnue : {spec.target_id}")
+            continue
+        vis = vis_map[target.id]
+        s_min = (spec.start_utc - night_bounds.night_start_utc).total_seconds() / 60.0
+        e_min = (spec.end_utc - night_bounds.night_start_utc).total_seconds() / 60.0
+        if e_min <= s_min:
+            plan_warnings.append(f"Créneau invalide pour {target.id} (fin <= début).")
+            continue
+
+        i0 = max(0, int(max(0.0, s_min) / 5.0))
+        i1 = min(
+            len(vis.sample_altitudes_deg),
+            max(i0 + 1, int(min(night_bounds.duration_minutes, e_min) / 5.0) + 1),
+        )
+        seg = vis.sample_altitudes_deg[i0:i1]
+        mean_alt = sum(seg) / len(seg) if seg else vis.max_altitude_deg
+        max_alt = max(seg) if seg else vis.max_altitude_deg
+
+        proj = statuses.get(target.id)
+        cand = _CandidateData(
+            target=target,
+            vis=vis,
+            framing=analyze_framing(target, request.rig, custom_pa_deg=spec.camera_pa_deg),
+            static_score=0.0,
+            intervals_min=[],
+            alt_samples=vis.sample_altitudes_deg,
+            step_minutes=5.0,
+            project_status=proj[0] if proj else None,
+            logged_hours=proj[1] if proj else 0.0,
+        )
+        slot = _build_planned_slot(
+            cand,
+            s_min,
+            e_min,
+            mean_alt,
+            max_alt,
+            request,
+            night_bounds,
+            moon,
+            custom_pa_deg=spec.camera_pa_deg,
+        )
+
+        # Vérifie que le créneau reste inclus dans un intervalle hors-horizon
+        covered_by_horizon = any(
+            iv.start_utc - timedelta(minutes=1) <= spec.start_utc
+            and spec.end_utc <= iv.end_utc + timedelta(minutes=1)
+            for iv in vis.intervals
+        )
+        if not covered_by_horizon:
+            slot.warnings_fr.append(
+                "Attention : une partie du créneau sort de la fenêtre visible hors-horizon."
+            )
+
+        if idx > 0:
+            prev = ordered[idx - 1]
+            gap_min = (spec.start_utc - prev.end_utc).total_seconds() / 60.0
+            if gap_min < 0:
+                plan_warnings.append(f"Chevauchement entre {prev.target_id} et {spec.target_id}.")
+            elif gap_min < request.transition_minutes:
+                plan_warnings.append(
+                    f"Transition courte ({gap_min:.0f} min) entre {prev.target_id} "
+                    f"et {spec.target_id}."
+                )
+
+        slots.append(slot)
+
+    used_min = sum(sl.duration_minutes for sl in slots)
+    coverage = round(min(100.0, (used_min / max(1.0, night_bounds.duration_minutes)) * 100.0), 1)
+    avg_score = round(sum(sl.score.total for sl in slots) / len(slots), 1) if slots else 0.0
+
+    return NightPlan(
+        rank=1,
+        total_score=avg_score,
+        coverage_pct=coverage,
+        slots=slots,
+        warnings_fr=plan_warnings,
+    )

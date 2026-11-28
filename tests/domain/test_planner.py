@@ -1,0 +1,172 @@
+"""Tests unitaires pour le scoring et le planificateur 1 / 2 / 3 objets."""
+
+from __future__ import annotations
+
+import time
+from datetime import date, timedelta
+
+from astroplan.catalog.repository import get_default_catalog
+from astroplan.domain.models import (
+    FilterCode,
+    HorizonPoint,
+    ObjectType,
+    ProjectStatus,
+    Rig,
+    SensorType,
+    Site,
+)
+from astroplan.domain.planner import (
+    CustomSlotSpec,
+    PlanRequest,
+    evaluate_custom_plan,
+    plan_night,
+)
+
+
+def _site_france() -> Site:
+    return Site(
+        id="fr",
+        name="Jardin Lyon",
+        latitude_deg=45.764,
+        longitude_deg=4.8357,
+        bortle_class=5,
+        min_useful_altitude_deg=20.0,
+        horizon_points=[
+            HorizonPoint(azimuth_deg=0.0, altitude_deg=15.0),
+            HorizonPoint(azimuth_deg=90.0, altitude_deg=20.0),
+            HorizonPoint(azimuth_deg=180.0, altitude_deg=12.0),
+            HorizonPoint(azimuth_deg=270.0, altitude_deg=22.0),
+        ],
+    )
+
+
+def _rig_redcat() -> Rig:
+    return Rig(
+        id="redcat",
+        name="RedCat 51 + ASI533MC",
+        focal_length_mm=250.0,
+        aperture_mm=51.0,
+        sensor_width_mm=11.31,
+        sensor_height_mm=11.31,
+        pixel_size_um=3.76,
+        sensor_type=SensorType.OSC,
+        owned_filters=[FilterCode.UV_IR_CUT, FilterCode.DUAL_HA_OIII],
+        mosaic_overlap_pct=15.0,
+        max_mosaic_panels=4,
+    )
+
+
+def test_plan_1_2_3_targets_non_overlapping_and_fast() -> None:
+    catalog = get_default_catalog()
+    curated = catalog.list_curated()
+    site = _site_france()
+    rig = _rig_redcat()
+
+    for count, min_slot in [(1, 120), (2, 90), (3, 75)]:
+        t0 = time.perf_counter()
+        resp = plan_night(
+            PlanRequest(
+                site=site,
+                rig=rig,
+                night_date=date(2026, 11, 28),
+                target_count=count,
+                min_slot_minutes=min_slot,
+                transition_minutes=15,
+            ),
+            curated,
+        )
+        elapsed = time.perf_counter() - t0
+        assert elapsed < 1.0, f"Plan {count} objets trop lent : {elapsed:.3f}s"
+        assert len(resp.plans) >= 1
+
+        best = resp.plans[0]
+        assert len(best.slots) == count
+        ids = [sl.target.id for sl in best.slots]
+        assert len(set(ids)) == count  # cibles distinctes
+
+        for idx, slot in enumerate(best.slots):
+            assert slot.duration_minutes >= min_slot - 0.5
+            assert slot.start_utc >= resp.night_bounds.night_start_utc - timedelta(minutes=1)
+            assert slot.end_utc <= resp.night_bounds.night_end_utc + timedelta(minutes=1)
+            if idx > 0:
+                gap = (slot.start_utc - best.slots[idx - 1].end_utc).total_seconds() / 60.0
+                assert gap >= 14.5  # transition >= 15 min
+
+
+def test_pinned_target_always_included() -> None:
+    curated = get_default_catalog().list_curated()
+    resp = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 12, 15),
+            target_count=2,
+            min_slot_minutes=90,
+            pinned_target_ids=["M42"],
+        ),
+        curated,
+    )
+    assert resp.plans
+    for plan in resp.plans:
+        assert "M42" in [sl.target.id for sl in plan.slots]
+
+
+def test_full_moon_prefers_emission_over_galaxies() -> None:
+    curated = get_default_catalog().list_curated()
+    # 2026-11-24 : Pleine Lune (~99 %)
+    resp = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 11, 24),
+            target_count=1,
+            min_slot_minutes=120,
+        ),
+        curated,
+    )
+    assert resp.moon.illumination_pct > 90.0
+    assert resp.plans
+    top_target = resp.plans[0].slots[0].target
+    assert top_target.object_type in {ObjectType.HII, ObjectType.SNR, ObjectType.PN}
+
+
+def test_exclude_completed_and_custom_plan_evaluation() -> None:
+    catalog = get_default_catalog()
+    curated = catalog.list_curated()
+    req = PlanRequest(
+        site=_site_france(),
+        rig=_rig_redcat(),
+        night_date=date(2026, 12, 15),
+        target_count=1,
+        exclude_completed=True,
+    )
+    first = plan_night(req, curated)
+    lead_id = first.plans[0].slots[0].target.id
+
+    second = plan_night(
+        req,
+        curated,
+        project_statuses={lead_id: (ProjectStatus.COMPLETED, 8.0)},
+    )
+    assert second.plans[0].slots[0].target.id != lead_id
+
+    # Évaluation manuelle d'un plan personnalisé avec chevauchement volontaire
+    nb = first.night_bounds
+    custom = evaluate_custom_plan(
+        req.model_copy(update={"target_count": 2}),
+        [
+            CustomSlotSpec(
+                target_id="M31",
+                start_utc=nb.night_start_utc,
+                end_utc=nb.night_start_utc + timedelta(hours=3),
+            ),
+            CustomSlotSpec(
+                target_id="M42",
+                start_utc=nb.night_start_utc + timedelta(hours=2),
+                end_utc=nb.night_start_utc + timedelta(hours=5),
+            ),
+        ],
+        {t.id: t for t in curated},
+    )
+    assert len(custom.slots) == 2
+    assert any("Chevauchement" in w for w in custom.warnings_fr)
