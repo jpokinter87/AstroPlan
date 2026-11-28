@@ -25,6 +25,7 @@ export function MosaicPreview({
 }: MosaicPreviewProps) {
   const [framing, setFraming] = useState<FramingAnalysis>(initialFraming);
   const [paDeg, setPaDeg] = useState<number>(Math.round(initialFraming.camera_pa_deg));
+  const [showMosaic, setShowMosaic] = useState(true);
   const [imgFailed, setImgFailed] = useState(false);
 
   // Zoom (roulette) + déplacement (pan) dans l'aperçu
@@ -37,6 +38,7 @@ export function MosaicPreview({
   useEffect(() => {
     setFraming(initialFraming);
     setPaDeg(Math.round(initialFraming.camera_pa_deg));
+    setShowMosaic(true);
     setImgFailed(false);
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -139,6 +141,11 @@ export function MosaicPreview({
   const stepW = panelW * (1 - framing.overlap_pct / 100);
   const stepH = panelH * (1 - framing.overlap_pct / 100);
 
+  const hasMosaic = framing.total_panels > 1;
+  const mosaicActive = hasMosaic && showMosaic;
+  const displayRows = mosaicActive ? framing.rows : 1;
+  const displayCols = mosaicActive ? framing.cols : 1;
+
   const objMajPx = (target.major_axis_arcmin / 60) * pxPerDeg;
   const objMinPx = (target.minor_axis_arcmin / 60) * pxPerDeg;
   const objPa = target.position_angle_deg ?? 0;
@@ -146,17 +153,43 @@ export function MosaicPreview({
 
   return (
     <div className="col">
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <div className="row">
-          <span className="badge badge-accent">{FRAMING_STATUS_LABELS[framing.status]}</span>
-          <span className="badge mono">
-            Grille {framing.rows}×{framing.cols} ({framing.total_panels} pan.)
+      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.4rem" }}>
+        <div className="row" style={{ flexWrap: "wrap" }}>
+          <span className="badge badge-accent">
+            {mosaicActive || !hasMosaic
+              ? FRAMING_STATUS_LABELS[framing.status]
+              : "Champ natif (1 pose)"}
           </span>
-          {framing.minutes_per_panel && framing.total_panels > 1 && (
+          <span className="badge mono">
+            {mosaicActive
+              ? `Grille ${framing.rows}×${framing.cols} (${framing.total_panels} pan.)`
+              : `1×1 (${optics.fov_width_deg.toFixed(2)}°×${optics.fov_height_deg.toFixed(2)}°)`}
+          </span>
+          {mosaicActive && framing.minutes_per_panel && (
             <span className="badge mono">~{Math.round(framing.minutes_per_panel)} min/panneau</span>
           )}
         </div>
         <div className="row" style={{ gap: "0.3rem" }}>
+          {hasMosaic && (
+            <div className="row" style={{ gap: "0.2rem", marginRight: "0.25rem" }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${mosaicActive ? "btn-primary" : ""}`}
+                onClick={() => setShowMosaic(true)}
+                title="Afficher la grille de mosaïque recommandée"
+              >
+                Mosaïque {framing.rows}×{framing.cols}
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${!mosaicActive ? "btn-primary" : ""}`}
+                onClick={() => setShowMosaic(false)}
+                title="Désactiver la mosaïque pour voir le champ natif en 1 seule pose"
+              >
+                Champ natif
+              </button>
+            </div>
+          )}
           <button
             type="button"
             className="btn btn-sm"
@@ -283,11 +316,11 @@ export function MosaicPreview({
 
             {/* Grille FOV / Mosaïque orientée selon PA caméra */}
             <g transform={`translate(${S / 2}, ${S / 2}) rotate(${-framing.camera_pa_deg})`}>
-              {Array.from({ length: framing.rows }, (_, r) =>
-                Array.from({ length: framing.cols }, (_, c) => {
-                  const idx = r * framing.cols + c + 1;
-                  const cx = (c - (framing.cols - 1) / 2) * stepW;
-                  const cy = (r - (framing.rows - 1) / 2) * stepH;
+              {Array.from({ length: displayRows }, (_, r) =>
+                Array.from({ length: displayCols }, (_, c) => {
+                  const idx = r * displayCols + c + 1;
+                  const cx = (c - (displayCols - 1) / 2) * stepW;
+                  const cy = (r - (displayRows - 1) / 2) * stepH;
                   return (
                     <g key={`${r}-${c}`}>
                       <rect
@@ -299,17 +332,19 @@ export function MosaicPreview({
                         stroke="var(--mosaic-stroke)"
                         strokeWidth={1.6 * strokeScale}
                       />
-                      <text
-                        x={cx}
-                        y={cy + 4 * strokeScale}
-                        textAnchor="middle"
-                        fill="var(--mosaic-stroke)"
-                        fontSize={12 * strokeScale}
-                        fontWeight={700}
-                        className="mono"
-                      >
-                        P{idx}
-                      </text>
+                      {mosaicActive && (
+                        <text
+                          x={cx}
+                          y={cy + 4 * strokeScale}
+                          textAnchor="middle"
+                          fill="var(--mosaic-stroke)"
+                          fontSize={12 * strokeScale}
+                          fontWeight={700}
+                          className="mono"
+                        >
+                          P{idx}
+                        </text>
+                      )}
                     </g>
                   );
                 }),
@@ -381,7 +416,7 @@ export function MosaicPreview({
 
       <div className="muted">{framing.note_fr}</div>
 
-      {framing.total_panels > 1 && (
+      {mosaicActive && (
         <table className="data-table mono">
           <thead>
             <tr>
