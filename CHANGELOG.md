@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.9.1** | 2026-11-28 | aligner les champs crépuscule, min/objet, transition et type de cible |
 | **0.9.0** | 2026-11-28 | ajouter la planification sur 4 cibles pour exploiter les nuits longues |
 | **0.8.0** | 2026-11-28 | ajouter la journalisation complète (backend + frontend) et l'export logs.zip |
 | **0.7.1** | 2026-11-28 | recalculer automatiquement le planning et l'aperçu lors du changement d'appareil |
