@@ -56,7 +56,7 @@ class PlanRequest(BaseModel):
     target_count: int = Field(default=1, ge=1, le=3)
     twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
     min_slot_minutes: int = Field(default=90, ge=30, le=600)
-    transition_minutes: int = Field(default=15, ge=0, le=60)
+    transition_minutes: int = Field(default=5, ge=0, le=60)
     allow_mosaics: bool = True
     pinned_target_ids: list[str] = Field(default_factory=list)
     object_types: list[ObjectType] | None = None

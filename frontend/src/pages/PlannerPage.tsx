@@ -61,7 +61,7 @@ export function PlannerPage({
 }: PlannerPageProps) {
   const [targetCount, setTargetCount] = useState<1 | 2 | 3>(2);
   const [minSlotMinutes, setMinSlotMinutes] = useState<number>(90);
-  const [transitionMinutes, setTransitionMinutes] = useState<number>(15);
+  const [transitionMinutes, setTransitionMinutes] = useState<number>(5);
   const [allowMosaics, setAllowMosaics] = useState<boolean>(true);
   const [excludeCompleted, setExcludeCompleted] = useState<boolean>(false);
   const [typeFilter, setTypeFilter] = useState<ObjectType | "all">("all");
@@ -353,7 +353,7 @@ export function PlannerPage({
                 type="number"
                 min={0}
                 max={60}
-                step={5}
+                step={1}
                 value={transitionMinutes}
                 onChange={(e) => setTransitionMinutes(Number(e.target.value))}
               />

@@ -79,53 +79,57 @@ export function AltitudeChart({
     return new Date(ms).toISOString();
   });
 
-  // Silhouette réelle de l'horizon dynamique :
+  // Silhouette réelle de l'horizon dessinée en continu sur 100 % de la nuit :
   // - 1 courbe : le long de l'azimut de cette cible sur toute la nuit
-  // - multi-cibles : le long de l'azimut de la cible active dans chaque créneau planifié
-  const dynamicHorizonSegments: Array<{ path: string; line: string }> = (() => {
-    if (curves.length === 1 && curves[0].visibility.sample_times_utc.length > 1) {
-      const v = curves[0].visibility;
+  // - multi-cibles : partition continue [tStart, tEnd] sans trou (avant, pendant et entre les créneaux)
+  const fullNightHorizon: { path: string; line: string } | null = (() => {
+    const refCurve = curves.find((c) => c.visibility.sample_times_utc.length > 1);
+    if (!refCurve) return null;
+
+    if (curves.length === 1 || slots.length === 0) {
+      const v = refCurve.visibility;
       const pts = v.sample_times_utc.map((t, i) => {
         const h = horizonAt(site, v.sample_azimuths_deg[i] ?? 0);
         return `${xOf(t).toFixed(1)},${yOf(h).toFixed(1)}`;
       });
-      return [
-        {
-          path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
-          line: pts.join(" "),
-        },
-      ];
+      return {
+        path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
+        line: pts.join(" "),
+      };
     }
-    if (slots.length > 0) {
-      const segs: Array<{ path: string; line: string }> = [];
-      for (const slot of slots) {
-        const match = curves.find((c) => c.id === slot.target.id);
-        if (!match) continue;
-        const v = match.visibility;
-        const sMs = new Date(slot.start_utc).getTime();
-        const eMs = new Date(slot.end_utc).getTime();
-        const pts: Array<[number, number]> = [];
-        v.sample_times_utc.forEach((t, i) => {
-          const ms = new Date(t).getTime();
-          if (ms >= sMs - 600_000 && ms <= eMs + 600_000) {
-            const clampedMs = Math.max(sMs, Math.min(eMs, ms));
-            const h = horizonAt(site, v.sample_azimuths_deg[i] ?? 0);
-            pts.push([xOf(new Date(clampedMs).toISOString()), yOf(h)]);
-          }
-        });
-        if (pts.length >= 2) {
-          const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-          const firstX = pts[0][0].toFixed(1);
-          const lastX = pts[pts.length - 1][0].toFixed(1);
-          segs.push({
-            path: `M ${firstX},${yOf(0)} L ${line.replace(/ /g, " L ")} L ${lastX},${yOf(0)} Z`,
-            line,
-          });
+
+    // Pour chaque échantillon temporel de la nuit, sélectionne la cible du créneau actif
+    // ou de la plage qui couvre cet instant (couverture continue de début à fin de nuit).
+    const orderedSlots = [...slots].sort(
+      (a, b) => new Date(a.start_utc).getTime() - new Date(b.start_utc).getTime(),
+    );
+    const times = refCurve.visibility.sample_times_utc;
+    const pts: string[] = [];
+
+    for (let i = 0; i < times.length; i++) {
+      const ms = new Date(times[i]).getTime();
+      let chosenSlot = orderedSlots[orderedSlots.length - 1];
+      for (let k = 0; k < orderedSlots.length; k++) {
+        const nextStart =
+          k + 1 < orderedSlots.length
+            ? new Date(orderedSlots[k + 1].start_utc).getTime()
+            : Infinity;
+        if (ms < nextStart) {
+          chosenSlot = orderedSlots[k];
+          break;
         }
       }
-      return segs;
+      const match = curves.find((c) => c.id === chosenSlot.target.id) ?? refCurve;
+      const az = match.visibility.sample_azimuths_deg[i] ?? 0;
+      const h = horizonAt(site, az);
+      pts.push(`${xOf(times[i]).toFixed(1)},${yOf(h).toFixed(1)}`);
     }
-    return [];
+
+    if (pts.length < 2) return null;
+    return {
+      path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
+      line: pts.join(" "),
+    };
   })();
 
   const moonPolyline = moon.sample_times_utc
@@ -214,18 +218,18 @@ export function AltitudeChart({
           strokeDasharray="5 4"
         />
 
-        {/* Masque d'horizon réel (obstacles) le long de l'azimut de la cible active */}
-        {dynamicHorizonSegments.map((seg, i) => (
-          <g key={`hseg-${i}`}>
-            <path d={seg.path} fill="var(--horizon-fill)" />
+        {/* Masque d'horizon réel (obstacles) continu sur toute la nuit */}
+        {fullNightHorizon && (
+          <g>
+            <path d={fullNightHorizon.path} fill="var(--horizon-fill)" />
             <polyline
-              points={seg.line}
+              points={fullNightHorizon.line}
               fill="none"
               stroke="var(--horizon-stroke)"
               strokeWidth={1.5}
             />
           </g>
-        ))}
+        )}
 
         {/* Bandes des créneaux attribués */}
         {slots.map((slot, idx) => {
