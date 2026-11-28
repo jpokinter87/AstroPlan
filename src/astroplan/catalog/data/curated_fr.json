@@ -531,6 +531,25 @@
     "curated_rank": 15
   },
   {
+    "id": "NGC869",
+    "catalog_ids": [
+      "NGC869"
+    ],
+    "common_name_fr": "Double Amas de Persée (NGC 869 & NGC 884)",
+    "constellation": "Per",
+    "ra_deg": 34.744,
+    "dec_deg": 57.11725,
+    "major_axis_arcmin": 65.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": null,
+    "magnitude": 3.7,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Couple somptueux d'amas ouverts riches en géantes bleues et rouges dans Persée. Superbe en RGB avec poses modérées.",
+    "difficulty": "facile",
+    "curated_rank": 15
+  },
+  {
     "id": "M27",
     "catalog_ids": [
       "M27",
@@ -684,6 +703,25 @@
     "object_type": "SNR",
     "description_fr": "Rémanent de supernova hivernal dans les Gémeaux. Riche en filaments Hα et OIII délicats.",
     "difficulty": "intermediaire",
+    "curated_rank": 20
+  },
+  {
+    "id": "NGC5139",
+    "catalog_ids": [
+      "NGC5139"
+    ],
+    "common_name_fr": "Oméga du Centaure",
+    "constellation": "Cen",
+    "ra_deg": 201.69121,
+    "dec_deg": -47.47686,
+    "major_axis_arcmin": 36.3,
+    "minor_axis_arcmin": 36.3,
+    "position_angle_deg": null,
+    "magnitude": 5.33,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Le plus colossal amas globulaire de notre Galaxie (10 millions d'étoiles), joyau de l'hémisphère Sud.",
+    "difficulty": "facile",
     "curated_rank": 20
   },
   {
@@ -878,6 +916,25 @@
     "description_fr": "La plus grande nébuleuse planétaire brillante du ciel (Verseau). Basse en France métropolitaine : prévoir un horizon Sud dégagé.",
     "difficulty": "intermediaire",
     "curated_rank": 24
+  },
+  {
+    "id": "NGC104",
+    "catalog_ids": [
+      "NGC104"
+    ],
+    "common_name_fr": "47 du Toucan (47 Tucanae)",
+    "constellation": "Tuc",
+    "ra_deg": 6.02233,
+    "dec_deg": -72.08144,
+    "major_axis_arcmin": 30.9,
+    "minor_axis_arcmin": 30.9,
+    "position_angle_deg": null,
+    "magnitude": 4.09,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Immense amas globulaire austral au cœur extrêmement dense, voisin du Petit Nuage de Magellan.",
+    "difficulty": "facile",
+    "curated_rank": 25
   },
   {
     "id": "NGC2174",
@@ -1149,6 +1206,25 @@
     "description_fr": "Nébuleuse par réflexion très faible illuminée par Rigel. Demande un ciel très noir sans Lune et une courte focale (ou mosaïque)."
   },
   {
+    "id": "MELOTTE15",
+    "catalog_ids": [
+      "MELOTTE15",
+      "IC1805"
+    ],
+    "common_name_fr": "Cœur de la Nébuleuse du Cœur (Melotte 15)",
+    "object_type": "HII",
+    "constellation": "Cas",
+    "ra_deg": 38.18,
+    "dec_deg": 61.45,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 28.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 6.5,
+    "difficulty": "facile",
+    "curated_rank": 31,
+    "description_fr": "Piliers sculptés au centre de la nébuleuse du Cœur : cadrage idéal aux focales moyennes à longues (500–1200 mm) en SHO."
+  },
+  {
     "id": "NGC6946",
     "catalog_ids": [
       "NGC6946"
@@ -1185,6 +1261,25 @@
     "description_fr": "Nébuleuse par réflexion bleue juste au nord de M42 dans l'épée d'Orion.",
     "difficulty": "facile",
     "curated_rank": 32
+  },
+  {
+    "id": "SH2-132",
+    "catalog_ids": [
+      "SH2-132",
+      "Sh2-132"
+    ],
+    "common_name_fr": "Nébuleuse du Lion",
+    "constellation": "Cep",
+    "ra_deg": 334.75,
+    "dec_deg": 56.08,
+    "major_axis_arcmin": 75.0,
+    "minor_axis_arcmin": 55.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 32,
+    "description_fr": "Nébuleuse en émission emblématique de Céphée/Lézard sculptée par deux étoiles Wolf-Rayet. Exceptionnelle en palette SHO et HOO."
   },
   {
     "id": "M97",
@@ -1227,6 +1322,46 @@
     "description_fr": "Vaste région HII de Céphée riche en piliers sombres, complément naturel de NGC 7822 en grand champ."
   },
   {
+    "id": "VDB141",
+    "catalog_ids": [
+      "VDB141",
+      "VdB141",
+      "SH2-136"
+    ],
+    "common_name_fr": "Nébuleuse du Fantôme de Céphée (VdB 141)",
+    "constellation": "Cep",
+    "ra_deg": 319.12,
+    "dec_deg": 68.25,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 22.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "RN",
+    "difficulty": "difficile",
+    "curated_rank": 33,
+    "description_fr": "Globule de poussière brun-doré aux silhouettes fantomatiques dans Céphée, voisin de l'Iris (NGC 7023). Exige un ciel noir sans Lune."
+  },
+  {
+    "id": "LDN1235",
+    "catalog_ids": [
+      "LDN1235",
+      "VdB149",
+      "VdB150"
+    ],
+    "common_name_fr": "Nébuleuse du Requin Sombre (Dark Shark)",
+    "constellation": "Cep",
+    "ra_deg": 333.5,
+    "dec_deg": 73.3,
+    "major_axis_arcmin": 95.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": 130.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 34,
+    "description_fr": "Immense nuage moléculaire poussiéreux de Céphée en forme de requin, ponctué des touches bleues VdB 149/150. Ciel noir sans Lune."
+  },
+  {
     "id": "NGC6820",
     "catalog_ids": [
       "NGC6820"
@@ -1265,6 +1400,25 @@
     "description_fr": "Immense et très faible rémanent de supernova (3°) à la frontière Taureau/Cocher. Exige bande étroite Ha/OIII et mosaïque ou très courte focale."
   },
   {
+    "id": "IC2177",
+    "catalog_ids": [
+      "IC2177"
+    ],
+    "common_name_fr": "Nébuleuse de la Mouette",
+    "constellation": "Mon",
+    "ra_deg": 106.15379,
+    "dec_deg": -10.47106,
+    "major_axis_arcmin": 150.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": 145.0,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Grande région HII hivernale à la frontière Licorne / Grand Chien, idéale en grand champ ou mosaïque 2 panneaux en Dual-Band / SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 35
+  },
+  {
     "id": "M57",
     "catalog_ids": [
       "M57",
@@ -1285,6 +1439,25 @@
     "curated_rank": 35
   },
   {
+    "id": "SH2-157",
+    "catalog_ids": [
+      "SH2-157",
+      "Sh2-157"
+    ],
+    "common_name_fr": "Nébuleuse de la Pince de Homard",
+    "constellation": "Cas",
+    "ra_deg": 349.05,
+    "dec_deg": 60.03,
+    "major_axis_arcmin": 90.0,
+    "minor_axis_arcmin": 65.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 35,
+    "description_fr": "Grande région HII de Cassiopée juste à côté de la Bulle (NGC 7635), riche en OIII au centre de la pince."
+  },
+  {
     "id": "NGC1333",
     "catalog_ids": [
       "NGC1333"
@@ -1302,6 +1475,45 @@
     "description_fr": "Pouponnière d'étoiles noyée dans les poussières brunes et reflets bleus du nuage moléculaire de Persée. Ciel noir requis.",
     "difficulty": "difficile",
     "curated_rank": 36
+  },
+  {
+    "id": "WR134",
+    "catalog_ids": [
+      "WR134",
+      "Sh2-109"
+    ],
+    "common_name_fr": "Anneau Wolf-Rayet WR 134 (Cygne)",
+    "constellation": "Cyg",
+    "ra_deg": 302.56,
+    "dec_deg": 36.18,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "SNR",
+    "difficulty": "difficile",
+    "curated_rank": 36,
+    "description_fr": "Arche bleu-cyan spectaculaire en OIII soufflée par l'étoile Wolf-Rayet WR 134 devant un riche fond Hα. Cible phare des imageurs aguerris."
+  },
+  {
+    "id": "CTB1",
+    "catalog_ids": [
+      "CTB1",
+      "Abell85",
+      "LBN576"
+    ],
+    "common_name_fr": "Nébuleuse de l'Ail / Méduse de Cassiopée (CTB 1)",
+    "constellation": "Cas",
+    "ra_deg": 359.81,
+    "dec_deg": 62.43,
+    "major_axis_arcmin": 36.0,
+    "minor_axis_arcmin": 34.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "SNR",
+    "difficulty": "difficile",
+    "curated_rank": 37,
+    "description_fr": "Rémanent de supernova très faible mais splendide en Ha + OIII dans Cassiopée. Prévoir 10 à 20 h d'intégration en bande étroite."
   },
   {
     "id": "NGC2403",
@@ -1343,6 +1555,26 @@
     "curated_rank": 38
   },
   {
+    "id": "SH2-308",
+    "catalog_ids": [
+      "SH2-308",
+      "Sh2-308",
+      "RCW11"
+    ],
+    "common_name_fr": "Nébuleuse de la Tête de Dauphin",
+    "constellation": "CMa",
+    "ra_deg": 103.55,
+    "dec_deg": -23.93,
+    "major_axis_arcmin": 42.0,
+    "minor_axis_arcmin": 38.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "difficile",
+    "curated_rank": 38,
+    "description_fr": "Superbe bulle Wolf-Rayet presque purement OIII dans le Grand Chien. Très basse au Sud en France : filtrage OIII étroit (3–5 nm) recommandé."
+  },
+  {
     "id": "LDN1251",
     "catalog_ids": [
       "LDN1251",
@@ -1360,6 +1592,65 @@
     "difficulty": "difficile",
     "curated_rank": 39,
     "description_fr": "Nuage moléculaire sombre très esthétique dans Céphée, parsemé de petites galaxies d'arrière-plan. Requiert un ciel noir sans Lune."
+  },
+  {
+    "id": "NGC2903",
+    "catalog_ids": [
+      "NGC2903",
+      "NGC2905"
+    ],
+    "common_name_fr": "Grande Galaxie oubliée du Lion (NGC 2903)",
+    "constellation": "Leo",
+    "ra_deg": 143.04212,
+    "dec_deg": 21.50083,
+    "major_axis_arcmin": 12.6,
+    "minor_axis_arcmin": 6.0,
+    "position_angle_deg": 22.0,
+    "magnitude": 8.91,
+    "surface_brightness": 23.02,
+    "object_type": "G",
+    "description_fr": "Spirale barrée très lumineuse à la pointe de la faucille du Lion — étonnamment absente du catalogue Messier !",
+    "difficulty": "facile",
+    "curated_rank": 39
+  },
+  {
+    "id": "VDB152",
+    "catalog_ids": [
+      "VDB152",
+      "VdB152",
+      "Ced201"
+    ],
+    "common_name_fr": "Nébuleuse de la Caverne du Loup (VdB 152)",
+    "constellation": "Cep",
+    "ra_deg": 333.35,
+    "dec_deg": 70.25,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 39,
+    "description_fr": "Longue colonne de poussière sombre coiffée d'un capuchon bleu par réflexion, bordée du rémanent Hα Dengel-Hartl 5 ! Cible d'expert."
+  },
+  {
+    "id": "LDN1622",
+    "catalog_ids": [
+      "LDN1622",
+      "B33-alt"
+    ],
+    "common_name_fr": "Nébuleuse du Croque-Mitaine (Boogeyman)",
+    "constellation": "Ori",
+    "ra_deg": 88.6,
+    "dec_deg": 1.78,
+    "major_axis_arcmin": 55.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 40,
+    "description_fr": "Silhouette sombre saisissante devant le fond rouge de la Boucle de Barnard dans Orion. Magnifique en HaLRGB."
   },
   {
     "id": "NGC3718",
@@ -1381,6 +1672,330 @@
     "curated_rank": 40
   },
   {
+    "id": "NGC7318",
+    "catalog_ids": [
+      "NGC7318"
+    ],
+    "common_name_fr": "Quintette de Stephan (Hickson 92)",
+    "constellation": "Peg",
+    "ra_deg": 338.99,
+    "dec_deg": 33.96556,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "G",
+    "description_fr": "Célèbre groupe compact de 5 galaxies en interaction violente dans Pégase, à 30' de NGC 7331.",
+    "difficulty": "difficile",
+    "curated_rank": 40
+  },
+  {
+    "id": "NGC2170",
+    "catalog_ids": [
+      "NGC2170"
+    ],
+    "common_name_fr": "Nébuleuse de l'Ange (complexe Mon R2)",
+    "constellation": "Mon",
+    "ra_deg": 91.88258,
+    "dec_deg": -6.39931,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Chef-d'œuvre de poussières brunes, réflexion bleue et filaments Hα rouges dans la Licorne. Cible exigeante de ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 41
+  },
+  {
+    "id": "NGC3628",
+    "catalog_ids": [
+      "NGC3628"
+    ],
+    "common_name_fr": "Galaxie du Hamburger (Triplet du Lion)",
+    "constellation": "Leo",
+    "ra_deg": 170.07071,
+    "dec_deg": 13.58969,
+    "major_axis_arcmin": 14.8,
+    "minor_axis_arcmin": 3.0,
+    "position_angle_deg": 104.0,
+    "magnitude": 9.45,
+    "surface_brightness": 23.13,
+    "object_type": "G",
+    "description_fr": "Épaisse bande de poussière par la tranche et longue queue de marée de 300 000 a.l. accessible sous ciel noir.",
+    "difficulty": "facile",
+    "curated_rank": 41
+  },
+  {
+    "id": "IC59",
+    "catalog_ids": [
+      "IC59"
+    ],
+    "common_name_fr": "Fantôme de Cassiopée (IC 59 & IC 63)",
+    "constellation": "Cas",
+    "ra_deg": 14.36921,
+    "dec_deg": 61.14367,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Voiles d'émission et de réflexion sculptés par la très brillante Gamma Cassiopeiae. Maîtrise des halos stellaires et longues poses indispensables.",
+    "difficulty": "difficile",
+    "curated_rank": 42
+  },
+  {
+    "id": "IC63",
+    "catalog_ids": [
+      "IC63"
+    ],
+    "common_name_fr": "Nébuleuse du Fantôme (IC 63)",
+    "constellation": "Cas",
+    "ra_deg": 14.87017,
+    "dec_deg": 60.91169,
+    "major_axis_arcmin": 18.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": 13.33,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Pointe lumineuse en Hα et réflexion tout près de Gamma Cas. Superbe en focale moyenne (400–800 mm) avec poses Ha + RGB.",
+    "difficulty": "difficile",
+    "curated_rank": 43
+  },
+  {
+    "id": "B150",
+    "catalog_ids": [
+      "B150",
+      "LDN1082"
+    ],
+    "common_name_fr": "Nébuleuse de l'Hippocampe (Barnard 150)",
+    "constellation": "Cep",
+    "ra_deg": 312.6,
+    "dec_deg": 60.15,
+    "major_axis_arcmin": 60.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": 45.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 44,
+    "description_fr": "Filament sombre sinueux se détachant sur la Voie Lactée de Céphée. Idéal en LRGB / UV-IR Cut sous ciel noir."
+  },
+  {
+    "id": "NGC6914",
+    "catalog_ids": [
+      "NGC6914"
+    ],
+    "common_name_fr": "Complexe de réflexion NGC 6914 (Cygne)",
+    "constellation": "Cyg",
+    "ra_deg": 306.18042,
+    "dec_deg": 42.48264,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Contraste saisissant de nébuleuses par réflexion bleu vif noyées dans un océan rouge d'hydrogène alpha au cœur du Cygne. Superbe en HaLRGB.",
+    "difficulty": "difficile",
+    "curated_rank": 44
+  },
+  {
+    "id": "NGC6979",
+    "catalog_ids": [
+      "NGC6979"
+    ],
+    "common_name_fr": "Triangle de Pickering (Dentelles du Cygne)",
+    "constellation": "Cyg",
+    "ra_deg": 312.61671,
+    "dec_deg": 32.02589,
+    "major_axis_arcmin": 55.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Partie centrale délicate des Dentelles du Cygne, riche en draperies OIII et Hα entrelacées.",
+    "difficulty": "intermediaire",
+    "curated_rank": 45
+  },
+  {
+    "id": "IC417",
+    "catalog_ids": [
+      "IC417"
+    ],
+    "common_name_fr": "Nébuleuse de l'Araignée (et la Mouche NGC 1931)",
+    "constellation": "Aur",
+    "ra_deg": 82.025,
+    "dec_deg": 34.42394,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": 90.0,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII du Cocher souvent cadrée avec la petite nébuleuse de la Mouche (NGC 1931). Très contrastée en Dual-Band et SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 46
+  },
+  {
+    "id": "NGC7789",
+    "catalog_ids": [
+      "NGC7789"
+    ],
+    "common_name_fr": "La Rose de Caroline (NGC 7789)",
+    "constellation": "Cas",
+    "ra_deg": 359.35025,
+    "dec_deg": 56.70828,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": 6.7,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "L'un des plus beaux amas ouverts du ciel dans Cassiopée : des milliers d'étoiles fines dessinant des pétales de rose.",
+    "difficulty": "facile",
+    "curated_rank": 46
+  },
+  {
+    "id": "IC4592",
+    "catalog_ids": [
+      "IC4592"
+    ],
+    "common_name_fr": "Tête de Cheval Bleue",
+    "constellation": "Sco",
+    "ra_deg": 242.99446,
+    "dec_deg": -19.45467,
+    "major_axis_arcmin": 160.0,
+    "minor_axis_arcmin": 100.0,
+    "position_angle_deg": null,
+    "magnitude": 3.9,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Immense nébuleuse par réflexion bleue dans le Scorpion. Très grande (2,5°) et basse au Sud en France : courte focale + ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 47
+  },
+  {
+    "id": "NGC5985",
+    "catalog_ids": [
+      "NGC5985"
+    ],
+    "common_name_fr": "Trio du Dragon (NGC 5981 / 5982 / 5985)",
+    "constellation": "Dra",
+    "ra_deg": 234.90454,
+    "dec_deg": 59.33194,
+    "major_axis_arcmin": 18.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": 15.0,
+    "magnitude": 11.81,
+    "surface_brightness": 23.2,
+    "object_type": "G",
+    "description_fr": "Trio photogénique parfaitement aligné : une spirale par la tranche, une elliptique et une spirale vue de face dans un même champ !",
+    "difficulty": "intermediaire",
+    "curated_rank": 47
+  },
+  {
+    "id": "IC342",
+    "catalog_ids": [
+      "IC342"
+    ],
+    "common_name_fr": "La Galaxie Cachée (IC 342)",
+    "constellation": "Cam",
+    "ra_deg": 56.70208,
+    "dec_deg": 68.09636,
+    "major_axis_arcmin": 21.4,
+    "minor_axis_arcmin": 20.9,
+    "position_angle_deg": 0.0,
+    "magnitude": 9.68,
+    "surface_brightness": 24.85,
+    "object_type": "G",
+    "description_fr": "Immense spirale vue de face dans la Girafe, rougie par les poussières de notre Voie Lactée. Superbe défi circumpolaire en LRGB + Ha.",
+    "difficulty": "difficile",
+    "curated_rank": 48
+  },
+  {
+    "id": "NGC6334",
+    "catalog_ids": [
+      "NGC6334"
+    ],
+    "common_name_fr": "Nébuleuse de la Patte de Chat",
+    "constellation": "Sco",
+    "ra_deg": 260.20708,
+    "dec_deg": -36.10272,
+    "major_axis_arcmin": 50.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII spectaculaire du Scorpion, très brillante en Hα mais très basse depuis l'Europe (idéale sous latitudes sud).",
+    "difficulty": "intermediaire",
+    "curated_rank": 49
+  },
+  {
+    "id": "SH2-274",
+    "catalog_ids": [
+      "SH2-274",
+      "Abell21",
+      "YM29"
+    ],
+    "common_name_fr": "Nébuleuse planétaire de la Méduse (Abell 21)",
+    "constellation": "Gem",
+    "ra_deg": 112.26,
+    "dec_deg": 13.24,
+    "major_axis_arcmin": 14.0,
+    "minor_axis_arcmin": 11.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 10.2,
+    "object_type": "PN",
+    "difficulty": "difficile",
+    "curated_rank": 49,
+    "description_fr": "Très grande et ancienne nébuleuse planétaire des Gémeaux aux filaments Ha et OIII en forme de méduse."
+  },
+  {
+    "id": "NGC6357",
+    "catalog_ids": [
+      "NGC6357"
+    ],
+    "common_name_fr": "Nébuleuse du Homard (Guerre et Paix)",
+    "constellation": "Sco",
+    "ra_deg": 261.18154,
+    "dec_deg": -34.20133,
+    "major_axis_arcmin": 55.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Vaste nébuleuse structurée du Scorpion, voisine de la Patte de Chat, riche en fronts d'ionisation en bande étroite.",
+    "difficulty": "intermediaire",
+    "curated_rank": 50
+  },
+  {
+    "id": "SH2-264",
+    "catalog_ids": [
+      "SH2-264",
+      "Sh2-264"
+    ],
+    "common_name_fr": "Anneau de Lambda Orionis (Angelfish)",
+    "constellation": "Ori",
+    "ra_deg": 83.8,
+    "dec_deg": 9.9,
+    "major_axis_arcmin": 240.0,
+    "minor_axis_arcmin": 210.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 51,
+    "description_fr": "Immense anneau Hα de 4° entourant la tête d'Orion (Meissa). Cible rêvée pour objectif 135–200 mm ou mosaïque."
+  },
+  {
     "id": "M2",
     "catalog_ids": [
       "M2",
@@ -1398,6 +2013,45 @@
     "object_type": "GCl",
     "description_fr": "Grand amas globulaire dense et lumineux dans le Verseau.",
     "difficulty": "facile",
+    "curated_rank": 52
+  },
+  {
+    "id": "NGC1579",
+    "catalog_ids": [
+      "NGC1579"
+    ],
+    "common_name_fr": "Trifide du Nord",
+    "constellation": "Per",
+    "ra_deg": 67.5575,
+    "dec_deg": 35.26944,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse de Persée traversée de chenaux sombres évoquant M20, entourée de faibles poussières moléculaires. Exige un bon ciel noir.",
+    "difficulty": "difficile",
+    "curated_rank": 52
+  },
+  {
+    "id": "NGC5907",
+    "catalog_ids": [
+      "NGC5907",
+      "NGC5906"
+    ],
+    "common_name_fr": "Galaxie de la Lame de Couteau (Splinter)",
+    "constellation": "Dra",
+    "ra_deg": 228.97404,
+    "dec_deg": 56.32878,
+    "major_axis_arcmin": 12.6,
+    "minor_axis_arcmin": 1.4,
+    "position_angle_deg": 156.0,
+    "magnitude": 10.37,
+    "surface_brightness": 23.6,
+    "object_type": "G",
+    "description_fr": "L'une des galaxies les plus fines du ciel dans le Dragon, entourée d'une célèbre boucle de marée ultra-faible.",
+    "difficulty": "intermediaire",
     "curated_rank": 52
   },
   {
@@ -1421,6 +2075,44 @@
     "curated_rank": 53
   },
   {
+    "id": "NGC457",
+    "catalog_ids": [
+      "NGC457"
+    ],
+    "common_name_fr": "Amas de la Chouette (E.T. / NGC 457)",
+    "constellation": "Cas",
+    "ra_deg": 19.88604,
+    "dec_deg": 58.29069,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 18.0,
+    "position_angle_deg": null,
+    "magnitude": 6.4,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Amas ouvert emblématique de Cassiopée dont deux étoiles brillantes dessinent les yeux d'une chouette.",
+    "difficulty": "facile",
+    "curated_rank": 53
+  },
+  {
+    "id": "NGC6543",
+    "catalog_ids": [
+      "NGC6543"
+    ],
+    "common_name_fr": "Nébuleuse de l'Œil de Chat (et son halo géant)",
+    "constellation": "Dra",
+    "ra_deg": 269.63912,
+    "dec_deg": 66.63319,
+    "major_axis_arcmin": 5.8,
+    "minor_axis_arcmin": 5.5,
+    "position_angle_deg": null,
+    "magnitude": 9.01,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Cœur minuscule extrêmement brillant entouré d'un spectaculaire halo OIII de près de 6' ! Requiert combinaison HDR (poses 5 s + poses 300 s OIII/Ha).",
+    "difficulty": "difficile",
+    "curated_rank": 53
+  },
+  {
     "id": "M4",
     "catalog_ids": [
       "M4",
@@ -1438,6 +2130,44 @@
     "object_type": "GCl",
     "description_fr": "Amas globulaire proche d'Antarès, facilement résolu en étoiles.",
     "difficulty": "facile",
+    "curated_rank": 54
+  },
+  {
+    "id": "NGC1491",
+    "catalog_ids": [
+      "NGC1491"
+    ],
+    "common_name_fr": "Nébuleuse de l'Empreinte Fossile (Sh2-206)",
+    "constellation": "Per",
+    "ra_deg": 60.8065,
+    "dec_deg": 51.31608,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII brillante et sculptée de Persée, superbe en palette SHO ou HOO aux focales moyennes à longues.",
+    "difficulty": "intermediaire",
+    "curated_rank": 54
+  },
+  {
+    "id": "NGC7497",
+    "catalog_ids": [
+      "NGC7497"
+    ],
+    "common_name_fr": "Galaxie NGC 7497 & cirrus IFN (MBM 54)",
+    "constellation": "Peg",
+    "ra_deg": 347.26421,
+    "dec_deg": 18.17719,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": 45.0,
+    "magnitude": 12.28,
+    "surface_brightness": 23.05,
+    "object_type": "G",
+    "description_fr": "Cible culte des astrophotographes aguerris : galaxie spirale brillant derrière d'épais cirrus galactiques (IFN) bruns dans Pégase. Ciel noir indispensable.",
+    "difficulty": "difficile",
     "curated_rank": 54
   },
   {
@@ -1461,6 +2191,44 @@
     "curated_rank": 55
   },
   {
+    "id": "NGC2683",
+    "catalog_ids": [
+      "NGC2683"
+    ],
+    "common_name_fr": "Galaxie de la Soucoupe Volante (UFO)",
+    "constellation": "Lyn",
+    "ra_deg": 133.17221,
+    "dec_deg": 33.42175,
+    "major_axis_arcmin": 9.3,
+    "minor_axis_arcmin": 2.2,
+    "position_angle_deg": 44.0,
+    "magnitude": 9.69,
+    "surface_brightness": 22.76,
+    "object_type": "G",
+    "description_fr": "Magnifique spirale très inclinée du Lynx, riche en fines poussières devant son bulbe doré.",
+    "difficulty": "facile",
+    "curated_rank": 55
+  },
+  {
+    "id": "NGC4438",
+    "catalog_ids": [
+      "NGC4438"
+    ],
+    "common_name_fr": "Les Yeux de Markarian (NGC 4435 & NGC 4438)",
+    "constellation": "Vir",
+    "ra_deg": 186.93996,
+    "dec_deg": 13.00883,
+    "major_axis_arcmin": 12.0,
+    "minor_axis_arcmin": 8.0,
+    "position_angle_deg": 27.0,
+    "magnitude": 10.92,
+    "surface_brightness": 24.21,
+    "object_type": "G",
+    "description_fr": "Paire en interaction au cœur de la Chaîne de Markarian, révélant d'immenses voiles de marée en LRGB profond.",
+    "difficulty": "intermediaire",
+    "curated_rank": 55
+  },
+  {
     "id": "M6",
     "catalog_ids": [
       "M6",
@@ -1479,6 +2247,44 @@
     "description_fr": "Amas ouvert brillant du Scorpion aux étoiles orangées et bleutées.",
     "difficulty": "facile",
     "curated_rank": 56
+  },
+  {
+    "id": "NGC7129",
+    "catalog_ids": [
+      "NGC7129"
+    ],
+    "common_name_fr": "Nébuleuse du Bouton de Rose (NGC 7129)",
+    "constellation": "Cep",
+    "ra_deg": 325.74596,
+    "dec_deg": 66.11297,
+    "major_axis_arcmin": 16.0,
+    "minor_axis_arcmin": 14.0,
+    "position_angle_deg": null,
+    "magnitude": 11.5,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion bleue et rosée dans Céphée, entourée de poussières sombres et voisine de l'amas NGC 7142.",
+    "difficulty": "difficile",
+    "curated_rank": 56
+  },
+  {
+    "id": "SH2-119",
+    "catalog_ids": [
+      "SH2-119",
+      "Sh2-119"
+    ],
+    "common_name_fr": "Nébuleuse du Coquillage (Clamshell / Sh2-119)",
+    "constellation": "Cyg",
+    "ra_deg": 319.65,
+    "dec_deg": 43.8,
+    "major_axis_arcmin": 160.0,
+    "minor_axis_arcmin": 140.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 56,
+    "description_fr": "Vaste coquille Hα juste à l'est de NGC 7000 dans le Cygne, sillonnée de filaments sombres en Dual-Band / SHO."
   },
   {
     "id": "M7",
@@ -1501,6 +2307,102 @@
     "curated_rank": 57
   },
   {
+    "id": "NGC2070",
+    "catalog_ids": [
+      "NGC2070"
+    ],
+    "common_name_fr": "Nébuleuse de la Tarentule (Grand Nuage de Magellan)",
+    "constellation": "Dor",
+    "ra_deg": 84.6765,
+    "dec_deg": -69.10089,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": null,
+    "magnitude": 7.25,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "La plus gigantesque région HII connue du Groupe Local, d'une richesse filamenteuse inégalée dans le ciel austral.",
+    "difficulty": "facile",
+    "curated_rank": 57
+  },
+  {
+    "id": "NGC3521",
+    "catalog_ids": [
+      "NGC3521"
+    ],
+    "common_name_fr": "Galaxie Bulle du Lion (NGC 3521)",
+    "constellation": "Leo",
+    "ra_deg": 166.45242,
+    "dec_deg": -0.03586,
+    "major_axis_arcmin": 11.0,
+    "minor_axis_arcmin": 5.1,
+    "position_angle_deg": 162.0,
+    "magnitude": 9.11,
+    "surface_brightness": 22.75,
+    "object_type": "G",
+    "description_fr": "Spirale brillante du Lion entourée de spectaculaires coquilles et courants stellaires faibles en poses longues.",
+    "difficulty": "intermediaire",
+    "curated_rank": 58
+  },
+  {
+    "id": "NGC6188",
+    "catalog_ids": [
+      "NGC6188"
+    ],
+    "common_name_fr": "Les Dragons de l'Autel (Fighting Dragons of Ara)",
+    "constellation": "Ara",
+    "ra_deg": 250.02433,
+    "dec_deg": -48.66228,
+    "major_axis_arcmin": 65.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Piliers sombres dramatiques de l'hémisphère Sud, superbe en palette SHO.",
+    "difficulty": "facile",
+    "curated_rank": 58
+  },
+  {
+    "id": "SH2-115",
+    "catalog_ids": [
+      "SH2-115",
+      "Sh2-115",
+      "Abell71"
+    ],
+    "common_name_fr": "Nébuleuse Sh2-115 & Abell 71 (Cygne)",
+    "constellation": "Cyg",
+    "ra_deg": 308.65,
+    "dec_deg": 46.85,
+    "major_axis_arcmin": 55.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 58,
+    "description_fr": "Région HII richement structurée au nord de Deneb, accompagnée de la petite planétaire ronde Abell 71 (Sh2-116)."
+  },
+  {
+    "id": "IC2944",
+    "catalog_ids": [
+      "IC2944"
+    ],
+    "common_name_fr": "Nébuleuse du Poulet qui Court",
+    "constellation": "Cen",
+    "ra_deg": 173.94554,
+    "dec_deg": -63.01983,
+    "major_axis_arcmin": 75.0,
+    "minor_axis_arcmin": 55.0,
+    "position_angle_deg": null,
+    "magnitude": 4.5,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Grande nébuleuse australe du Centaure parsemée des célèbres globules sombres de Thackeray.",
+    "difficulty": "facile",
+    "curated_rank": 59
+  },
+  {
     "id": "M9",
     "catalog_ids": [
       "M9",
@@ -1521,6 +2423,25 @@
     "curated_rank": 59
   },
   {
+    "id": "NGC4038",
+    "catalog_ids": [
+      "NGC4038"
+    ],
+    "common_name_fr": "Galaxies des Antennes (Arp 244)",
+    "constellation": "Crv",
+    "ra_deg": 180.47088,
+    "dec_deg": -18.86761,
+    "major_axis_arcmin": 11.0,
+    "minor_axis_arcmin": 7.0,
+    "position_angle_deg": 80.0,
+    "magnitude": 10.2,
+    "surface_brightness": 22.94,
+    "object_type": "G",
+    "description_fr": "Collision galactique emblématique dans le Corbeau, dotée de deux immenses queues de marée arquées.",
+    "difficulty": "difficile",
+    "curated_rank": 59
+  },
+  {
     "id": "M10",
     "catalog_ids": [
       "M10",
@@ -1537,6 +2458,44 @@
     "surface_brightness": null,
     "object_type": "GCl",
     "description_fr": "Amas globulaire lumineux d'Ophiuchus, voisin de M12.",
+    "difficulty": "facile",
+    "curated_rank": 60
+  },
+  {
+    "id": "NGC3576",
+    "catalog_ids": [
+      "NGC3576"
+    ],
+    "common_name_fr": "Nébuleuse de la Statue de la Liberté",
+    "constellation": "Car",
+    "ra_deg": 167.88196,
+    "dec_deg": -61.363,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Spectaculaire nébuleuse en émission australe de la Carène aux boucles de gaz très contrastées.",
+    "difficulty": "intermediaire",
+    "curated_rank": 60
+  },
+  {
+    "id": "NGC4490",
+    "catalog_ids": [
+      "NGC4490"
+    ],
+    "common_name_fr": "Galaxie du Cocon (NGC 4490 & NGC 4485)",
+    "constellation": "CVn",
+    "ra_deg": 187.651,
+    "dec_deg": 41.64389,
+    "major_axis_arcmin": 8.0,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": 133.0,
+    "magnitude": 9.72,
+    "surface_brightness": 21.43,
+    "object_type": "G",
+    "description_fr": "Duo galactique très brillant en interaction dans les Chiens de Chasse, riche en zones HII.",
     "difficulty": "facile",
     "curated_rank": 60
   },
@@ -1561,6 +2520,44 @@
     "curated_rank": 61
   },
   {
+    "id": "NGC2841",
+    "catalog_ids": [
+      "NGC2841"
+    ],
+    "common_name_fr": "Galaxie spirale floculente NGC 2841",
+    "constellation": "UMa",
+    "ra_deg": 140.51096,
+    "dec_deg": 50.97653,
+    "major_axis_arcmin": 8.1,
+    "minor_axis_arcmin": 3.5,
+    "position_angle_deg": 147.0,
+    "magnitude": 10.18,
+    "surface_brightness": 22.48,
+    "object_type": "G",
+    "description_fr": "Superbe spirale inclinée de la Grande Ourse à la texture filamenteuse très fine.",
+    "difficulty": "facile",
+    "curated_rank": 61
+  },
+  {
+    "id": "NGC4725",
+    "catalog_ids": [
+      "NGC4725"
+    ],
+    "common_name_fr": "Galaxie à un seul bras (NGC 4725)",
+    "constellation": "Com",
+    "ra_deg": 192.61075,
+    "dec_deg": 25.50081,
+    "major_axis_arcmin": 10.7,
+    "minor_axis_arcmin": 7.6,
+    "position_angle_deg": 36.0,
+    "magnitude": 9.38,
+    "surface_brightness": 23.39,
+    "object_type": "G",
+    "description_fr": "Spectaculaire spirale barrée à anneau et bras unique dans la Chevelure de Bérénice, accompagnée de NGC 4712 et NGC 4747.",
+    "difficulty": "intermediaire",
+    "curated_rank": 61
+  },
+  {
     "id": "M12",
     "catalog_ids": [
       "M12",
@@ -1579,6 +2576,63 @@
     "description_fr": "Amas globulaire assez lâche et bien résolu dans Ophiuchus.",
     "difficulty": "facile",
     "curated_rank": 62
+  },
+  {
+    "id": "NGC4216",
+    "catalog_ids": [
+      "NGC4216"
+    ],
+    "common_name_fr": "Trio par la tranche NGC 4216 / 4206 / 4222",
+    "constellation": "Vir",
+    "ra_deg": 183.97683,
+    "dec_deg": 13.14939,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 18.0,
+    "position_angle_deg": 20.0,
+    "magnitude": 9.93,
+    "surface_brightness": 23.12,
+    "object_type": "G",
+    "description_fr": "Trois superbes spirales vues par la tranche alignées dans la Vierge, avec de fins courants de marée autour de NGC 4216.",
+    "difficulty": "intermediaire",
+    "curated_rank": 62
+  },
+  {
+    "id": "SH2-261",
+    "catalog_ids": [
+      "SH2-261",
+      "Sh2-261"
+    ],
+    "common_name_fr": "Nébuleuse de Lower (Sh2-261)",
+    "constellation": "Ori",
+    "ra_deg": 92.22,
+    "dec_deg": 15.83,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 62,
+    "description_fr": "Belle région HII hivernale d'Orion juste au nord de la Tête de Singe, riche en poussières sombres et OIII interne."
+  },
+  {
+    "id": "NGC4244",
+    "catalog_ids": [
+      "NGC4244"
+    ],
+    "common_name_fr": "Galaxie de l'Aiguille d'Argent",
+    "constellation": "CVn",
+    "ra_deg": 184.37358,
+    "dec_deg": 37.80711,
+    "major_axis_arcmin": 16.6,
+    "minor_axis_arcmin": 1.9,
+    "position_angle_deg": 45.0,
+    "magnitude": 10.18,
+    "surface_brightness": 24.57,
+    "object_type": "G",
+    "description_fr": "Très fine spirale par la tranche des Chiens de Chasse, voisine de NGC 4449 et M94.",
+    "difficulty": "intermediaire",
+    "curated_rank": 63
   },
   {
     "id": "M14",
@@ -1601,6 +2655,64 @@
     "curated_rank": 64
   },
   {
+    "id": "NGC4656",
+    "catalog_ids": [
+      "NGC4656"
+    ],
+    "common_name_fr": "Galaxie de la Crosse de Hockey (NGC 4656)",
+    "constellation": "CVn",
+    "ra_deg": 190.99054,
+    "dec_deg": 32.16814,
+    "major_axis_arcmin": 15.1,
+    "minor_axis_arcmin": 2.4,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "G",
+    "description_fr": "Galaxie fortement déformée en crosse, compagne directe de la Baleine (NGC 4631).",
+    "difficulty": "intermediaire",
+    "curated_rank": 64
+  },
+  {
+    "id": "NGC6559",
+    "catalog_ids": [
+      "NGC6559"
+    ],
+    "common_name_fr": "Nébuleuse NGC 6559 (voisine de la Lagune)",
+    "constellation": "Sgr",
+    "ra_deg": 272.48687,
+    "dec_deg": -24.10639,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Superbe mélange d'émission rouge, de réflexion bleue et du serpent sombre Barnard 303 juste à l'est de M8.",
+    "difficulty": "intermediaire",
+    "curated_rank": 64
+  },
+  {
+    "id": "LDN1355",
+    "catalog_ids": [
+      "LDN1355",
+      "LDN1357",
+      "LBN643"
+    ],
+    "common_name_fr": "Nébuleuse de la Main qui Aide (Helping Hand)",
+    "constellation": "Cas",
+    "ra_deg": 43.2,
+    "dec_deg": 69.2,
+    "major_axis_arcmin": 75.0,
+    "minor_axis_arcmin": 50.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 65,
+    "description_fr": "Nuage poussiéreux spectaculaire de Cassiopée mêlant volutes brunes et reflets bleus. Ciel noir sans Lune."
+  },
+  {
     "id": "M15",
     "catalog_ids": [
       "M15",
@@ -1619,6 +2731,121 @@
     "description_fr": "Amas globulaire très concentré de Pégase au cœur extrêmement brillant.",
     "difficulty": "facile",
     "curated_rank": 65
+  },
+  {
+    "id": "NGC246",
+    "catalog_ids": [
+      "NGC246"
+    ],
+    "common_name_fr": "Nébuleuse du Crâne (Baleine)",
+    "constellation": "Cet",
+    "ra_deg": 11.764,
+    "dec_deg": -11.87194,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 4.0,
+    "position_angle_deg": null,
+    "magnitude": 10.9,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Grande nébuleuse planétaire riche en OIII dans la Baleine, très esthétique en HOO aux focales moyennes à longues.",
+    "difficulty": "intermediaire",
+    "curated_rank": 65
+  },
+  {
+    "id": "NGC1365",
+    "catalog_ids": [
+      "NGC1365"
+    ],
+    "common_name_fr": "Grande Galaxie Barrée du Fourneau",
+    "constellation": "For",
+    "ra_deg": 53.40154,
+    "dec_deg": -36.14039,
+    "major_axis_arcmin": 11.2,
+    "minor_axis_arcmin": 6.2,
+    "position_angle_deg": 20.0,
+    "magnitude": 10.1,
+    "surface_brightness": 24.01,
+    "object_type": "G",
+    "description_fr": "L'une des plus impressionnantes spirales barrées du ciel, au cœur de l'amas du Fourneau.",
+    "difficulty": "intermediaire",
+    "curated_rank": 66
+  },
+  {
+    "id": "NGC4889",
+    "catalog_ids": [
+      "NGC4889",
+      "NGC4884"
+    ],
+    "common_name_fr": "Amas de galaxies de Coma (Abell 1656)",
+    "constellation": "Com",
+    "ra_deg": 195.03387,
+    "dec_deg": 27.977,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": 80.0,
+    "magnitude": 11.45,
+    "surface_brightness": 23.39,
+    "object_type": "G",
+    "description_fr": "Champ vertigineux de centaines de galaxies lointaines (300 millions d'a.l.) autour des géantes NGC 4889 et NGC 4874.",
+    "difficulty": "intermediaire",
+    "curated_rank": 66
+  },
+  {
+    "id": "B142",
+    "catalog_ids": [
+      "B142",
+      "B143"
+    ],
+    "common_name_fr": "Le E de Barnard (B 142 & B 143)",
+    "constellation": "Aql",
+    "ra_deg": 295.18,
+    "dec_deg": 10.95,
+    "major_axis_arcmin": 80.0,
+    "minor_axis_arcmin": 50.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "intermediaire",
+    "curated_rank": 67,
+    "description_fr": "Célèbre nébuleuse obscure en forme de lettre E sur le tapis d'étoiles de l'Aigle, toute proche d'Altaïr."
+  },
+  {
+    "id": "NGC1097",
+    "catalog_ids": [
+      "NGC1097"
+    ],
+    "common_name_fr": "Galaxie spirale barrée NGC 1097 (Arp 77)",
+    "constellation": "For",
+    "ra_deg": 41.57937,
+    "dec_deg": -30.27489,
+    "major_axis_arcmin": 9.3,
+    "minor_axis_arcmin": 6.3,
+    "position_angle_deg": 138.0,
+    "magnitude": 9.76,
+    "surface_brightness": 23.63,
+    "object_type": "G",
+    "description_fr": "Splendide spirale barrée du Fourneau en interaction avec NGC 1097A (très basse en Europe).",
+    "difficulty": "intermediaire",
+    "curated_rank": 67
+  },
+  {
+    "id": "IC4628",
+    "catalog_ids": [
+      "IC4628"
+    ],
+    "common_name_fr": "Nébuleuse de la Crevette",
+    "constellation": "Sco",
+    "ra_deg": 254.24346,
+    "dec_deg": -40.45097,
+    "major_axis_arcmin": 90.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Grande région HII lumineuse du Scorpion (hémisphère Sud / basses latitudes).",
+    "difficulty": "intermediaire",
+    "curated_rank": 68
   },
   {
     "id": "M18",
@@ -1641,6 +2868,26 @@
     "curated_rank": 68
   },
   {
+    "id": "SH2-188",
+    "catalog_ids": [
+      "SH2-188",
+      "Sh2-188",
+      "Simeis22"
+    ],
+    "common_name_fr": "Nébuleuse du Dauphin de Cassiopée (Sh2-188)",
+    "constellation": "Cas",
+    "ra_deg": 22.64,
+    "dec_deg": 58.41,
+    "major_axis_arcmin": 14.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "PN",
+    "difficulty": "difficile",
+    "curated_rank": 68,
+    "description_fr": "Ancienne nébuleuse planétaire en croissant sculptée par son déplacement rapide dans le milieu interstellaire. Défi Ha + OIII."
+  },
+  {
     "id": "M19",
     "catalog_ids": [
       "M19",
@@ -1661,6 +2908,102 @@
     "curated_rank": 69
   },
   {
+    "id": "NGC474",
+    "catalog_ids": [
+      "NGC474"
+    ],
+    "common_name_fr": "Galaxie à coquilles NGC 474 (Arp 227)",
+    "constellation": "Psc",
+    "ra_deg": 20.02787,
+    "dec_deg": 3.41539,
+    "major_axis_arcmin": 9.0,
+    "minor_axis_arcmin": 7.5,
+    "position_angle_deg": 45.0,
+    "magnitude": 11.52,
+    "surface_brightness": 23.26,
+    "object_type": "G",
+    "description_fr": "Célèbre galaxie entourée d'arcs et de coquilles de marée concentriques issus d'une fusion galactique. Longues intégrations en ciel noir !",
+    "difficulty": "difficile",
+    "curated_rank": 69
+  },
+  {
+    "id": "NGC7814",
+    "catalog_ids": [
+      "NGC7814"
+    ],
+    "common_name_fr": "Le Petit Sombrero (NGC 7814)",
+    "constellation": "Peg",
+    "ra_deg": 0.81204,
+    "dec_deg": 16.14542,
+    "major_axis_arcmin": 5.5,
+    "minor_axis_arcmin": 2.3,
+    "position_angle_deg": 135.0,
+    "magnitude": 10.6,
+    "surface_brightness": 23.03,
+    "object_type": "G",
+    "description_fr": "Splendide galaxie par la tranche dans Pégase rappelant M104 avec sa fine ligne de poussière.",
+    "difficulty": "intermediaire",
+    "curated_rank": 69
+  },
+  {
+    "id": "JE1",
+    "catalog_ids": [
+      "JE1",
+      "PK164+31.1"
+    ],
+    "common_name_fr": "Nébuleuse du Casque (Jones-Emberson 1)",
+    "constellation": "Lyn",
+    "ra_deg": 119.47,
+    "dec_deg": 53.42,
+    "major_axis_arcmin": 6.8,
+    "minor_axis_arcmin": 6.5,
+    "position_angle_deg": 0.0,
+    "magnitude": 12.1,
+    "object_type": "PN",
+    "difficulty": "difficile",
+    "curated_rank": 70,
+    "description_fr": "Grande planétaire bicolore du Lynx à deux lobes brillants en Ha et cœur bleu en OIII. Cible prisée des amateurs aguerris."
+  },
+  {
+    "id": "NGC3184",
+    "catalog_ids": [
+      "NGC3184"
+    ],
+    "common_name_fr": "Petit Moulinet (NGC 3184)",
+    "constellation": "UMa",
+    "ra_deg": 154.57025,
+    "dec_deg": 41.42406,
+    "major_axis_arcmin": 7.4,
+    "minor_axis_arcmin": 6.9,
+    "position_angle_deg": 117.0,
+    "magnitude": 9.84,
+    "surface_brightness": 23.47,
+    "object_type": "G",
+    "description_fr": "Belle galaxie spirale vue de face dans la Grande Ourse, ponctuée de nœuds HII bleus et roses.",
+    "difficulty": "intermediaire",
+    "curated_rank": 70
+  },
+  {
+    "id": "B72",
+    "catalog_ids": [
+      "B72",
+      "B68",
+      "LDN66"
+    ],
+    "common_name_fr": "Nébuleuse du Serpent (Barnard 72)",
+    "constellation": "Oph",
+    "ra_deg": 260.88,
+    "dec_deg": -23.63,
+    "major_axis_arcmin": 45.0,
+    "minor_axis_arcmin": 35.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "intermediaire",
+    "curated_rank": 71,
+    "description_fr": "Sinuosité sombre en S dans Ophiuchus entourée de plusieurs autres globules de Barnard (B68, B69, B70)."
+  },
+  {
     "id": "M21",
     "catalog_ids": [
       "M21",
@@ -1678,6 +3021,25 @@
     "object_type": "OCl",
     "description_fr": "Objet du catalogue Messier (M21) dans la constellation Sgr.",
     "difficulty": "facile",
+    "curated_rank": 71
+  },
+  {
+    "id": "NGC1300",
+    "catalog_ids": [
+      "NGC1300"
+    ],
+    "common_name_fr": "Galaxie spirale barrée NGC 1300",
+    "constellation": "Eri",
+    "ra_deg": 49.92117,
+    "dec_deg": -19.41136,
+    "major_axis_arcmin": 6.2,
+    "minor_axis_arcmin": 4.1,
+    "position_angle_deg": 101.0,
+    "magnitude": 10.52,
+    "surface_brightness": 23.3,
+    "object_type": "G",
+    "description_fr": "Archétype parfait de la galaxie spirale barrée dans l'Éridan.",
+    "difficulty": "intermediaire",
     "curated_rank": 71
   },
   {
@@ -1701,6 +3063,44 @@
     "curated_rank": 72
   },
   {
+    "id": "NGC1232",
+    "catalog_ids": [
+      "NGC1232"
+    ],
+    "common_name_fr": "Galaxie de l'Œil de Dieu (NGC 1232)",
+    "constellation": "Eri",
+    "ra_deg": 47.43962,
+    "dec_deg": -20.57931,
+    "major_axis_arcmin": 7.4,
+    "minor_axis_arcmin": 6.5,
+    "position_angle_deg": 101.0,
+    "magnitude": 10.11,
+    "surface_brightness": 23.33,
+    "object_type": "G",
+    "description_fr": "Spirale grand-design vue de face dans l'Éridan, riche en jeunes amas bleus.",
+    "difficulty": "intermediaire",
+    "curated_rank": 72
+  },
+  {
+    "id": "SH2-170",
+    "catalog_ids": [
+      "SH2-170",
+      "Sh2-170"
+    ],
+    "common_name_fr": "La Petite Rosette (Sh2-170)",
+    "constellation": "Cas",
+    "ra_deg": 0.4,
+    "dec_deg": 64.63,
+    "major_axis_arcmin": 22.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 72,
+    "description_fr": "Couronne HII compacte dans Cassiopée évoquant une Rosette miniature, superbe en HOO ou SHO."
+  },
+  {
     "id": "M23",
     "catalog_ids": [
       "M23",
@@ -1721,6 +3121,44 @@
     "curated_rank": 73
   },
   {
+    "id": "NGC1055",
+    "catalog_ids": [
+      "NGC1055"
+    ],
+    "common_name_fr": "Galaxie par la tranche NGC 1055 (duo avec M77)",
+    "constellation": "Cet",
+    "ra_deg": 40.43846,
+    "dec_deg": 0.44317,
+    "major_axis_arcmin": 7.6,
+    "minor_axis_arcmin": 2.7,
+    "position_angle_deg": 104.0,
+    "magnitude": 10.6,
+    "surface_brightness": 23.87,
+    "object_type": "G",
+    "description_fr": "Superbe spirale vue par la tranche dans la Baleine, à seulement 30' de M77 : cadre magnifique en duo !",
+    "difficulty": "intermediaire",
+    "curated_rank": 73
+  },
+  {
+    "id": "SH2-140",
+    "catalog_ids": [
+      "SH2-140",
+      "Sh2-140"
+    ],
+    "common_name_fr": "Front d'ionisation Sh2-140 (Céphée)",
+    "constellation": "Cep",
+    "ra_deg": 334.85,
+    "dec_deg": 63.3,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 73,
+    "description_fr": "Crête lumineuse spectaculaire bordant un nuage moléculaire sombre dans Céphée, magnifique en palette SHO."
+  },
+  {
     "id": "M24",
     "catalog_ids": [
       "M24",
@@ -1738,6 +3176,44 @@
     "difficulty": "facile",
     "curated_rank": 74,
     "description_fr": "Fenêtre spectaculaire sur la Voie Lactée dans le Sagittaire, riche en poussières sombres (B92/B93)."
+  },
+  {
+    "id": "NGC4567",
+    "catalog_ids": [
+      "NGC4567"
+    ],
+    "common_name_fr": "Galaxies Siamoises / Papillon (NGC 4567 & 4568)",
+    "constellation": "Vir",
+    "ra_deg": 189.13629,
+    "dec_deg": 11.258,
+    "major_axis_arcmin": 6.5,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": 89.0,
+    "magnitude": 11.32,
+    "surface_brightness": 22.67,
+    "object_type": "G",
+    "description_fr": "Deux spirales de la Vierge en début de collision formant les ailes d'un papillon.",
+    "difficulty": "intermediaire",
+    "curated_rank": 74
+  },
+  {
+    "id": "SH2-284",
+    "catalog_ids": [
+      "SH2-284",
+      "Sh2-284"
+    ],
+    "common_name_fr": "Nébuleuse du Renard Souriant (Sh2-284)",
+    "constellation": "Mon",
+    "ra_deg": 101.25,
+    "dec_deg": 0.22,
+    "major_axis_arcmin": 80.0,
+    "minor_axis_arcmin": 75.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "difficile",
+    "curated_rank": 74,
+    "description_fr": "Vaste région HII circulaire de la Licorne constellée de piliers de gaz ionisé, superbe en SHO."
   },
   {
     "id": "M25",
@@ -1760,6 +3236,65 @@
     "curated_rank": 75
   },
   {
+    "id": "NGC5371",
+    "catalog_ids": [
+      "NGC5371",
+      "NGC5390"
+    ],
+    "common_name_fr": "Groupe Hickson 68 & NGC 5371 (Big Lick)",
+    "constellation": "CVn",
+    "ra_deg": 208.91642,
+    "dec_deg": 40.46175,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": 7.0,
+    "magnitude": 11.69,
+    "surface_brightness": 22.64,
+    "object_type": "G",
+    "description_fr": "Superbe composition printanière réunissant la belle spirale NGC 5371 et les cinq galaxies du groupe compact Hickson 68.",
+    "difficulty": "intermediaire",
+    "curated_rank": 75
+  },
+  {
+    "id": "NGC55",
+    "catalog_ids": [
+      "NGC55"
+    ],
+    "common_name_fr": "Galaxie NGC 55 (Sculpteur)",
+    "constellation": "Scl",
+    "ra_deg": 3.72333,
+    "dec_deg": -39.19664,
+    "major_axis_arcmin": 32.4,
+    "minor_axis_arcmin": 5.6,
+    "position_angle_deg": 101.0,
+    "magnitude": 8.54,
+    "surface_brightness": 22.52,
+    "object_type": "G",
+    "description_fr": "Grande galaxie irrégulière barrée très étendue du groupe du Sculpteur (hémisphère Sud).",
+    "difficulty": "intermediaire",
+    "curated_rank": 75
+  },
+  {
+    "id": "IC348",
+    "catalog_ids": [
+      "IC348",
+      "IC1985"
+    ],
+    "common_name_fr": "Nuage moléculaire IC 348 (Persée)",
+    "constellation": "Per",
+    "ra_deg": 56.14246,
+    "dec_deg": 32.16283,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Vaste complexe de poussières brunes et réflexion près d'Omicron Persei, splendide en grand champ sous ciel noir.",
+    "difficulty": "difficile",
+    "curated_rank": 76
+  },
+  {
     "id": "M26",
     "catalog_ids": [
       "M26",
@@ -1778,6 +3313,63 @@
     "description_fr": "Objet du catalogue Messier (M26) dans la constellation Sct.",
     "difficulty": "intermediaire",
     "curated_rank": 76
+  },
+  {
+    "id": "SH2-173",
+    "catalog_ids": [
+      "SH2-173",
+      "Sh2-173"
+    ],
+    "common_name_fr": "Masque du Fantôme de l'Opéra (Sh2-173)",
+    "constellation": "Cas",
+    "ra_deg": 5.5,
+    "dec_deg": 61.75,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "difficile",
+    "curated_rank": 76,
+    "description_fr": "Coquille Hα délicate de Cassiopée en forme de masque théâtral, idéale en bande étroite sur plusieurs heures."
+  },
+  {
+    "id": "NGC772",
+    "catalog_ids": [
+      "NGC772"
+    ],
+    "common_name_fr": "Galaxie du Violon (NGC 772 / Arp 78)",
+    "constellation": "Ari",
+    "ra_deg": 29.83158,
+    "dec_deg": 19.00753,
+    "major_axis_arcmin": 7.5,
+    "minor_axis_arcmin": 4.5,
+    "position_angle_deg": 131.0,
+    "magnitude": 10.3,
+    "surface_brightness": 22.32,
+    "object_type": "G",
+    "description_fr": "Spirale asymétrique du Bélier possédant un unique bras géant étiré par sa compagne NGC 770.",
+    "difficulty": "intermediaire",
+    "curated_rank": 77
+  },
+  {
+    "id": "SH2-112",
+    "catalog_ids": [
+      "SH2-112",
+      "Sh2-112"
+    ],
+    "common_name_fr": "Nébuleuse Sh2-112 (Cygne)",
+    "constellation": "Cyg",
+    "ra_deg": 308.45,
+    "dec_deg": 45.65,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 18.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 77,
+    "description_fr": "Jolie nébuleuse ronde en émission près de Deneb, coupée par une veine sombre très graphique en SHO."
   },
   {
     "id": "M28",
@@ -1800,6 +3392,63 @@
     "curated_rank": 78
   },
   {
+    "id": "NGC2327",
+    "catalog_ids": [
+      "NGC2327"
+    ],
+    "common_name_fr": "Tête de la Mouette (IC 2177)",
+    "constellation": "CMa",
+    "ra_deg": 106.03008,
+    "dec_deg": -11.31411,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Région dense formant la tête de la Mouette, mêlant Hα intense et réflexion bleue autour d'une étoile chaude.",
+    "difficulty": "intermediaire",
+    "curated_rank": 78
+  },
+  {
+    "id": "NGC7479",
+    "catalog_ids": [
+      "NGC7479"
+    ],
+    "common_name_fr": "Galaxie de l'Hélice (Superman / NGC 7479)",
+    "constellation": "Peg",
+    "ra_deg": 346.23604,
+    "dec_deg": 12.32289,
+    "major_axis_arcmin": 4.1,
+    "minor_axis_arcmin": 3.1,
+    "position_angle_deg": 26.0,
+    "magnitude": 11.09,
+    "surface_brightness": 23.04,
+    "object_type": "G",
+    "description_fr": "Spirale barrée asymétrique en S très esthétique dans Pégase, idéale à 800–1500 mm.",
+    "difficulty": "intermediaire",
+    "curated_rank": 78
+  },
+  {
+    "id": "ABELL31",
+    "catalog_ids": [
+      "ABELL31",
+      "Sh2-290"
+    ],
+    "common_name_fr": "Nébuleuse planétaire Abell 31 (Cancer)",
+    "constellation": "Cnc",
+    "ra_deg": 133.55,
+    "dec_deg": 8.9,
+    "major_axis_arcmin": 17.0,
+    "minor_axis_arcmin": 16.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 12.2,
+    "object_type": "PN",
+    "difficulty": "difficile",
+    "curated_rank": 79,
+    "description_fr": "L'une des plus grandes planétaires du ciel (17') mais de très faible brillance de surface. Défi HOO de printemps !"
+  },
+  {
     "id": "M29",
     "catalog_ids": [
       "M29",
@@ -1817,6 +3466,25 @@
     "object_type": "OCl",
     "description_fr": "Objet du catalogue Messier (M29) dans la constellation Cyg.",
     "difficulty": "facile",
+    "curated_rank": 79
+  },
+  {
+    "id": "NGC7538",
+    "catalog_ids": [
+      "NGC7538"
+    ],
+    "common_name_fr": "Nébuleuse NGC 7538 (voisine de la Bulle)",
+    "constellation": "Cep",
+    "ra_deg": 348.41096,
+    "dec_deg": 61.51239,
+    "major_axis_arcmin": 14.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Région HII compacte et lumineuse de Céphée, superbe en palette SHO aux focales moyennes/longues.",
+    "difficulty": "intermediaire",
     "curated_rank": 79
   },
   {
@@ -1840,6 +3508,82 @@
     "curated_rank": 80
   },
   {
+    "id": "NGC5033",
+    "catalog_ids": [
+      "NGC5033"
+    ],
+    "common_name_fr": "Galaxie spirale NGC 5033 (et NGC 5005)",
+    "constellation": "CVn",
+    "ra_deg": 198.36446,
+    "dec_deg": 36.59394,
+    "major_axis_arcmin": 10.7,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": 172.0,
+    "magnitude": 10.68,
+    "surface_brightness": 23.78,
+    "object_type": "G",
+    "description_fr": "Grande spirale active des Chiens de Chasse formant un beau grand champ avec NGC 5005.",
+    "difficulty": "intermediaire",
+    "curated_rank": 80
+  },
+  {
+    "id": "NGC660",
+    "catalog_ids": [
+      "NGC660"
+    ],
+    "common_name_fr": "Galaxie à anneau polaire NGC 660",
+    "constellation": "Psc",
+    "ra_deg": 25.76,
+    "dec_deg": 13.64506,
+    "major_axis_arcmin": 8.3,
+    "minor_axis_arcmin": 3.2,
+    "position_angle_deg": 13.0,
+    "magnitude": 11.29,
+    "surface_brightness": 23.5,
+    "object_type": "G",
+    "description_fr": "Rare galaxie à anneau polaire dans les Poissons : deux disques perpendiculaires chargés de poussières et régions HII.",
+    "difficulty": "difficile",
+    "curated_rank": 81
+  },
+  {
+    "id": "SH2-235",
+    "catalog_ids": [
+      "SH2-235",
+      "Sh2-235"
+    ],
+    "common_name_fr": "Complexe Sh2-232 / Sh2-235 (Cocher)",
+    "constellation": "Aur",
+    "ra_deg": 85.25,
+    "dec_deg": 35.85,
+    "major_axis_arcmin": 55.0,
+    "minor_axis_arcmin": 45.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 81,
+    "description_fr": "Vaste région HII hivernale au nord-est des Têtards, combinant la grande bulle Sh2-232 et le cœur brillant Sh2-235."
+  },
+  {
+    "id": "JONES1",
+    "catalog_ids": [
+      "JONES1",
+      "PK104-29.1"
+    ],
+    "common_name_fr": "Nébuleuse planétaire Jones 1 (Pégase)",
+    "constellation": "Peg",
+    "ra_deg": 353.97,
+    "dec_deg": 30.47,
+    "major_axis_arcmin": 5.6,
+    "minor_axis_arcmin": 5.3,
+    "position_angle_deg": 0.0,
+    "magnitude": 12.1,
+    "object_type": "PN",
+    "difficulty": "difficile",
+    "curated_rank": 82,
+    "description_fr": "Ancienne planétaire annulaire à deux arcs opposés dans Pégase, superbe cible d'automne en OIII/Ha."
+  },
+  {
     "id": "M32",
     "catalog_ids": [
       "M32",
@@ -1860,6 +3604,44 @@
     "curated_rank": 82
   },
   {
+    "id": "NGC6604",
+    "catalog_ids": [
+      "NGC6604"
+    ],
+    "common_name_fr": "Région HII NGC 6604 (Sh2-54)",
+    "constellation": "Se2",
+    "ra_deg": 274.51233,
+    "dec_deg": -12.24311,
+    "major_axis_arcmin": 70.0,
+    "minor_axis_arcmin": 55.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Vaste nuage Hα du Serpent au nord de M16 (Aigle), riche en volutes sombres en Dual-Band ou SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 82
+  },
+  {
+    "id": "NGC4676",
+    "catalog_ids": [
+      "NGC4676"
+    ],
+    "common_name_fr": "Galaxies des Souris (Arp 242)",
+    "constellation": "Com",
+    "ra_deg": 191.54458,
+    "dec_deg": 30.72722,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 3.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "G",
+    "description_fr": "Célèbre paire de galaxies en fusion dans la Chevelure de Bérénice aux deux longues queues droites. Longue focale recommandée.",
+    "difficulty": "difficile",
+    "curated_rank": 83
+  },
+  {
     "id": "M34",
     "catalog_ids": [
       "M34",
@@ -1877,6 +3659,25 @@
     "object_type": "OCl",
     "description_fr": "Bel amas ouvert brillant de Persée, bien adapté aux focales moyennes.",
     "difficulty": "facile",
+    "curated_rank": 84
+  },
+  {
+    "id": "NGC2467",
+    "catalog_ids": [
+      "NGC2467"
+    ],
+    "common_name_fr": "Nébuleuse du Crâne et des Tibias",
+    "constellation": "Pup",
+    "ra_deg": 118.09763,
+    "dec_deg": -26.44333,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Pouponnière d'étoiles brillante de la Poupe. Basse sur l'horizon Sud en France métropolitaine.",
+    "difficulty": "intermediaire",
     "curated_rank": 84
   },
   {
@@ -1900,6 +3701,83 @@
     "curated_rank": 85
   },
   {
+    "id": "NGC300",
+    "catalog_ids": [
+      "NGC300"
+    ],
+    "common_name_fr": "Galaxie du Sculpteur Sud (NGC 300)",
+    "constellation": "Scl",
+    "ra_deg": 13.72283,
+    "dec_deg": -37.68439,
+    "major_axis_arcmin": 21.9,
+    "minor_axis_arcmin": 15.5,
+    "position_angle_deg": 114.0,
+    "magnitude": 8.66,
+    "surface_brightness": 23.59,
+    "object_type": "G",
+    "description_fr": "Grande spirale vue presque de face dans le Sculpteur, analogue australe de M33.",
+    "difficulty": "intermediaire",
+    "curated_rank": 85
+  },
+  {
+    "id": "NGC6822",
+    "catalog_ids": [
+      "NGC6822",
+      "IC4895"
+    ],
+    "common_name_fr": "Galaxie de Barnard",
+    "constellation": "Sgr",
+    "ra_deg": 296.24058,
+    "dec_deg": -14.80344,
+    "major_axis_arcmin": 18.0,
+    "minor_axis_arcmin": 14.0,
+    "position_angle_deg": 27.0,
+    "magnitude": 10.05,
+    "surface_brightness": 24.25,
+    "object_type": "G",
+    "description_fr": "Galaxie naine du Groupe Local dans le Sagittaire, riche en petites nébuleuses HII (ajouter une couche Ha !).",
+    "difficulty": "difficile",
+    "curated_rank": 85
+  },
+  {
+    "id": "ABELL39",
+    "catalog_ids": [
+      "ABELL39",
+      "PK47+42.1"
+    ],
+    "common_name_fr": "Bulle parfaite Abell 39 (Hercule)",
+    "constellation": "Her",
+    "ra_deg": 246.89,
+    "dec_deg": 27.91,
+    "major_axis_arcmin": 3.0,
+    "minor_axis_arcmin": 3.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 13.7,
+    "object_type": "PN",
+    "difficulty": "difficile",
+    "curated_rank": 86,
+    "description_fr": "Sphère OIII presque géométriquement parfaite dans Hercule. Exige un filtre OIII étroit et de longues intégrations."
+  },
+  {
+    "id": "IC1283",
+    "catalog_ids": [
+      "IC1283"
+    ],
+    "common_name_fr": "Complexe IC 1283 / NGC 6589 (Sagittaire)",
+    "constellation": "Sgr",
+    "ra_deg": 274.32021,
+    "dec_deg": -19.76222,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Superbe trio d'émission rouge et de réflexion bleutée dans le Sagittaire, encore peu photographié.",
+    "difficulty": "difficile",
+    "curated_rank": 86
+  },
+  {
     "id": "M36",
     "catalog_ids": [
       "M36",
@@ -1918,6 +3796,25 @@
     "description_fr": "Jeune amas ouvert brillant au cœur du Cocher.",
     "difficulty": "facile",
     "curated_rank": 86
+  },
+  {
+    "id": "LBN438",
+    "catalog_ids": [
+      "LBN438",
+      "LDN1147"
+    ],
+    "common_name_fr": "Nuage moléculaire LBN 438 (Lézard)",
+    "constellation": "Lac",
+    "ra_deg": 334.9,
+    "dec_deg": 41.3,
+    "major_axis_arcmin": 90.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "DN",
+    "difficulty": "difficile",
+    "curated_rank": 87,
+    "description_fr": "Épais nuages de poussières brunes du Lézard éclairés par la Voie Lactée, très esthétiques en grand champ LRGB."
   },
   {
     "id": "M37",
@@ -1940,6 +3837,25 @@
     "curated_rank": 87
   },
   {
+    "id": "NGC1360",
+    "catalog_ids": [
+      "NGC1360"
+    ],
+    "common_name_fr": "Nébuleuse de l'Œuf de Rouge-Gorge",
+    "constellation": "For",
+    "ra_deg": 53.31104,
+    "dec_deg": -25.87172,
+    "major_axis_arcmin": 7.5,
+    "minor_axis_arcmin": 5.5,
+    "position_angle_deg": null,
+    "magnitude": 9.4,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Grande planétaire bleu-vert très riche en OIII dans le Fourneau (basse au Sud en France).",
+    "difficulty": "intermediaire",
+    "curated_rank": 87
+  },
+  {
     "id": "M38",
     "catalog_ids": [
       "M38",
@@ -1956,6 +3872,44 @@
     "surface_brightness": null,
     "object_type": "OCl",
     "description_fr": "Amas ouvert en croix du Cocher accompagné de NGC 1907.",
+    "difficulty": "facile",
+    "curated_rank": 88
+  },
+  {
+    "id": "NGC1788",
+    "catalog_ids": [
+      "NGC1788"
+    ],
+    "common_name_fr": "Nébuleuse du Renard Cosmique (NGC 1788)",
+    "constellation": "Ori",
+    "ra_deg": 76.72175,
+    "dec_deg": -3.34097,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": 5.8,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Délicate nébuleuse par réflexion d'Orion enchâssée dans des nuages obscurs, à photographier sans Lune en large bande.",
+    "difficulty": "difficile",
+    "curated_rank": 88
+  },
+  {
+    "id": "NGC6939",
+    "catalog_ids": [
+      "NGC6939"
+    ],
+    "common_name_fr": "Amas ouvert NGC 6939 (duo avec NGC 6946)",
+    "constellation": "Cep",
+    "ra_deg": 307.87554,
+    "dec_deg": 60.66208,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": 7.8,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Vieil amas ouvert très dense dans Céphée, superbe en duo grand champ avec la galaxie du Feu d'Artifice.",
     "difficulty": "facile",
     "curated_rank": 88
   },
@@ -1980,6 +3934,101 @@
     "curated_rank": 89
   },
   {
+    "id": "NGC247",
+    "catalog_ids": [
+      "NGC247"
+    ],
+    "common_name_fr": "Galaxie du Chas de l'Aiguille (NGC 247)",
+    "constellation": "Cet",
+    "ra_deg": 11.78562,
+    "dec_deg": -20.76039,
+    "major_axis_arcmin": 21.4,
+    "minor_axis_arcmin": 6.9,
+    "position_angle_deg": 167.0,
+    "magnitude": 9.21,
+    "surface_brightness": 23.79,
+    "object_type": "G",
+    "description_fr": "Grande spirale du groupe du Sculpteur avec la célèbre chaîne de galaxies de fond de Burbidge juste à côté.",
+    "difficulty": "intermediaire",
+    "curated_rank": 89
+  },
+  {
+    "id": "SH2-135",
+    "catalog_ids": [
+      "SH2-135",
+      "Sh2-135"
+    ],
+    "common_name_fr": "Nébuleuse Sh2-135 (Céphée)",
+    "constellation": "Cep",
+    "ra_deg": 335.55,
+    "dec_deg": 58.75,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "intermediaire",
+    "curated_rank": 89,
+    "description_fr": "Nébuleuse en émission chaleureuse de Céphée riche en nuances Ha/SII, encore rarement imagée."
+  },
+  {
+    "id": "NGC6503",
+    "catalog_ids": [
+      "NGC6503"
+    ],
+    "common_name_fr": "Galaxie Perdue dans l'Espace (NGC 6503)",
+    "constellation": "Dra",
+    "ra_deg": 267.36012,
+    "dec_deg": 70.14436,
+    "major_axis_arcmin": 7.1,
+    "minor_axis_arcmin": 2.4,
+    "position_angle_deg": 123.0,
+    "magnitude": 10.12,
+    "surface_brightness": 22.55,
+    "object_type": "G",
+    "description_fr": "Spirale brillante isolée en bordure du Vide Local dans le Dragon, circumpolaire en France.",
+    "difficulty": "intermediaire",
+    "curated_rank": 90
+  },
+  {
+    "id": "SH2-263",
+    "catalog_ids": [
+      "SH2-263",
+      "Sh2-263"
+    ],
+    "common_name_fr": "Nébuleuse de la Framboise (Sh2-263)",
+    "constellation": "Ori",
+    "ra_deg": 80.5,
+    "dec_deg": 8.38,
+    "major_axis_arcmin": 25.0,
+    "minor_axis_arcmin": 22.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "difficile",
+    "curated_rank": 90,
+    "description_fr": "Délicate nébuleuse ronde d'Orion mêlant Hα et fines poussières obscures en HaLRGB ou Dual-Band."
+  },
+  {
+    "id": "CR399",
+    "catalog_ids": [
+      "CR399",
+      "Brocchi"
+    ],
+    "common_name_fr": "Amas du Cintre (Collinder 399)",
+    "constellation": "Vul",
+    "ra_deg": 291.35,
+    "dec_deg": 20.18,
+    "major_axis_arcmin": 65.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": 0.0,
+    "magnitude": 3.6,
+    "object_type": "OCl",
+    "difficulty": "facile",
+    "curated_rank": 91,
+    "description_fr": "Astérisme très photogénique du Petit Renard accompagné de l'amas ouvert NGC 6802 juste à son extrémité est."
+  },
+  {
     "id": "M41",
     "catalog_ids": [
       "M41",
@@ -2000,6 +4049,26 @@
     "curated_rank": 91
   },
   {
+    "id": "IC447",
+    "catalog_ids": [
+      "IC447",
+      "IC2169"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion IC 447 (Licorne)",
+    "constellation": "Mon",
+    "ra_deg": 97.75133,
+    "dec_deg": 9.89744,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 22.0,
+    "position_angle_deg": null,
+    "magnitude": 7.7,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Vaste nébuleuse bleue par réflexion au sud-ouest du Cône (NGC 2264), idéale sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 92
+  },
+  {
     "id": "M43",
     "catalog_ids": [
       "M43",
@@ -2016,6 +4085,25 @@
     "surface_brightness": null,
     "object_type": "HII",
     "description_fr": "Objet du catalogue Messier (M43) dans la constellation Ori.",
+    "difficulty": "intermediaire",
+    "curated_rank": 93
+  },
+  {
+    "id": "NGC4449",
+    "catalog_ids": [
+      "NGC4449"
+    ],
+    "common_name_fr": "Galaxie du Rectangle (NGC 4449)",
+    "constellation": "CVn",
+    "ra_deg": 187.04625,
+    "dec_deg": 44.09364,
+    "major_axis_arcmin": 6.2,
+    "minor_axis_arcmin": 4.4,
+    "position_angle_deg": 51.0,
+    "magnitude": 9.64,
+    "surface_brightness": 21.1,
+    "object_type": "G",
+    "description_fr": "Galaxie irrégulière à sursaut d'étoiles dans les Chiens de Chasse, constellée de régions HII roses intenses.",
     "difficulty": "intermediaire",
     "curated_rank": 93
   },
@@ -2040,6 +4128,63 @@
     "curated_rank": 94
   },
   {
+    "id": "NGC4151",
+    "catalog_ids": [
+      "NGC4151"
+    ],
+    "common_name_fr": "L'Œil de Sauron (NGC 4151)",
+    "constellation": "CVn",
+    "ra_deg": 182.63575,
+    "dec_deg": 39.40572,
+    "major_axis_arcmin": 6.3,
+    "minor_axis_arcmin": 4.5,
+    "position_angle_deg": 50.0,
+    "magnitude": 11.48,
+    "surface_brightness": 22.23,
+    "object_type": "G",
+    "description_fr": "Galaxie de Seyfert très active des Chiens de Chasse au cœur brillant entouré de bras fins.",
+    "difficulty": "intermediaire",
+    "curated_rank": 94
+  },
+  {
+    "id": "NGC1931",
+    "catalog_ids": [
+      "NGC1931"
+    ],
+    "common_name_fr": "Nébuleuse de la Mouche",
+    "constellation": "Aur",
+    "ra_deg": 82.85563,
+    "dec_deg": 34.24656,
+    "major_axis_arcmin": 8.0,
+    "minor_axis_arcmin": 7.0,
+    "position_angle_deg": null,
+    "magnitude": 10.1,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse compacte mixte émission/réflexion dans le Cocher, abritant un jeune amas façon mini-Trapèze d'Orion.",
+    "difficulty": "intermediaire",
+    "curated_rank": 95
+  },
+  {
+    "id": "SH2-224",
+    "catalog_ids": [
+      "SH2-224",
+      "Sh2-224"
+    ],
+    "common_name_fr": "Nébuleuse du Bol de Riz (Sh2-224)",
+    "constellation": "Aur",
+    "ra_deg": 81.8,
+    "dec_deg": 43.05,
+    "major_axis_arcmin": 35.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "SNR",
+    "difficulty": "difficile",
+    "curated_rank": 95,
+    "description_fr": "Rémanent de supernova discret du Cocher, superbe défi en Ha/OIII pour les longues nuits d'hiver."
+  },
+  {
     "id": "M46",
     "catalog_ids": [
       "M46",
@@ -2057,6 +4202,25 @@
     "object_type": "OCl",
     "description_fr": "Riche amas de la Poupe contenant en avant-plan la nébuleuse planétaire NGC 2438.",
     "difficulty": "facile",
+    "curated_rank": 96
+  },
+  {
+    "id": "NGC1514",
+    "catalog_ids": [
+      "NGC1514"
+    ],
+    "common_name_fr": "Nébuleuse de la Boule de Cristal",
+    "constellation": "Tau",
+    "ra_deg": 62.32063,
+    "dec_deg": 30.77592,
+    "major_axis_arcmin": 2.5,
+    "minor_axis_arcmin": 2.3,
+    "position_angle_deg": null,
+    "magnitude": 10.19,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire bipolaire du Taureau entourant une étoile centrale brillante ; structure délicate en OIII.",
+    "difficulty": "intermediaire",
     "curated_rank": 96
   },
   {
@@ -2081,6 +4245,25 @@
     "curated_rank": 97
   },
   {
+    "id": "NGC6781",
+    "catalog_ids": [
+      "NGC6781"
+    ],
+    "common_name_fr": "Nébuleuse planétaire NGC 6781 (Aigle)",
+    "constellation": "Aql",
+    "ra_deg": 289.61775,
+    "dec_deg": 6.53972,
+    "major_axis_arcmin": 2.2,
+    "minor_axis_arcmin": 2.1,
+    "position_angle_deg": null,
+    "magnitude": 11.4,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Bulle planétaire bicolore Ha/OIII de l'Aigle rappelant M97, très photogénique à partir de 600 mm.",
+    "difficulty": "intermediaire",
+    "curated_rank": 97
+  },
+  {
     "id": "M48",
     "catalog_ids": [
       "M48",
@@ -2098,6 +4281,25 @@
     "object_type": "OCl",
     "description_fr": "Objet du catalogue Messier (M48) dans la constellation Hya.",
     "difficulty": "facile",
+    "curated_rank": 98
+  },
+  {
+    "id": "NGC2392",
+    "catalog_ids": [
+      "NGC2392"
+    ],
+    "common_name_fr": "Nébuleuse du Clown (Esquimau)",
+    "constellation": "Gem",
+    "ra_deg": 112.29483,
+    "dec_deg": 20.91183,
+    "major_axis_arcmin": 1.0,
+    "minor_axis_arcmin": 1.0,
+    "position_angle_deg": null,
+    "magnitude": 9.61,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire très brillante à double coquille dans les Gémeaux. Prévoir poses courtes (lucky imaging / longue focale).",
+    "difficulty": "intermediaire",
     "curated_rank": 98
   },
   {
@@ -2119,6 +4321,25 @@
     "description_fr": "Objet du catalogue Messier (M49) dans la constellation Vir.",
     "difficulty": "facile",
     "curated_rank": 99
+  },
+  {
+    "id": "SH2-106",
+    "catalog_ids": [
+      "SH2-106",
+      "Sh2-106"
+    ],
+    "common_name_fr": "Nébuleuse de l'Ange de Neige (Sh2-106)",
+    "constellation": "Cyg",
+    "ra_deg": 306.85,
+    "dec_deg": 37.38,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 4.0,
+    "position_angle_deg": 0.0,
+    "magnitude": null,
+    "object_type": "HII",
+    "difficulty": "difficile",
+    "curated_rank": 99,
+    "description_fr": "Région bipolaire compacte en sablier dans le Cygne, idéale aux longues focales en bande étroite."
   },
   {
     "id": "M50",
@@ -2161,6 +4382,25 @@
     "curated_rank": 102
   },
   {
+    "id": "NGC3242",
+    "catalog_ids": [
+      "NGC3242"
+    ],
+    "common_name_fr": "Fantôme de Jupiter",
+    "constellation": "Hya",
+    "ra_deg": 156.192,
+    "dec_deg": -18.64222,
+    "major_axis_arcmin": 1.5,
+    "minor_axis_arcmin": 1.2,
+    "position_angle_deg": null,
+    "magnitude": 7.7,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire très lumineuse de l'Hydre entourée d'un vaste halo OIII très faible accessible en longues poses.",
+    "difficulty": "intermediaire",
+    "curated_rank": 102
+  },
+  {
     "id": "M53",
     "catalog_ids": [
       "M53",
@@ -2178,6 +4418,25 @@
     "object_type": "GCl",
     "description_fr": "Amas globulaire compact de la Chevelure de Bérénice.",
     "difficulty": "facile",
+    "curated_rank": 103
+  },
+  {
+    "id": "NGC2146",
+    "catalog_ids": [
+      "NGC2146"
+    ],
+    "common_name_fr": "Galaxie de la Main Poussiéreuse (NGC 2146)",
+    "constellation": "Cam",
+    "ra_deg": 94.65712,
+    "dec_deg": 78.35703,
+    "major_axis_arcmin": 6.0,
+    "minor_axis_arcmin": 3.4,
+    "position_angle_deg": 123.0,
+    "magnitude": 10.69,
+    "surface_brightness": 22.76,
+    "object_type": "G",
+    "description_fr": "Spirale perturbée circumpolaire de la Girafe traversée par un bras de poussière sombre très marqué.",
+    "difficulty": "intermediaire",
     "curated_rank": 103
   },
   {
@@ -2201,6 +4460,25 @@
     "curated_rank": 104
   },
   {
+    "id": "NGC925",
+    "catalog_ids": [
+      "NGC925"
+    ],
+    "common_name_fr": "Galaxie spirale barrée NGC 925",
+    "constellation": "Tri",
+    "ra_deg": 36.82033,
+    "dec_deg": 33.57917,
+    "major_axis_arcmin": 10.5,
+    "minor_axis_arcmin": 5.9,
+    "position_angle_deg": 107.0,
+    "magnitude": 10.12,
+    "surface_brightness": 23.94,
+    "object_type": "G",
+    "description_fr": "Belle spirale barrée du Triangle, moins fréquentée que M33 mais très détaillée à 600–1000 mm.",
+    "difficulty": "intermediaire",
+    "curated_rank": 104
+  },
+  {
     "id": "M55",
     "catalog_ids": [
       "M55",
@@ -2217,6 +4495,25 @@
     "surface_brightness": null,
     "object_type": "GCl",
     "description_fr": "Objet du catalogue Messier (M55) dans la constellation Sgr.",
+    "difficulty": "facile",
+    "curated_rank": 105
+  },
+  {
+    "id": "NGC6819",
+    "catalog_ids": [
+      "NGC6819"
+    ],
+    "common_name_fr": "Amas de la Tête de Renard (NGC 6819)",
+    "constellation": "Cyg",
+    "ra_deg": 295.32538,
+    "dec_deg": 40.18675,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": 7.3,
+    "surface_brightness": null,
+    "object_type": "OCl",
+    "description_fr": "Riche amas ouvert doré du Cygne, très esthétique en RGB aux focales moyennes.",
     "difficulty": "facile",
     "curated_rank": 105
   },
@@ -2241,6 +4538,25 @@
     "curated_rank": 106
   },
   {
+    "id": "NGC7008",
+    "catalog_ids": [
+      "NGC7008"
+    ],
+    "common_name_fr": "Nébuleuse du Fœtus",
+    "constellation": "Cyg",
+    "ra_deg": 315.13667,
+    "dec_deg": 54.54319,
+    "major_axis_arcmin": 1.6,
+    "minor_axis_arcmin": 1.3,
+    "position_angle_deg": null,
+    "magnitude": 10.7,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire colorée et asymétrique du Cygne, riche en nuances vert-bleu et magenta en HOO/RGB.",
+    "difficulty": "intermediaire",
+    "curated_rank": 106
+  },
+  {
     "id": "M58",
     "catalog_ids": [
       "M58",
@@ -2261,6 +4577,25 @@
     "curated_rank": 108
   },
   {
+    "id": "NGC6826",
+    "catalog_ids": [
+      "NGC6826"
+    ],
+    "common_name_fr": "Nébuleuse Clignotante (Blinking Planetary)",
+    "constellation": "Cyg",
+    "ra_deg": 296.20046,
+    "dec_deg": 50.52503,
+    "major_axis_arcmin": 2.4,
+    "minor_axis_arcmin": 2.4,
+    "position_angle_deg": null,
+    "magnitude": 9.44,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire brillante du Cygne dotée d'un grand halo OIII circulaire de 2,4' en poses longues.",
+    "difficulty": "difficile",
+    "curated_rank": 108
+  },
+  {
     "id": "M59",
     "catalog_ids": [
       "M59",
@@ -2277,6 +4612,25 @@
     "surface_brightness": 22.71,
     "object_type": "G",
     "description_fr": "Objet du catalogue Messier (M59) dans la constellation Vir.",
+    "difficulty": "intermediaire",
+    "curated_rank": 109
+  },
+  {
+    "id": "NGC7009",
+    "catalog_ids": [
+      "NGC7009"
+    ],
+    "common_name_fr": "Nébuleuse Saturne",
+    "constellation": "Aqr",
+    "ra_deg": 316.04496,
+    "dec_deg": -11.36325,
+    "major_axis_arcmin": 1.0,
+    "minor_axis_arcmin": 0.7,
+    "position_angle_deg": 70.0,
+    "magnitude": 8.0,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire lumineuse du Verseau flanquée de deux anses symétriques évoquant les anneaux de Saturne.",
     "difficulty": "intermediaire",
     "curated_rank": 109
   },
@@ -2341,6 +4695,64 @@
     "curated_rank": 112
   },
   {
+    "id": "NGC2371",
+    "catalog_ids": [
+      "NGC2371",
+      "NGC2372"
+    ],
+    "common_name_fr": "Nébuleuse de la Cacahuète (Gémeaux)",
+    "constellation": "Gem",
+    "ra_deg": 111.39442,
+    "dec_deg": 29.49064,
+    "major_axis_arcmin": 1.6,
+    "minor_axis_arcmin": 1.1,
+    "position_angle_deg": 125.0,
+    "magnitude": 11.2,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire bipolaire à deux lobes symétriques dans les Gémeaux, superbe aux longues focales.",
+    "difficulty": "intermediaire",
+    "curated_rank": 112
+  },
+  {
+    "id": "NGC7662",
+    "catalog_ids": [
+      "NGC7662"
+    ],
+    "common_name_fr": "Boule de Neige Bleue",
+    "constellation": "And",
+    "ra_deg": 351.47458,
+    "dec_deg": 42.53494,
+    "major_axis_arcmin": 0.9,
+    "minor_axis_arcmin": 0.8,
+    "position_angle_deg": null,
+    "magnitude": 8.3,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire bleu intense d'Andromède, idéale aux longues focales avec poses courtes HDR.",
+    "difficulty": "intermediaire",
+    "curated_rank": 114
+  },
+  {
+    "id": "NGC1501",
+    "catalog_ids": [
+      "NGC1501"
+    ],
+    "common_name_fr": "Nébuleuse de l'Huître",
+    "constellation": "Cam",
+    "ra_deg": 61.74737,
+    "dec_deg": 60.92069,
+    "major_axis_arcmin": 1.2,
+    "minor_axis_arcmin": 1.0,
+    "position_angle_deg": null,
+    "magnitude": 11.5,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Planétaire marbrée de la Girafe (circumpolaire) idéale pour les longues focales en OIII/Ha.",
+    "difficulty": "difficile",
+    "curated_rank": 115
+  },
+  {
     "id": "M66",
     "catalog_ids": [
       "M66",
@@ -2358,6 +4770,25 @@
     "object_type": "G",
     "description_fr": "Spirale brillante et asymétrique du Triplet du Lion.",
     "difficulty": "intermediaire",
+    "curated_rank": 116
+  },
+  {
+    "id": "NGC404",
+    "catalog_ids": [
+      "NGC404"
+    ],
+    "common_name_fr": "Le Fantôme de Mirach",
+    "constellation": "And",
+    "ra_deg": 17.36258,
+    "dec_deg": 35.71814,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 4.5,
+    "position_angle_deg": 90.0,
+    "magnitude": 10.55,
+    "surface_brightness": 22.61,
+    "object_type": "G",
+    "description_fr": "Galaxie lenticulaire collée à seulement 7' de la géante rouge Mirach (Andromède) : superbe exercice de gestion des reflets optiques.",
+    "difficulty": "difficile",
     "curated_rank": 116
   },
   {
@@ -2401,6 +4832,25 @@
     "curated_rank": 118
   },
   {
+    "id": "NGC2685",
+    "catalog_ids": [
+      "NGC2685"
+    ],
+    "common_name_fr": "Galaxie de l'Hélice (Arp 336)",
+    "constellation": "UMa",
+    "ra_deg": 133.89462,
+    "dec_deg": 58.73439,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 2.4,
+    "position_angle_deg": 38.0,
+    "magnitude": 11.35,
+    "surface_brightness": 24.03,
+    "object_type": "G",
+    "description_fr": "Galaxie à anneau polaire de la Grande Ourse enlacée par des boucles d'étoiles et de poussières.",
+    "difficulty": "difficile",
+    "curated_rank": 118
+  },
+  {
     "id": "M69",
     "catalog_ids": [
       "M69",
@@ -2418,6 +4868,25 @@
     "surface_brightness": null,
     "object_type": "GCl",
     "description_fr": "Objet du catalogue Messier (M69) dans la constellation Sgr.",
+    "difficulty": "intermediaire",
+    "curated_rank": 119
+  },
+  {
+    "id": "NGC2419",
+    "catalog_ids": [
+      "NGC2419"
+    ],
+    "common_name_fr": "Le Vagabond Intergalactique (NGC 2419)",
+    "constellation": "Lyn",
+    "ra_deg": 114.53312,
+    "dec_deg": 38.87997,
+    "major_axis_arcmin": 4.1,
+    "minor_axis_arcmin": 4.1,
+    "position_angle_deg": null,
+    "magnitude": 10.05,
+    "surface_brightness": null,
+    "object_type": "GCl",
+    "description_fr": "Amas globulaire lointain du Lynx (300 000 a.l.), l'un des objets les plus distants de notre Voie Lactée.",
     "difficulty": "intermediaire",
     "curated_rank": 119
   },
@@ -2483,6 +4952,25 @@
     "curated_rank": 122
   },
   {
+    "id": "NGC7048",
+    "catalog_ids": [
+      "NGC7048"
+    ],
+    "common_name_fr": "Nébuleuse planétaire NGC 7048 (Cygne)",
+    "constellation": "Cyg",
+    "ra_deg": 318.56333,
+    "dec_deg": 46.28861,
+    "major_axis_arcmin": 1.2,
+    "minor_axis_arcmin": 1.1,
+    "position_angle_deg": null,
+    "magnitude": 12.1,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Délicate planétaire bicolore sur fond dense de Voie Lactée dans le Cygne.",
+    "difficulty": "difficile",
+    "curated_rank": 122
+  },
+  {
     "id": "M74",
     "catalog_ids": [
       "M74",
@@ -2500,6 +4988,25 @@
     "object_type": "G",
     "description_fr": "Spirale grand-design vue parfaitement de face dans les Poissons ; faible brillance de surface.",
     "difficulty": "intermediaire",
+    "curated_rank": 124
+  },
+  {
+    "id": "NGC520",
+    "catalog_ids": [
+      "NGC520"
+    ],
+    "common_name_fr": "Galaxies en collision NGC 520 (Arp 157)",
+    "constellation": "Psc",
+    "ra_deg": 21.14613,
+    "dec_deg": 3.79242,
+    "major_axis_arcmin": 4.5,
+    "minor_axis_arcmin": 1.8,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "G",
+    "description_fr": "Fusion spectaculaire de deux galaxies spirales dans les Poissons, traversée par une bande sombre tourmentée.",
+    "difficulty": "difficile",
     "curated_rank": 124
   },
   {
@@ -2523,6 +5030,25 @@
     "curated_rank": 125
   },
   {
+    "id": "NGC147",
+    "catalog_ids": [
+      "NGC147"
+    ],
+    "common_name_fr": "Galaxies naines NGC 147 & NGC 185",
+    "constellation": "Cas",
+    "ra_deg": 8.3005,
+    "dec_deg": 48.50875,
+    "major_axis_arcmin": 13.2,
+    "minor_axis_arcmin": 7.8,
+    "position_angle_deg": 26.0,
+    "magnitude": 9.72,
+    "surface_brightness": 24.29,
+    "object_type": "G",
+    "description_fr": "Satellites nains d'Andromède dans Cassiopée, intéressants en grand champ en couple avec NGC 185.",
+    "difficulty": "difficile",
+    "curated_rank": 125
+  },
+  {
     "id": "M76",
     "catalog_ids": [
       "M76",
@@ -2541,6 +5067,25 @@
     "object_type": "PN",
     "description_fr": "Nébuleuse planétaire bipolaire compacte de Persée, riche en Ha/OIII.",
     "difficulty": "intermediaire",
+    "curated_rank": 126
+  },
+  {
+    "id": "NGC185",
+    "catalog_ids": [
+      "NGC185"
+    ],
+    "common_name_fr": "Galaxie naine NGC 185",
+    "constellation": "Cas",
+    "ra_deg": 9.74154,
+    "dec_deg": 48.33739,
+    "major_axis_arcmin": 11.7,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": 38.0,
+    "magnitude": 9.2,
+    "surface_brightness": 24.58,
+    "object_type": "G",
+    "description_fr": "Galaxie sphéroïdale naine satellite de M31 montrant de subtils nuages de poussière près du cœur.",
+    "difficulty": "difficile",
     "curated_rank": 126
   },
   {
@@ -3082,5 +5627,1550 @@
     "description_fr": "Galaxie elliptique naine satellite de M31 dans Andromède.",
     "difficulty": "facile",
     "curated_rank": 160
+  },
+  {
+    "id": "ESO056-115",
+    "catalog_ids": [
+      "ESO056-115"
+    ],
+    "common_name_fr": "Large Magellanic Cloud",
+    "constellation": "Dor",
+    "ra_deg": 80.89375,
+    "dec_deg": -69.75611,
+    "major_axis_arcmin": 646.0,
+    "minor_axis_arcmin": 550.0,
+    "position_angle_deg": 170.0,
+    "magnitude": 0.29,
+    "surface_brightness": 23.45,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Dor (mag 0.3, 646.0' × 550.0'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 165
+  },
+  {
+    "id": "NGC292",
+    "catalog_ids": [
+      "NGC292"
+    ],
+    "common_name_fr": "Small Magellanic Cloud",
+    "constellation": "Tuc",
+    "ra_deg": 13.18658,
+    "dec_deg": -72.82861,
+    "major_axis_arcmin": 299.92,
+    "minor_axis_arcmin": 179.89,
+    "position_angle_deg": 45.0,
+    "magnitude": 2.3,
+    "surface_brightness": 23.42,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Tuc (mag 2.3, 299.9' × 179.9'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 166
+  },
+  {
+    "id": "IC341",
+    "catalog_ids": [
+      "IC341"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC341",
+    "constellation": "Tau",
+    "ra_deg": 55.23204,
+    "dec_deg": 21.96019,
+    "major_axis_arcmin": 134.9,
+    "minor_axis_arcmin": 134.9,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Tau (134.9' × 134.9'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 167
+  },
+  {
+    "id": "IC353",
+    "catalog_ids": [
+      "IC353"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC353",
+    "constellation": "Tau",
+    "ra_deg": 58.25446,
+    "dec_deg": 25.848,
+    "major_axis_arcmin": 181.97,
+    "minor_axis_arcmin": 30.2,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Tau (182.0' × 30.2'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 168
+  },
+  {
+    "id": "IC354",
+    "catalog_ids": [
+      "IC354"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC354",
+    "constellation": "Tau",
+    "ra_deg": 58.49129,
+    "dec_deg": 23.147,
+    "major_axis_arcmin": 128.82,
+    "minor_axis_arcmin": 128.82,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Tau (128.8' × 128.8'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 169
+  },
+  {
+    "id": "IC360",
+    "catalog_ids": [
+      "IC360"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC360",
+    "constellation": "Tau",
+    "ra_deg": 62.26071,
+    "dec_deg": 26.13119,
+    "major_axis_arcmin": 180.0,
+    "minor_axis_arcmin": 100.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Tau (180.0' × 100.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 170
+  },
+  {
+    "id": "IC1831",
+    "catalog_ids": [
+      "IC1831"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC1831",
+    "constellation": "Cas",
+    "ra_deg": 40.985,
+    "dec_deg": 62.41164,
+    "major_axis_arcmin": 120.23,
+    "minor_axis_arcmin": 120.23,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Cas (120.2' × 120.2'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 171
+  },
+  {
+    "id": "IC4604",
+    "catalog_ids": [
+      "IC4604"
+    ],
+    "common_name_fr": "rho Oph Nebula",
+    "constellation": "Oph",
+    "ra_deg": 246.37988,
+    "dec_deg": -23.43658,
+    "major_axis_arcmin": 60.0,
+    "minor_axis_arcmin": 25.0,
+    "position_angle_deg": null,
+    "magnitude": 5.1,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Oph (mag 5.1, 60.0' × 25.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "facile",
+    "curated_rank": 172
+  },
+  {
+    "id": "IC4701",
+    "catalog_ids": [
+      "IC4701"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC4701",
+    "constellation": "Sgr",
+    "ra_deg": 274.14892,
+    "dec_deg": -16.64828,
+    "major_axis_arcmin": 60.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Sgr (60.0' × 40.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 173
+  },
+  {
+    "id": "IC5068",
+    "catalog_ids": [
+      "IC5068"
+    ],
+    "common_name_fr": "Nébuleuse en émission IC5068",
+    "constellation": "Cyg",
+    "ra_deg": 312.624,
+    "dec_deg": 42.47769,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Cyg (40.0' × 30.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 174
+  },
+  {
+    "id": "NGC1432",
+    "catalog_ids": [
+      "NGC1432"
+    ],
+    "common_name_fr": "Maia Nebula",
+    "constellation": "Tau",
+    "ra_deg": 56.45662,
+    "dec_deg": 24.36786,
+    "major_axis_arcmin": 60.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Tau (60.0' × 40.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 175
+  },
+  {
+    "id": "NGC1909",
+    "catalog_ids": [
+      "NGC1909",
+      "IC2118"
+    ],
+    "common_name_fr": "the Witch Head Nebula",
+    "constellation": "Eri",
+    "ra_deg": 76.231,
+    "dec_deg": -7.26564,
+    "major_axis_arcmin": 180.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Eri (180.0' × 60.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 176
+  },
+  {
+    "id": "NGC2238",
+    "catalog_ids": [
+      "NGC2238"
+    ],
+    "common_name_fr": "Rosette Nebula",
+    "constellation": "Mon",
+    "ra_deg": 97.66821,
+    "dec_deg": 5.01306,
+    "major_axis_arcmin": 80.0,
+    "minor_axis_arcmin": 60.0,
+    "position_angle_deg": null,
+    "magnitude": 6.0,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Mon (mag 6.0, 80.0' × 60.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "facile",
+    "curated_rank": 177
+  },
+  {
+    "id": "NGC6526",
+    "catalog_ids": [
+      "NGC6526"
+    ],
+    "common_name_fr": "Nébuleuse mixte NGC6526",
+    "constellation": "Sgr",
+    "ra_deg": 271.02562,
+    "dec_deg": -24.44189,
+    "major_axis_arcmin": 40.0,
+    "minor_axis_arcmin": 40.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Sgr (40.0' × 40.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 178
+  },
+  {
+    "id": "C009",
+    "catalog_ids": [
+      "C009"
+    ],
+    "common_name_fr": "Cave Nebula",
+    "constellation": "Cep",
+    "ra_deg": 344.475,
+    "dec_deg": 62.51833,
+    "major_axis_arcmin": 50.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": 90.0,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Cep (50.0' × 30.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 179
+  },
+  {
+    "id": "NGC1435",
+    "catalog_ids": [
+      "NGC1435"
+    ],
+    "common_name_fr": "Merope Nebula",
+    "constellation": "Tau",
+    "ra_deg": 56.54204,
+    "dec_deg": 23.76497,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 30.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Tau (30.0' × 30.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 180
+  },
+  {
+    "id": "NGC4236",
+    "catalog_ids": [
+      "NGC4236"
+    ],
+    "common_name_fr": "Galaxie NGC4236",
+    "constellation": "Dra",
+    "ra_deg": 184.1755,
+    "dec_deg": 69.46258,
+    "major_axis_arcmin": 23.5,
+    "minor_axis_arcmin": 6.85,
+    "position_angle_deg": 161.0,
+    "magnitude": 9.77,
+    "surface_brightness": 24.58,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Dra (mag 9.8, 23.5' × 6.8'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 181
+  },
+  {
+    "id": "IC1613",
+    "catalog_ids": [
+      "IC1613"
+    ],
+    "common_name_fr": "Galaxie IC1613",
+    "constellation": "Cet",
+    "ra_deg": 16.19912,
+    "dec_deg": 2.11778,
+    "major_axis_arcmin": 18.32,
+    "minor_axis_arcmin": 17.14,
+    "position_angle_deg": 50.0,
+    "magnitude": 9.54,
+    "surface_brightness": 25.0,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Cet (mag 9.5, 18.3' × 17.1'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 182
+  },
+  {
+    "id": "IC349",
+    "catalog_ids": [
+      "IC349"
+    ],
+    "common_name_fr": "Barnard's Merope Nebula",
+    "constellation": "Tau",
+    "ra_deg": 56.58379,
+    "dec_deg": 23.93981,
+    "major_axis_arcmin": 25.7,
+    "minor_axis_arcmin": 25.7,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Tau (25.7' × 25.7'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 183
+  },
+  {
+    "id": "IC1340",
+    "catalog_ids": [
+      "IC1340"
+    ],
+    "common_name_fr": "Rémanent de supernova IC1340",
+    "constellation": "Cyg",
+    "ra_deg": 314.03438,
+    "dec_deg": 31.04786,
+    "major_axis_arcmin": 25.12,
+    "minor_axis_arcmin": 19.95,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Rémanent de supernova dans Cyg (25.1' × 19.9'). Rémanent filamenteux recommandé en bande étroite Ha/OIII.",
+    "difficulty": "difficile",
+    "curated_rank": 184
+  },
+  {
+    "id": "PGC088608",
+    "catalog_ids": [
+      "PGC088608"
+    ],
+    "common_name_fr": "Sextans Dwarf Spheroidal",
+    "constellation": "Sex",
+    "ra_deg": 153.26208,
+    "dec_deg": -1.61472,
+    "major_axis_arcmin": 30.2,
+    "minor_axis_arcmin": 12.02,
+    "position_angle_deg": 56.0,
+    "magnitude": 10.4,
+    "surface_brightness": 28.07,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Sex (mag 10.4, 30.2' × 12.0'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 185
+  },
+  {
+    "id": "ESO356-004",
+    "catalog_ids": [
+      "ESO356-004"
+    ],
+    "common_name_fr": "Fornax Dwarf Spheroidal",
+    "constellation": "For",
+    "ra_deg": 39.99721,
+    "dec_deg": -34.44919,
+    "major_axis_arcmin": 12.88,
+    "minor_axis_arcmin": 10.47,
+    "position_angle_deg": 48.0,
+    "magnitude": 7.4,
+    "surface_brightness": 23.42,
+    "object_type": "G",
+    "description_fr": "Galaxie dans For (mag 7.4, 12.9' × 10.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 186
+  },
+  {
+    "id": "NGC6727",
+    "catalog_ids": [
+      "NGC6727"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion NGC6727",
+    "constellation": "CrA",
+    "ra_deg": 285.42612,
+    "dec_deg": -36.87625,
+    "major_axis_arcmin": 80.0,
+    "minor_axis_arcmin": 80.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans CrA (80.0' × 80.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 187
+  },
+  {
+    "id": "IC1274",
+    "catalog_ids": [
+      "IC1274"
+    ],
+    "common_name_fr": "Nébuleuse en émission IC1274",
+    "constellation": "Sgr",
+    "ra_deg": 272.46263,
+    "dec_deg": -23.64822,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Sgr (20.0' × 5.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 188
+  },
+  {
+    "id": "IC1287",
+    "catalog_ids": [
+      "IC1287"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion IC1287",
+    "constellation": "Sct",
+    "ra_deg": 277.85704,
+    "dec_deg": -10.79581,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": 6.1,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Sct (mag 6.1, 20.0' × 10.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 189
+  },
+  {
+    "id": "IC4601",
+    "catalog_ids": [
+      "IC4601"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC4601",
+    "constellation": "Sco",
+    "ra_deg": 245.07417,
+    "dec_deg": -20.08731,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Sco (20.0' × 10.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 190
+  },
+  {
+    "id": "IC4603",
+    "catalog_ids": [
+      "IC4603"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC4603",
+    "constellation": "Oph",
+    "ra_deg": 246.352,
+    "dec_deg": -24.46836,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Oph (20.0' × 5.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 191
+  },
+  {
+    "id": "IC4605",
+    "catalog_ids": [
+      "IC4605"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC4605",
+    "constellation": "Sco",
+    "ra_deg": 247.552,
+    "dec_deg": -25.11517,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 15.0,
+    "position_angle_deg": null,
+    "magnitude": 4.7,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Sco (mag 4.7, 30.0' × 15.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "facile",
+    "curated_rank": 192
+  },
+  {
+    "id": "NGC2736",
+    "catalog_ids": [
+      "NGC2736"
+    ],
+    "common_name_fr": "Pencil Nebula",
+    "constellation": "Vel",
+    "ra_deg": 135.07058,
+    "dec_deg": -45.94806,
+    "major_axis_arcmin": 30.0,
+    "minor_axis_arcmin": 7.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Vel (30.0' × 7.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 193
+  },
+  {
+    "id": "IC1284",
+    "catalog_ids": [
+      "IC1284"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC1284",
+    "constellation": "Sgr",
+    "ra_deg": 274.41512,
+    "dec_deg": -19.67203,
+    "major_axis_arcmin": 16.98,
+    "minor_axis_arcmin": 15.14,
+    "position_angle_deg": null,
+    "magnitude": 7.7,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Sgr (mag 7.7, 17.0' × 15.1'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "facile",
+    "curated_rank": 194
+  },
+  {
+    "id": "ESO351-030",
+    "catalog_ids": [
+      "ESO351-030"
+    ],
+    "common_name_fr": "Sculptor Dwarf Elliptical",
+    "constellation": "Scl",
+    "ra_deg": 15.03896,
+    "dec_deg": -33.70903,
+    "major_axis_arcmin": 15.26,
+    "minor_axis_arcmin": 15.26,
+    "position_angle_deg": 99.0,
+    "magnitude": 8.6,
+    "surface_brightness": 19.51,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Scl (mag 8.6, 15.3' × 15.3'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 195
+  },
+  {
+    "id": "NGC3115",
+    "catalog_ids": [
+      "NGC3115"
+    ],
+    "common_name_fr": "Spindle Galaxy",
+    "constellation": "Sex",
+    "ra_deg": 151.30825,
+    "dec_deg": -7.71858,
+    "major_axis_arcmin": 7.1,
+    "minor_axis_arcmin": 3.01,
+    "position_angle_deg": 43.0,
+    "magnitude": 9.09,
+    "surface_brightness": 23.02,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Sex (mag 9.1, 7.1' × 3.0'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 196
+  },
+  {
+    "id": "NGC4526",
+    "catalog_ids": [
+      "NGC4526",
+      "NGC4560"
+    ],
+    "common_name_fr": "Galaxie NGC4526",
+    "constellation": "Vir",
+    "ra_deg": 188.51288,
+    "dec_deg": 7.69953,
+    "major_axis_arcmin": 9.64,
+    "minor_axis_arcmin": 3.32,
+    "position_angle_deg": 113.0,
+    "magnitude": 9.59,
+    "surface_brightness": 23.43,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 9.6, 9.6' × 3.3'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 197
+  },
+  {
+    "id": "NGC1316",
+    "catalog_ids": [
+      "NGC1316"
+    ],
+    "common_name_fr": "Fornax A",
+    "constellation": "For",
+    "ra_deg": 50.67383,
+    "dec_deg": -37.20822,
+    "major_axis_arcmin": 13.46,
+    "minor_axis_arcmin": 7.71,
+    "position_angle_deg": 50.0,
+    "magnitude": 8.48,
+    "surface_brightness": 23.77,
+    "object_type": "G",
+    "description_fr": "Galaxie dans For (mag 8.5, 13.5' × 7.7'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 198
+  },
+  {
+    "id": "IC359A",
+    "catalog_ids": [
+      "IC359A"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion IC359A",
+    "constellation": "Tau",
+    "ra_deg": 64.67083,
+    "dec_deg": 28.29,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Tau (15.0' × 10.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 199
+  },
+  {
+    "id": "IC448",
+    "catalog_ids": [
+      "IC448"
+    ],
+    "common_name_fr": "Nébuleuse en émission IC448",
+    "constellation": "Mon",
+    "ra_deg": 98.18892,
+    "dec_deg": 7.38864,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Mon (15.0' × 10.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 200
+  },
+  {
+    "id": "IC1310",
+    "catalog_ids": [
+      "IC1310"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC1310",
+    "constellation": "Cyg",
+    "ra_deg": 302.50408,
+    "dec_deg": 34.96889,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 3.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Cyg (15.0' × 3.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 201
+  },
+  {
+    "id": "IC4685",
+    "catalog_ids": [
+      "IC4685"
+    ],
+    "common_name_fr": "Nébuleuse mixte IC4685",
+    "constellation": "Sgr",
+    "ra_deg": 272.32292,
+    "dec_deg": -23.98725,
+    "major_axis_arcmin": 15.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "MIX",
+    "description_fr": "Nébuleuse mixte dans Sgr (15.0' × 10.0'). Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+    "difficulty": "intermediaire",
+    "curated_rank": 202
+  },
+  {
+    "id": "NGC4559",
+    "catalog_ids": [
+      "NGC4559"
+    ],
+    "common_name_fr": "Galaxie NGC4559",
+    "constellation": "Com",
+    "ra_deg": 188.99021,
+    "dec_deg": 27.96,
+    "major_axis_arcmin": 10.57,
+    "minor_axis_arcmin": 4.82,
+    "position_angle_deg": 148.0,
+    "magnitude": 9.92,
+    "surface_brightness": 23.48,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Com (mag 9.9, 10.6' × 4.8'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 203
+  },
+  {
+    "id": "NGC4697",
+    "catalog_ids": [
+      "NGC4697"
+    ],
+    "common_name_fr": "Galaxie NGC4697",
+    "constellation": "Vir",
+    "ra_deg": 192.1495,
+    "dec_deg": -5.80075,
+    "major_axis_arcmin": 7.14,
+    "minor_axis_arcmin": 4.16,
+    "position_angle_deg": 83.0,
+    "magnitude": 9.37,
+    "surface_brightness": 23.36,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 9.4, 7.1' × 4.2'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 204
+  },
+  {
+    "id": "IC2574",
+    "catalog_ids": [
+      "IC2574"
+    ],
+    "common_name_fr": "Coddington's Nebula",
+    "constellation": "UMa",
+    "ra_deg": 157.09783,
+    "dec_deg": 68.41214,
+    "major_axis_arcmin": 12.91,
+    "minor_axis_arcmin": 5.57,
+    "position_angle_deg": 48.0,
+    "magnitude": 10.46,
+    "surface_brightness": 24.38,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 10.5, 12.9' × 5.6'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 205
+  },
+  {
+    "id": "NGC1023",
+    "catalog_ids": [
+      "NGC1023"
+    ],
+    "common_name_fr": "Galaxie NGC1023",
+    "constellation": "Per",
+    "ra_deg": 40.10004,
+    "dec_deg": 39.06328,
+    "major_axis_arcmin": 7.4,
+    "minor_axis_arcmin": 3.06,
+    "position_angle_deg": 87.0,
+    "magnitude": 9.47,
+    "surface_brightness": 22.59,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Per (mag 9.5, 7.4' × 3.1'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 206
+  },
+  {
+    "id": "UGC05470",
+    "catalog_ids": [
+      "UGC05470"
+    ],
+    "common_name_fr": "Leo I",
+    "constellation": "Leo",
+    "ra_deg": 152.11708,
+    "dec_deg": 12.30639,
+    "major_axis_arcmin": 11.75,
+    "minor_axis_arcmin": 8.51,
+    "position_angle_deg": 81.0,
+    "magnitude": 10.36,
+    "surface_brightness": 25.35,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Leo (mag 10.4, 11.8' × 8.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 207
+  },
+  {
+    "id": "NGC6744",
+    "catalog_ids": [
+      "NGC6744"
+    ],
+    "common_name_fr": "Galaxie NGC6744",
+    "constellation": "Pav",
+    "ra_deg": 287.44208,
+    "dec_deg": -63.85753,
+    "major_axis_arcmin": 15.67,
+    "minor_axis_arcmin": 9.75,
+    "position_angle_deg": 15.0,
+    "magnitude": 9.25,
+    "surface_brightness": 23.47,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Pav (mag 9.2, 15.7' × 9.8'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 208
+  },
+  {
+    "id": "IC1795",
+    "catalog_ids": [
+      "IC1795"
+    ],
+    "common_name_fr": "Nébuleuse en émission IC1795",
+    "constellation": "Cas",
+    "ra_deg": 36.63317,
+    "dec_deg": 62.04164,
+    "major_axis_arcmin": 12.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Cas (12.0' × 12.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 209
+  },
+  {
+    "id": "NGC2183",
+    "catalog_ids": [
+      "NGC2183"
+    ],
+    "common_name_fr": "Nébuleuse en émission NGC2183",
+    "constellation": "Mon",
+    "ra_deg": 92.69554,
+    "dec_deg": -6.21183,
+    "major_axis_arcmin": 12.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": 15.15,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Mon (mag 15.2, 12.0' × 12.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 210
+  },
+  {
+    "id": "NGC6995",
+    "catalog_ids": [
+      "NGC6995"
+    ],
+    "common_name_fr": "Eastern Veil",
+    "constellation": "Cyg",
+    "ra_deg": 314.29483,
+    "dec_deg": 31.23517,
+    "major_axis_arcmin": 12.0,
+    "minor_axis_arcmin": 12.0,
+    "position_angle_deg": null,
+    "magnitude": 7.0,
+    "surface_brightness": null,
+    "object_type": "SNR",
+    "description_fr": "Rémanent de supernova dans Cyg (mag 7.0, 12.0' × 12.0'). Rémanent filamenteux recommandé en bande étroite Ha/OIII.",
+    "difficulty": "facile",
+    "curated_rank": 211
+  },
+  {
+    "id": "NGC4535",
+    "catalog_ids": [
+      "NGC4535"
+    ],
+    "common_name_fr": "Galaxie NGC4535",
+    "constellation": "Vir",
+    "ra_deg": 188.58463,
+    "dec_deg": 8.19775,
+    "major_axis_arcmin": 8.15,
+    "minor_axis_arcmin": 7.48,
+    "position_angle_deg": 27.0,
+    "magnitude": 9.89,
+    "surface_brightness": 23.79,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 9.9, 8.2' × 7.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 212
+  },
+  {
+    "id": "NGC6813",
+    "catalog_ids": [
+      "NGC6813"
+    ],
+    "common_name_fr": "Nébuleuse planétaire NGC6813",
+    "constellation": "Vul",
+    "ra_deg": 295.0935,
+    "dec_deg": 27.30956,
+    "major_axis_arcmin": 3.0,
+    "minor_axis_arcmin": 3.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "PN",
+    "description_fr": "Nébuleuse planétaire dans Vul (3.0' × 3.0'). Nébuleuse planétaire contrastée en OIII/Ha, intéressante aux focales moyennes à longues.",
+    "difficulty": "intermediaire",
+    "curated_rank": 213
+  },
+  {
+    "id": "NGC4753",
+    "catalog_ids": [
+      "NGC4753"
+    ],
+    "common_name_fr": "Galaxie NGC4753",
+    "constellation": "Vir",
+    "ra_deg": 193.09213,
+    "dec_deg": -1.19969,
+    "major_axis_arcmin": 6.49,
+    "minor_axis_arcmin": 3.06,
+    "position_angle_deg": 86.0,
+    "magnitude": 9.66,
+    "surface_brightness": 23.31,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 9.7, 6.5' × 3.1'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 214
+  },
+  {
+    "id": "NGC4365",
+    "catalog_ids": [
+      "NGC4365"
+    ],
+    "common_name_fr": "Galaxie NGC4365",
+    "constellation": "Vir",
+    "ra_deg": 186.11783,
+    "dec_deg": 7.31767,
+    "major_axis_arcmin": 5.12,
+    "minor_axis_arcmin": 3.66,
+    "position_angle_deg": 40.0,
+    "magnitude": 9.43,
+    "surface_brightness": 22.9,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 9.4, 5.1' × 3.7'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 215
+  },
+  {
+    "id": "NGC1269",
+    "catalog_ids": [
+      "NGC1269",
+      "NGC1291"
+    ],
+    "common_name_fr": "Galaxie NGC1269",
+    "constellation": "Eri",
+    "ra_deg": 49.32746,
+    "dec_deg": -41.10806,
+    "major_axis_arcmin": 11.17,
+    "minor_axis_arcmin": 9.93,
+    "position_angle_deg": 156.0,
+    "magnitude": 8.7,
+    "surface_brightness": 23.36,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Eri (mag 8.7, 11.2' × 9.9'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 216
+  },
+  {
+    "id": "NGC4214",
+    "catalog_ids": [
+      "NGC4214",
+      "NGC4228"
+    ],
+    "common_name_fr": "Galaxie NGC4214",
+    "constellation": "CVn",
+    "ra_deg": 183.91321,
+    "dec_deg": 36.32689,
+    "major_axis_arcmin": 6.79,
+    "minor_axis_arcmin": 5.28,
+    "position_angle_deg": 128.0,
+    "magnitude": 9.77,
+    "surface_brightness": 22.88,
+    "object_type": "G",
+    "description_fr": "Galaxie dans CVn (mag 9.8, 6.8' × 5.3'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 217
+  },
+  {
+    "id": "NGC5195",
+    "catalog_ids": [
+      "NGC5195"
+    ],
+    "common_name_fr": "Galaxie NGC5195",
+    "constellation": "CVn",
+    "ra_deg": 202.49829,
+    "dec_deg": 47.26614,
+    "major_axis_arcmin": 5.5,
+    "minor_axis_arcmin": 4.36,
+    "position_angle_deg": 79.0,
+    "magnitude": 9.58,
+    "surface_brightness": 22.84,
+    "object_type": "G",
+    "description_fr": "Galaxie dans CVn (mag 9.6, 5.5' × 4.4'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 218
+  },
+  {
+    "id": "NGC1407",
+    "catalog_ids": [
+      "NGC1407"
+    ],
+    "common_name_fr": "Galaxie NGC1407",
+    "constellation": "Eri",
+    "ra_deg": 55.04942,
+    "dec_deg": -18.58011,
+    "major_axis_arcmin": 5.73,
+    "minor_axis_arcmin": 5.27,
+    "position_angle_deg": 60.0,
+    "magnitude": 9.65,
+    "surface_brightness": 23.36,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Eri (mag 9.7, 5.7' × 5.3'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 219
+  },
+  {
+    "id": "NGC4125",
+    "catalog_ids": [
+      "NGC4125"
+    ],
+    "common_name_fr": "Galaxie NGC4125",
+    "constellation": "Dra",
+    "ra_deg": 182.02508,
+    "dec_deg": 65.17414,
+    "major_axis_arcmin": 5.87,
+    "minor_axis_arcmin": 4.58,
+    "position_angle_deg": 95.0,
+    "magnitude": 9.71,
+    "surface_brightness": 23.34,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Dra (mag 9.7, 5.9' × 4.6'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 220
+  },
+  {
+    "id": "NGC4762",
+    "catalog_ids": [
+      "NGC4762"
+    ],
+    "common_name_fr": "Galaxie NGC4762",
+    "constellation": "Vir",
+    "ra_deg": 193.23354,
+    "dec_deg": 11.23081,
+    "major_axis_arcmin": 8.26,
+    "minor_axis_arcmin": 3.52,
+    "position_angle_deg": 32.0,
+    "magnitude": 10.17,
+    "surface_brightness": 24.3,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 10.2, 8.3' × 3.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 221
+  },
+  {
+    "id": "IC432",
+    "catalog_ids": [
+      "IC432"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion IC432",
+    "constellation": "Ori",
+    "ra_deg": 85.23325,
+    "dec_deg": -1.507,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Ori (10.0' × 10.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 222
+  },
+  {
+    "id": "NGC2023",
+    "catalog_ids": [
+      "NGC2023"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion NGC2023",
+    "constellation": "Ori",
+    "ra_deg": 85.40996,
+    "dec_deg": -2.25903,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 8.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Ori (10.0' × 8.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 223
+  },
+  {
+    "id": "NGC2064",
+    "catalog_ids": [
+      "NGC2064"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion NGC2064",
+    "constellation": "Ori",
+    "ra_deg": 86.57662,
+    "dec_deg": 0.00594,
+    "major_axis_arcmin": 10.0,
+    "minor_axis_arcmin": 10.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Ori (10.0' × 10.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 224
+  },
+  {
+    "id": "NGC5084",
+    "catalog_ids": [
+      "NGC5084"
+    ],
+    "common_name_fr": "Galaxie NGC5084",
+    "constellation": "Vir",
+    "ra_deg": 200.0705,
+    "dec_deg": -21.82758,
+    "major_axis_arcmin": 9.93,
+    "minor_axis_arcmin": 2.46,
+    "position_angle_deg": 80.0,
+    "magnitude": 10.49,
+    "surface_brightness": 25.22,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 10.5, 9.9' × 2.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 225
+  },
+  {
+    "id": "NGC5068",
+    "catalog_ids": [
+      "NGC5068"
+    ],
+    "common_name_fr": "Galaxie NGC5068",
+    "constellation": "Vir",
+    "ra_deg": 199.72837,
+    "dec_deg": -21.03911,
+    "major_axis_arcmin": 7.48,
+    "minor_axis_arcmin": 6.7,
+    "position_angle_deg": 138.0,
+    "magnitude": 10.06,
+    "surface_brightness": 23.65,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 10.1, 7.5' × 6.7'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 226
+  },
+  {
+    "id": "NGC3344",
+    "catalog_ids": [
+      "NGC3344"
+    ],
+    "common_name_fr": "Galaxie NGC3344",
+    "constellation": "LMi",
+    "ra_deg": 160.87979,
+    "dec_deg": 24.92222,
+    "major_axis_arcmin": 6.7,
+    "minor_axis_arcmin": 6.37,
+    "position_angle_deg": 150.0,
+    "magnitude": 9.98,
+    "surface_brightness": 23.33,
+    "object_type": "G",
+    "description_fr": "Galaxie dans LMi (mag 10.0, 6.7' × 6.4'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 227
+  },
+  {
+    "id": "NGC1395",
+    "catalog_ids": [
+      "NGC1395"
+    ],
+    "common_name_fr": "Galaxie NGC1395",
+    "constellation": "Eri",
+    "ra_deg": 54.62396,
+    "dec_deg": -23.02753,
+    "major_axis_arcmin": 4.71,
+    "minor_axis_arcmin": 3.97,
+    "position_angle_deg": 105.0,
+    "magnitude": 9.65,
+    "surface_brightness": 22.83,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Eri (mag 9.7, 4.7' × 4.0'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 228
+  },
+  {
+    "id": "NGC4517",
+    "catalog_ids": [
+      "NGC4517",
+      "NGC4437"
+    ],
+    "common_name_fr": "Galaxie NGC4517",
+    "constellation": "Vir",
+    "ra_deg": 188.18996,
+    "dec_deg": 0.11503,
+    "major_axis_arcmin": 9.02,
+    "minor_axis_arcmin": 1.42,
+    "position_angle_deg": 84.0,
+    "magnitude": 10.48,
+    "surface_brightness": 23.18,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 10.5, 9.0' × 1.4'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 229
+  },
+  {
+    "id": "PGC000143",
+    "catalog_ids": [
+      "PGC000143"
+    ],
+    "common_name_fr": "Wolf-Lundmark-Melotte",
+    "constellation": "Cet",
+    "ra_deg": 0.49233,
+    "dec_deg": -15.46092,
+    "major_axis_arcmin": 10.47,
+    "minor_axis_arcmin": 3.55,
+    "position_angle_deg": 5.0,
+    "magnitude": 10.76,
+    "surface_brightness": 23.91,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Cet (mag 10.8, 10.5' × 3.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 230
+  },
+  {
+    "id": "NGC4636",
+    "catalog_ids": [
+      "NGC4636"
+    ],
+    "common_name_fr": "Galaxie NGC4636",
+    "constellation": "Vir",
+    "ra_deg": 190.70762,
+    "dec_deg": 2.68778,
+    "major_axis_arcmin": 6.35,
+    "minor_axis_arcmin": 4.7,
+    "position_angle_deg": 150.0,
+    "magnitude": 9.99,
+    "surface_brightness": 22.91,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 10.0, 6.3' × 4.7'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 231
+  },
+  {
+    "id": "NGC2768",
+    "catalog_ids": [
+      "NGC2768"
+    ],
+    "common_name_fr": "Galaxie NGC2768",
+    "constellation": "UMa",
+    "ra_deg": 137.90625,
+    "dec_deg": 60.03722,
+    "major_axis_arcmin": 5.64,
+    "minor_axis_arcmin": 2.24,
+    "position_angle_deg": 93.0,
+    "magnitude": 9.87,
+    "surface_brightness": 23.38,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 9.9, 5.6' × 2.2'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 232
+  },
+  {
+    "id": "NGC3077",
+    "catalog_ids": [
+      "NGC3077"
+    ],
+    "common_name_fr": "Galaxie NGC3077",
+    "constellation": "UMa",
+    "ra_deg": 150.82946,
+    "dec_deg": 68.73392,
+    "major_axis_arcmin": 5.21,
+    "minor_axis_arcmin": 4.32,
+    "position_angle_deg": 49.0,
+    "magnitude": 9.88,
+    "surface_brightness": 22.8,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 9.9, 5.2' × 4.3'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 233
+  },
+  {
+    "id": "IC431",
+    "catalog_ids": [
+      "IC431"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion IC431",
+    "constellation": "Ori",
+    "ra_deg": 85.05846,
+    "dec_deg": -1.46281,
+    "major_axis_arcmin": 8.0,
+    "minor_axis_arcmin": 5.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Ori (8.0' × 5.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "difficile",
+    "curated_rank": 234
+  },
+  {
+    "id": "IC444",
+    "catalog_ids": [
+      "IC444"
+    ],
+    "common_name_fr": "Nébuleuse par réflexion IC444",
+    "constellation": "Gem",
+    "ra_deg": 94.64167,
+    "dec_deg": 23.31333,
+    "major_axis_arcmin": 8.0,
+    "minor_axis_arcmin": 4.0,
+    "position_angle_deg": null,
+    "magnitude": 7.03,
+    "surface_brightness": null,
+    "object_type": "RN",
+    "description_fr": "Nébuleuse par réflexion dans Gem (mag 7.0, 8.0' × 4.0'). Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+    "difficulty": "facile",
+    "curated_rank": 235
+  },
+  {
+    "id": "NGC3953",
+    "catalog_ids": [
+      "NGC3953"
+    ],
+    "common_name_fr": "Galaxie NGC3953",
+    "constellation": "UMa",
+    "ra_deg": 178.45383,
+    "dec_deg": 52.32678,
+    "major_axis_arcmin": 6.14,
+    "minor_axis_arcmin": 3.13,
+    "position_angle_deg": 14.0,
+    "magnitude": 10.1,
+    "surface_brightness": 22.64,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 10.1, 6.1' × 3.1'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 236
+  },
+  {
+    "id": "NGC2613",
+    "catalog_ids": [
+      "NGC2613"
+    ],
+    "common_name_fr": "Galaxie NGC2613",
+    "constellation": "Pyx",
+    "ra_deg": 128.34517,
+    "dec_deg": -22.97367,
+    "major_axis_arcmin": 7.62,
+    "minor_axis_arcmin": 1.79,
+    "position_angle_deg": 113.0,
+    "magnitude": 10.38,
+    "surface_brightness": 23.28,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Pyx (mag 10.4, 7.6' × 1.8'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 237
+  },
+  {
+    "id": "NGC3384",
+    "catalog_ids": [
+      "NGC3384",
+      "NGC3371"
+    ],
+    "common_name_fr": "Galaxie NGC3384",
+    "constellation": "Leo",
+    "ra_deg": 162.07038,
+    "dec_deg": 12.62928,
+    "major_axis_arcmin": 5.24,
+    "minor_axis_arcmin": 2.37,
+    "position_angle_deg": 53.0,
+    "magnitude": 9.96,
+    "surface_brightness": 23.17,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Leo (mag 10.0, 5.2' × 2.4'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 238
+  },
+  {
+    "id": "NGC3675",
+    "catalog_ids": [
+      "NGC3675"
+    ],
+    "common_name_fr": "Galaxie NGC3675",
+    "constellation": "UMa",
+    "ra_deg": 171.53575,
+    "dec_deg": 43.58592,
+    "major_axis_arcmin": 5.9,
+    "minor_axis_arcmin": 3.27,
+    "position_angle_deg": 178.0,
+    "magnitude": 10.09,
+    "surface_brightness": 23.13,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 10.1, 5.9' × 3.3'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 239
+  },
+  {
+    "id": "IC2599",
+    "catalog_ids": [
+      "IC2599"
+    ],
+    "common_name_fr": "Nébuleuse en émission IC2599",
+    "constellation": "Car",
+    "ra_deg": 159.36288,
+    "dec_deg": -58.73339,
+    "major_axis_arcmin": 20.0,
+    "minor_axis_arcmin": 20.0,
+    "position_angle_deg": null,
+    "magnitude": null,
+    "surface_brightness": null,
+    "object_type": "HII",
+    "description_fr": "Nébuleuse en émission dans Car (20.0' × 20.0'). Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+    "difficulty": "intermediaire",
+    "curated_rank": 240
+  },
+  {
+    "id": "NGC4293",
+    "catalog_ids": [
+      "NGC4293"
+    ],
+    "common_name_fr": "Galaxie NGC4293",
+    "constellation": "Com",
+    "ra_deg": 185.30371,
+    "dec_deg": 18.38239,
+    "major_axis_arcmin": 6.24,
+    "minor_axis_arcmin": 3.72,
+    "position_angle_deg": 72.0,
+    "magnitude": 10.17,
+    "surface_brightness": 23.61,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Com (mag 10.2, 6.2' × 3.7'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 241
+  },
+  {
+    "id": "NGC2976",
+    "catalog_ids": [
+      "NGC2976"
+    ],
+    "common_name_fr": "Galaxie NGC2976",
+    "constellation": "UMa",
+    "ra_deg": 146.81442,
+    "dec_deg": 67.91639,
+    "major_axis_arcmin": 5.77,
+    "minor_axis_arcmin": 3.01,
+    "position_angle_deg": 143.0,
+    "magnitude": 10.16,
+    "surface_brightness": 22.81,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 10.2, 5.8' × 3.0'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 242
+  },
+  {
+    "id": "IC10",
+    "catalog_ids": [
+      "IC10"
+    ],
+    "common_name_fr": "Galaxie IC10",
+    "constellation": "Cas",
+    "ra_deg": 5.07225,
+    "dec_deg": 59.30378,
+    "major_axis_arcmin": 6.76,
+    "minor_axis_arcmin": 6.03,
+    "position_angle_deg": 129.0,
+    "magnitude": 10.35,
+    "surface_brightness": 24.53,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Cas (mag 10.3, 6.8' × 6.0'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 243
+  },
+  {
+    "id": "NGC4429",
+    "catalog_ids": [
+      "NGC4429"
+    ],
+    "common_name_fr": "Galaxie NGC4429",
+    "constellation": "Vir",
+    "ra_deg": 186.86046,
+    "dec_deg": 11.10772,
+    "major_axis_arcmin": 5.3,
+    "minor_axis_arcmin": 2.42,
+    "position_angle_deg": 98.0,
+    "magnitude": 10.08,
+    "surface_brightness": 23.17,
+    "object_type": "G",
+    "description_fr": "Galaxie dans Vir (mag 10.1, 5.3' × 2.4'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 244
+  },
+  {
+    "id": "NGC5322",
+    "catalog_ids": [
+      "NGC5322"
+    ],
+    "common_name_fr": "Galaxie NGC5322",
+    "constellation": "UMa",
+    "ra_deg": 207.31363,
+    "dec_deg": 60.19053,
+    "major_axis_arcmin": 5.62,
+    "minor_axis_arcmin": 3.49,
+    "position_angle_deg": 95.0,
+    "magnitude": 10.14,
+    "surface_brightness": 23.64,
+    "object_type": "G",
+    "description_fr": "Galaxie dans UMa (mag 10.1, 5.6' × 3.5'). Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+    "difficulty": "intermediaire",
+    "curated_rank": 245
   }
 ]

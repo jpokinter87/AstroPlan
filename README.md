@@ -4,7 +4,7 @@ Planificateur local de sessions d'astrophotographie en ciel profond (Python **Fa
 
 ## Fonctionnalités
 
-- **100 % utilisable hors-ligne sur le terrain** : calculs astronomiques `astropy` sans dépendance réseau (`iers.conf.auto_download = False`), catalogue embarqué de **156 cibles phares curatées en français** (Messier + grands classiques NGC/IC/Sharpless/Barnard) et **4 200 cibles OpenNGC** en complément.
+- **100 % utilisable hors-ligne sur le terrain** : calculs astronomiques `astropy` sans dépendance réseau (`iers.conf.auto_download = False`), catalogue embarqué de **370 cibles curatées en français** (Messier, NGC/IC, Sharpless, VdB, LDN, Barnard, Abell, Wolf-Rayet, Arp/Hickson) et **4 022 cibles OpenNGC** en complément.
 - **Sites d'observation & occultation d'horizon** : gestion multi-sites (latitude, longitude, altitude, classe de Bortle, plancher d'altitude minimale utile), **éditeur SVG interactif d'horizon** (clic / glisser-déposer / suppression) et **import/export `.hrz`** compatible Stellarium / N.I.N.A. / KStars.
 - **Matériel optique (multi-rigs) & mosaïques** : bibliothèque de préréglages modifiables (lunettes, Newtons, SCT, caméras/APN, télescopes intelligents Seestar/Dwarf/Vespera), calcul automatique du champ de vision (FOV) et de l'échantillonnage (`"/px`), analyse de cadrage, calcul de grille mosaïque `N×M` avec recouvrement, orientation capteur (PA) et coordonnées J2000 de chaque panneau.
 - **Planificateur de nuit (1, 2 ou 3 objets)** : crépuscules (astronomique/nautique/civil), phase et séparation angulaire de la Lune, passage au méridien (*meridian flip*), recommandations de filtres adaptées (OSC vs Mono, Bortle, Lune et filtres possédés), cibles épinglables, plans alternatifs et ajustement manuel sur la timeline.

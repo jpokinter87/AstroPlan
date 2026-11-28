@@ -16,6 +16,8 @@ from typing import Any
 
 import httpx
 
+from scripts.advanced_targets import ADVANCED_EXTRA_TARGETS, ADVANCED_OPENNGC_OVERRIDES
+
 NGC_URL = "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/NGC.csv"
 ADDENDUM_URL = (
     "https://raw.githubusercontent.com/mattiaverga/OpenNGC/master/database_files/addendum.csv"
@@ -909,6 +911,9 @@ def main() -> None:
             reader = csv.DictReader(io.StringIO(resp.text), delimiter=";")
             rows.extend(reader)
 
+    all_overrides = {**ADVANCED_OPENNGC_OVERRIDES, **CURATED_OVERRIDES}
+    all_extras = [*EXTRA_TARGETS, *ADVANCED_EXTRA_TARGETS]
+
     compact_targets: dict[str, dict[str, Any]] = {}
     curated_targets: list[dict[str, Any]] = []
     seen_curated_ids: set[str] = set()
@@ -952,7 +957,7 @@ def main() -> None:
         const = (row.get("Const") or "").strip()
         common_en = (row.get("Common names") or "").split(",")[0].strip()
 
-        override = CURATED_OVERRIDES.get(primary_id) or CURATED_OVERRIDES.get(raw_name)
+        override = all_overrides.get(primary_id) or all_overrides.get(raw_name)
         is_messier = messier_id is not None
 
         # Filtre pour la base OpenNGC embarquée : garder tous les Messier, curatés, ou objets accessibles
@@ -1019,10 +1024,107 @@ def main() -> None:
             compact_targets[primary_id] = entry
 
     # Ajouter les cibles phares hors OpenNGC
-    for extra in EXTRA_TARGETS:
+    for extra in all_extras:
+        if extra["id"] in seen_curated_ids:
+            continue
         curated_targets.append(extra)
         compact_targets[extra["id"]] = extra
         seen_curated_ids.add(extra["id"])
+
+    # Compléter la sélection curatée jusqu'à ~360-380 objets avec les meilleures cibles OpenNGC
+    # (galaxies étendues, nébuleuses, planétaires et amas remarquables sur toutes les saisons)
+    target_curated_total = 370
+    if len(curated_targets) < target_curated_total:
+        needed = target_curated_total - len(curated_targets)
+        type_fr = {
+            "G": "Galaxie",
+            "HII": "Nébuleuse en émission",
+            "SNR": "Rémanent de supernova",
+            "PN": "Nébuleuse planétaire",
+            "RN": "Nébuleuse par réflexion",
+            "DN": "Nébuleuse obscure",
+            "GCl": "Amas globulaire",
+            "OCl": "Amas ouvert",
+            "MIX": "Nébuleuse mixte",
+        }
+        advice_fr = {
+            "G": "Cible de galaxie en spectre large (LRGB ou UV/IR Cut) idéale sous ciel sombre sans Lune.",
+            "HII": "Région HII adaptée aux filtres Dual-Band Ha/OIII ou bande étroite SHO.",
+            "SNR": "Rémanent filamenteux recommandé en bande étroite Ha/OIII.",
+            "PN": "Nébuleuse planétaire contrastée en OIII/Ha, intéressante aux focales moyennes à longues.",
+            "RN": "Nébuleuse par réflexion à photographier en large bande sous ciel noir sans Lune.",
+            "DN": "Nébuleuse obscure à révéler par contraste en LRGB sous ciel bien noir.",
+            "GCl": "Amas globulaire dense : poses courtes à modérées en RGB/UV-IR Cut pour préserver le cœur.",
+            "OCl": "Amas ouvert brillant aux couleurs stellaires variées, accessible même sous ciel périurbain.",
+            "MIX": "Complexe émission/réflexion très photogénique en LRGB + Ha ou UV/IR Cut.",
+        }
+
+        def _photo_interest(t: dict[str, Any]) -> float:
+            otype = t["object_type"]
+            maj_v = float(t["major_axis_arcmin"])
+            mag_v = t["magnitude"]
+            dec_v = float(t["dec_deg"])
+            # Favorise les cibles bien observables aux latitudes tempérées tout en gardant de belles australes
+            dec_bonus = 15.0 if dec_v >= -25.0 else 0.0
+            if otype in {"HII", "SNR", "RN", "MIX", "DN"}:
+                return 80.0 + min(40.0, maj_v * 1.2) + dec_bonus
+            if otype == "PN":
+                if maj_v < 0.8:
+                    return -1.0
+                return 70.0 + min(35.0, maj_v * 8.0) + dec_bonus
+            if otype == "G":
+                if mag_v is None or mag_v > 11.4 or maj_v < 4.5:
+                    return -1.0
+                return 65.0 + (12.0 - mag_v) * 8.0 + min(30.0, maj_v * 1.5) + dec_bonus
+            if otype == "GCl":
+                if mag_v is None or mag_v > 9.2 or maj_v < 4.0:
+                    return -1.0
+                return 55.0 + (10.0 - mag_v) * 6.0 + dec_bonus
+            if otype == "OCl":
+                if mag_v is None or mag_v > 7.8 or maj_v < 8.0:
+                    return -1.0
+                return 45.0 + (8.5 - mag_v) * 6.0 + dec_bonus
+            return -1.0
+
+        candidates_extra: list[tuple[float, dict[str, Any]]] = []
+        for tid, t in compact_targets.items():
+            if tid in seen_curated_ids:
+                continue
+            sc = _photo_interest(t)
+            if sc > 0:
+                candidates_extra.append((sc, t))
+
+        candidates_extra.sort(key=lambda x: x[0], reverse=True)
+        # Équilibrer par type pour ne pas saturer uniquement en galaxies ou en amas
+        quotas = {"G": 55, "HII": 20, "MIX": 15, "PN": 15, "RN": 10, "GCl": 12, "OCl": 18, "SNR": 10}
+        counts_by_type: dict[str, int] = {}
+        rank_cursor = 165
+        for _, cand in candidates_extra:
+            if len(curated_targets) >= target_curated_total:
+                break
+            ot = cand["object_type"]
+            if counts_by_type.get(ot, 0) >= quotas.get(ot, 15):
+                continue
+            counts_by_type[ot] = counts_by_type.get(ot, 0) + 1
+            label = type_fr.get(ot, "Objet du ciel profond")
+            const = cand["constellation"]
+            mag_txt = f"mag {cand['magnitude']:.1f}, " if cand["magnitude"] is not None else ""
+            if not cand["common_name_fr"]:
+                cand["common_name_fr"] = f"{label} {cand['id']}"
+            cand["description_fr"] = (
+                f"{label} dans {const} ({mag_txt}{cand['major_axis_arcmin']:.1f}' × "
+                f"{cand['minor_axis_arcmin']:.1f}'). {advice_fr.get(ot, '')}"
+            )
+            cand["difficulty"] = (
+                "facile"
+                if (cand["magnitude"] is not None and cand["magnitude"] <= 8.5)
+                else ("difficile" if ot in {"RN", "DN", "SNR"} else "intermediaire")
+            )
+            cand["curated_rank"] = rank_cursor
+            rank_cursor += 1
+            curated_targets.append(cand)
+            seen_curated_ids.add(cand["id"])
+        _ = needed
 
     curated_targets.sort(key=lambda t: (t["curated_rank"] or 999, t["id"]))
     all_compact = [t for tid, t in sorted(compact_targets.items()) if tid not in seen_curated_ids]

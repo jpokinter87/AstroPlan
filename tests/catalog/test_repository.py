@@ -14,7 +14,7 @@ def test_catalog_loads_quickly_and_is_valid() -> None:
     elapsed = time.perf_counter() - t0
 
     assert len(repo) > 4000
-    assert len(repo.list_curated()) >= 150
+    assert 350 <= len(repo.list_curated()) <= 450
     assert elapsed < 0.5, f"Chargement trop lent : {elapsed:.3f}s"
 
     seen_ids: set[str] = set()
@@ -45,6 +45,10 @@ def test_catalog_lookup_aliases_and_normalization() -> None:
     cave = repo.get("SH2-155")
     assert cave is not None
     assert "Caverne" in cave.common_name_fr
+
+    for adv_id in ("SH2-308", "WR134", "CTB1", "LDN1235", "VDB141", "NGC7318"):
+        found = repo.get(adv_id)
+        assert found is not None and found.curated_rank is not None
 
 
 def test_catalog_search_accent_and_type_filter() -> None:
