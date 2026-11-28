@@ -1,0 +1,130 @@
+"""Tests d'intégration de l'API FastAPI (TestClient)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+from astroplan.api.app import create_app
+from astroplan.config import AppConfig
+
+
+def _make_client(tmp_path: Path) -> TestClient:
+    cfg = AppConfig.from_env(data_dir=tmp_path / "data")
+    app = create_app(config=cfg, seed_starter=True)
+    return TestClient(app)
+
+
+def test_full_api_workflow(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+
+    # Santé + données d'exemple créées au démarrage
+    assert client.get("/api/health").status_code == 200
+    sites = client.get("/api/sites").json()
+    rigs = client.get("/api/rigs").json()
+    assert len(sites) == 1
+    assert len(rigs) == 1
+    site_id = sites[0]["id"]
+    rig_id = rigs[0]["rig"]["id"]
+
+    # Parse & Export .hrz
+    hrz_res = client.post(
+        "/api/sites/parse-hrz", json={"content": "# test\n0 15\n180 25\n270 10\n"}
+    )
+    assert hrz_res.status_code == 200
+    assert len(hrz_res.json()["points"]) == 3
+
+    exp_hrz = client.get(f"/api/sites/{site_id}/export-hrz")
+    assert exp_hrz.status_code == 200
+    assert "0.0 15.0" in exp_hrz.text
+
+    # Préréglages matériel
+    presets = client.get("/api/rigs/presets").json()
+    assert len(presets["telescopes"]) >= 8
+    assert len(presets["smart_telescopes"]) >= 3
+
+    # Catalogue + visibilité ce soir + détail d'une cible
+    search = client.get("/api/catalog/search", params={"q": "andromede"}).json()
+    assert search[0]["id"] == "M31"
+
+    tonight = client.get(
+        "/api/catalog/tonight",
+        params={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"},
+    )
+    assert tonight.status_code == 200
+    assert len(tonight.json()["items"]) > 10
+
+    detail = client.get(
+        "/api/catalog/M31/detail",
+        params={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"},
+    )
+    assert detail.status_code == 200
+    assert detail.json()["target"]["id"] == "M31"
+
+    # Planification 2 objets + sauvegarde + exports PDF / JSON / CSV
+    plan_res = client.post(
+        "/api/planner/plan",
+        json={
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "night_date": "2026-11-28",
+            "target_count": 2,
+            "min_slot_minutes": 90,
+        },
+    )
+    assert plan_res.status_code == 200
+    plan_data = plan_res.json()
+    assert len(plan_data["plans"]) >= 1
+    chosen_plan = plan_data["plans"][0]
+    assert len(chosen_plan["slots"]) == 2
+    assert len(plan_data["curves_by_target"]) >= 2
+
+    save_res = client.post(
+        "/api/planner/sessions",
+        json={
+            "name": "Soirée test",
+            "night_date": "2026-11-28",
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "target_count": 2,
+            "plan": chosen_plan,
+        },
+    )
+    assert save_res.status_code == 201
+    assert len(client.get("/api/planner/sessions").json()) == 1
+
+    export_payload = {
+        "site_id": site_id,
+        "rig_id": rig_id,
+        "night_date": "2026-11-28",
+        "plan": chosen_plan,
+    }
+    assert client.post("/api/exports/json", json=export_payload).status_code == 200
+    assert client.post("/api/exports/csv", json=export_payload).status_code == 200
+    pdf_res = client.post("/api/exports/pdf", json=export_payload)
+    assert pdf_res.status_code == 200
+    assert pdf_res.content.startswith(b"%PDF-")
+
+    # Journal multi-nuits
+    j_res = client.put(
+        "/api/journal/projects/M31",
+        json={"status": "todo", "goal_hours": 6.0, "notes": "Tester mosaïque"},
+    )
+    assert j_res.status_code == 200
+    log_res = client.post(
+        "/api/journal/logs",
+        json={
+            "target_id": "M31",
+            "session_date": "2026-11-28",
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "filter_used": "UV_IR_CUT",
+            "exposure_count": 30,
+            "sub_exposure_sec": 180.0,
+            "total_minutes": 0.0,
+        },
+    )
+    assert log_res.status_code == 201
+    assert log_res.json()["total_minutes"] == 90.0
+    assert log_res.json()["status"] == "in_progress"

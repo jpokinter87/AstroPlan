@@ -1,0 +1,160 @@
+"""Tests unitaires pour les services DSS (cache/offline), météo Open-Meteo et exports."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+from datetime import date
+from pathlib import Path
+
+import httpx
+import pytest
+import respx
+
+from astroplan.catalog.repository import get_default_catalog
+from astroplan.domain.astronomy import compute_night_bounds
+from astroplan.domain.models import FilterCode, Rig, SensorType, Site
+from astroplan.domain.planner import PlanRequest, plan_night
+from astroplan.services.exporter import (
+    export_session_csv,
+    export_session_json,
+    export_session_pdf,
+    format_dec_dms,
+    format_ra_hms,
+)
+from astroplan.services.sky_preview import HIPS2FITS_URL, SkyPreviewService
+from astroplan.services.weather import OPEN_METEO_URL, WeatherService
+
+
+@pytest.mark.asyncio
+async def test_sky_preview_cache_and_offline_fallback(tmp_path: Path) -> None:
+    svc = SkyPreviewService(cache_dir=tmp_path / "sky")
+    fake_jpg = b"\xff\xd8\xff\xe0FAKE_JPEG_DATA"
+
+    with respx.mock:
+        route = respx.get(HIPS2FITS_URL).mock(
+            return_value=httpx.Response(
+                200, content=fake_jpg, headers={"content-type": "image/jpeg"}
+            )
+        )
+        first = await svc.fetch_cutout(10.6847, 41.2687, 3.0, 512)
+        assert first.image_bytes == fake_jpg
+        assert first.from_cache is False
+        assert first.offline_fallback is False
+        assert route.call_count == 1
+
+        # Deuxième appel : doit venir du cache disque sans requête réseau
+        second = await svc.fetch_cutout(10.6847, 41.2687, 3.0, 512)
+        assert second.image_bytes == fake_jpg
+        assert second.from_cache is True
+        assert route.call_count == 1
+
+    # Hors-ligne sur une autre coordonnée : repli propre sans exception
+    with respx.mock:
+        respx.get(HIPS2FITS_URL).mock(side_effect=httpx.ConnectError("offline"))
+        offline = await svc.fetch_cutout(83.82, -5.39, 2.0, 512)
+        assert offline.image_bytes is None
+        assert offline.offline_fallback is True
+
+
+@pytest.mark.asyncio
+async def test_weather_open_meteo_dew_risk_and_offline(tmp_path: Path) -> None:
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    site = Site(
+        id="s1",
+        name="Lyon",
+        latitude_deg=45.764,
+        longitude_deg=4.8357,
+        timezone="Europe/Paris",
+    )
+    today = date.today()
+    bounds = compute_night_bounds(site, today)
+
+    d0 = today.isoformat()
+    sample_payload = {
+        "hourly": {
+            "time": [f"{d0}T20:00", f"{d0}T21:00", f"{d0}T22:00"],
+            "cloud_cover": [5, 10, 15],
+            "cloud_cover_low": [0, 5, 5],
+            "cloud_cover_mid": [5, 5, 5],
+            "cloud_cover_high": [0, 0, 5],
+            "temperature_2m": [8.0, 6.0, 5.0],
+            "relative_humidity_2m": [75, 88, 92],
+            "dew_point_2m": [4.0, 4.5, 4.2],  # T - T_dew = 0.8°C à 22h -> risque buée!
+            "wind_speed_10m": [6.0, 8.0, 7.0],
+        }
+    }
+
+    with respx.mock:
+        route = respx.get(OPEN_METEO_URL).mock(
+            return_value=httpx.Response(200, json=sample_payload)
+        )
+        fc1 = await svc.get_night_weather(site, bounds)
+        assert fc1.available is True
+        assert fc1.from_cache is False
+        assert fc1.mean_cloud_cover_pct == pytest.approx(10.0)
+        assert fc1.dew_risk_any is True
+        assert route.call_count == 1
+
+        # Cache hit
+        fc2 = await svc.get_night_weather(site, bounds)
+        assert fc2.available is True
+        assert fc2.from_cache is True
+        assert route.call_count == 1
+
+    # Date trop lointaine : indisponible gracieusement
+    far_bounds = compute_night_bounds(site, date(2035, 1, 15))
+    far_fc = await svc.get_night_weather(site, far_bounds)
+    assert far_fc.available is False
+    assert far_fc.message_fr is not None
+
+
+def test_exports_json_csv_pdf_with_mosaic() -> None:
+    assert format_ra_hms(15.0) == "01h 00m 00.0s"
+    assert format_dec_dms(-5.5) == "-05° 30' 00.0\""
+
+    site = Site(
+        id="s1", name="Jardin", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
+    )
+    # Focale 800 mm pour forcer une mosaïque sur M31
+    rig = Rig(
+        id="r1",
+        name="Newton 200/800 + ASI2600MC",
+        focal_length_mm=800.0,
+        aperture_mm=200.0,
+        sensor_width_mm=23.5,
+        sensor_height_mm=15.7,
+        pixel_size_um=3.76,
+        sensor_type=SensorType.OSC,
+        owned_filters=[FilterCode.UV_IR_CUT],
+        max_mosaic_panels=6,
+    )
+    curated = get_default_catalog().list_curated()
+    resp = plan_night(
+        PlanRequest(
+            site=site,
+            rig=rig,
+            night_date=date(2026, 11, 28),
+            target_count=2,
+            pinned_target_ids=["M31"],
+        ),
+        curated,
+    )
+    assert resp.plans
+    plan = resp.plans[0]
+
+    raw_json = export_session_json(site, rig, resp.optics, resp.night_bounds, resp.moon, plan)
+    parsed = json.loads(raw_json)
+    assert parsed["schema"] == "astroplan.session.v1"
+    assert len(parsed["plan"]["slots"]) == 2
+
+    raw_csv = export_session_csv(site, plan)
+    rows = list(csv.DictReader(io.StringIO(raw_csv)))
+    # M31 est en mosaïque multi-panneaux donc plus de 2 lignes CSV attendues
+    assert len(rows) > 2
+    assert any(r["target_id"] == "M31" and r["panel"] == "P2" for r in rows)
+
+    pdf_bytes = export_session_pdf(site, rig, resp.optics, resp.night_bounds, resp.moon, plan)
+    assert pdf_bytes.startswith(b"%PDF-")
+    assert len(pdf_bytes) > 2000

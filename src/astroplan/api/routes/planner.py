@@ -1,0 +1,180 @@
+"""Routes REST pour le planificateur de nuit (1/2/3 objets) et sessions sauvegardées."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel, Field
+
+from astroplan.api.deps import AppContainer, get_container
+from astroplan.domain.astronomy import compute_targets_visibility
+from astroplan.domain.models import (
+    NightPlan,
+    ObjectType,
+    Target,
+    TargetVisibility,
+    TwilightMode,
+)
+from astroplan.domain.planner import (
+    CustomSlotSpec,
+    PlanRequest,
+    PlanResponse,
+    evaluate_custom_plan,
+    plan_night,
+)
+from astroplan.storage.repositories import SavedSession
+
+router = APIRouter(prefix="/planner", tags=["planner"])
+
+
+class ApiPlanRequest(BaseModel):
+    site_id: str
+    rig_id: str
+    night_date: date
+    target_count: int = Field(default=1, ge=1, le=3)
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
+    min_slot_minutes: int = Field(default=90, ge=30, le=600)
+    transition_minutes: int = Field(default=15, ge=0, le=60)
+    allow_mosaics: bool = True
+    pinned_target_ids: list[str] = Field(default_factory=list)
+    object_types: list[ObjectType] | None = None
+    exclude_completed: bool = False
+    meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
+
+
+class ApiPlanResponse(PlanResponse):
+    curves_by_target: dict[str, TargetVisibility] = Field(default_factory=dict)
+
+
+class ApiEvaluateRequest(BaseModel):
+    site_id: str
+    rig_id: str
+    night_date: date
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL
+    transition_minutes: int = Field(default=15, ge=0, le=60)
+    meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
+    slots: list[CustomSlotSpec]
+
+
+class ApiEvaluateResponse(BaseModel):
+    plan: NightPlan
+    curves_by_target: dict[str, TargetVisibility]
+
+
+@router.post("/plan", response_model=ApiPlanResponse)
+def generate_plan(
+    req: ApiPlanRequest,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> ApiPlanResponse:
+    site = c.sites.get(req.site_id)
+    if site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    rig = c.rigs.get(req.rig_id)
+    if rig is None:
+        raise HTTPException(status_code=404, detail="Rig introuvable.")
+
+    # Cibles candidates = catalogue curaté + toute cible OpenNGC épinglée par l'utilisateur
+    targets_map: dict[str, Target] = {t.id: t for t in c.catalog.list_curated()}
+    resolved_pins: list[str] = []
+    for raw_pin in req.pinned_target_ids:
+        found = c.catalog.get(raw_pin)
+        if found is None:
+            raise HTTPException(status_code=400, detail=f"Cible épinglée inconnue : {raw_pin}")
+        targets_map[found.id] = found
+        resolved_pins.append(found.id)
+
+    plan_req = PlanRequest(
+        site=site,
+        rig=rig,
+        night_date=req.night_date,
+        target_count=req.target_count,
+        twilight_mode=req.twilight_mode,
+        min_slot_minutes=req.min_slot_minutes,
+        transition_minutes=req.transition_minutes,
+        allow_mosaics=req.allow_mosaics,
+        pinned_target_ids=resolved_pins,
+        object_types=req.object_types,
+        exclude_completed=req.exclude_completed,
+        meridian_flip_margin_min=req.meridian_flip_margin_min,
+    )
+    resp = plan_night(plan_req, list(targets_map.values()), project_statuses=c.journal.status_map())
+
+    # Courbes d'altitude complètes pour toutes les cibles présentes dans les plans retournés
+    plan_targets_dict: dict[str, Target] = {}
+    for p in resp.plans:
+        for sl in p.slots:
+            plan_targets_dict[sl.target.id] = sl.target
+    curves = compute_targets_visibility(
+        site,
+        list(plan_targets_dict.values()),
+        resp.night_bounds,
+        step_minutes=10,
+        include_samples=True,
+    )
+    return ApiPlanResponse(**resp.model_dump(), curves_by_target=curves)
+
+
+@router.post("/evaluate", response_model=ApiEvaluateResponse)
+def evaluate_plan(
+    req: ApiEvaluateRequest,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> ApiEvaluateResponse:
+    site = c.sites.get(req.site_id)
+    if site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    rig = c.rigs.get(req.rig_id)
+    if rig is None:
+        raise HTTPException(status_code=404, detail="Rig introuvable.")
+
+    targets_by_id: dict[str, Target] = {}
+    normalized_specs: list[CustomSlotSpec] = []
+    for spec in req.slots:
+        found = c.catalog.get(spec.target_id)
+        if found is None:
+            raise HTTPException(status_code=404, detail=f"Cible inconnue : {spec.target_id}")
+        targets_by_id[found.id] = found
+        normalized_specs.append(spec.model_copy(update={"target_id": found.id}))
+
+    plan_req = PlanRequest(
+        site=site,
+        rig=rig,
+        night_date=req.night_date,
+        target_count=max(1, min(3, len(normalized_specs))),
+        twilight_mode=req.twilight_mode,
+        transition_minutes=req.transition_minutes,
+        meridian_flip_margin_min=req.meridian_flip_margin_min,
+    )
+    evaluated = evaluate_custom_plan(
+        plan_req, normalized_specs, targets_by_id, project_statuses=c.journal.status_map()
+    )
+    from astroplan.domain.astronomy import compute_night_bounds
+
+    nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
+    curves = compute_targets_visibility(
+        site, list(targets_by_id.values()), nb, step_minutes=10, include_samples=True
+    )
+    return ApiEvaluateResponse(plan=evaluated, curves_by_target=curves)
+
+
+@router.get("/sessions", response_model=list[SavedSession])
+def list_sessions(c: AppContainer = Depends(get_container)) -> list[SavedSession]:  # noqa: B008
+    return c.sessions.list_all()
+
+
+@router.post("/sessions", response_model=SavedSession, status_code=201)
+def save_session(
+    session: SavedSession,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> SavedSession:
+    return c.sessions.create(session)
+
+
+@router.delete("/sessions/{session_id}", status_code=204)
+def delete_session(
+    session_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Response:
+    if not c.sessions.delete(session_id):
+        raise HTTPException(status_code=404, detail="Session introuvable.")
+    return Response(status_code=204)

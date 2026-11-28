@@ -1,0 +1,1 @@
+"""Routeurs REST FastAPI."""

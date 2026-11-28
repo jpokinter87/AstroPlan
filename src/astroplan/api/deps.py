@@ -1,0 +1,56 @@
+"""Conteneur d'état et dépendances FastAPI."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from fastapi import Request
+
+from astroplan.catalog.repository import CatalogRepository, get_default_catalog
+from astroplan.config import AppConfig
+from astroplan.services.sky_preview import SkyPreviewService
+from astroplan.services.weather import WeatherService
+from astroplan.storage.database import Database
+from astroplan.storage.repositories import (
+    JournalRepository,
+    RigRepository,
+    SessionRepository,
+    SiteRepository,
+    seed_starter_data_if_empty,
+)
+
+
+@dataclass
+class AppContainer:
+    config: AppConfig
+    db: Database
+    catalog: CatalogRepository
+    sites: SiteRepository
+    rigs: RigRepository
+    sessions: SessionRepository
+    journal: JournalRepository
+    sky_preview: SkyPreviewService
+    weather: WeatherService
+
+    @classmethod
+    def build(cls, config: AppConfig, seed_starter: bool = True) -> AppContainer:
+        config.ensure_dirs()
+        db = Database(config.db_path)
+        if seed_starter:
+            seed_starter_data_if_empty(db)
+        return cls(
+            config=config,
+            db=db,
+            catalog=get_default_catalog(),
+            sites=SiteRepository(db),
+            rigs=RigRepository(db),
+            sessions=SessionRepository(db),
+            journal=JournalRepository(db),
+            sky_preview=SkyPreviewService(config.sky_cache_dir),
+            weather=WeatherService(config.weather_cache_dir),
+        )
+
+
+def get_container(request: Request) -> AppContainer:
+    container: AppContainer = request.app.state.container
+    return container

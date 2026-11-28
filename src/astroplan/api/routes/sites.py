@@ -1,0 +1,83 @@
+"""Routes REST pour les sites d'observation et l'import/export d'horizon .hrz."""
+
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException, Response
+from pydantic import BaseModel
+
+from astroplan.api.deps import AppContainer, get_container
+from astroplan.domain.horizon import parse_hrz, serialize_hrz
+from astroplan.domain.models import HorizonPoint, Site
+
+router = APIRouter(prefix="/sites", tags=["sites"])
+
+
+class ParseHrzRequest(BaseModel):
+    content: str
+
+
+class ParseHrzResponse(BaseModel):
+    points: list[HorizonPoint]
+
+
+@router.get("", response_model=list[Site])
+def list_sites(c: AppContainer = Depends(get_container)) -> list[Site]:  # noqa: B008
+    return c.sites.list_all()
+
+
+@router.post("", response_model=Site, status_code=201)
+def create_site(site: Site, c: AppContainer = Depends(get_container)) -> Site:  # noqa: B008
+    return c.sites.create(site)
+
+
+@router.get("/{site_id}", response_model=Site)
+def get_site(site_id: str, c: AppContainer = Depends(get_container)) -> Site:  # noqa: B008
+    found = c.sites.get(site_id)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return found
+
+
+@router.put("/{site_id}", response_model=Site)
+def update_site(
+    site_id: str,
+    site: Site,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Site:
+    updated = c.sites.update(site_id, site)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return updated
+
+
+@router.delete("/{site_id}", status_code=204)
+def delete_site(site_id: str, c: AppContainer = Depends(get_container)) -> Response:  # noqa: B008
+    if not c.sites.delete(site_id):
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return Response(status_code=204)
+
+
+@router.post("/parse-hrz", response_model=ParseHrzResponse)
+def parse_hrz_endpoint(payload: ParseHrzRequest) -> ParseHrzResponse:
+    try:
+        pts = parse_hrz(payload.content)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return ParseHrzResponse(points=pts)
+
+
+@router.get("/{site_id}/export-hrz")
+def export_hrz_endpoint(
+    site_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Response:
+    site = c.sites.get(site_id)
+    if site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    content = serialize_hrz(site.horizon_points, header=f"AstroPlan horizon — {site.name}")
+    filename = f"horizon_{site.id}.hrz"
+    return Response(
+        content=content,
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
