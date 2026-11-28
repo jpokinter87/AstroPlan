@@ -1,0 +1,360 @@
+export type RigCategory =
+  | "refractor"
+  | "newtonian"
+  | "sct"
+  | "lens"
+  | "smart_telescope"
+  | "other";
+
+export type SensorType = "OSC" | "MONO";
+
+export type FilterCode =
+  | "UV_IR_CUT"
+  | "L_PRO"
+  | "CLS_UHC"
+  | "DUAL_HA_OIII"
+  | "DUAL_SII_OIII"
+  | "L"
+  | "R"
+  | "G"
+  | "B"
+  | "HA"
+  | "OIII"
+  | "SII"
+  | "NONE";
+
+export type ObjectType = "HII" | "SNR" | "PN" | "RN" | "DN" | "G" | "GCl" | "OCl" | "MIX";
+
+export type FramingStatus =
+  | "TOO_SMALL"
+  | "OPTIMAL"
+  | "TIGHT"
+  | "MOSAIC_REQUIRED"
+  | "MOSAIC_TOO_LARGE";
+
+export type TwilightMode = "astronomical" | "nautical" | "civil";
+
+export type ProjectStatus = "todo" | "in_progress" | "completed";
+
+export interface HorizonPoint {
+  azimuth_deg: number;
+  altitude_deg: number;
+}
+
+export interface Site {
+  id: string;
+  name: string;
+  latitude_deg: number;
+  longitude_deg: number;
+  elevation_m: number;
+  timezone: string;
+  bortle_class: number;
+  min_useful_altitude_deg: number;
+  horizon_points: HorizonPoint[];
+  is_default: boolean;
+}
+
+export interface Rig {
+  id: string;
+  name: string;
+  category: RigCategory;
+  focal_length_mm: number;
+  aperture_mm: number;
+  reducer_factor: number;
+  camera_name: string;
+  sensor_width_mm: number;
+  sensor_height_mm: number;
+  pixel_size_um: number;
+  sensor_type: SensorType;
+  allow_camera_rotation: boolean;
+  owned_filters: FilterCode[];
+  mosaic_overlap_pct: number;
+  max_mosaic_panels: number;
+  is_default: boolean;
+}
+
+export interface OpticsSummary {
+  effective_focal_length_mm: number;
+  f_ratio: number;
+  fov_width_deg: number;
+  fov_height_deg: number;
+  fov_diagonal_deg: number;
+  pixel_scale_arcsec: number;
+}
+
+export interface RigWithOptics {
+  rig: Rig;
+  optics: OpticsSummary;
+}
+
+export interface PresetsResponse {
+  telescopes: Array<{
+    id: string;
+    name: string;
+    category: RigCategory;
+    focal_length_mm: number;
+    aperture_mm: number;
+    reducer_factor: number;
+  }>;
+  cameras: Array<{
+    id: string;
+    name: string;
+    sensor_width_mm: number;
+    sensor_height_mm: number;
+    pixel_size_um: number;
+    sensor_type: SensorType;
+  }>;
+  smart_telescopes: Array<{
+    id: string;
+    name: string;
+    focal_length_mm: number;
+    aperture_mm: number;
+    camera_name: string;
+    sensor_width_mm: number;
+    sensor_height_mm: number;
+    pixel_size_um: number;
+    sensor_type: SensorType;
+    allow_camera_rotation: boolean;
+    owned_filters: FilterCode[];
+  }>;
+  filters: Array<{
+    code: FilterCode;
+    label_fr: string;
+    category: string;
+  }>;
+}
+
+export interface Target {
+  id: string;
+  catalog_ids: string[];
+  common_name_fr: string;
+  constellation: string;
+  ra_deg: number;
+  dec_deg: number;
+  major_axis_arcmin: number;
+  minor_axis_arcmin: number;
+  position_angle_deg: number | null;
+  magnitude: number | null;
+  surface_brightness: number | null;
+  object_type: ObjectType;
+  description_fr: string;
+  difficulty: "facile" | "intermediaire" | "difficile";
+  curated_rank: number | null;
+}
+
+export interface MosaicPanel {
+  label: string;
+  row: number;
+  col: number;
+  ra_deg: number;
+  dec_deg: number;
+}
+
+export interface FramingAnalysis {
+  status: FramingStatus;
+  rows: number;
+  cols: number;
+  total_panels: number;
+  camera_pa_deg: number;
+  fill_ratio: number;
+  target_pixels_major: number;
+  effective_fov_width_deg: number;
+  effective_fov_height_deg: number;
+  overlap_pct: number;
+  minutes_per_panel: number | null;
+  panels: MosaicPanel[];
+  note_fr: string;
+}
+
+export interface FilterRecommendation {
+  strategy_name: string;
+  ideal_filters: FilterCode[];
+  matched_owned_filters: FilterCode[];
+  missing_filter_hint: string | null;
+  moon_warning: string | null;
+  rationale_fr: string;
+}
+
+export interface VisibilityInterval {
+  start_utc: string;
+  end_utc: string;
+  duration_minutes: number;
+  start_azimuth_deg: number;
+  end_azimuth_deg: number;
+  max_altitude_deg: number;
+  mean_altitude_deg: number;
+}
+
+export interface TargetVisibility {
+  target_id: string;
+  intervals: VisibilityInterval[];
+  total_visible_minutes: number;
+  max_altitude_deg: number;
+  transit_utc: string | null;
+  transit_altitude_deg: number | null;
+  min_moon_separation_deg: number | null;
+  moon_up_during_visibility: boolean;
+  sample_times_utc: string[];
+  sample_altitudes_deg: number[];
+  sample_azimuths_deg: number[];
+}
+
+export interface MoonSummary {
+  illumination_pct: number;
+  phase_name_fr: string;
+  rise_utc: string | null;
+  set_utc: string | null;
+  max_altitude_deg: number;
+  sample_times_utc: string[];
+  sample_altitudes_deg: number[];
+}
+
+export interface NightBounds {
+  night_date: string;
+  twilight_mode: TwilightMode;
+  effective_twilight_mode: TwilightMode;
+  sunset_utc: string | null;
+  sunrise_utc: string | null;
+  night_start_utc: string;
+  night_end_utc: string;
+  duration_minutes: number;
+  warning_fr: string | null;
+}
+
+export interface ScoreBreakdown {
+  total: number;
+  visibility: number;
+  framing: number;
+  conditions: number;
+  interest: number;
+  journal: number;
+}
+
+export interface PlannedSlot {
+  target: Target;
+  start_utc: string;
+  end_utc: string;
+  duration_minutes: number;
+  max_altitude_deg: number;
+  mean_altitude_deg: number;
+  transit_utc: string | null;
+  meridian_flip_in_slot: boolean;
+  min_moon_separation_deg: number | null;
+  framing: FramingAnalysis;
+  filters: FilterRecommendation;
+  score: ScoreBreakdown;
+  warnings_fr: string[];
+  project_status: ProjectStatus | null;
+  logged_hours: number;
+}
+
+export interface NightPlan {
+  rank: number;
+  total_score: number;
+  coverage_pct: number;
+  slots: PlannedSlot[];
+  warnings_fr: string[];
+}
+
+export interface PlanResponse {
+  night_bounds: NightBounds;
+  moon: MoonSummary;
+  optics: OpticsSummary;
+  plans: NightPlan[];
+  candidate_count: number;
+  warnings_fr: string[];
+  curves_by_target: Record<string, TargetVisibility>;
+}
+
+export interface SavedSession {
+  id: string;
+  name: string;
+  night_date: string;
+  site_id: string;
+  rig_id: string;
+  target_count: number;
+  twilight_mode: TwilightMode;
+  plan: NightPlan;
+  notes: string;
+  created_at: string;
+}
+
+export interface CatalogTonightItem {
+  target: Target;
+  total_visible_minutes: number;
+  max_altitude_deg: number;
+  transit_utc: string | null;
+  min_moon_separation_deg: number | null;
+  framing: FramingAnalysis;
+  filters: FilterRecommendation;
+  project_status: ProjectStatus | null;
+  logged_hours: number;
+}
+
+export interface CatalogTonightResponse {
+  night_bounds: NightBounds;
+  moon: MoonSummary;
+  optics: OpticsSummary;
+  items: CatalogTonightItem[];
+}
+
+export interface TargetNightDetail {
+  target: Target;
+  visibility: TargetVisibility;
+  framing: FramingAnalysis;
+  filters: FilterRecommendation;
+  optics: OpticsSummary;
+  night_bounds: NightBounds;
+  moon: MoonSummary;
+  project_status: ProjectStatus | null;
+  logged_hours: number;
+}
+
+export interface WeatherHour {
+  time_local: string;
+  cloud_cover_pct: number;
+  cloud_low_pct: number | null;
+  cloud_mid_pct: number | null;
+  cloud_high_pct: number | null;
+  temperature_c: number | null;
+  humidity_pct: number | null;
+  dew_point_c: number | null;
+  dew_spread_c: number | null;
+  dew_risk: boolean;
+  wind_kmh: number | null;
+}
+
+export interface WeatherForecast {
+  available: boolean;
+  from_cache: boolean;
+  rating_fr: string;
+  mean_cloud_cover_pct: number | null;
+  max_wind_kmh: number | null;
+  dew_risk_any: boolean;
+  message_fr: string | null;
+  hours: WeatherHour[];
+}
+
+export interface ObservationLog {
+  id: string;
+  target_id: string;
+  session_date: string;
+  site_id: string | null;
+  rig_id: string | null;
+  filter_used: FilterCode;
+  exposure_count: number;
+  sub_exposure_sec: number;
+  total_minutes: number;
+  notes: string;
+}
+
+export interface ObservationProject {
+  target_id: string;
+  status: ProjectStatus;
+  goal_hours: number;
+  notes: string;
+  total_minutes: number;
+  progress_pct: number;
+  minutes_by_filter: Record<string, number>;
+  logs: ObservationLog[];
+}

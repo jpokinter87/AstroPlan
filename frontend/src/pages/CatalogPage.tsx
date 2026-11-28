@@ -1,0 +1,353 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+import { AltitudeChart } from "../components/AltitudeChart";
+import { MosaicPreview } from "../components/MosaicPreview";
+import type {
+  CatalogTonightResponse,
+  ObjectType,
+  Site,
+  TargetNightDetail,
+  TwilightMode,
+} from "../types/astro";
+import {
+  formatDecDms,
+  formatDuration,
+  formatLocalTime,
+  formatRaHms,
+  FRAMING_STATUS_LABELS,
+  OBJECT_TYPE_LABELS,
+  PROJECT_STATUS_LABELS,
+} from "../utils/format";
+
+interface CatalogPageProps {
+  sites: Site[];
+  activeSiteId: string;
+  activeRigId: string;
+  nightDate: string;
+  twilightMode: TwilightMode;
+  pinnedTargetIds: string[];
+  onTogglePin: (targetId: string) => void;
+}
+
+const ALL_TYPES: ObjectType[] = ["HII", "SNR", "G", "MIX", "RN", "PN", "GCl", "OCl", "DN"];
+
+export function CatalogPage({
+  sites,
+  activeSiteId,
+  activeRigId,
+  nightDate,
+  twilightMode,
+  pinnedTargetIds,
+  onTogglePin,
+}: CatalogPageProps) {
+  const [query, setQuery] = useState("");
+  const [selectedType, setSelectedType] = useState<ObjectType | "all">("all");
+  const [visibleOnly, setVisibleOnly] = useState(true);
+  const [curatedOnly, setCuratedOnly] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [data, setData] = useState<CatalogTonightResponse | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<TargetNightDetail | null>(null);
+  const [journalMsg, setJournalMsg] = useState<string | null>(null);
+
+  const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
+
+  useEffect(() => {
+    if (!activeSiteId || !activeRigId) return;
+    let cancelled = false;
+    setLoading(true);
+    api
+      .catalogTonight({
+        siteId: activeSiteId,
+        rigId: activeRigId,
+        nightDate,
+        twilightMode,
+        q: query,
+        objectTypes: selectedType === "all" ? undefined : [selectedType],
+        curatedOnly,
+        visibleOnly,
+      })
+      .then((res) => {
+        if (cancelled) return;
+        setData(res);
+        if (res.items.length > 0 && (!selectedId || !res.items.some((i) => i.target.id === selectedId))) {
+          setSelectedId(res.items[0].target.id);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSiteId, activeRigId, nightDate, twilightMode, query, selectedType, curatedOnly, visibleOnly]);
+
+  useEffect(() => {
+    if (!selectedId || !activeSiteId || !activeRigId) {
+      setDetail(null);
+      return;
+    }
+    let cancelled = false;
+    setJournalMsg(null);
+    api
+      .getTargetDetail(selectedId, activeSiteId, activeRigId, nightDate, twilightMode)
+      .then((d) => {
+        if (!cancelled) setDetail(d);
+      })
+      .catch(() => {
+        if (!cancelled) setDetail(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, activeSiteId, activeRigId, nightDate, twilightMode]);
+
+  const handleAddJournal = async (targetId: string) => {
+    await api.upsertProject(targetId, { status: "todo", goal_hours: 4, notes: "" });
+    setJournalMsg(`${targetId} ajouté au journal d'observations.`);
+  };
+
+  return (
+    <div className="col" style={{ gap: "1rem" }}>
+      <div className="card row">
+        <label className="field" style={{ flex: "1 1 220px" }}>
+          Rechercher (Messier, NGC, IC, Sharpless, nom français...)
+          <input
+            placeholder="Ex: M31, Andromède, NGC 7000, Cheval, Dentelle..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        <label className="field" style={{ width: 200 }}>
+          Type d'objet
+          <select
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value as ObjectType | "all")}
+          >
+            <option value="all">Tous les types</option>
+            {ALL_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {OBJECT_TYPE_LABELS[t]} ({t})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+          <input
+            type="checkbox"
+            checked={visibleOnly}
+            onChange={(e) => setVisibleOnly(e.target.checked)}
+          />
+          Visibles hors-horizon ce soir
+        </label>
+        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+          <input
+            type="checkbox"
+            checked={curatedOnly}
+            onChange={(e) => setCuratedOnly(e.target.checked)}
+          />
+          Sélection astrophotographie (curaté)
+        </label>
+      </div>
+
+      <div className="split-layout">
+        <div className="card col" style={{ maxHeight: "75vh", overflowY: "auto" }}>
+          <div className="card-header" style={{ marginBottom: "0.3rem" }}>
+            <h2 className="card-title">
+              Cibles ({loading ? "..." : data?.items.length ?? 0})
+            </h2>
+          </div>
+          {(data?.items ?? []).map((item) => {
+            const isPinned = pinnedTargetIds.includes(item.target.id);
+            return (
+              <button
+                key={item.target.id}
+                type="button"
+                className={`list-item ${selectedId === item.target.id ? "active" : ""}`}
+                onClick={() => setSelectedId(item.target.id)}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="row" style={{ gap: "0.4rem" }}>
+                    <strong>{item.target.id}</strong>
+                    <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {item.target.common_name_fr}
+                    </span>
+                  </div>
+                  <div className="muted mono" style={{ fontSize: "0.78rem" }}>
+                    {item.target.object_type} ·{" "}
+                    {item.total_visible_minutes > 0
+                      ? `${formatDuration(item.total_visible_minutes)} (max ${item.max_altitude_deg.toFixed(0)}°)`
+                      : "Non visible"}
+                    {item.framing.total_panels > 1
+                      ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
+                      : ""}
+                  </div>
+                </div>
+                {isPinned && <span className="badge badge-accent">Épinglée</span>}
+              </button>
+            );
+          })}
+          {!loading && data && data.items.length === 0 && (
+            <div className="muted">Aucune cible ne correspond à ces filtres.</div>
+          )}
+        </div>
+
+        <div className="col">
+          {!detail || !activeSite ? (
+            <div className="card muted">
+              Sélectionne une cible dans la liste pour voir sa présentation, ses filtres, sa
+              courbe d'altitude et son simulateur de cadrage / mosaïque.
+            </div>
+          ) : (
+            <>
+              <div className="card col">
+                <div className="card-header">
+                  <div>
+                    <h2 className="card-title" style={{ fontSize: "1.2rem" }}>
+                      {detail.target.id}
+                      {detail.target.common_name_fr ? ` — ${detail.target.common_name_fr}` : ""}
+                    </h2>
+                    <div className="row" style={{ marginTop: "0.3rem" }}>
+                      <span className="badge badge-accent">
+                        {OBJECT_TYPE_LABELS[detail.target.object_type]}
+                      </span>
+                      {detail.target.constellation && (
+                        <span className="badge">Constellation {detail.target.constellation}</span>
+                      )}
+                      <span className="badge mono">
+                        {detail.target.major_axis_arcmin.toFixed(1)}' ×{" "}
+                        {detail.target.minor_axis_arcmin.toFixed(1)}'
+                      </span>
+                      {detail.target.magnitude !== null && (
+                        <span className="badge mono">Mag {detail.target.magnitude.toFixed(1)}</span>
+                      )}
+                      <span className="badge">Difficulté : {detail.target.difficulty}</span>
+                      {detail.project_status && (
+                        <span className="badge badge-success">
+                          Journal : {PROJECT_STATUS_LABELS[detail.project_status]} (
+                          {detail.logged_hours.toFixed(1)} h)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="row">
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${pinnedTargetIds.includes(detail.target.id) ? "btn-primary" : ""}`}
+                      onClick={() => onTogglePin(detail.target.id)}
+                    >
+                      {pinnedTargetIds.includes(detail.target.id)
+                        ? "★ Épinglée pour la nuit"
+                        : "☆ Épingler pour la nuit"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => void handleAddJournal(detail.target.id)}
+                    >
+                      + Journal
+                    </button>
+                  </div>
+                </div>
+
+                {journalMsg && <div className="badge badge-success">{journalMsg}</div>}
+
+                <p style={{ margin: 0 }}>{detail.target.description_fr}</p>
+
+                <div className="grid-4">
+                  <div className="stat-box">
+                    <div className="stat-label">Coordonnées J2000</div>
+                    <div className="stat-value mono" style={{ fontSize: "0.86rem" }}>
+                      {formatRaHms(detail.target.ra_deg)}
+                      <br />
+                      {formatDecDms(detail.target.dec_deg)}
+                    </div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Visibilité hors-horizon</div>
+                    <div className="stat-value mono">
+                      {formatDuration(detail.visibility.total_visible_minutes)}
+                    </div>
+                    <div className="muted mono">
+                      Max {detail.visibility.max_altitude_deg.toFixed(0)}° · Méridien{" "}
+                      {formatLocalTime(detail.visibility.transit_utc, activeSite.timezone)}
+                    </div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Filtres conseillés</div>
+                    <div className="stat-value" style={{ fontSize: "0.9rem" }}>
+                      {detail.filters.strategy_name}
+                    </div>
+                    <div className="muted">
+                      {detail.filters.matched_owned_filters.length > 0
+                        ? `Possédé : ${detail.filters.matched_owned_filters.join(", ")}`
+                        : detail.filters.missing_filter_hint ?? ""}
+                    </div>
+                  </div>
+                  <div className="stat-box">
+                    <div className="stat-label">Cadrage</div>
+                    <div className="stat-value" style={{ fontSize: "0.9rem" }}>
+                      {FRAMING_STATUS_LABELS[detail.framing.status]}
+                    </div>
+                    <div className="muted mono">
+                      {detail.framing.rows}×{detail.framing.cols} ·{" "}
+                      {detail.framing.target_pixels_major.toFixed(0)} px
+                    </div>
+                  </div>
+                </div>
+
+                <div className="muted">{detail.filters.rationale_fr}</div>
+                {detail.filters.moon_warning && (
+                  <div className="alert">{detail.filters.moon_warning}</div>
+                )}
+
+                {detail.visibility.intervals.length > 0 && (
+                  <div className="row">
+                    <span className="muted">Plages hors-horizon :</span>
+                    {detail.visibility.intervals.map((iv, i) => (
+                      <span key={i} className="badge badge-success mono">
+                        {formatLocalTime(iv.start_utc, activeSite.timezone)} →{" "}
+                        {formatLocalTime(iv.end_utc, activeSite.timezone)} (
+                        {formatDuration(iv.duration_minutes)})
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid-2">
+                <div className="card col">
+                  <h3 className="card-title">Trajectoire & occultation d'horizon</h3>
+                  <AltitudeChart
+                    site={activeSite}
+                    nightBounds={detail.night_bounds}
+                    moon={detail.moon}
+                    curves={[
+                      {
+                        id: detail.target.id,
+                        label: detail.target.id,
+                        visibility: detail.visibility,
+                      },
+                    ]}
+                    height={250}
+                  />
+                </div>
+
+                <div className="card col">
+                  <h3 className="card-title">Aperçu cadrage & mosaïque</h3>
+                  <MosaicPreview
+                    target={detail.target}
+                    rigId={activeRigId}
+                    optics={detail.optics}
+                    initialFraming={detail.framing}
+                    slotMinutes={detail.visibility.total_visible_minutes || null}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

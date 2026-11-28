@@ -1,0 +1,221 @@
+import type {
+  CatalogTonightResponse,
+  FramingAnalysis,
+  HorizonPoint,
+  NightPlan,
+  ObjectType,
+  ObservationLog,
+  ObservationProject,
+  OpticsSummary,
+  PlanResponse,
+  PresetsResponse,
+  ProjectStatus,
+  Rig,
+  RigWithOptics,
+  SavedSession,
+  Site,
+  Target,
+  TargetNightDetail,
+  TargetVisibility,
+  TwilightMode,
+  WeatherForecast,
+} from "../types/astro";
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, {
+    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    ...init,
+  });
+  if (!res.ok) {
+    let detail = `Erreur HTTP ${res.status}`;
+    try {
+      const data = (await res.json()) as { detail?: string };
+      if (data.detail) detail = data.detail;
+    } catch {
+      // ignore
+    }
+    throw new Error(detail);
+  }
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+async function downloadFile(path: string, filename: string, init?: RequestInit): Promise<void> {
+  const res = await fetch(path, init);
+  if (!res.ok) throw new Error(`Échec du téléchargement (${res.status})`);
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+export const api = {
+  // Sites
+  listSites: () => request<Site[]>("/api/sites"),
+  createSite: (site: Site) =>
+    request<Site>("/api/sites", { method: "POST", body: JSON.stringify(site) }),
+  updateSite: (id: string, site: Site) =>
+    request<Site>(`/api/sites/${id}`, { method: "PUT", body: JSON.stringify(site) }),
+  deleteSite: (id: string) => request<void>(`/api/sites/${id}`, { method: "DELETE" }),
+  parseHrz: (content: string) =>
+    request<{ points: HorizonPoint[] }>("/api/sites/parse-hrz", {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    }),
+  exportHrz: (siteId: string) =>
+    downloadFile(`/api/sites/${siteId}/export-hrz`, `horizon_${siteId}.hrz`),
+
+  // Rigs
+  listRigs: () => request<RigWithOptics[]>("/api/rigs"),
+  getPresets: () => request<PresetsResponse>("/api/rigs/presets"),
+  previewOptics: (rig: Rig) =>
+    request<OpticsSummary>("/api/rigs/optics-preview", {
+      method: "POST",
+      body: JSON.stringify(rig),
+    }),
+  createRig: (rig: Rig) =>
+    request<RigWithOptics>("/api/rigs", { method: "POST", body: JSON.stringify(rig) }),
+  updateRig: (id: string, rig: Rig) =>
+    request<RigWithOptics>(`/api/rigs/${id}`, { method: "PUT", body: JSON.stringify(rig) }),
+  deleteRig: (id: string) => request<void>(`/api/rigs/${id}`, { method: "DELETE" }),
+
+  // Catalog
+  searchCatalog: (q: string, limit = 40) =>
+    request<Target[]>(`/api/catalog/search?q=${encodeURIComponent(q)}&limit=${limit}`),
+  catalogTonight: (params: {
+    siteId: string;
+    rigId: string;
+    nightDate: string;
+    twilightMode?: TwilightMode;
+    q?: string;
+    objectTypes?: ObjectType[];
+    curatedOnly?: boolean;
+    visibleOnly?: boolean;
+  }) => {
+    const sp = new URLSearchParams({
+      site_id: params.siteId,
+      rig_id: params.rigId,
+      night_date: params.nightDate,
+      twilight_mode: params.twilightMode ?? "astronomical",
+      q: params.q ?? "",
+      curated_only: String(params.curatedOnly ?? true),
+      visible_only: String(params.visibleOnly ?? true),
+    });
+    for (const ot of params.objectTypes ?? []) sp.append("object_type", ot);
+    return request<CatalogTonightResponse>(`/api/catalog/tonight?${sp.toString()}`);
+  },
+  getTargetDetail: (
+    targetId: string,
+    siteId: string,
+    rigId: string,
+    nightDate: string,
+    twilightMode: TwilightMode = "astronomical",
+  ) =>
+    request<TargetNightDetail>(
+      `/api/catalog/${encodeURIComponent(targetId)}/detail?site_id=${siteId}&rig_id=${rigId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
+    ),
+  previewFraming: (payload: {
+    target_id: string;
+    rig_id: string;
+    custom_pa_deg?: number | null;
+    slot_minutes?: number | null;
+  }) =>
+    request<FramingAnalysis>("/api/catalog/framing", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  // Planner
+  generatePlan: (payload: {
+    site_id: string;
+    rig_id: string;
+    night_date: string;
+    target_count: number;
+    twilight_mode: TwilightMode;
+    min_slot_minutes: number;
+    transition_minutes: number;
+    allow_mosaics: boolean;
+    pinned_target_ids: string[];
+    object_types: ObjectType[] | null;
+    exclude_completed: boolean;
+  }) =>
+    request<PlanResponse>("/api/planner/plan", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  evaluatePlan: (payload: {
+    site_id: string;
+    rig_id: string;
+    night_date: string;
+    twilight_mode: TwilightMode;
+    transition_minutes: number;
+    slots: Array<{
+      target_id: string;
+      start_utc: string;
+      end_utc: string;
+      camera_pa_deg?: number | null;
+    }>;
+  }) =>
+    request<{ plan: NightPlan; curves_by_target: Record<string, TargetVisibility> }>(
+      "/api/planner/evaluate",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    ),
+  listSessions: () => request<SavedSession[]>("/api/planner/sessions"),
+  saveSession: (session: Omit<SavedSession, "id" | "created_at">) =>
+    request<SavedSession>("/api/planner/sessions", {
+      method: "POST",
+      body: JSON.stringify({ ...session, id: "", created_at: "" }),
+    }),
+  deleteSession: (id: string) => request<void>(`/api/planner/sessions/${id}`, { method: "DELETE" }),
+
+  // Weather
+  getWeather: (siteId: string, nightDate: string, twilightMode: TwilightMode = "astronomical") =>
+    request<WeatherForecast>(
+      `/api/weather?site_id=${siteId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
+    ),
+
+  // Journal
+  listProjects: () => request<ObservationProject[]>("/api/journal/projects"),
+  upsertProject: (
+    targetId: string,
+    payload: { status: ProjectStatus; goal_hours: number; notes: string },
+  ) =>
+    request<ObservationProject>(`/api/journal/projects/${encodeURIComponent(targetId)}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  deleteProject: (targetId: string) =>
+    request<void>(`/api/journal/projects/${encodeURIComponent(targetId)}`, { method: "DELETE" }),
+  addLog: (log: Omit<ObservationLog, "id" | "total_minutes">) =>
+    request<ObservationProject>("/api/journal/logs", {
+      method: "POST",
+      body: JSON.stringify({ ...log, id: "", total_minutes: 0 }),
+    }),
+  deleteLog: (logId: string) =>
+    request<void>(`/api/journal/logs/${logId}`, { method: "DELETE" }),
+
+  // Exports
+  exportSession: (
+    format: "pdf" | "json" | "csv",
+    payload: {
+      site_id: string;
+      rig_id: string;
+      night_date: string;
+      twilight_mode: TwilightMode;
+      plan: NightPlan;
+    },
+  ) =>
+    downloadFile(`/api/exports/${format}`, `astroplan_${payload.night_date}.${format}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+};

@@ -1,0 +1,75 @@
+import type { FramingStatus, ObjectType, ProjectStatus } from "../types/astro";
+
+export const OBJECT_TYPE_LABELS: Record<ObjectType, string> = {
+  HII: "Nébuleuse en émission",
+  SNR: "Rémanent de supernova",
+  PN: "Nébuleuse planétaire",
+  RN: "Nébuleuse par réflexion",
+  DN: "Nébuleuse obscure",
+  G: "Galaxie",
+  GCl: "Amas globulaire",
+  OCl: "Amas ouvert",
+  MIX: "Nébuleuse mixte",
+};
+
+export const FRAMING_STATUS_LABELS: Record<FramingStatus, string> = {
+  OPTIMAL: "Optimal (1 panneau)",
+  TIGHT: "Serré (1 panneau)",
+  MOSAIC_REQUIRED: "Mosaïque conseillée",
+  MOSAIC_TOO_LARGE: "Mosaïque hors limite",
+  TOO_SMALL: "Très petit pour ce rig",
+};
+
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  todo: "À faire",
+  in_progress: "En cours",
+  completed: "Terminé",
+};
+
+export function todayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function formatLocalTime(isoUtc: string | null | undefined, timeZone: string): string {
+  if (!isoUtc) return "—";
+  try {
+    const dt = new Date(isoUtc);
+    return new Intl.DateTimeFormat("fr-FR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+      timeZone: timeZone || "UTC",
+    }).format(dt);
+  } catch {
+    return isoUtc.slice(11, 16);
+  }
+}
+
+export function formatDuration(minutes: number): string {
+  const rounded = Math.max(0, Math.round(minutes));
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${String(m).padStart(2, "0")}`;
+}
+
+export function formatRaHms(raDeg: number): string {
+  const totalSec = (((raDeg % 360) + 360) % 360) / 15 * 3600;
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = (totalSec % 60).toFixed(0).padStart(2, "0");
+  return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${s}s`;
+}
+
+export function formatDecDms(decDeg: number): string {
+  const sign = decDeg >= 0 ? "+" : "-";
+  const abs = Math.abs(decDeg);
+  const d = Math.floor(abs);
+  const m = Math.floor((abs - d) * 60);
+  const s = Math.floor(((abs - d) * 60 - m) * 60);
+  return `${sign}${String(d).padStart(2, "0")}° ${String(m).padStart(2, "0")}' ${String(s).padStart(2, "0")}"`;
+}

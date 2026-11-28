@@ -1,0 +1,799 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+import { AltitudeChart } from "../components/AltitudeChart";
+import { MosaicPreview } from "../components/MosaicPreview";
+import { NightTimeline } from "../components/NightTimeline";
+import type {
+  NightPlan,
+  ObjectType,
+  PlannedSlot,
+  PlanResponse,
+  RigWithOptics,
+  SavedSession,
+  Site,
+  Target,
+  TargetVisibility,
+  TwilightMode,
+  WeatherForecast,
+} from "../types/astro";
+import {
+  formatDecDms,
+  formatDuration,
+  formatLocalTime,
+  formatRaHms,
+  FRAMING_STATUS_LABELS,
+  OBJECT_TYPE_LABELS,
+} from "../utils/format";
+
+interface PlannerPageProps {
+  sites: Site[];
+  rigs: RigWithOptics[];
+  activeSiteId: string;
+  activeRigId: string;
+  nightDate: string;
+  twilightMode: TwilightMode;
+  pinnedTargetIds: string[];
+  onChangeSite: (id: string) => void;
+  onChangeRig: (id: string) => void;
+  onChangeDate: (d: string) => void;
+  onChangeTwilight: (m: TwilightMode) => void;
+  onTogglePin: (targetId: string) => void;
+  onClearPins: () => void;
+}
+
+const ALL_TYPES: ObjectType[] = ["HII", "SNR", "G", "MIX", "RN", "PN", "GCl", "OCl", "DN"];
+
+export function PlannerPage({
+  sites,
+  rigs,
+  activeSiteId,
+  activeRigId,
+  nightDate,
+  twilightMode,
+  pinnedTargetIds,
+  onChangeSite,
+  onChangeRig,
+  onChangeDate,
+  onChangeTwilight,
+  onTogglePin,
+  onClearPins,
+}: PlannerPageProps) {
+  const [targetCount, setTargetCount] = useState<1 | 2 | 3>(2);
+  const [minSlotMinutes, setMinSlotMinutes] = useState<number>(90);
+  const [transitionMinutes, setTransitionMinutes] = useState<number>(15);
+  const [allowMosaics, setAllowMosaics] = useState<boolean>(true);
+  const [excludeCompleted, setExcludeCompleted] = useState<boolean>(false);
+  const [typeFilter, setTypeFilter] = useState<ObjectType | "all">("all");
+
+  const [pinQuery, setPinQuery] = useState("");
+  const [pinMatches, setPinMatches] = useState<Target[]>([]);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [planResp, setPlanResp] = useState<PlanResponse | null>(null);
+  const [activePlanIdx, setActivePlanIdx] = useState(0);
+  const [customPlan, setCustomPlan] = useState<NightPlan | null>(null);
+  const [curves, setCurves] = useState<Record<string, TargetVisibility>>({});
+  const [weather, setWeather] = useState<WeatherForecast | null>(null);
+  const [sessions, setSessions] = useState<SavedSession[]>([]);
+  const [saveMsg, setSaveMsg] = useState<string | null>(null);
+
+  // Modal aperçu cadrage / mosaïque
+  const [previewSlot, setPreviewSlot] = useState<PlannedSlot | null>(null);
+
+  const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
+  const activeRigEntry = rigs.find((r) => r.rig.id === activeRigId) ?? rigs[0];
+
+  const loadSessions = async () => {
+    try {
+      setSessions(await api.listSessions());
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    void loadSessions();
+  }, []);
+
+  // Recherche rapide pour épingler une cible
+  useEffect(() => {
+    if (!pinQuery.trim()) {
+      setPinMatches([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      void api.searchCatalog(pinQuery, 8).then(setPinMatches).catch(() => setPinMatches([]));
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [pinQuery]);
+
+  // Charge la météo pour le site & la date
+  useEffect(() => {
+    if (!activeSiteId || !nightDate) return;
+    let cancelled = false;
+    api
+      .getWeather(activeSiteId, nightDate, twilightMode)
+      .then((w) => {
+        if (!cancelled) setWeather(w);
+      })
+      .catch(() => {
+        if (!cancelled) setWeather(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSiteId, nightDate, twilightMode]);
+
+  const runPlan = async (countOverride?: 1 | 2 | 3) => {
+    if (!activeSiteId || !activeRigId) return;
+    const count = countOverride ?? targetCount;
+    setLoading(true);
+    setError(null);
+    setSaveMsg(null);
+    setCustomPlan(null);
+    try {
+      const res = await api.generatePlan({
+        site_id: activeSiteId,
+        rig_id: activeRigId,
+        night_date: nightDate,
+        target_count: count,
+        twilight_mode: twilightMode,
+        min_slot_minutes: minSlotMinutes,
+        transition_minutes: transitionMinutes,
+        allow_mosaics: allowMosaics,
+        pinned_target_ids: pinnedTargetIds,
+        object_types: typeFilter === "all" ? null : [typeFilter],
+        exclude_completed: excludeCompleted,
+      });
+      setPlanResp(res);
+      setActivePlanIdx(0);
+      setCurves(res.curves_by_target);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de calcul du plan.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Calcul initial dès que site + rig sont prêts
+  useEffect(() => {
+    if (activeSiteId && activeRigId && !planResp) {
+      void runPlan();
+    }
+  }, [activeSiteId, activeRigId]);
+
+  const displayedPlan: NightPlan | null =
+    customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
+
+  const handleShiftSlot = async (idx: number, edge: "start" | "end", deltaMin: number) => {
+    if (!displayedPlan || !activeSiteId || !activeRigId) return;
+    const nextSpecs = displayedPlan.slots.map((sl, i) => {
+      let s = new Date(sl.start_utc).getTime();
+      let e = new Date(sl.end_utc).getTime();
+      if (i === idx) {
+        if (edge === "start") s += deltaMin * 60_000;
+        else e += deltaMin * 60_000;
+      }
+      if (e <= s + 15 * 60_000) {
+        if (edge === "start") s = e - 15 * 60_000;
+        else e = s + 15 * 60_000;
+      }
+      return {
+        target_id: sl.target.id,
+        start_utc: new Date(s).toISOString(),
+        end_utc: new Date(e).toISOString(),
+        camera_pa_deg: sl.framing.camera_pa_deg,
+      };
+    });
+    try {
+      const evaluated = await api.evaluatePlan({
+        site_id: activeSiteId,
+        rig_id: activeRigId,
+        night_date: nightDate,
+        twilight_mode: twilightMode,
+        transition_minutes: transitionMinutes,
+        slots: nextSpecs,
+      });
+      setCustomPlan(evaluated.plan);
+      setCurves((prev) => ({ ...prev, ...evaluated.curves_by_target }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de réévaluer le créneau.");
+    }
+  };
+
+  const handleSaveSession = async () => {
+    if (!displayedPlan || !activeSite || !activeRigEntry) return;
+    const targetsLabel = displayedPlan.slots.map((s) => s.target.id).join(" + ");
+    await api.saveSession({
+      name: `${nightDate} — ${targetsLabel}`,
+      night_date: nightDate,
+      site_id: activeSite.id,
+      rig_id: activeRigEntry.rig.id,
+      target_count: displayedPlan.slots.length,
+      twilight_mode: twilightMode,
+      plan: displayedPlan,
+      notes: "",
+    });
+    setSaveMsg("Session sauvegardée localement.");
+    await loadSessions();
+  };
+
+  const handleExport = async (format: "pdf" | "json" | "csv") => {
+    if (!displayedPlan || !activeSiteId || !activeRigId) return;
+    try {
+      await api.exportSession(format, {
+        site_id: activeSiteId,
+        rig_id: activeRigId,
+        night_date: nightDate,
+        twilight_mode: twilightMode,
+        plan: displayedPlan,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Échec de l'export.");
+    }
+  };
+
+  const handleTargetCountClick = (count: 1 | 2 | 3) => {
+    setTargetCount(count);
+    const suggestedMin = count === 3 ? 60 : count === 2 ? 90 : 120;
+    setMinSlotMinutes(suggestedMin);
+  };
+
+  const chartCurves =
+    displayedPlan?.slots
+      .map((sl) => {
+        const vis = curves[sl.target.id];
+        return vis ? { id: sl.target.id, label: `${sl.target.id} ${sl.target.common_name_fr ? `(${sl.target.common_name_fr})` : ""}`, visibility: vis } : null;
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null) ?? [];
+
+  return (
+    <div className="col" style={{ gap: "1.1rem" }}>
+      {/* Panneau de configuration de la soirée */}
+      <div className="card col">
+        <div className="grid-4">
+          <label className="field">
+            Date de la nuit (soirée du)
+            <input
+              type="date"
+              value={nightDate}
+              onChange={(e) => onChangeDate(e.target.value)}
+            />
+          </label>
+          <label className="field">
+            Site d'observation
+            <select value={activeSiteId} onChange={(e) => onChangeSite(e.target.value)}>
+              {sites.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} (Bortle {s.bortle_class})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            Matériel (Rig)
+            <select value={activeRigId} onChange={(e) => onChangeRig(e.target.value)}>
+              {rigs.map(({ rig, optics }) => (
+                <option key={rig.id} value={rig.id}>
+                  {rig.name} ({optics.fov_width_deg.toFixed(1)}°×{optics.fov_height_deg.toFixed(1)}°)
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="field">
+            <span style={{ fontSize: "0.82rem", color: "var(--text-muted)" }}>
+              Nombre d'objets sur la nuit
+            </span>
+            <div className="segmented" style={{ marginTop: "0.25rem" }}>
+              {([1, 2, 3] as const).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className={targetCount === n ? "active" : ""}
+                  onClick={() => handleTargetCountClick(n)}
+                >
+                  {n} objet{n > 1 ? "s" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="row" style={{ justifyContent: "space-between", marginTop: "0.25rem" }}>
+          <div className="row">
+            <label className="field" style={{ width: 155 }}>
+              Crépuscule
+              <select
+                value={twilightMode}
+                onChange={(e) => onChangeTwilight(e.target.value as TwilightMode)}
+              >
+                <option value="astronomical">Astronomique (-18°)</option>
+                <option value="nautical">Nautique (-12°)</option>
+                <option value="civil">Civil (-6°)</option>
+              </select>
+            </label>
+            <label className="field" style={{ width: 120 }}>
+              Min / objet (min)
+              <input
+                type="number"
+                min={30}
+                max={360}
+                step={15}
+                value={minSlotMinutes}
+                onChange={(e) => setMinSlotMinutes(Number(e.target.value))}
+              />
+            </label>
+            <label className="field" style={{ width: 115 }}>
+              Transition (min)
+              <input
+                type="number"
+                min={0}
+                max={60}
+                step={5}
+                value={transitionMinutes}
+                onChange={(e) => setTransitionMinutes(Number(e.target.value))}
+              />
+            </label>
+            <label className="field" style={{ width: 175 }}>
+              Type de cible
+              <select
+                value={typeFilter}
+                onChange={(e) => setTypeFilter(e.target.value as ObjectType | "all")}
+              >
+                <option value="all">Tous les types</option>
+                {ALL_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {OBJECT_TYPE_LABELS[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+              <input
+                type="checkbox"
+                checked={allowMosaics}
+                onChange={(e) => setAllowMosaics(e.target.checked)}
+              />
+              Autoriser mosaïques
+            </label>
+            <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", alignSelf: "flex-end", paddingBottom: "0.45rem" }}>
+              <input
+                type="checkbox"
+                checked={excludeCompleted}
+                onChange={(e) => setExcludeCompleted(e.target.checked)}
+              />
+              Masquer terminés
+            </label>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={loading || !activeSiteId || !activeRigId}
+            onClick={() => void runPlan()}
+            style={{ alignSelf: "flex-end" }}
+          >
+            {loading ? "Calcul astronomique..." : "Planifier la soirée"}
+          </button>
+        </div>
+
+        {/* Épinglage de cible(s) prioritaire(s) */}
+        <div className="row" style={{ borderTop: "1px solid var(--border)", paddingTop: "0.65rem" }}>
+          <div style={{ position: "relative", minWidth: 260 }}>
+            <input
+              placeholder="Épingler une cible (ex: M31, NGC7000, M42)..."
+              value={pinQuery}
+              onChange={(e) => setPinQuery(e.target.value)}
+              style={{ width: "100%" }}
+            />
+            {pinMatches.length > 0 && (
+              <div
+                style={{
+                  position: "absolute",
+                  top: "100%",
+                  left: 0,
+                  right: 0,
+                  zIndex: 40,
+                  background: "var(--bg-elevated)",
+                  border: "1px solid var(--border-strong)",
+                  borderRadius: 8,
+                  marginTop: 4,
+                  maxHeight: 220,
+                  overflowY: "auto",
+                }}
+              >
+                {pinMatches.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="list-item"
+                    style={{ borderRadius: 0, border: "none", borderBottom: "1px solid var(--border)" }}
+                    onClick={() => {
+                      if (!pinnedTargetIds.includes(t.id)) onTogglePin(t.id);
+                      setPinQuery("");
+                      setPinMatches([]);
+                    }}
+                  >
+                    <span>
+                      <strong>{t.id}</strong> {t.common_name_fr}
+                    </span>
+                    <span className="muted mono">{t.object_type}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {pinnedTargetIds.length > 0 ? (
+            <>
+              <span className="muted">Épinglées :</span>
+              {pinnedTargetIds.map((pid) => (
+                <span key={pid} className="badge badge-accent">
+                  ★ {pid}
+                  <button
+                    type="button"
+                    onClick={() => onTogglePin(pid)}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "inherit",
+                      cursor: "pointer",
+                      padding: 0,
+                      fontWeight: 700,
+                    }}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button type="button" className="btn btn-sm" onClick={onClearPins}>
+                Tout effacer
+              </button>
+            </>
+          ) : (
+            <span className="muted">
+              Optionnel : épingle 1 à {targetCount} cible(s) pour forcer leur présence dans le
+              planning.
+            </span>
+          )}
+        </div>
+      </div>
+
+      {error && <div className="alert alert-error">{error}</div>}
+      {saveMsg && <div className="badge badge-success" style={{ padding: "0.5rem 0.8rem" }}>{saveMsg}</div>}
+      {planResp?.warnings_fr.map((w, i) => (
+        <div key={i} className="alert">
+          {w}
+        </div>
+      ))}
+
+      {/* Bandeau synthèse nuit, Lune et météo Open-Meteo */}
+      {planResp && activeSite && (
+        <div className="grid-4">
+          <div className="stat-box">
+            <div className="stat-label">Nuit utile ({planResp.night_bounds.effective_twilight_mode})</div>
+            <div className="stat-value mono">
+              {formatLocalTime(planResp.night_bounds.night_start_utc, activeSite.timezone)} →{" "}
+              {formatLocalTime(planResp.night_bounds.night_end_utc, activeSite.timezone)}
+            </div>
+            <div className="muted mono">
+              Durée : {formatDuration(planResp.night_bounds.duration_minutes)} ({activeSite.timezone})
+            </div>
+          </div>
+
+          <div className="stat-box">
+            <div className="stat-label">Lune</div>
+            <div className="stat-value">
+              {planResp.moon.phase_name_fr} ({planResp.moon.illumination_pct.toFixed(0)} %)
+            </div>
+            <div className="muted mono">
+              Lever {formatLocalTime(planResp.moon.rise_utc, activeSite.timezone)} · Coucher{" "}
+              {formatLocalTime(planResp.moon.set_utc, activeSite.timezone)}
+            </div>
+          </div>
+
+          <div className="stat-box">
+            <div className="stat-label">Champ du rig actif</div>
+            <div className="stat-value mono">
+              {planResp.optics.fov_width_deg.toFixed(2)}° ×{" "}
+              {planResp.optics.fov_height_deg.toFixed(2)}°
+            </div>
+            <div className="muted mono">
+              {planResp.optics.effective_focal_length_mm.toFixed(0)} mm (f/
+              {planResp.optics.f_ratio.toFixed(1)}) · {planResp.optics.pixel_scale_arcsec.toFixed(2)}"/px
+            </div>
+          </div>
+
+          <div className="stat-box">
+            <div className="stat-label">Météo nocturne (Open-Meteo)</div>
+            {weather?.available ? (
+              <>
+                <div className="stat-value" style={{ fontSize: "0.95rem" }}>
+                  {weather.rating_fr}
+                </div>
+                <div className="row" style={{ marginTop: "0.2rem" }}>
+                  <span className="muted mono">
+                    Nuages moy. {weather.mean_cloud_cover_pct?.toFixed(0)} % · Vent max{" "}
+                    {weather.max_wind_kmh?.toFixed(0)} km/h
+                  </span>
+                  {weather.dew_risk_any && (
+                    <span className="badge badge-warning">Risque buée</span>
+                  )}
+                </div>
+              </>
+            ) : (
+              <div className="muted" style={{ marginTop: "0.25rem" }}>
+                {weather?.message_fr ?? "Prévisions non chargées."}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Ruban météo horaire si disponible */}
+      {weather?.available && weather.hours.length > 0 && (
+        <div className="card col" style={{ padding: "0.8rem 1rem" }}>
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <strong style={{ fontSize: "0.88rem" }}>Prévision horaire nuages / vent / buée</strong>
+            {weather.dew_risk_any && (
+              <span className="badge badge-warning">
+                Écart T − point de rosée &lt; 3 °C détecté : prévoir résistance chauffante
+              </span>
+            )}
+          </div>
+          <div className="weather-strip mono">
+            {weather.hours.map((h) => (
+              <div key={h.time_local} className={`weather-cell ${h.dew_risk ? "dew-risk" : ""}`}>
+                <div style={{ fontWeight: 700 }}>{h.time_local.slice(11, 16)}</div>
+                <div style={{ color: h.cloud_cover_pct <= 25 ? "var(--success)" : h.cloud_cover_pct <= 60 ? "var(--warning)" : "var(--danger)" }}>
+                  ☁ {h.cloud_cover_pct.toFixed(0)}%
+                </div>
+                <div className="muted">{h.temperature_c !== null ? `${h.temperature_c}°C` : "—"}</div>
+                <div className="muted">{h.wind_kmh !== null ? `${h.wind_kmh} km/h` : "—"}</div>
+                {h.dew_risk && <div style={{ color: "var(--warning)", fontWeight: 700 }}>Buée</div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Résultat du plan : sélecteur d'alternatives + timeline + courbe d'altitude + exports */}
+      {planResp && displayedPlan && activeSite && (
+        <div className="card col">
+          <div className="card-header">
+            <div className="row">
+              <h2 className="card-title">Programme de la nuit</h2>
+              <div className="segmented">
+                {planResp.plans.map((p, idx) => (
+                  <button
+                    key={p.rank}
+                    type="button"
+                    className={!customPlan && activePlanIdx === idx ? "active" : ""}
+                    onClick={() => {
+                      setCustomPlan(null);
+                      setActivePlanIdx(idx);
+                    }}
+                  >
+                    {idx === 0 ? "Plan optimal" : `Alternative ${idx + 1}`} ({p.total_score.toFixed(0)})
+                  </button>
+                ))}
+                {customPlan && (
+                  <button type="button" className="active">
+                    Ajusté ({customPlan.total_score.toFixed(0)})
+                  </button>
+                )}
+              </div>
+              <span className="badge badge-accent mono">
+                Couverture : {displayedPlan.coverage_pct.toFixed(0)} %
+              </span>
+            </div>
+
+            <div className="row">
+              <button type="button" className="btn btn-sm" onClick={() => void handleSaveSession()}>
+                Sauvegarder
+              </button>
+              <button type="button" className="btn btn-sm btn-primary" onClick={() => void handleExport("pdf")}>
+                Export PDF
+              </button>
+              <button type="button" className="btn btn-sm" onClick={() => void handleExport("json")}>
+                JSON
+              </button>
+              <button type="button" className="btn btn-sm" onClick={() => void handleExport("csv")}>
+                CSV
+              </button>
+            </div>
+          </div>
+
+          {displayedPlan.warnings_fr.map((w, i) => (
+            <div key={i} className="alert">
+              {w}
+            </div>
+          ))}
+
+          <NightTimeline
+            nightBounds={planResp.night_bounds}
+            timezone={activeSite.timezone}
+            slots={displayedPlan.slots}
+            onShiftSlot={(idx, edge, delta) => void handleShiftSlot(idx, edge, delta)}
+          />
+
+          <AltitudeChart
+            site={activeSite}
+            nightBounds={planResp.night_bounds}
+            moon={planResp.moon}
+            slots={displayedPlan.slots}
+            curves={chartCurves}
+            height={270}
+          />
+        </div>
+      )}
+
+      {/* Cartes détaillées des objets planifiés */}
+      {displayedPlan && activeSite && (
+        <div className={displayedPlan.slots.length === 1 ? "col" : "grid-2"}>
+          {displayedPlan.slots.map((slot, idx) => (
+            <div key={`${slot.target.id}-${idx}`} className="card col">
+              <div className="card-header" style={{ marginBottom: 0 }}>
+                <div>
+                  <div className="row">
+                    <span className="badge badge-accent mono">#{idx + 1}</span>
+                    <strong style={{ fontSize: "1.1rem" }}>
+                      {slot.target.id}
+                      {slot.target.common_name_fr ? ` — ${slot.target.common_name_fr}` : ""}
+                    </strong>
+                  </div>
+                  <div className="row" style={{ marginTop: "0.3rem" }}>
+                    <span className="badge">{OBJECT_TYPE_LABELS[slot.target.object_type]}</span>
+                    <span className="badge mono">
+                      {formatLocalTime(slot.start_utc, activeSite.timezone)} →{" "}
+                      {formatLocalTime(slot.end_utc, activeSite.timezone)} (
+                      {formatDuration(slot.duration_minutes)})
+                    </span>
+                    <span className="badge badge-success mono">
+                      Score {slot.score.total.toFixed(0)}/100
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={() => setPreviewSlot(slot)}
+                >
+                  Cadrage / Mosaïque
+                </button>
+              </div>
+
+              <p style={{ margin: 0, fontSize: "0.9rem" }}>{slot.target.description_fr}</p>
+
+              <div className="grid-2" style={{ gap: "0.65rem" }}>
+                <div className="stat-box">
+                  <div className="stat-label">Position & Méridien</div>
+                  <div className="mono" style={{ fontSize: "0.82rem", marginTop: "0.2rem" }}>
+                    AD {formatRaHms(slot.target.ra_deg)} · Déc {formatDecDms(slot.target.dec_deg)}
+                  </div>
+                  <div className="muted mono">
+                    Alt max {slot.max_altitude_deg.toFixed(0)}° (moy {slot.mean_altitude_deg.toFixed(0)}°) ·
+                    Méridien {formatLocalTime(slot.transit_utc, activeSite.timezone)}
+                    {slot.meridian_flip_in_slot ? " (Flip)" : ""}
+                  </div>
+                </div>
+
+                <div className="stat-box">
+                  <div className="stat-label">Cadrage & Mosaïque</div>
+                  <div style={{ fontWeight: 600, fontSize: "0.88rem", marginTop: "0.2rem" }}>
+                    {FRAMING_STATUS_LABELS[slot.framing.status]}
+                  </div>
+                  <div className="muted mono">
+                    Grille {slot.framing.rows}×{slot.framing.cols} (PA {slot.framing.camera_pa_deg.toFixed(0)}°)
+                    {slot.framing.total_panels > 1 && slot.framing.minutes_per_panel
+                      ? ` · ~${Math.round(slot.framing.minutes_per_panel)} min/pan.`
+                      : ""}
+                  </div>
+                </div>
+              </div>
+
+              <div className="stat-box">
+                <div className="stat-label">Filtres conseillés</div>
+                <div className="row" style={{ marginTop: "0.25rem" }}>
+                  <strong>{slot.filters.strategy_name}</strong>
+                  {slot.filters.matched_owned_filters.map((f) => (
+                    <span key={f} className="badge badge-success mono">
+                      ✓ {f}
+                    </span>
+                  ))}
+                </div>
+                <div className="muted" style={{ marginTop: "0.2rem" }}>
+                  {slot.filters.rationale_fr}
+                </div>
+                {slot.filters.missing_filter_hint && (
+                  <div className="muted" style={{ marginTop: "0.15rem" }}>
+                    {slot.filters.missing_filter_hint}
+                  </div>
+                )}
+              </div>
+
+              {/* Détail transparent du score */}
+              <div className="row muted mono" style={{ fontSize: "0.76rem" }}>
+                <span>Visibilité {slot.score.visibility.toFixed(0)}</span>
+                <span>· Cadrage {slot.score.framing.toFixed(0)}</span>
+                <span>· Lune/Bortle {slot.score.conditions.toFixed(0)}</span>
+                <span>· Intérêt {slot.score.interest.toFixed(0)}</span>
+                {slot.min_moon_separation_deg !== null && (
+                  <span>· Lune à {slot.min_moon_separation_deg.toFixed(0)}°</span>
+                )}
+              </div>
+
+              {slot.warnings_fr.map((w, wi) => (
+                <div key={wi} className="alert">
+                  {w}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Sessions sauvegardées */}
+      {sessions.length > 0 && (
+        <div className="card col">
+          <h3 className="card-title">Sessions sauvegardées ({sessions.length})</h3>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Date</th>
+                <th>Cibles</th>
+                <th>Couverture</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {sessions.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td>
+                  <td className="mono">{s.night_date}</td>
+                  <td className="mono">{s.plan.slots.map((sl) => sl.target.id).join(", ")}</td>
+                  <td className="mono">{s.plan.coverage_pct.toFixed(0)} %</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-danger"
+                      onClick={() => void api.deleteSession(s.id).then(loadSessions)}
+                    >
+                      Supprimer
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Modal aperçu cadrage / mosaïque */}
+      {previewSlot && planResp && (
+        <div className="modal-backdrop" onClick={() => setPreviewSlot(null)}>
+          <div className="modal-box col" onClick={(e) => e.stopPropagation()}>
+            <div className="card-header">
+              <h3 className="card-title">
+                Cadrage & Mosaïque — {previewSlot.target.id}{" "}
+                {previewSlot.target.common_name_fr ? `(${previewSlot.target.common_name_fr})` : ""}
+              </h3>
+              <button type="button" className="btn btn-sm" onClick={() => setPreviewSlot(null)}>
+                Fermer
+              </button>
+            </div>
+            <MosaicPreview
+              target={previewSlot.target}
+              rigId={activeRigId}
+              optics={planResp.optics}
+              initialFraming={previewSlot.framing}
+              slotMinutes={previewSlot.duration_minutes}
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
