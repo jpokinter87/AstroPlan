@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont document√©es ici (versioning s√
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.6.0** | 2026-11-28 | afficher les caps d'azimut et le survol interactif sur le graphe d'altitude |
 | **0.5.1** | 2026-11-28 | [framing,ui] hide camera PA rotation option on smartscopes without rotator (keep enabled for Draco and classic rigs) |
 | **0.5.0** | 2026-11-28 | [ui,planner] shorten default transition to 5 min, draw continuous full-night horizon, and add mouse-wheel zoom/pan on sky preview |
 | **0.4.0** | 2026-11-28 | [ui] display dynamic horizon obstacles on multi-target altitude chart and azimuth ranges on slot cards |
