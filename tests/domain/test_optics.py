@@ -1,0 +1,151 @@
+"""Tests unitaires pour les calculs optiques, cadrage et mosaïques."""
+
+from __future__ import annotations
+
+import pytest
+
+from astroplan.domain.models import FramingStatus, ObjectType, Rig, SensorType, Target
+from astroplan.domain.optics import analyze_framing, compute_optics
+
+
+def _redcat51_asi533() -> Rig:
+    return Rig(
+        id="redcat",
+        name="RedCat 51 + ASI533MC",
+        focal_length_mm=250.0,
+        aperture_mm=51.0,
+        reducer_factor=1.0,
+        sensor_width_mm=11.31,
+        sensor_height_mm=11.31,
+        pixel_size_um=3.76,
+        sensor_type=SensorType.OSC,
+        mosaic_overlap_pct=15.0,
+        max_mosaic_panels=4,
+    )
+
+
+def _newton200_asi2600() -> Rig:
+    return Rig(
+        id="n200",
+        name="Newton 200/800 + ASI2600MM",
+        focal_length_mm=800.0,
+        aperture_mm=200.0,
+        reducer_factor=1.0,
+        sensor_width_mm=23.5,
+        sensor_height_mm=15.7,
+        pixel_size_um=3.76,
+        sensor_type=SensorType.MONO,
+        mosaic_overlap_pct=20.0,
+        max_mosaic_panels=6,
+    )
+
+
+def test_compute_optics_redcat51_asi533() -> None:
+    optics = compute_optics(_redcat51_asi533())
+    assert optics.effective_focal_length_mm == pytest.approx(250.0)
+    assert optics.f_ratio == pytest.approx(4.90, abs=0.02)
+    # 2 * atan(11.31 / 500) ≈ 2.5916°
+    assert optics.fov_width_deg == pytest.approx(2.5916, abs=0.01)
+    assert optics.fov_height_deg == pytest.approx(2.5916, abs=0.01)
+    # 206.265 * 3.76 / 250 ≈ 3.102 "/px
+    assert optics.pixel_scale_arcsec == pytest.approx(3.102, abs=0.01)
+
+
+def test_compute_optics_with_reducer() -> None:
+    rig = _newton200_asi2600().model_copy(update={"reducer_factor": 0.75})
+    optics = compute_optics(rig)
+    assert optics.effective_focal_length_mm == pytest.approx(600.0)
+    assert optics.f_ratio == pytest.approx(3.0)
+    assert optics.pixel_scale_arcsec == pytest.approx(1.293, abs=0.01)
+
+
+def test_framing_optimal_single_panel() -> None:
+    m42 = Target(
+        id="M42",
+        ra_deg=83.822,
+        dec_deg=-5.391,
+        major_axis_arcmin=85.0,
+        minor_axis_arcmin=60.0,
+        position_angle_deg=0.0,
+        object_type=ObjectType.MIX,
+    )
+    framing = analyze_framing(m42, _redcat51_asi533(), slot_minutes=180.0)
+    assert framing.status == FramingStatus.OPTIMAL
+    assert framing.rows == 1
+    assert framing.cols == 1
+    assert framing.total_panels == 1
+    assert framing.minutes_per_panel == pytest.approx(180.0)
+    assert len(framing.panels) == 1
+    assert framing.panels[0].ra_deg == pytest.approx(m42.ra_deg, abs=1e-4)
+    assert framing.panels[0].dec_deg == pytest.approx(m42.dec_deg, abs=1e-4)
+
+
+def test_framing_too_small_warning() -> None:
+    m57 = Target(
+        id="M57",
+        ra_deg=283.396,
+        dec_deg=33.029,
+        major_axis_arcmin=1.4,
+        minor_axis_arcmin=1.0,
+        object_type=ObjectType.PN,
+    )
+    framing = analyze_framing(m57, _redcat51_asi533())
+    assert framing.status == FramingStatus.TOO_SMALL
+    assert framing.total_panels == 1
+
+
+def test_framing_mosaic_required_and_panel_symmetry() -> None:
+    # M31 (178' x 63', PA 35°) sur Newton 200/800 + ASI2600 (FOV ≈ 1.68° x 1.12°)
+    m31 = Target(
+        id="M31",
+        ra_deg=10.6847,
+        dec_deg=41.2687,
+        major_axis_arcmin=178.0,
+        minor_axis_arcmin=63.0,
+        position_angle_deg=35.0,
+        object_type=ObjectType.G,
+    )
+    framing = analyze_framing(m31, _newton200_asi2600(), slot_minutes=240.0)
+    assert framing.status == FramingStatus.MOSAIC_REQUIRED
+    assert framing.total_panels == framing.rows * framing.cols
+    assert 2 <= framing.total_panels <= 6
+    assert len(framing.panels) == framing.total_panels
+    assert framing.minutes_per_panel == pytest.approx(240.0 / framing.total_panels, abs=0.1)
+    # Le barycentre des panneaux doit rester centré sur M31
+    mean_dec = sum(p.dec_deg for p in framing.panels) / len(framing.panels)
+    assert mean_dec == pytest.approx(m31.dec_deg, abs=0.05)
+
+
+def test_framing_mosaic_too_large() -> None:
+    rig = _newton200_asi2600().model_copy(update={"max_mosaic_panels": 2})
+    m31 = Target(
+        id="M31",
+        ra_deg=10.6847,
+        dec_deg=41.2687,
+        major_axis_arcmin=178.0,
+        minor_axis_arcmin=63.0,
+        position_angle_deg=35.0,
+        object_type=ObjectType.G,
+    )
+    framing = analyze_framing(m31, rig)
+    assert framing.status == FramingStatus.MOSAIC_TOO_LARGE
+    assert framing.total_panels > 2
+
+
+def test_framing_rotation_reduces_panels() -> None:
+    # Cible allongée 110' x 25' à PA 0° sur capteur rectangulaire 1.68° x 1.12°
+    rig_rot = _newton200_asi2600().model_copy(update={"allow_camera_rotation": True})
+    rig_fixed = _newton200_asi2600().model_copy(update={"allow_camera_rotation": False})
+    elongated = Target(
+        id="ELONG",
+        ra_deg=100.0,
+        dec_deg=20.0,
+        major_axis_arcmin=80.0,
+        minor_axis_arcmin=20.0,
+        position_angle_deg=0.0,
+        object_type=ObjectType.G,
+    )
+    f_rot = analyze_framing(elongated, rig_rot)
+    f_fixed = analyze_framing(elongated, rig_fixed)
+    assert f_rot.total_panels == 1
+    assert f_fixed.total_panels == 2
