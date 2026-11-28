@@ -65,6 +65,12 @@ export function formatRaHms(raDeg: number): string {
   return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${s}s`;
 }
 
+export function formatCardinal(azDeg: number): string {
+  const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSO", "SO", "OSO", "O", "ONO", "NO", "NNO"];
+  const norm = ((azDeg % 360) + 360) % 360;
+  return dirs[Math.round(norm / 22.5) % 16];
+}
+
 export function formatDecDms(decDeg: number): string {
   const sign = decDeg >= 0 ? "+" : "-";
   const abs = Math.abs(decDeg);

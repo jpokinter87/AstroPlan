@@ -79,18 +79,54 @@ export function AltitudeChart({
     return new Date(ms).toISOString();
   });
 
-  // Silhouette d'horizon dynamique pour la 1ère courbe si une seule cible est affichée
-  const singleCurveHorizonPath =
-    curves.length === 1 && curves[0].visibility.sample_times_utc.length > 1
-      ? (() => {
-          const v = curves[0].visibility;
-          const pts = v.sample_times_utc.map((t, i) => {
+  // Silhouette réelle de l'horizon dynamique :
+  // - 1 courbe : le long de l'azimut de cette cible sur toute la nuit
+  // - multi-cibles : le long de l'azimut de la cible active dans chaque créneau planifié
+  const dynamicHorizonSegments: Array<{ path: string; line: string }> = (() => {
+    if (curves.length === 1 && curves[0].visibility.sample_times_utc.length > 1) {
+      const v = curves[0].visibility;
+      const pts = v.sample_times_utc.map((t, i) => {
+        const h = horizonAt(site, v.sample_azimuths_deg[i] ?? 0);
+        return `${xOf(t).toFixed(1)},${yOf(h).toFixed(1)}`;
+      });
+      return [
+        {
+          path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
+          line: pts.join(" "),
+        },
+      ];
+    }
+    if (slots.length > 0) {
+      const segs: Array<{ path: string; line: string }> = [];
+      for (const slot of slots) {
+        const match = curves.find((c) => c.id === slot.target.id);
+        if (!match) continue;
+        const v = match.visibility;
+        const sMs = new Date(slot.start_utc).getTime();
+        const eMs = new Date(slot.end_utc).getTime();
+        const pts: Array<[number, number]> = [];
+        v.sample_times_utc.forEach((t, i) => {
+          const ms = new Date(t).getTime();
+          if (ms >= sMs - 600_000 && ms <= eMs + 600_000) {
+            const clampedMs = Math.max(sMs, Math.min(eMs, ms));
             const h = horizonAt(site, v.sample_azimuths_deg[i] ?? 0);
-            return `${xOf(t).toFixed(1)},${yOf(h).toFixed(1)}`;
+            pts.push([xOf(new Date(clampedMs).toISOString()), yOf(h)]);
+          }
+        });
+        if (pts.length >= 2) {
+          const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+          const firstX = pts[0][0].toFixed(1);
+          const lastX = pts[pts.length - 1][0].toFixed(1);
+          segs.push({
+            path: `M ${firstX},${yOf(0)} L ${line.replace(/ /g, " L ")} L ${lastX},${yOf(0)} Z`,
+            line,
           });
-          return `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`;
-        })()
-      : null;
+        }
+      }
+      return segs;
+    }
+    return [];
+  })();
 
   const moonPolyline = moon.sample_times_utc
     .map((t, i) => {
@@ -178,10 +214,18 @@ export function AltitudeChart({
           strokeDasharray="5 4"
         />
 
-        {/* Masque d'horizon exact le long de l'azimut de la cible (vue cible unique) */}
-        {singleCurveHorizonPath && (
-          <path d={singleCurveHorizonPath} fill="var(--horizon-fill)" stroke="var(--horizon-stroke)" strokeWidth={1.2} />
-        )}
+        {/* Masque d'horizon réel (obstacles) le long de l'azimut de la cible active */}
+        {dynamicHorizonSegments.map((seg, i) => (
+          <g key={`hseg-${i}`}>
+            <path d={seg.path} fill="var(--horizon-fill)" />
+            <polyline
+              points={seg.line}
+              fill="none"
+              stroke="var(--horizon-stroke)"
+              strokeWidth={1.5}
+            />
+          </g>
+        ))}
 
         {/* Bandes des créneaux attribués */}
         {slots.map((slot, idx) => {
@@ -275,6 +319,20 @@ export function AltitudeChart({
         <span className="muted">
           ◆ {isSmartTelescope ? "Culmination (alt. max)" : "Passage au méridien"}
         </span>
+        {site.horizon_points.length > 0 && (
+          <span className="row muted" style={{ gap: "0.35rem" }}>
+            <span
+              style={{
+                width: 12,
+                height: 8,
+                background: "var(--horizon-fill)",
+                borderTop: "1.5px solid var(--horizon-stroke)",
+                display: "inline-block",
+              }}
+            />
+            Obstacles horizon ({site.name})
+          </span>
+        )}
       </div>
     </div>
   );

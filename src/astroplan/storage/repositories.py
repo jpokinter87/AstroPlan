@@ -133,7 +133,9 @@ class SiteRepository:
         horizon_json = json.dumps([p.model_dump() for p in norm_pts])
 
         with self.db.connect() as conn:
-            if site.is_default:
+            total_sites = conn.execute("SELECT COUNT(*) FROM sites").fetchone()[0]
+            effective_default = site.is_default or total_sites == 1
+            if effective_default:
                 conn.execute("UPDATE sites SET is_default = 0")
             conn.execute(
                 """
@@ -152,7 +154,7 @@ class SiteRepository:
                     site.bortle_class,
                     site.min_useful_altitude_deg,
                     horizon_json,
-                    int(site.is_default),
+                    int(effective_default),
                     site_id,
                 ),
             )

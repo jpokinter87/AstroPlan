@@ -17,6 +17,7 @@ import type {
   WeatherForecast,
 } from "../types/astro";
 import {
+  formatCardinal,
   formatDecDms,
   formatDuration,
   formatLocalTime,
@@ -248,6 +249,27 @@ export function PlannerPage({
         return vis ? { id: sl.target.id, label: `${sl.target.id} ${sl.target.common_name_fr ? `(${sl.target.common_name_fr})` : ""}`, visibility: vis } : null;
       })
       .filter((x): x is NonNullable<typeof x> => x !== null) ?? [];
+
+  const slotAzimuthSummary = (slot: PlannedSlot): string | null => {
+    const vis = curves[slot.target.id];
+    if (!vis || !vis.sample_times_utc.length) return null;
+    const sMs = new Date(slot.start_utc).getTime();
+    const eMs = new Date(slot.end_utc).getTime();
+    let firstAz: number | null = null;
+    let lastAz: number | null = null;
+    vis.sample_times_utc.forEach((t, i) => {
+      const ms = new Date(t).getTime();
+      if (ms >= sMs - 600_000 && ms <= eMs + 600_000) {
+        const az = vis.sample_azimuths_deg[i];
+        if (az !== undefined) {
+          if (firstAz === null) firstAz = az;
+          lastAz = az;
+        }
+      }
+    });
+    if (firstAz === null || lastAz === null) return null;
+    return `Az ${Math.round(firstAz)}° ${formatCardinal(firstAz)} → ${Math.round(lastAz)}° ${formatCardinal(lastAz)}`;
+  };
 
   return (
     <div className="col" style={{ gap: "1.1rem" }}>
@@ -682,6 +704,9 @@ export function PlannerPage({
                     {formatLocalTime(slot.transit_utc, activeSite.timezone)}
                     {slot.meridian_flip_in_slot ? " (Flip)" : ""}
                   </div>
+                  {slotAzimuthSummary(slot) && (
+                    <div className="muted mono">{slotAzimuthSummary(slot)}</div>
+                  )}
                 </div>
 
                 <div className="stat-box">
