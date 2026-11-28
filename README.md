@@ -15,16 +15,20 @@ Planificateur local de sessions d'astrophotographie en ciel profond (Python **Fa
 
 ## Installation & Lancement
 
-Prérequis : Python 3.12+, [`uv`](https://docs.astral.sh/uv/) et Node.js 20+ (pour compiler l'interface web).
+Prérequis : Python 3.12+, [`uv`](https://docs.astral.sh/uv/), Git et Node.js 20+ (pour compiler l'interface web).
 
 ```bash
-# 1. Installer les dépendances Python
-uv sync --extra dev
+# 1. Cloner le dépôt
+git clone https://github.com/jpokinter87/AstroPlan.git
+cd AstroPlan
 
-# 2. Compiler l'interface web (une seule fois, ou après modification du frontend)
+# 2. Installer les dépendances Python
+uv sync
+
+# 3. Compiler l'interface web (une seule fois, ou après modification du frontend)
 cd frontend && npm install && npm run build && cd ..
 
-# 3. Démarrer AstroPlan (ouvre http://127.0.0.1:8000)
+# 4. Démarrer AstroPlan (ouvre http://127.0.0.1:8000)
 uv run astroplan
 ```
 

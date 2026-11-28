@@ -32,6 +32,10 @@ dev = [
 [project.scripts]
 astroplan = "astroplan.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/jpokinter87/AstroPlan"
+Repository = "https://github.com/jpokinter87/AstroPlan"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/astroplan"]
 
