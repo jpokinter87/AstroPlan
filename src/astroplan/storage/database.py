@@ -1,0 +1,108 @@
+"""Gestion de la base de données SQLite locale et initialisation du schéma."""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+
+SCHEMA_SQL = """
+CREATE TABLE IF NOT EXISTS sites (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    latitude_deg REAL NOT NULL,
+    longitude_deg REAL NOT NULL,
+    elevation_m REAL NOT NULL DEFAULT 0.0,
+    timezone TEXT NOT NULL DEFAULT 'Europe/Paris',
+    bortle_class INTEGER NOT NULL DEFAULT 5,
+    min_useful_altitude_deg REAL NOT NULL DEFAULT 20.0,
+    horizon_json TEXT NOT NULL DEFAULT '[]',
+    is_default INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS rigs (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT 'refractor',
+    focal_length_mm REAL NOT NULL,
+    aperture_mm REAL NOT NULL,
+    reducer_factor REAL NOT NULL DEFAULT 1.0,
+    camera_name TEXT NOT NULL DEFAULT '',
+    sensor_width_mm REAL NOT NULL,
+    sensor_height_mm REAL NOT NULL,
+    pixel_size_um REAL NOT NULL,
+    sensor_type TEXT NOT NULL DEFAULT 'OSC',
+    allow_camera_rotation INTEGER NOT NULL DEFAULT 1,
+    owned_filters_json TEXT NOT NULL DEFAULT '[]',
+    mosaic_overlap_pct REAL NOT NULL DEFAULT 15.0,
+    max_mosaic_panels INTEGER NOT NULL DEFAULT 4,
+    is_default INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS saved_sessions (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    night_date TEXT NOT NULL,
+    site_id TEXT NOT NULL,
+    rig_id TEXT NOT NULL,
+    target_count INTEGER NOT NULL,
+    twilight_mode TEXT NOT NULL,
+    plan_json TEXT NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS observation_projects (
+    target_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL DEFAULT 'todo',
+    goal_hours REAL NOT NULL DEFAULT 4.0,
+    notes TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS observation_logs (
+    id TEXT PRIMARY KEY,
+    target_id TEXT NOT NULL,
+    session_date TEXT NOT NULL,
+    site_id TEXT,
+    rig_id TEXT,
+    filter_used TEXT NOT NULL DEFAULT 'NONE',
+    exposure_count INTEGER NOT NULL,
+    sub_exposure_sec REAL NOT NULL,
+    total_minutes REAL NOT NULL,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (target_id) REFERENCES observation_projects(target_id) ON DELETE CASCADE
+);
+"""
+
+
+class Database:
+    """Wrapper léger autour de sqlite3 avec mode WAL et clés étrangères."""
+
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = db_path
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.init_schema()
+
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        conn = sqlite3.connect(self.db_path)
+        conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
+        conn.execute("PRAGMA journal_mode = WAL")
+        try:
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
+
+    def init_schema(self) -> None:
+        with self.connect() as conn:
+            conn.executescript(SCHEMA_SQL)

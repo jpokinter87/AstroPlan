@@ -1,0 +1,146 @@
+"""Tests unitaires pour la persistance SQLite (Sites, Rigs, Sessions, Journal)."""
+
+from __future__ import annotations
+
+from datetime import date
+from pathlib import Path
+
+from astroplan.domain.models import (
+    FilterCode,
+    HorizonPoint,
+    NightPlan,
+    ObservationLog,
+    ProjectStatus,
+    Rig,
+    SensorType,
+    Site,
+)
+from astroplan.storage.database import Database
+from astroplan.storage.presets import CAMERA_PRESETS, SMART_TELESCOPE_PRESETS, TELESCOPE_PRESETS
+from astroplan.storage.repositories import (
+    JournalRepository,
+    RigRepository,
+    SavedSession,
+    SessionRepository,
+    SiteRepository,
+    detect_timezone,
+    seed_starter_data_if_empty,
+)
+
+
+def test_site_crud_and_default_switch(tmp_path: Path) -> None:
+    db = Database(tmp_path / "test.db")
+    repo = SiteRepository(db)
+
+    s1 = repo.create(
+        Site(
+            name="Jardin",
+            latitude_deg=45.76,
+            longitude_deg=4.84,
+            timezone="",
+            horizon_points=[
+                HorizonPoint(azimuth_deg=180.0, altitude_deg=10.0),
+                HorizonPoint(azimuth_deg=0.0, altitude_deg=25.0),
+            ],
+        )
+    )
+    assert s1.is_default is True
+    assert s1.timezone == "Europe/Paris"
+    assert [p.azimuth_deg for p in s1.horizon_points] == [0.0, 180.0]
+
+    s2 = repo.create(Site(name="Montagne", latitude_deg=42.93, longitude_deg=0.14, is_default=True))
+    assert s2.is_default is True
+    reloaded_s1 = repo.get(s1.id)
+    assert reloaded_s1 is not None and reloaded_s1.is_default is False
+
+    updated = repo.update(s1.id, reloaded_s1.model_copy(update={"bortle_class": 3}))
+    assert updated is not None and updated.bortle_class == 3
+    assert repo.delete(s2.id) is True
+    assert len(repo.list_all()) == 1
+
+
+def test_rig_crud_and_presets(tmp_path: Path) -> None:
+    assert len(TELESCOPE_PRESETS) >= 8
+    assert len(CAMERA_PRESETS) >= 6
+    assert len(SMART_TELESCOPE_PRESETS) >= 3
+
+    db = Database(tmp_path / "test.db")
+    repo = RigRepository(db)
+    rig = repo.create(
+        Rig(
+            name="Esprit 80 + ASI2600MM",
+            focal_length_mm=400.0,
+            aperture_mm=80.0,
+            sensor_width_mm=23.5,
+            sensor_height_mm=15.7,
+            pixel_size_um=3.76,
+            sensor_type=SensorType.MONO,
+            owned_filters=[FilterCode.HA, FilterCode.OIII, FilterCode.SII],
+        )
+    )
+    assert rig.is_default is True
+    assert rig.owned_filters == [FilterCode.HA, FilterCode.OIII, FilterCode.SII]
+    assert repo.delete(rig.id) is True
+
+
+def test_journal_multi_night_progress(tmp_path: Path) -> None:
+    db = Database(tmp_path / "test.db")
+    journal = JournalRepository(db)
+
+    journal.upsert_project("m31", status=ProjectStatus.TODO, goal_hours=5.0, notes="Grand champ")
+    proj = journal.add_log(
+        ObservationLog(
+            target_id="M31",
+            session_date=date(2026, 11, 20),
+            filter_used=FilterCode.UV_IR_CUT,
+            exposure_count=40,
+            sub_exposure_sec=180.0,
+            total_minutes=0.0,  # recalculé automatiquement = 120 min
+        )
+    )
+    assert proj.status == ProjectStatus.IN_PROGRESS
+    assert proj.total_minutes == 120.0
+    assert proj.progress_pct == 40.0
+    assert proj.minutes_by_filter["UV_IR_CUT"] == 120.0
+
+    proj2 = journal.add_log(
+        ObservationLog(
+            target_id="M31",
+            session_date=date(2026, 11, 21),
+            filter_used=FilterCode.HA,
+            exposure_count=12,
+            sub_exposure_sec=300.0,
+            total_minutes=0.0,
+        )
+    )
+    assert proj2.total_minutes == 180.0
+    assert proj2.progress_pct == 60.0
+    assert journal.status_map()["M31"] == (ProjectStatus.IN_PROGRESS, 3.0)
+
+    # Suppression d'un log
+    assert journal.delete_log(proj2.logs[0].id) is True
+    after_del = journal.get_project("M31")
+    assert after_del is not None and len(after_del.logs) == 1
+
+
+def test_saved_sessions_and_starter_seed(tmp_path: Path) -> None:
+    db = Database(tmp_path / "test.db")
+    seed_starter_data_if_empty(db)
+    assert len(SiteRepository(db).list_all()) == 1
+    assert len(RigRepository(db).list_all()) == 1
+
+    sessions = SessionRepository(db)
+    saved = sessions.create(
+        SavedSession(
+            name="Nuit claire novembre",
+            night_date=date(2026, 11, 28),
+            site_id="s1",
+            rig_id="r1",
+            target_count=2,
+            plan=NightPlan(rank=1, total_score=85.0, coverage_pct=92.0, slots=[]),
+        )
+    )
+    assert len(sessions.list_all()) == 1
+    assert sessions.get(saved.id) is not None
+    assert sessions.delete(saved.id) is True
+    assert detect_timezone(48.8566, 2.3522) == "Europe/Paris"
