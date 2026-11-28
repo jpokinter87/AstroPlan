@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.7.0** | 2026-11-28 | ajouter un bouton Mosaïque / Champ natif dans l'aperçu de cadrage |
 | **0.6.1** | 2026-11-28 | corriger l'orientation portrait 9:16 des Seestar Pro et synchroniser le matériel actif |
 | **0.6.0** | 2026-11-28 | afficher les caps d'azimut et le survol interactif sur le graphe d'altitude |
 | **0.5.1** | 2026-11-28 | [framing,ui] hide camera PA rotation option on smartscopes without rotator (keep enabled for Draco and classic rigs) |
