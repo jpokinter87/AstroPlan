@@ -1,3 +1,4 @@
+import { useState, type MouseEvent } from "react";
 import type {
   MoonSummary,
   NightBounds,
@@ -5,7 +6,7 @@ import type {
   Site,
   TargetVisibility,
 } from "../types/astro";
-import { formatLocalTime } from "../utils/format";
+import { formatCardinal, formatLocalTime } from "../utils/format";
 
 interface AltitudeChartProps {
   site: Site;
@@ -24,9 +25,9 @@ interface AltitudeChartProps {
 
 const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)"];
 
-function horizonAt(site: Site, az: number): number {
+function rawHorizonAt(site: Site, az: number): number {
   const pts = site.horizon_points;
-  if (!pts.length) return site.min_useful_altitude_deg;
+  if (!pts.length) return 0;
   const sorted = [...pts].sort((a, b) => a.azimuth_deg - b.azimuth_deg);
   const w = ((az % 360) + 360) % 360;
   const ext = [
@@ -34,15 +35,30 @@ function horizonAt(site: Site, az: number): number {
     ...sorted,
     { azimuth_deg: sorted[0].azimuth_deg + 360, altitude_deg: sorted[0].altitude_deg },
   ];
-  let h = 0;
   for (let i = 0; i < ext.length - 1; i++) {
     if (w >= ext[i].azimuth_deg && w <= ext[i + 1].azimuth_deg) {
       const span = ext[i + 1].azimuth_deg - ext[i].azimuth_deg || 1;
-      h = ext[i].altitude_deg + ((w - ext[i].azimuth_deg) / span) * (ext[i + 1].altitude_deg - ext[i].altitude_deg);
-      break;
+      return ext[i].altitude_deg + ((w - ext[i].azimuth_deg) / span) * (ext[i + 1].altitude_deg - ext[i].altitude_deg);
     }
   }
-  return Math.max(h, site.min_useful_altitude_deg);
+  return 0;
+}
+
+function horizonAt(site: Site, az: number): number {
+  return Math.max(rawHorizonAt(site, az), site.min_useful_altitude_deg);
+}
+
+function nearestSampleIndex(times: string[], targetMs: number): number {
+  let bestIdx = 0;
+  let bestDiff = Infinity;
+  for (let i = 0; i < times.length; i++) {
+    const diff = Math.abs(new Date(times[i]).getTime() - targetMs);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestIdx = i;
+    }
+  }
+  return bestIdx;
 }
 
 export function AltitudeChart({
@@ -54,6 +70,8 @@ export function AltitudeChart({
   isSmartTelescope = false,
   height = 260,
 }: AltitudeChartProps) {
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
   const W = 760;
   const H = height;
   const ml = 42;
@@ -79,57 +97,99 @@ export function AltitudeChart({
     return new Date(ms).toISOString();
   });
 
+  const refCurve = curves.find((c) => c.visibility.sample_times_utc.length > 1) ?? null;
+  const sampleTimes = refCurve?.visibility.sample_times_utc ?? [];
+  const orderedSlots = [...slots].sort(
+    (a, b) => new Date(a.start_utc).getTime() - new Date(b.start_utc).getTime(),
+  );
+
+  const activeCurveForTime = (ms: number) => {
+    if (!refCurve) return null;
+    if (curves.length === 1 || orderedSlots.length === 0) return refCurve;
+    let chosenSlot = orderedSlots[orderedSlots.length - 1];
+    for (let k = 0; k < orderedSlots.length; k++) {
+      const nextStart =
+        k + 1 < orderedSlots.length
+          ? new Date(orderedSlots[k + 1].start_utc).getTime()
+          : Infinity;
+      if (ms < nextStart) {
+        chosenSlot = orderedSlots[k];
+        break;
+      }
+    }
+    return curves.find((c) => c.id === chosenSlot.target.id) ?? refCurve;
+  };
+
   // Silhouette réelle de l'horizon dessinée en continu sur 100 % de la nuit :
   // - 1 courbe : le long de l'azimut de cette cible sur toute la nuit
   // - multi-cibles : partition continue [tStart, tEnd] sans trou (avant, pendant et entre les créneaux)
   const fullNightHorizon: { path: string; line: string } | null = (() => {
-    const refCurve = curves.find((c) => c.visibility.sample_times_utc.length > 1);
-    if (!refCurve) return null;
-
-    if (curves.length === 1 || slots.length === 0) {
-      const v = refCurve.visibility;
-      const pts = v.sample_times_utc.map((t, i) => {
-        const h = horizonAt(site, v.sample_azimuths_deg[i] ?? 0);
-        return `${xOf(t).toFixed(1)},${yOf(h).toFixed(1)}`;
-      });
-      return {
-        path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
-        line: pts.join(" "),
-      };
-    }
-
-    // Pour chaque échantillon temporel de la nuit, sélectionne la cible du créneau actif
-    // ou de la plage qui couvre cet instant (couverture continue de début à fin de nuit).
-    const orderedSlots = [...slots].sort(
-      (a, b) => new Date(a.start_utc).getTime() - new Date(b.start_utc).getTime(),
-    );
-    const times = refCurve.visibility.sample_times_utc;
-    const pts: string[] = [];
-
-    for (let i = 0; i < times.length; i++) {
-      const ms = new Date(times[i]).getTime();
-      let chosenSlot = orderedSlots[orderedSlots.length - 1];
-      for (let k = 0; k < orderedSlots.length; k++) {
-        const nextStart =
-          k + 1 < orderedSlots.length
-            ? new Date(orderedSlots[k + 1].start_utc).getTime()
-            : Infinity;
-        if (ms < nextStart) {
-          chosenSlot = orderedSlots[k];
-          break;
-        }
-      }
-      const match = curves.find((c) => c.id === chosenSlot.target.id) ?? refCurve;
+    if (!refCurve || sampleTimes.length < 2) return null;
+    const pts = sampleTimes.map((t, i) => {
+      const match = activeCurveForTime(new Date(t).getTime()) ?? refCurve;
       const az = match.visibility.sample_azimuths_deg[i] ?? 0;
       const h = horizonAt(site, az);
-      pts.push(`${xOf(times[i]).toFixed(1)},${yOf(h).toFixed(1)}`);
-    }
-
-    if (pts.length < 2) return null;
+      return `${xOf(t).toFixed(1)},${yOf(h).toFixed(1)}`;
+    });
     return {
       path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
       line: pts.join(" "),
     };
+  })();
+
+  // Plage d'azimut/cap parcourue sur chaque créneau (ex. "NE 56° → N 9°")
+  const slotAzRanges = slots.map((slot) => {
+    const match = curves.find((c) => c.id === slot.target.id) ?? refCurve;
+    if (!match || match.visibility.sample_times_utc.length === 0) return null;
+    const i0 = nearestSampleIndex(match.visibility.sample_times_utc, new Date(slot.start_utc).getTime());
+    const i1 = nearestSampleIndex(match.visibility.sample_times_utc, new Date(slot.end_utc).getTime());
+    const az0 = match.visibility.sample_azimuths_deg[i0];
+    const az1 = match.visibility.sample_azimuths_deg[i1];
+    if (az0 === undefined || az1 === undefined) return null;
+    return {
+      full: `${formatCardinal(az0)} ${Math.round(az0)}° → ${formatCardinal(az1)} ${Math.round(az1)}°`,
+      compact: `${formatCardinal(az0)} → ${formatCardinal(az1)}`,
+    };
+  });
+
+  const handleMouseMove = (e: MouseEvent<SVGSVGElement>) => {
+    if (sampleTimes.length < 2) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const svgX = ((e.clientX - rect.left) / rect.width) * W;
+    if (svgX < ml || svgX > ml + pw) {
+      setHoverIdx(null);
+      return;
+    }
+    const frac = (svgX - ml) / pw;
+    const targetMs = tStart + frac * spanMs;
+    setHoverIdx(nearestSampleIndex(sampleTimes, targetMs));
+  };
+
+  const hoverInfo = (() => {
+    if (hoverIdx === null || !refCurve || !sampleTimes[hoverIdx]) return null;
+    const iso = sampleTimes[hoverIdx];
+    const ms = new Date(iso).getTime();
+    const match = activeCurveForTime(ms) ?? refCurve;
+    const curveIndex = Math.max(0, curves.findIndex((c) => c.id === match.id));
+    const color = match.color ?? SERIES_COLORS[curveIndex % SERIES_COLORS.length];
+    const alt = match.visibility.sample_altitudes_deg[hoverIdx] ?? -10;
+    const az = match.visibility.sample_azimuths_deg[hoverIdx] ?? 0;
+    const rawHor = rawHorizonAt(site, az);
+    const effHor = Math.max(rawHor, site.min_useful_altitude_deg);
+    const moonIdx = moon.sample_times_utc.length > 0 ? nearestSampleIndex(moon.sample_times_utc, ms) : -1;
+    const moonAlt = moonIdx >= 0 ? (moon.sample_altitudes_deg[moonIdx] ?? -10) : -10;
+    const x = xOf(iso);
+    return { iso, x, match, color, alt, az, rawHor, effHor, moonAlt };
+  })();
+
+  const singleCurveAzRange = (() => {
+    if (slots.length > 0 || curves.length !== 1 || !refCurve) return null;
+    const azs = refCurve.visibility.sample_azimuths_deg;
+    if (azs.length < 2) return null;
+    const a0 = azs[0];
+    const a1 = azs[azs.length - 1];
+    return `${formatCardinal(a0)} ${Math.round(a0)}° → ${formatCardinal(a1)} ${Math.round(a1)}°`;
   })();
 
   const moonPolyline = moon.sample_times_utc
@@ -144,12 +204,15 @@ export function AltitudeChart({
     <div className="col" style={{ gap: "0.45rem" }}>
       <svg
         viewBox={`0 0 ${W} ${H}`}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHoverIdx(null)}
         style={{
           width: "100%",
           height: "auto",
           background: "var(--chart-bg)",
           borderRadius: 10,
           border: "1px solid var(--border)",
+          cursor: sampleTimes.length > 1 ? "crosshair" : "default",
         }}
       >
         {/* Grille altitude */}
@@ -231,25 +294,59 @@ export function AltitudeChart({
           </g>
         )}
 
-        {/* Bandes des créneaux attribués */}
+        {/* Bandes des créneaux attribués + plage d'azimut/cap */}
         {slots.map((slot, idx) => {
           const col = SERIES_COLORS[idx % SERIES_COLORS.length];
           const x0 = xOf(slot.start_utc);
           const x1 = xOf(slot.end_utc);
+          const width = Math.max(2, x1 - x0);
+          const azRange = slotAzRanges[idx];
+          const azText =
+            azRange && width >= 104
+              ? azRange.full
+              : azRange && width >= 54
+                ? azRange.compact
+                : null;
           return (
             <g key={`${slot.target.id}-${idx}`}>
               <rect
                 x={x0}
                 y={mt}
-                width={Math.max(2, x1 - x0)}
+                width={width}
                 height={ph}
                 fill={col}
                 opacity={0.09}
               />
-              <rect x={x0} y={mt} width={Math.max(2, x1 - x0)} height={4} fill={col} />
+              <rect x={x0} y={mt} width={width} height={4} fill={col} />
+              {azText && (
+                <text
+                  x={(x0 + x1) / 2}
+                  y={mt - 7}
+                  textAnchor="middle"
+                  fill="var(--text-muted)"
+                  fontSize={9.5}
+                  className="mono"
+                >
+                  {azText}
+                </text>
+              )}
             </g>
           );
         })}
+
+        {/* Plage d'azimut en mode cible unique (fiche catalogue) */}
+        {singleCurveAzRange && (
+          <text
+            x={ml + pw}
+            y={mt - 7}
+            textAnchor="end"
+            fill="var(--text-muted)"
+            fontSize={9.5}
+            className="mono"
+          >
+            Az : {singleCurveAzRange}
+          </text>
+        )}
 
         {/* Courbe lunaire */}
         {moonPolyline && (
@@ -292,6 +389,85 @@ export function AltitudeChart({
             </g>
           );
         })}
+
+        {/* Survol interactif : curseur vertical, points cible/horizon et infobulle */}
+        {hoverInfo && (() => {
+          const tipW = 196;
+          const showMoon = hoverInfo.moonAlt >= 0;
+          const tipH = showMoon ? 82 : 68;
+          const flipLeft = hoverInfo.x > ml + pw * 0.56;
+          const tipX = flipLeft
+            ? Math.max(ml + 4, hoverInfo.x - tipW - 10)
+            : Math.min(ml + pw - tipW - 4, hoverInfo.x + 10);
+          const tipY = mt + 10;
+          const horizonLine =
+            site.horizon_points.length > 0 && hoverInfo.rawHor > site.min_useful_altitude_deg
+              ? `Obstacle : ${hoverInfo.rawHor.toFixed(0)}° (marge ${hoverInfo.alt - hoverInfo.rawHor >= 0 ? "+" : ""}${(hoverInfo.alt - hoverInfo.rawHor).toFixed(0)}°)`
+              : site.horizon_points.length > 0
+                ? `Horizon : ${site.min_useful_altitude_deg.toFixed(0)}° (obst. ${hoverInfo.rawHor.toFixed(0)}°)`
+                : `Plancher : ${site.min_useful_altitude_deg.toFixed(0)}°`;
+
+          return (
+            <g style={{ pointerEvents: "none" }}>
+              <line
+                x1={hoverInfo.x}
+                y1={mt}
+                x2={hoverInfo.x}
+                y2={mt + ph}
+                stroke="var(--text-muted)"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                opacity={0.75}
+              />
+              {hoverInfo.alt >= 0 && (
+                <circle
+                  cx={hoverInfo.x}
+                  cy={yOf(hoverInfo.alt)}
+                  r={4.2}
+                  fill={hoverInfo.color}
+                  stroke="var(--bg)"
+                  strokeWidth={1.4}
+                />
+              )}
+              <circle
+                cx={hoverInfo.x}
+                cy={yOf(hoverInfo.effHor)}
+                r={3.2}
+                fill="var(--horizon-stroke)"
+                stroke="var(--bg)"
+                strokeWidth={1.2}
+              />
+              <g transform={`translate(${tipX}, ${tipY})`}>
+                <rect
+                  width={tipW}
+                  height={tipH}
+                  rx={6}
+                  fill="var(--bg-elevated)"
+                  stroke="var(--border-strong)"
+                  strokeWidth={1}
+                  opacity={0.95}
+                />
+                <text x={8} y={15} fill={hoverInfo.color} fontSize={10.5} fontWeight={600} className="mono">
+                  {formatLocalTime(hoverInfo.iso, site.timezone)} · {hoverInfo.match.id}
+                </text>
+                <text x={8} y={30} fill="var(--text)" fontSize={10} className="mono">
+                  Azimut : {formatCardinal(hoverInfo.az)} {Math.round(hoverInfo.az)}°
+                </text>
+                <text x={8} y={44} fill="var(--text)" fontSize={10} className="mono">
+                  Hauteur cible : {hoverInfo.alt >= 0 ? `${hoverInfo.alt.toFixed(1)}°` : "sous l'horizon"}
+                </text>
+                <text x={8} y={58} fill="var(--text-muted)" fontSize={10} className="mono">
+                  {horizonLine}
+                </text>
+                {showMoon && (
+                  <text x={8} y={72} fill="var(--text-muted)" fontSize={10} className="mono">
+                    Lune : {hoverInfo.moonAlt.toFixed(0)}°
+                  </text>
+                )}
+              </g>
+            </g>
+          );
+        })()}
       </svg>
 
       {/* Légende */}
@@ -335,6 +511,11 @@ export function AltitudeChart({
               }}
             />
             Obstacles horizon ({site.name})
+          </span>
+        )}
+        {sampleTimes.length > 1 && (
+          <span className="muted" style={{ marginLeft: "auto", fontSize: "0.75rem" }}>
+            Survol : azimut &amp; obstacle en direct
           </span>
         )}
       </div>

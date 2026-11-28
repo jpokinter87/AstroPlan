@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDecDms, formatDuration, formatRaHms } from "./format";
+import { formatCardinal, formatDecDms, formatDuration, formatRaHms } from "./format";
 
 describe("format utils", () => {
   it("formats RA and Dec accurately", () => {
@@ -13,5 +13,15 @@ describe("format utils", () => {
     expect(formatDuration(45)).toBe("45 min");
     expect(formatDuration(120)).toBe("2 h");
     expect(formatDuration(135)).toBe("2 h 15");
+  });
+
+  it("formats cardinal compass directions accurately", () => {
+    expect(formatCardinal(0)).toBe("N");
+    expect(formatCardinal(359)).toBe("N");
+    expect(formatCardinal(56)).toBe("NE");
+    expect(formatCardinal(70)).toBe("ENE");
+    expect(formatCardinal(180)).toBe("S");
+    expect(formatCardinal(290)).toBe("ONO");
+    expect(formatCardinal(313)).toBe("NO");
   });
 });
