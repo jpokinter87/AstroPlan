@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchesMosaicFilter, parseNumberInput, todayIsoDate } from "./format";
+import { isStaleFrontend, matchesMosaicFilter, parseNumberInput, todayIsoDate } from "./format";
 
 describe("todayIsoDate (I8)", () => {
   it("retourne la date de la veille entre 00:00 et 05:59 (nuit astronomique en cours)", () => {
@@ -40,5 +40,17 @@ describe("matchesMosaicFilter (tri du catalogue avec / sans mosaïque)", () => {
     expect(matchesMosaicFilter(1, "mosaic")).toBe(false);
     expect(matchesMosaicFilter(1, "all")).toBe(true);
     expect(matchesMosaicFilter(9, "all")).toBe(true);
+  });
+});
+
+describe("isStaleFrontend (interface ouverte avant une mise à jour)", () => {
+  it("signale une interface plus ancienne que le serveur en cours d'exécution", () => {
+    expect(isStaleFrontend("0.11.1", "0.12.0")).toBe(true);
+  });
+
+  it("ne signale rien si les versions concordent ou si l'une est inconnue", () => {
+    expect(isStaleFrontend("0.12.0", "0.12.0")).toBe(false);
+    expect(isStaleFrontend("", "0.12.0")).toBe(false);
+    expect(isStaleFrontend("0.12.0", "")).toBe(false);
   });
 });

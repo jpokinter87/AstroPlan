@@ -258,6 +258,7 @@ export const api = {
     request<void>(`/api/journal/logs/${logId}`, { method: "DELETE" }),
 
   // System / Versioning / MAJ / Logs
+  getHealth: () => request<{ status: string; version: string }>("/api/health"),
   getVersion: (refresh = false) =>
     request<VersionInfo>(`/api/system/version${refresh ? "?refresh=true" : ""}`),
   applyUpdate: () => request<UpdateApplyResult>("/api/system/update", { method: "POST" }),

@@ -13,7 +13,7 @@ import type {
   UpdateApplyResult,
   VersionInfo,
 } from "./types/astro";
-import { todayIsoDate } from "./utils/format";
+import { isStaleFrontend, todayIsoDate } from "./utils/format";
 import { logClientEvent } from "./utils/logger";
 import { resolveThemeChoice, type ThemeChoice } from "./utils/theme";
 
@@ -53,6 +53,7 @@ export function App() {
   const [checkingVersion, setCheckingVersion] = useState(false);
   const [versionNotice, setVersionNotice] = useState<string | null>(null);
   const lastVersionCheckRef = useRef(0);
+  const [serverVersionChanged, setServerVersionChanged] = useState<string | null>(null);
   const [exportingLogs, setExportingLogs] = useState(false);
   const [logsError, setLogsError] = useState<string | null>(null);
 
@@ -150,6 +151,27 @@ export function App() {
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
+  // Un onglet ouvert avant une mise à jour garde l'ancienne interface en mémoire : si le serveur
+  // tourne désormais dans une autre version, on propose de recharger la page.
+  useEffect(() => {
+    const checkServerVersion = () => {
+      if (document.visibilityState !== "visible") return;
+      api
+        .getHealth()
+        .then((h) =>
+          setServerVersionChanged(isStaleFrontend(__APP_VERSION__, h.version) ? h.version : null),
+        )
+        .catch(() => null);
+    };
+    checkServerVersion();
+    document.addEventListener("visibilitychange", checkServerVersion);
+    window.addEventListener("focus", checkServerVersion);
+    return () => {
+      document.removeEventListener("visibilitychange", checkServerVersion);
+      window.removeEventListener("focus", checkServerVersion);
+    };
   }, []);
 
   const togglePin = (targetId: string) => {
@@ -326,6 +348,21 @@ export function App() {
 
       <main className="main-content">
         {bootError && <div className="alert alert-error">{bootError}</div>}
+        {serverVersionChanged && (
+          <div className="alert row" style={{ justifyContent: "space-between" }}>
+            <span>
+              AstroPlan v{serverVersionChanged} est installé, mais cette page affiche encore
+              l'interface v{__APP_VERSION__}.
+            </span>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={() => window.location.reload()}
+            >
+              Recharger la page
+            </button>
+          </div>
+        )}
         {versionNotice && (
           <div className="alert row" style={{ justifyContent: "space-between" }}>
             <span>{versionNotice}</span>

@@ -100,3 +100,8 @@ export function matchesMosaicFilter(totalPanels: number, filter: MosaicFilter): 
   if (filter === "mosaic") return totalPanels > 1;
   return true;
 }
+
+/** Vrai si l'interface chargée est d'une autre version que le serveur (onglet à recharger). */
+export function isStaleFrontend(buildVersion: string, serverVersion: string): boolean {
+  return Boolean(buildVersion && serverVersion && buildVersion !== serverVersion);
+}
