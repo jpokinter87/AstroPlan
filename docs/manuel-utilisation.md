@@ -60,7 +60,7 @@ cd ..
 | **Lancer** AstroPlan | Dans le dossier `AstroPlan`, tapez `uv run astroplan`. Le navigateur s'ouvre tout seul sur http://127.0.0.1:8765. |
 | **Arrêter** AstroPlan | `Ctrl+C` dans le terminal où il tourne. |
 | **Mettre à jour** | Cliquez sur **↻ MAJ** en haut à droite, puis **arrêtez et relancez** AstroPlan. |
-| Un **raccourci** sur le bureau (macOS) | Une seule fois : `bash scripts/creer_raccourci_macos.sh`, puis double-clic sur **AstroPlan.command**. |
+| Un **raccourci** avec icône sur le bureau | Une seule fois depuis `AstroPlan` : **macOS** `bash scripts/creer_raccourci_macos.sh` · **Linux** `bash scripts/creer_raccourci_linux.sh` · **Windows** (PowerShell) `powershell -ExecutionPolicy Bypass -File scripts\creer_raccourci_windows.ps1`. |
 
 Vos sites, votre matériel et votre journal sont conservés dans le dossier `AstroPlan/data/`. Les
 mises à jour n'y touchent pas.

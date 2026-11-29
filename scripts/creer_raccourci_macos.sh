@@ -38,5 +38,22 @@ uv run astroplan || read -r -p "AstroPlan s'est arrêté avec une erreur. Entré
 EOF
 
 chmod +x "${LAUNCHER}"
+
+ICON_PATH="${REPO_DIR}/src/astroplan/assets/icons/astroplan.png"
+if [ -f "${ICON_PATH}" ] && command -v osascript >/dev/null 2>&1; then
+  if ! osascript -l JavaScript - "${ICON_PATH}" "${LAUNCHER}" <<'JXA' >/dev/null 2>&1
+ObjC.import("AppKit");
+function run(argv) {
+  const img = $.NSImage.alloc.initWithContentsOfFile(argv[0]);
+  if (img && !img.isNil()) {
+    $.NSWorkspace.sharedWorkspace.setIconForFileOptions(img, argv[1], 0);
+  }
+}
+JXA
+  then
+    echo "Note : impossible d'appliquer l'icône Finder automatiquement (le raccourci fonctionne quand même)."
+  fi
+fi
+
 echo "Raccourci créé : ${LAUNCHER}"
 echo "Double-cliquez dessus pour lancer AstroPlan (le Terminal s'ouvrira)."

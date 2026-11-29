@@ -282,7 +282,13 @@ export function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <span className="brand-mark">✦</span>
+            <img
+              src="/img/astroplan-icon.png"
+              alt=""
+              className="brand-icon"
+              width={32}
+              height={32}
+            />
             <span className="brand-title">AstroPlan</span>
             <span className="brand-sub">Observatoire</span>
           </div>
