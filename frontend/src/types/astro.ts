@@ -312,7 +312,7 @@ export interface TargetNightDetail {
 
 export interface WeatherHour {
   time_local: string;
-  cloud_cover_pct: number;
+  cloud_cover_pct: number | null;
   cloud_low_pct: number | null;
   cloud_mid_pct: number | null;
   cloud_high_pct: number | null;

@@ -577,8 +577,19 @@ export function PlannerPage({
             {weather.hours.map((h) => (
               <div key={h.time_local} className={`weather-cell ${h.dew_risk ? "dew-risk" : ""}`}>
                 <div style={{ fontWeight: 700 }}>{h.time_local.slice(11, 16)}</div>
-                <div style={{ color: h.cloud_cover_pct <= 25 ? "var(--success)" : h.cloud_cover_pct <= 60 ? "var(--warning)" : "var(--danger)" }}>
-                  ☁ {h.cloud_cover_pct.toFixed(0)}%
+                <div
+                  style={{
+                    color:
+                      h.cloud_cover_pct === null
+                        ? "var(--text-muted)"
+                        : h.cloud_cover_pct <= 25
+                          ? "var(--success)"
+                          : h.cloud_cover_pct <= 60
+                            ? "var(--warning)"
+                            : "var(--danger)",
+                  }}
+                >
+                  ☁ {h.cloud_cover_pct !== null ? `${h.cloud_cover_pct.toFixed(0)}%` : "n/d"}
                 </div>
                 <div className="muted">{h.temperature_c !== null ? `${h.temperature_c}°C` : "—"}</div>
                 <div className="muted">{h.wind_kmh !== null ? `${h.wind_kmh} km/h` : "—"}</div>

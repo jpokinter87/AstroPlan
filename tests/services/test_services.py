@@ -110,6 +110,56 @@ async def test_weather_open_meteo_dew_risk_and_offline(tmp_path: Path) -> None:
     assert far_fc.message_fr is not None
 
 
+def test_weather_null_clouds_and_night_bounds_window(tmp_path: Path) -> None:
+    """M5 : cloud_cover=None n'est pas compté comme 0 % et les heures hors nuit sont exclues."""
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    site = Site(
+        id="s1",
+        name="Lyon",
+        latitude_deg=45.764,
+        longitude_deg=4.8357,
+        timezone="Europe/Paris",
+    )
+    # 1. Nuages à None -> jamais "Excellente" ni 0 %
+    nb_winter = compute_night_bounds(site, date(2026, 12, 24))
+    fc_null = svc._parse_hourly(
+        {
+            "hourly": {
+                "time": ["2026-12-24T20:00", "2026-12-24T21:00"],
+                "cloud_cover": [None, None],
+            }
+        },
+        nb_winter,
+        False,
+        timezone=site.timezone,
+    )
+    assert fc_null.available is False
+    assert fc_null.mean_cloud_cover_pct is None
+    assert "Excellente" not in fc_null.rating_fr
+
+    # 2. Nuit courte d'été (21 juin) : 18h et 07h sont de jour -> exclus de la moyenne nocturne
+    nb_summer = compute_night_bounds(site, date(2026, 6, 21))
+    fc_summer = svc._parse_hourly(
+        {
+            "hourly": {
+                "time": [
+                    "2026-06-21T18:00",
+                    "2026-06-22T01:00",
+                    "2026-06-22T02:00",
+                    "2026-06-22T07:00",
+                ],
+                "cloud_cover": [100, 5, 5, 100],
+            }
+        },
+        nb_summer,
+        False,
+        timezone=site.timezone,
+    )
+    assert fc_summer.available is True
+    assert len(fc_summer.hours) == 2
+    assert fc_summer.mean_cloud_cover_pct == pytest.approx(5.0)
+
+
 def test_exports_json_csv_pdf_with_mosaic() -> None:
     assert format_ra_hms(15.0) == "01h 00m 00.0s"
     assert format_dec_dms(-5.5) == "-05° 30' 00.0\""
