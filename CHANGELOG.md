@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.14.0** | 2026-11-29 | [weather] grille horaire détaillée et planification sur la fenêtre dégagée |
 | **0.13.0** | 2026-11-29 | [macos] raccourci de bureau pour lancer AstroPlan d'un double-clic |
 | **0.12.1** | 2026-11-29 | [frontend] proposer de recharger la page quand le serveur a changé de version |
 | **0.12.0** | 2026-11-29 | [catalog] filtrer les cibles avec ou sans mosaïque |
