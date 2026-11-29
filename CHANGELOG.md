@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.11.1** | 2026-11-29 | [frontend] rendre le bouton MAJ toujours cliquable et revérifier la version |
 | **0.11.0** | 2026-11-29 | [presets] ajouter le Celestron C14 (natif, EdgeHD 0.7x, HyperStar) et le filtre IDAS NBZ-II |
 | **0.10.3** | 2026-11-29 | [frontend] conserver la saisie manuelle des champs numériques |
 | **0.10.2** | 2026-11-29 | [ci] créer le tag de release via l'API GitHub plutôt que git tag sur le runner |
