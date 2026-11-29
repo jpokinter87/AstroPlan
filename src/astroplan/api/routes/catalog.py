@@ -28,6 +28,7 @@ from astroplan.domain.models import (
 )
 from astroplan.domain.night_summary import NightSummary, summarize_night
 from astroplan.domain.optics import analyze_framing, compute_optics
+from astroplan.domain.requirements import TargetRequirements, estimate_requirements
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -40,6 +41,7 @@ class TargetNightDetail(BaseModel):
     optics: OpticsSummary
     night_bounds: NightBounds
     moon: MoonSummary
+    requirements: TargetRequirements
     project_status: ProjectStatus | None = None
     logged_hours: float = 0.0
 
@@ -52,6 +54,7 @@ class CatalogTonightItem(BaseModel):
     min_moon_separation_deg: float | None = None
     framing: FramingAnalysis
     filters: FilterRecommendation
+    requirements: TargetRequirements
     project_status: ProjectStatus | None = None
     logged_hours: float = 0.0
 
@@ -149,6 +152,7 @@ def catalog_tonight(
                 min_moon_separation_deg=vis.min_moon_separation_deg,
                 framing=framing,
                 filters=filters,
+                requirements=estimate_requirements(t),
                 project_status=proj[0] if proj else None,
                 logged_hours=proj[1] if proj else 0.0,
             )
@@ -222,6 +226,17 @@ def get_target(
     return target
 
 
+@router.get("/{target_id}/requirements", response_model=TargetRequirements)
+def get_target_requirements(
+    target_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> TargetRequirements:
+    target = c.catalog.get(target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+    return estimate_requirements(target)
+
+
 @router.get("/{target_id}/detail", response_model=TargetNightDetail)
 def get_target_night_detail(
     target_id: str,
@@ -270,6 +285,7 @@ def get_target_night_detail(
         optics=optics,
         night_bounds=night_bounds,
         moon=moon,
+        requirements=estimate_requirements(target),
         project_status=proj[0] if proj else None,
         logged_hours=proj[1] if proj else 0.0,
     )

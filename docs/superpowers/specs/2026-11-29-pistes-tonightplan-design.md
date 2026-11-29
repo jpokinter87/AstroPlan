@@ -151,8 +151,9 @@ Fonction pure `estimate_requirements(target)` → `{min_sky, integration_hours, 
 (`source` = `catalog` si surcharge, sinon `estimate`). Heuristique (calibrage initial) :
 - `OCl`, `GCl` → `CITY` ;
 - `HII`, `SNR`, `PN` → `CITY` (en bande étroite), `SUBURBAN` si difficulté « difficile » ;
-- `G` : brillance de surface si connue (< 13 → `SUBURBAN`, < 14 → `RURAL`, sinon `DARK`),
-  sinon magnitude (≤ 8 → `SUBURBAN`, ≤ 10 → `RURAL`, sinon `DARK`) ; « difficile » durcit d'un
+- `G` : brillance de surface si connue (< 23 → `SUBURBAN`, < 24 → `RURAL`, sinon `DARK`, en
+  mag/arcsec² comme le catalogue OpenNGC ; recalibré en L4 : les seuils initiaux 13/14
+  mag/arcmin² classaient M31, M33 et M51 en ciel noir), sinon magnitude (≤ 8 → `SUBURBAN`, ≤ 10 → `RURAL`, sinon `DARK`) ; « difficile » durcit d'un
   cran ;
 - `RN`, `MIX` → `RURAL` (`SUBURBAN` si « facile ») ;
 - `DN` → `DARK` ;

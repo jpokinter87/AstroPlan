@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { isStaleFrontend, matchesMosaicFilter, parseNumberInput, todayIsoDate } from "./format";
+import type { TargetRequirements } from "../types/astro";
+import {
+  fitsSky,
+  formatHoursRange,
+  isStaleFrontend,
+  matchesMosaicFilter,
+  parseNumberInput,
+  todayIsoDate,
+} from "./format";
 
 describe("todayIsoDate (I8)", () => {
   it("retourne la date de la veille entre 00:00 et 05:59 (nuit astronomique en cours)", () => {
@@ -52,5 +60,25 @@ describe("isStaleFrontend (interface ouverte avant une mise à jour)", () => {
     expect(isStaleFrontend("0.12.0", "0.12.0")).toBe(false);
     expect(isStaleFrontend("", "0.12.0")).toBe(false);
     expect(isStaleFrontend("0.12.0", "")).toBe(false);
+  });
+});
+
+describe("exigences par cible (L4)", () => {
+  const rural: TargetRequirements = {
+    min_sky: "RURAL",
+    max_bortle: 4,
+    integration_hours: [3, 6],
+    source: "estimate",
+  };
+
+  it("fitsSky compare le Bortle du site au Bortle maximal de la cible", () => {
+    expect(fitsSky(rural, 4)).toBe(true);
+    expect(fitsSky(rural, 2)).toBe(true);
+    expect(fitsSky(rural, 5)).toBe(false);
+  });
+
+  it("formatHoursRange affiche une fourchette avec virgule décimale", () => {
+    expect(formatHoursRange([3, 6])).toBe("3–6 h");
+    expect(formatHoursRange([6, 22.5])).toBe("6–22,5 h");
   });
 });

@@ -1,4 +1,10 @@
-import type { FramingStatus, ObjectType, ProjectStatus } from "../types/astro";
+import type {
+  FramingStatus,
+  ObjectType,
+  ProjectStatus,
+  SkyLevel,
+  TargetRequirements,
+} from "../types/astro";
 
 export const OBJECT_TYPE_LABELS: Record<ObjectType, string> = {
   HII: "Nébuleuse en émission",
@@ -104,4 +110,25 @@ export function matchesMosaicFilter(totalPanels: number, filter: MosaicFilter): 
 /** Vrai si l'interface chargée est d'une autre version que le serveur (onglet à recharger). */
 export function isStaleFrontend(buildVersion: string, serverVersion: string): boolean {
   return Boolean(buildVersion && serverVersion && buildVersion !== serverVersion);
+}
+
+/** Échelle des ciels, du moins exigeant au plus exigeant. */
+export const SKY_LEVELS: SkyLevel[] = ["CITY", "SUBURBAN", "RURAL", "DARK"];
+
+export const SKY_LEVEL_LABELS: Record<SkyLevel, string> = {
+  CITY: "Ville",
+  SUBURBAN: "Périurbain",
+  RURAL: "Campagne",
+  DARK: "Ciel noir",
+};
+
+/** Vrai si un site de cette classe de Bortle convient aux exigences de la cible. */
+export function fitsSky(requirements: TargetRequirements, bortleClass: number): boolean {
+  return bortleClass <= requirements.max_bortle;
+}
+
+/** Fourchette d'heures d'intégration, ex. « 3–6 h » ou « 6–22,5 h ». */
+export function formatHoursRange([low, high]: [number, number]): string {
+  const fmt = (h: number) => String(h).replace(".", ",");
+  return `${fmt(low)}–${fmt(high)} h`;
 }

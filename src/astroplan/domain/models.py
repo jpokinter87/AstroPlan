@@ -56,6 +56,15 @@ class Difficulty(StrEnum):
     HARD = "difficile"
 
 
+class SkyLevel(StrEnum):
+    """Qualité de ciel minimale exigée par une cible (de la ville au ciel noir)."""
+
+    CITY = "CITY"
+    SUBURBAN = "SUBURBAN"
+    RURAL = "RURAL"
+    DARK = "DARK"
+
+
 class FramingStatus(StrEnum):
     TOO_SMALL = "TOO_SMALL"
     OPTIMAL = "OPTIMAL"
@@ -171,6 +180,9 @@ class Target(BaseModel):
     description_fr: str = ""
     difficulty: Difficulty = Difficulty.MEDIUM
     curated_rank: int | None = None
+    # Surcharges optionnelles du catalogue curé (sinon estimées, cf. domain/requirements.py).
+    min_sky: SkyLevel | None = None
+    integration_hours: tuple[float, float] | None = None
 
 
 class VisibilityInterval(BaseModel):

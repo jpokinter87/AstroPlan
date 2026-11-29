@@ -16,11 +16,15 @@ import {
   formatDuration,
   formatLocalTime,
   formatRaHms,
+  fitsSky,
+  formatHoursRange,
   FRAMING_STATUS_LABELS,
   matchesMosaicFilter,
   type MosaicFilter,
   OBJECT_TYPE_LABELS,
   PROJECT_STATUS_LABELS,
+  SKY_LEVEL_LABELS,
+  SKY_LEVELS,
 } from "../utils/format";
 
 interface CatalogPageProps {
@@ -55,6 +59,7 @@ export function CatalogPage({
   const [visibleOnly, setVisibleOnly] = useState(true);
   const [curatedOnly, setCuratedOnly] = useState(true);
   const [mosaicFilter, setMosaicFilter] = useState<MosaicFilter>("all");
+  const [skyFitOnly, setSkyFitOnly] = useState(false);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<CatalogTonightResponse | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -62,9 +67,14 @@ export function CatalogPage({
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
-  const items = (data?.items ?? []).filter((i) =>
+  const framedItems = (data?.items ?? []).filter((i) =>
     matchesMosaicFilter(i.framing.total_panels, mosaicFilter),
   );
+  const bortle = activeSite?.bortle_class ?? 9;
+  const items = skyFitOnly
+    ? framedItems.filter((i) => fitsSky(i.requirements, bortle))
+    : framedItems;
+  const darkerSkyCount = framedItems.length - items.length;
   const activeRig = rigs.find((r) => r.rig.id === activeRigId)?.rig ?? rigs[0]?.rig;
 
   useEffect(() => {
@@ -122,7 +132,7 @@ export function CatalogPage({
       const created = await api.createProject({
         target_id: targetId,
         status: "todo",
-        goal_hours: 4,
+        goal_hours: detail?.requirements.integration_hours[1] ?? 4,
         notes: "",
       });
       setDetail((prev) =>
@@ -200,6 +210,14 @@ export function CatalogPage({
           />
           Sélection astrophotographie (curaté)
         </label>
+        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
+          <input
+            type="checkbox"
+            checked={skyFitOnly}
+            onChange={(e) => setSkyFitOnly(e.target.checked)}
+          />
+          Adaptées à mon ciel (Bortle {bortle})
+        </label>
       </div>
 
       {data && activeSite && (
@@ -213,6 +231,12 @@ export function CatalogPage({
               Cibles ({loading ? "..." : items.length})
             </h2>
           </div>
+          {skyFitOnly && darkerSkyCount > 0 && (
+            <div className="muted" style={{ fontSize: "0.8rem" }}>
+              {darkerSkyCount} cible{darkerSkyCount > 1 ? "s" : ""} de plus sous un ciel plus
+              noir.
+            </div>
+          )}
           {items.map((item) => {
             const isPinned = pinnedTargetIds.includes(item.target.id);
             return (
@@ -357,6 +381,50 @@ export function CatalogPage({
                 {detail.filters.moon_warning && (
                   <div className="alert">{detail.filters.moon_warning}</div>
                 )}
+
+                <div className="stat-box col" style={{ gap: "0.45rem" }}>
+                  <div className="stat-label">Ce qu'il faut</div>
+                  <div className="sky-scale" aria-label="Ciel minimum">
+                    {SKY_LEVELS.map((lvl, i) => {
+                      const minIdx = SKY_LEVELS.indexOf(detail.requirements.min_sky);
+                      const cls = i === minIdx ? "min" : i > minIdx ? "ok" : "";
+                      return (
+                        <div key={lvl} className={`sky-step ${cls}`}>
+                          {SKY_LEVEL_LABELS[lvl]}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="row" style={{ gap: "0.4rem" }}>
+                    <span>
+                      Ciel minimum : <strong>{SKY_LEVEL_LABELS[detail.requirements.min_sky]}</strong>{" "}
+                      (Bortle ≤ {detail.requirements.max_bortle})
+                    </span>
+                    {fitsSky(detail.requirements, activeSite.bortle_class) ? (
+                      <span className="badge badge-success">
+                        Compatible avec {activeSite.name} (Bortle {activeSite.bortle_class})
+                      </span>
+                    ) : (
+                      <span className="badge badge-warning">
+                        Ciel de {activeSite.name} trop lumineux (Bortle {activeSite.bortle_class})
+                      </span>
+                    )}
+                  </div>
+                  <div className="row" style={{ gap: "0.4rem" }}>
+                    <span>
+                      Intégration conseillée :{" "}
+                      <strong className="mono">
+                        {formatHoursRange(detail.requirements.integration_hours)}
+                      </strong>
+                    </span>
+                    <span>
+                      · Filtres : <span className="mono">{detail.filters.ideal_filters.join(", ")}</span>
+                    </span>
+                    {detail.requirements.source === "estimate" && (
+                      <span className="badge">estimation</span>
+                    )}
+                  </div>
+                </div>
 
                 {detail.visibility.intervals.length > 0 && (
                   <div className="row">

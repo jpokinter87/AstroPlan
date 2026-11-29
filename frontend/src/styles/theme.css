@@ -697,6 +697,35 @@ textarea:focus {
   border-color: color-mix(in oklab, var(--danger) 45%, transparent);
 }
 
+.sky-scale {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.sky-step {
+  padding: 0.3rem 0.4rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.sky-step.ok {
+  color: var(--text-secondary);
+  background: var(--accent-soft);
+}
+
+.sky-step.min {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
 .stat-box {
   background: var(--bg-input);
   border: 1px solid var(--border);

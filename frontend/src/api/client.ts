@@ -16,6 +16,7 @@ import type {
   Site,
   Target,
   TargetNightDetail,
+  TargetRequirements,
   TargetVisibility,
   TwilightMode,
   UpdateApplyResult,
@@ -165,6 +166,8 @@ export const api = {
     request<TargetNightDetail>(
       `/api/catalog/${encodeURIComponent(targetId)}/detail?site_id=${siteId}&rig_id=${rigId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
     ),
+  getTargetRequirements: (targetId: string) =>
+    request<TargetRequirements>(`/api/catalog/${encodeURIComponent(targetId)}/requirements`),
   previewFraming: (payload: {
     target_id: string;
     rig_id: string;

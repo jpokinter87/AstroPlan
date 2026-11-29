@@ -298,3 +298,29 @@ def test_week_ahead_route_offline(tmp_path: Path) -> None:
         ).status_code
         == 404
     )
+
+
+def test_requirements_in_catalog_responses(tmp_path: Path) -> None:
+    """L4 : exigences (ciel minimum, intégration) dans le catalogue, la fiche et la route dédiée."""
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    params = {"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"}
+
+    tonight = client.get("/api/catalog/tonight", params=params).json()
+    assert tonight["items"]
+    for item in tonight["items"]:
+        req = item["requirements"]
+        assert req["min_sky"] in {"CITY", "SUBURBAN", "RURAL", "DARK"}
+        assert req["source"] in {"catalog", "estimate"}
+        assert req["integration_hours"][0] <= req["integration_hours"][1]
+
+    detail = client.get("/api/catalog/M45/detail", params=params).json()
+    assert detail["requirements"] == {
+        "min_sky": "SUBURBAN",  # nébuleuse par réflexion facile
+        "max_bortle": 7,
+        "integration_hours": [1.0, 3.0],
+        "source": "estimate",
+    }
+    assert client.get("/api/catalog/m45/requirements").json() == detail["requirements"]
+    assert client.get("/api/catalog/INCONNU/requirements").status_code == 404

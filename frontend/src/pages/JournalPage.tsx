@@ -8,8 +8,14 @@ import type {
   ProjectStatus,
   RigWithOptics,
   Site,
+  TargetRequirements,
 } from "../types/astro";
-import { formatDuration, PROJECT_STATUS_LABELS, todayIsoDate } from "../utils/format";
+import {
+  formatDuration,
+  formatHoursRange,
+  PROJECT_STATUS_LABELS,
+  todayIsoDate,
+} from "../utils/format";
 
 interface JournalPageProps {
   sites: Site[];
@@ -22,6 +28,8 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "all">("all");
   const [newTargetId, setNewTargetId] = useState("");
   const [newGoalHours, setNewGoalHours] = useState(4);
+  const [goalTouched, setGoalTouched] = useState(false);
+  const [newRequirements, setNewRequirements] = useState<TargetRequirements | null>(null);
   const [newStatus, setNewStatus] = useState<ProjectStatus>("todo");
 
   // Log form
@@ -44,6 +52,28 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
     void load();
   }, []);
 
+  // Objectif pré-rempli par la borne haute du temps d'intégration estimé de la cible saisie.
+  useEffect(() => {
+    const id = newTargetId.trim();
+    setNewRequirements(null);
+    if (!id) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      api
+        .getTargetRequirements(id)
+        .then((req) => {
+          if (cancelled) return;
+          setNewRequirements(req);
+          if (!goalTouched) setNewGoalHours(req.integration_hours[1]);
+        })
+        .catch(() => undefined);
+    }, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [newTargetId, goalTouched]);
+
   const handleAddProject = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTargetId.trim()) return;
@@ -56,6 +86,7 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
         notes: "",
       });
       setNewTargetId("");
+      setGoalTouched(false);
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur d'ajout.");
@@ -145,8 +176,16 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
             max={200}
             step={0.5}
             value={newGoalHours}
-            onChange={(v) => setNewGoalHours(v)}
+            onChange={(v) => {
+              setNewGoalHours(v);
+              setGoalTouched(true);
+            }}
           />
+          {newRequirements && (
+            <span className="muted" style={{ fontSize: "0.74rem" }}>
+              Conseillé : {formatHoursRange(newRequirements.integration_hours)}
+            </span>
+          )}
         </label>
         <label className="field" style={{ width: 160 }}>
           Statut initial

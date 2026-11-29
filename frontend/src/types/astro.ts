@@ -140,6 +140,17 @@ export interface Target {
   description_fr: string;
   difficulty: "facile" | "intermediaire" | "difficile";
   curated_rank: number | null;
+  min_sky: SkyLevel | null;
+  integration_hours: [number, number] | null;
+}
+
+export type SkyLevel = "CITY" | "SUBURBAN" | "RURAL" | "DARK";
+
+export interface TargetRequirements {
+  min_sky: SkyLevel;
+  max_bortle: number;
+  integration_hours: [number, number];
+  source: "catalog" | "estimate";
 }
 
 export interface MosaicPanel {
@@ -316,6 +327,7 @@ export interface CatalogTonightItem {
   min_moon_separation_deg: number | null;
   framing: FramingAnalysis;
   filters: FilterRecommendation;
+  requirements: TargetRequirements;
   project_status: ProjectStatus | null;
   logged_hours: number;
 }
@@ -336,6 +348,7 @@ export interface TargetNightDetail {
   optics: OpticsSummary;
   night_bounds: NightBounds;
   moon: MoonSummary;
+  requirements: TargetRequirements;
   project_status: ProjectStatus | null;
   logged_hours: number;
 }
