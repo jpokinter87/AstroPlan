@@ -122,29 +122,46 @@
 
 ## Installation & démarrage rapide
 
-### Prérequis
+### 1. Installer les trois outils nécessaires (une seule fois)
 
-- **Python 3.12+**
-- **[`uv`](https://docs.astral.sh/uv/getting-started/installation/)** (gestionnaire d'environnement Python)
-- **Git**
-- **Node.js 20+** (uniquement pour compiler l'interface web lors de l'installation ou d'une mise à jour)
+| Outil | Windows | macOS | Linux (Debian/Ubuntu) |
+|---|---|---|---|
+| **Git** | [git-scm.com](https://git-scm.com/download/win) | `xcode-select --install` | `sudo apt install git` |
+| **[uv](https://docs.astral.sh/uv/getting-started/installation/)** | `powershell -c "irm https://astral.sh/uv/install.ps1 \| iex"` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| **Node.js 20+** | [nodejs.org](https://nodejs.org) (version LTS) | [nodejs.org](https://nodejs.org) ou `brew install node` | [nodejs.org](https://nodejs.org) |
 
-### Étapes (Linux / macOS / Windows)
+Inutile d'installer Python : `uv` télécharge automatiquement la bonne version (3.12+).
+Fermez puis rouvrez le terminal après ces installations.
+
+### 2. Installer AstroPlan
+
+Dans un terminal (PowerShell sous Windows) :
 
 ```bash
-# 1. Cloner le dépôt
 git clone https://github.com/jpokinter87/AstroPlan.git
 cd AstroPlan
-
-# 2. Installer les dépendances Python
 uv sync
+cd frontend
+npm ci
+npm run build
+cd ..
+```
 
-# 3. Compiler l'interface web (une seule fois, ou après une mise à jour)
-cd frontend && npm install && npm run build && cd ..
+> Utilisez bien `npm ci` (et non `npm install`) : il ne modifie pas `package-lock.json`, sans quoi le dépôt serait « modifié localement » et le bouton **↻ MAJ** refuserait la mise à jour.
 
-# 4. Lancer AstroPlan (ouvre automatiquement http://127.0.0.1:8765)
+### 3. Lancer AstroPlan
+
+```bash
 uv run astroplan
 ```
+
+Le navigateur s'ouvre sur **http://127.0.0.1:8765**. Pour arrêter : `Ctrl+C` dans le terminal.
+Les fois suivantes, il suffit de se placer dans le dossier `AstroPlan` et de relancer `uv run astroplan`.
+
+### 4. Mettre à jour
+
+Cliquez sur **↻ MAJ** dans l'application, puis relancez `uv run astroplan`.
+Vos données (sites, matériel, journal) restent dans `AstroPlan/data/` et ne sont pas touchées.
 
 ### Options de lancement utiles
 
