@@ -9,6 +9,7 @@ import {
   matchesDirection,
   matchesMosaicFilter,
   matchesSeason,
+  normalizeMapClick,
   parseNumberInput,
   seasonSentence,
   sectorCrossings,
@@ -180,5 +181,13 @@ describe("matchesSeason (audit croisé m5)", () => {
   it("ne masque ni les cibles sans saison calculée (OpenNGC) ni la liste pendant le chargement", () => {
     expect(matchesSeason(seasons, "NGC7000_OPENNGC", 7)).toBe(true);
     expect(matchesSeason(null, "M42", 7)).toBe(true);
+  });
+});
+
+describe("normalizeMapClick (audit croisé m7)", () => {
+  it("borne la latitude, ramène la longitude dans [-180, 180) et arrondit à 1e-4", () => {
+    expect(normalizeMapClick(95.2, 10)).toEqual([90, 10]);
+    expect(normalizeMapClick(-97, 190.123456)).toEqual([-90, -169.8765]);
+    expect(normalizeMapClick(45.123456, -4.5)).toEqual([45.1235, -4.5]);
   });
 });

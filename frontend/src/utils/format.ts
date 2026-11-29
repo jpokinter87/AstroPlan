@@ -165,6 +165,14 @@ export const MONTH_NAMES_FR = [
 ];
 
 /** Phrase de saison d'une cible pour le mois courant (1–12). */
+/** Clic sur la carte → (latitude, longitude) valides pour un site, arrondies à 1e-4°. */
+export function normalizeMapClick(lat: number, lng: number): [number, number] {
+  const round4 = (v: number) => Math.round(v * 10_000) / 10_000;
+  const latitude = Math.max(-90, Math.min(90, lat));
+  const longitude = ((((lng + 180) % 360) + 360) % 360) - 180;
+  return [round4(latitude), round4(longitude)];
+}
+
 /**
  * Filtre « Saison » : seules les cibles dont la saison est calculée (catalogue curé) sont
  * filtrées ; les autres, et toute la liste pendant le chargement, restent affichées.

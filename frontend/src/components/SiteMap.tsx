@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { CircleMarker, Map as LeafletMap } from "leaflet";
+import { normalizeMapClick } from "../utils/format";
 
 interface SiteMapProps {
   latitude: number;
   longitude: number;
   onPick: (latitude: number, longitude: number) => void;
 }
-
-const round4 = (v: number) => Math.round(v * 10_000) / 10_000;
-const wrapLongitude = (lon: number) => ((((lon + 180) % 360) + 360) % 360) - 180;
 
 /**
  * Carte OpenStreetMap (Leaflet) : un clic place le site. Leaflet et les tuiles ne sont chargés
@@ -20,7 +18,9 @@ export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
   const marker = useRef<CircleMarker | null>(null);
   const onPickRef = useRef(onPick);
   onPickRef.current = onPick;
-  const initial = useRef({ latitude, longitude });
+  // Position la plus récente : Leaflet se charge en asynchrone, les champs ont pu changer
+  const latest = useRef({ latitude, longitude });
+  latest.current = { latitude, longitude };
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,7 +29,7 @@ export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
       .then(([mod]) => {
         if (cancelled || !container.current) return;
         const L = mod.default ?? mod;
-        const center: [number, number] = [initial.current.latitude, initial.current.longitude];
+        const center: [number, number] = [latest.current.latitude, latest.current.longitude];
         const m = L.map(container.current).setView(center, 9);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
@@ -42,7 +42,7 @@ export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
           weight: 2,
           fillOpacity: 0.55,
         }).addTo(m);
-        m.on("click", (e) => onPickRef.current(round4(e.latlng.lat), round4(wrapLongitude(e.latlng.lng))));
+        m.on("click", (e) => onPickRef.current(...normalizeMapClick(e.latlng.lat, e.latlng.lng)));
         map.current = m;
       })
       .catch(() => setError("Carte indisponible."));
