@@ -9,7 +9,7 @@ from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 from timezonefinder import TimezoneFinder
 
 from astroplan.domain.horizon import normalize_horizon
@@ -332,19 +332,31 @@ class SessionRepository:
             created_at=row["created_at"],
         )
 
+    @staticmethod
+    def _try_from_row(row: sqlite3.Row) -> SavedSession | None:
+        try:
+            return SessionRepository._from_row(row)
+        except (ValidationError, ValueError, KeyError):
+            return None
+
     def list_all(self) -> list[SavedSession]:
         with self.db.connect() as conn:
             rows = conn.execute(
                 "SELECT * FROM saved_sessions ORDER BY night_date DESC, created_at DESC"
             ).fetchall()
-            return [self._from_row(r) for r in rows]
+            out: list[SavedSession] = []
+            for r in rows:
+                parsed = self._try_from_row(r)
+                if parsed is not None:
+                    out.append(parsed)
+            return out
 
     def get(self, session_id: str) -> SavedSession | None:
         with self.db.connect() as conn:
             row = conn.execute(
                 "SELECT * FROM saved_sessions WHERE id = ?", (session_id,)
             ).fetchone()
-            return self._from_row(row) if row else None
+            return self._try_from_row(row) if row else None
 
     def create(self, session: SavedSession) -> SavedSession:
         sid = str(uuid.uuid4())[:8]

@@ -233,3 +233,49 @@ def test_site_timezone_autodetected_when_omitted(tmp_path: Path) -> None:
     sites = SiteRepository(db)
     ny = sites.create(Site(name="New York", latitude_deg=40.7128, longitude_deg=-74.006))
     assert ny.timezone == "America/New_York"
+
+
+def test_schema_user_version_and_corrupted_session_tolerance(tmp_path: Path) -> None:
+    """m13 : PRAGMA user_version positionné et sessions JSON illisibles ignorées sans crash."""
+    db = Database(tmp_path / "m13.db")
+    with db.connect() as conn:
+        version = conn.execute("PRAGMA user_version").fetchone()[0]
+    assert version >= 1
+
+    sessions = SessionRepository(db)
+    valid = sessions.create(
+        SavedSession(
+            name="Session valide",
+            night_date=date(2026, 11, 28),
+            site_id="s1",
+            rig_id="r1",
+            target_count=1,
+            plan=NightPlan(rank=1, total_score=80.0, coverage_pct=90.0, slots=[]),
+        )
+    )
+    # Injecter une session corrompue / ancien schéma directement en SQL
+    with db.connect() as conn:
+        conn.execute(
+            """
+            INSERT INTO saved_sessions (
+                id, name, night_date, site_id, rig_id, target_count,
+                twilight_mode, plan_json, notes, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                "legacy01",
+                "Ancienne session cassée",
+                "2025-01-01",
+                "s1",
+                "r1",
+                2,
+                "astronomical",
+                '{"broken": true}',
+                "",
+                "2025-01-01T00:00:00+00:00",
+            ),
+        )
+
+    listed = sessions.list_all()
+    assert [s.id for s in listed] == [valid.id]
+    assert sessions.get("legacy01") is None

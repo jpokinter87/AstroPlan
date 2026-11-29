@@ -80,8 +80,11 @@ CREATE TABLE IF NOT EXISTS observation_logs (
 """
 
 
+SCHEMA_VERSION = 1
+
+
 class Database:
-    """Wrapper léger autour de sqlite3 avec mode WAL et clés étrangères."""
+    """Wrapper léger autour de sqlite3 avec mode WAL, clés étrangères et version de schéma."""
 
     def __init__(self, db_path: Path) -> None:
         self.db_path = db_path
@@ -106,3 +109,6 @@ class Database:
     def init_schema(self) -> None:
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            current_ver = int(conn.execute("PRAGMA user_version").fetchone()[0])
+            if current_ver < SCHEMA_VERSION:
+                conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
