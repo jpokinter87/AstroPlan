@@ -394,26 +394,34 @@ et relu ; les licences des données tierces n'ont pas été vérifiées juridiqu
 
 | ID | Réponse (ACCEPTÉ / CONTESTÉ / PRÉCISÉ) | Argument ou preuve | Commit du correctif |
 |---|---|---|---|
-| C1 | | | |
-| M1 | | | |
-| M2 | | | |
-| M3 | | | |
-| M4 | | | |
-| M5 | | | |
-| m1 | | | |
-| m2 | | | |
-| m3 | | | |
-| m4 | | | |
-| m5 | | | |
-| m6 | | | |
-| m7 | | | |
-| m8 | | | |
-| m9 | | | |
-| m10 | | | |
-| m11 | | | |
-| m12 | | | |
-| m13 | | | |
-| I1–I9 | | | |
+| C1 | ACCEPTÉ | Bug confirmé par `verify_constats.py` (F1 : 13,3° au lieu de 0°) et `verify_lune_csrf.py` (médiane 22,3°, max 118,8°). Suppression de la conversion barycentrique `.icrs` sur `get_body("moon", ...)` (`astronomy.py`) ; test oracle `test_moon_separation_matches_astropy_reference` ajouté. Après correctif : F1 = `0.0°`, `verify_lune_csrf.py` `n=392` : médiane `0.0°`, p90 `0.0°`, max `0.1°`. | `5ec13ce` |
+| M1 | ACCEPTÉ | Confirmé par F2/F3 (HTTP 500 sur `/api/system/logs/export`). Attributs corrigés (`s.night_date.isoformat()`, `round(p.total_minutes / 60.0, 2)`, `len(p.logs)`, `default=str`), bannière d'erreur ajoutée dans `App.tsx`, et test `test_diagnostics_logs_api_client_and_zip_export` enrichi avec projet, entrée de pose et session sauvegardée. Après correctif : F2 = `200`, F3 = `200`. | `110b7c1` |
+| M2 | ACCEPTÉ | Ajout de `POST /api/journal/projects` retournant `409 Conflict` si le projet existe déjà, `api.createProject()` côté frontend, désactivation du bouton `+ Journal` (`✓ Dans le journal`) dans `CatalogPage.tsx`, et test `test_journal_create_project_does_not_overwrite_existing`. | `88fb4ae` |
+| M3 | ACCEPTÉ | Confirmé par F7 (`Host: evil.example` → 200, POST cross-origin `/api/system/update` → 200 avec `apply_update` appelé). Ajout de `TrustedHostMiddleware(allowed_hosts=["127.0.0.1", "localhost", "testserver"])` et garde CSRF HTTP `415` exigeant `Content-Type: application/json` ou `X-AstroPlan: 1` sur les routes mutantes `/api/*`, plus en-tête `X-AstroPlan: 1` dans `client.ts` et test `test_csrf_and_dns_rebinding_protection`. Après correctif : F7 `Host` → `400`, `POST text/plain` → `415`, `verify_lune_csrf.py` `/api/system/update` → `415` (`apply_update appelé : False`). | `0db42c9` |
+| M4 | ACCEPTÉ | `old_sha` mémorisé avant `git pull --ff-only`, diff calculé après pull (`git diff --name-only OLD..NEW`), exécution de `npm ci` si `package-lock.json`/`package.json` change, et retour `success=False` avec stderr en cas d'échec de `uv sync`, `npm ci` ou `npm run build`. Test `test_updater_diff_after_pull_npm_ci_and_build_failure`. | `16f67af` |
+| M5 | ACCEPTÉ | Confirmé par F10 (`None` → `0.0 % Excellente`). `WeatherHour.cloud_cover_pct` rendu `float | None = None`, valeurs manquantes exclues de la moyenne (`available=False` si toutes nulles, affichage `n/d` côté UI), filtrage horaire strict sur `[night_bounds.night_start_utc - 30 min, night_bounds.night_end_utc + 30 min]` dans le fuseau du site. Test `test_weather_null_clouds_and_night_bounds_window` ; F10 retourne désormais `None Indisponible (couverture nuageuse manquante)`. | `870a60e` |
+| m1 | ACCEPTÉ | Confirmé par F5 (`IC1275` en doublon de `CED154E`). Déduplication des entrées OpenNGC par identifiant et alias normalisés contre les cibles curatées dans `CatalogRepository.load_bundled()`, testé dans `test_repository.py`. Après correctif : F5 `get('IC1275')` → `CED154E`, `search('IC 1275')` → `[('CED154E', 1249)]`. | `f6be064` |
+| m2 | ACCEPTÉ | Confirmé par F8 (`500` sur ID dupliqué). Génération systématique des UUID côté serveur dans `SiteRepository.create`, `RigRepository.create`, `SessionRepository.create` et `JournalRepository.add_log`, testé dans `test_create_ignores_client_supplied_duplicate_ids`. Après correctif : F8 → `201`. | `998c936` |
+| m3 | ACCEPTÉ | Confirmé par F9 (`0` site par défaut restant après suppression). Ajout de `_ensure_one_default(conn, table)` appelé sur `update`/`delete` des sites et rigs, testé dans `test_default_invariant_maintained_on_delete_and_update`. Après correctif : F9 → `1 sur 2`. | `95c9017` |
+| m4 | ACCEPTÉ | Confirmé par F6 (site New York enregistré en `Europe/Paris`). `Site.timezone` passé à `""` par défaut afin que `detect_timezone` s'exécute quand le champ est omis. Test `test_site_timezone_autodetected_when_omitted` ; F6 → `America/New_York`. | `5bf29bf` |
+| m5 | ACCEPTÉ | Ajout de `formatApiErrorDetail(detail, status)` dans `frontend/src/api/client.ts` formatant lisiblement les tableaux de validation FastAPI 422, couvert par `frontend/src/api/client.test.ts` (3 tests Vitest). | `983ae97` |
+| m6 | ACCEPTÉ | Confirmé par F11 (`pas réel = 4.9837 min`). Ajout de `_sample_step_minutes(duration_minutes, sample_count)` et utilisation de `round(t / real_step)` dans `_best_subinterval`, `_build_candidates` et `evaluate_custom_plan`. Test `test_real_sample_step_used_for_altitude_indexing`. | `26d1a5c` |
+| m7 | ACCEPTÉ | En jour polaire (`min_sun >= 0°`), `compute_night_bounds` renvoie `duration_minutes = 0.0` avec avertissement, `compute_targets_visibility` renvoie des visibilités vides et `plan_night` court-circuite avec `plans=[]`. Test `test_polar_day_returns_zero_duration_and_no_plan` (Tromsø, 21 juin). | `5f97e9e` |
+| m8 | ACCEPTÉ | `exporter.py` trace désormais la courbe continue d'horizon effectif (`PolyLine`), dispose la légende sur 2 colonnes × N lignes avec pastilles vectorielles `Rect`, enregistre `DejaVuSans`/`DejaVuSans-Bold` TTF (Unicode `—`, `α`, `°`, `×`, repli Helvetica), échappe XML (`xml_escape`) et affiche le résumé météo en cache en en-tête (`routes/exports.py`). Test `test_pdf_chart_draws_horizon_4_target_legend_and_weather`. | `69f31d0` |
+| m9 | ACCEPTÉ | Confirmations `window.confirm(...)` ajoutées avant toutes les suppressions destructives (`SitesPage`, `RigsPage`, `JournalPage`, `PlannerPage`) et blocs `try/catch` avec affichage d'erreur sur les actions de sauvegarde/suppression/statut. | `58d1de4` |
+| m10 | ACCEPTÉ | Calculs SQLite/Astropy dans `routes/weather.py` et lectures/écritures disque dans `sky_preview.py` et `weather.py` déportés via `asyncio.to_thread`. | `bae36fd` |
+| m11 | ACCEPTÉ | Capture de `(OSError, ValueError)` à la lecture du cache météo et écriture atomique (`.tmp` + `os.replace`) dans `weather.py` (et `sky_preview.py`), testé par `test_weather_corrupted_cache_recovered_cleanly`. | `f0f3cb0` |
+| m12 | ACCEPTÉ | Garde anti-course `paReqIdRef` ajoutée dans `MosaicPreview.tsx` (`handlePaChange` + réinitialisation au changement de cible ou rig). | `5f6e91e` |
+| m13 | ACCEPTÉ | `SCHEMA_VERSION = 1` + `PRAGMA user_version` ajoutés dans `database.py`, et lecture tolérante `_try_from_row` dans `SessionRepository` ignorant les sessions corrompues/incompatibles sans erreur 500. Test `test_schema_user_version_and_corrupted_session_tolerance`. | `5c56ddb` |
+| I1 | ACCEPTÉ | Tests « oracle » et d'intégration ajoutés sur les points critiques : séparation lunaire contre `SkyCoord.separation` Astropy (`5ec13ce`), export `logs.zip` avec données réelles (`110b7c1`), météo avec valeurs `None` (`870a60e`), PDF complet (`69f31d0`), client API & `todayIsoDate` côté Vitest (`983ae97`, `636385c`). | `5ec13ce`, `110b7c1`, `870a60e`, `69f31d0` |
+| I2 | ACCEPTÉ | `scripts/` inclus dans `[tool.ruff]` (`pyproject.toml`) et dans `.github/workflows/ci.yml` ; formatage et lint corrigés sur `scripts/` (`ruff format --check src tests scripts` et `ruff check src tests scripts` passent à 0 erreur). | `cf8ab27` |
+| I3 | PRÉCISÉ | Docstrings de `_optimize_schedule` (heuristique grille 15 min + top-K) et `plan_night` (1 à 4 cibles) corrigées (`7c458bd`), météo ajoutée au PDF (`69f31d0`). Concernant le bouton « changement de cible » de la spec §7 : le workflow retenu (3 plans alternatifs diversifiés + épinglage multi-cibles + choix depuis le catalogue) couvre le besoin sans surcharge UI ; un remplacement ponctuel sur créneau pourra faire l'objet d'une `feat:` distincte. | `7c458bd`, `69f31d0` |
+| I4 | ACCEPTÉ | Coordonnées `latitude_deg` et `longitude_deg` arrondies à `0,1°` (~11 km) dans `state_snapshot.json` de `logs.zip`, mention du `README.txt` de l'archive et du `README.md` corrigée, vérifié dans `test_diagnostics_logs_api_client_and_zip_export`. | `e16e252` |
+| I5 | PRÉCISÉ | Remarque valide : le choix de la licence du dépôt (`LICENSE`) et la validation des obligations de partage à l'identique (CC-BY-SA-4.0 d'OpenNGC / Stellarium) relèvent d'une décision du propriétaire du projet (hors correctif automatique). | — (décision propriétaire) |
+| I6 | PRÉCISÉ | Exact : le mode de distribution voulu est le clone Git + `uv run astroplan` après `npm run build` (pas une wheel PyPI autonome). Documenté explicitement dans `README.md`. | `8a4dbed` |
+| I7 | PRÉCISÉ | Duplication assumée pour le mode hors-ligne et la fluidité UI : `theme.ts` évalue la hauteur du Soleil toutes les 60 s localement sans requête réseau, et `AltitudeChart.tsx` interpole l'horizon à 60 fps au survol. Les formules pures restent très courtes et testées. | — (choix d'architecture assumé) |
+| I8 | ACCEPTÉ | Les 5 détails mineurs sont corrigés : fusion d'en-têtes `client.ts` (`0db42c9`), message d'erreur `[-10, 90]` dans `horizon.py`, suppression du repli codé en dur `"0.1.0"` dans `App.tsx`, import en tête + suppression du double `compute_night_bounds` dans `routes/planner.py`, et `todayIsoDate()` renvoyant la veille entre 00:00 et 05:59 (`format.ts` + `format.test.ts`). | `0db42c9`, `636385c` |
+| I9 | ACCEPTÉ | Suppression de `git tag -f "v${NEW_VER}"` dans `.githooks/post-commit` afin que `.github/workflows/release.yml` soit seul à créer le tag annoté et la GitHub Release ; `README.md` mis à jour. | `8a4dbed` |
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 3)
 
