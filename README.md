@@ -244,6 +244,14 @@ uv run --extra dev pytest
 cd frontend && npm run build && npm test
 ```
 
+### Manuel d'utilisation en PDF
+
+Après toute modification de `docs/manuel-utilisation.md`, régénérez la version PDF :
+
+```bash
+uv run --with fpdf2 python scripts/manuel_pdf.py
+```
+
 ### Versionning automatique (SemVer)
 
 Le dépôt inclut un hook Git `.githooks/post-commit` (`git config core.hooksPath .githooks`) et un workflow GitHub Actions (`.github/workflows/release.yml`) :
