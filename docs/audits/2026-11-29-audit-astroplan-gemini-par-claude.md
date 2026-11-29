@@ -425,8 +425,80 @@ et relu ; les licences des données tierces n'ont pas été vérifiées juridiqu
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 3)
 
+Contre-vérification par Claude Opus 5.5 le 2026-11-29 sur le SHA `d92b5c7` (v0.10.1).
+Lecture de chaque diff de correctif (`git show <commit>`), scripts de preuve du round 1
+rejoués, trois nouveaux scripts `r3_*.py` (annexe B).
+
+**Contrôles relancés** : `pytest` **63 passed** (50 au round 1) ; `mypy src` OK (34 fichiers) ;
+`ruff check src tests scripts` et `ruff format --check src tests scripts` OK (périmètre CI,
+qui inclut maintenant `scripts/`) ; `ruff check` sur le dépôt entier : 76 erreurs, toutes
+dans les scripts de preuve de l'audit (`docs/audits/…/verify_*.py`, pas dans le code
+applicatif) ; `tsc --noEmit` OK ; `vitest run` **7 passed** (3 fichiers).
+
 | ID | Verdict (CLOS / ROUVERT / MAINTENU) | Vérification effectuée |
 |---|---|---|
+| C1 | **CLOS** | Diff relu : `moon_body.ra/dec` (GCRS topocentrique) remplace `.icrs`. Plus aucune conversion `.icrs` dans `src/`. F1 → `0.0°` ; `verify_lune_csrf.py` sur 392 cas : médiane 0,0°, p90 0,0°, max 0,1°. Le test oracle compare à `SkyCoord.separation`. |
+| M1 | **CLOS** | F2/F3 → 200 avec projet et avec session. Attributs `total_minutes`/`logs`, `isoformat()` et `default=str` relus. Message d'erreur visible dans `App.tsx`. |
+| M2 | **CLOS** | `POST /api/journal/projects` renvoie 409 si le projet existe (la résolution d'alias passe par `catalog.get`, donc `IC 1275` → `CED154E`). Bouton désactivé « ✓ Dans le journal » ; le formulaire du Journal utilise aussi `createProject`. |
+| M3 | **ROUVERT** | Le volet DNS rebinding est corrigé (`Host: evil.example` → 400). **Le garde CSRF se contourne** : il teste la *sous-chaîne* `"application/json" in ctype` (`app.py:70-71`). `Content-Type: text/plain; charset=application/json` a pour type MIME essentiel `text/plain` : c'est un en-tête CORS-safelisted (Fetch, §CORS-safelisted request-header), donc `fetch(..., {method:"POST", mode:"no-cors"})` depuis n'importe quelle page part **sans pré-vol**. Preuve `r3_csrf.py` : `POST /api/system/update` avec ce Content-Type → **200, `apply_update` appelé : True**. Les routes à corps JSON restent protégées par la validation (422). Correctif : comparer l'essence (`ctype.split(";")[0].strip() == "application/json"`) ou, plus simple, exiger `X-AstroPlan: 1` sur toute route mutante (ajouter alors l'en-tête dans `utils/logger.ts`, qui ne l'envoie pas). Test : ce Content-Type → 415. |
+| M4 | **CLOS** | Diff relu : SHA avant/après `pull`, `git diff OLD..NEW`, `npm ci` si `package.json`/lockfile changent, tout échec (`uv sync`, `npm ci`, `npm run build`, code ≠ 0 ou exception) → `success=False` avec message. Test avec `subprocess` simulé présent. |
+| M5 | **CLOS** | F10 → « Indisponible (couverture nuageuse manquante) ». Fenêtre `[night_start − 30 min, night_end + 30 min]` en UTC, heures locales Open-Meteo converties via le fuseau renvoyé. UI : `n/d` par heure ; la moyenne n'est affichée que si `available`. |
+| m1 | **CLOS** | F5 : `get('IC1275')` → `CED154E`, `search('IC 1275')` ne renvoie plus qu'une entrée. |
+| m2 | **CLOS** | F8 → 201 ; l'identifiant est toujours généré côté serveur (sites, rigs, sessions, poses). |
+| m3 | **CLOS** | F9 → 1 défaut restant ; `_ensure_one_default` appelé après `update` et `delete` (sites et rigs), dans la même transaction. |
+| m4 | **CLOS** | F6 → `America/New_York`. Tous les `Site` consommés proviennent du dépôt, qui remplit le fuseau : pas de `ZoneInfo("")` possible. |
+| m5 | **CLOS** | `formatApiErrorDetail` relu ; 3 tests Vitest. |
+| m6 | **CLOS** | Pas réel `durée / (n − 1)` utilisé dans `_best_subinterval`, `_build_candidates` et `evaluate_custom_plan`, avec `round` au lieu de `int`. |
+| m7 | **ROUVERT (partiel)** | `/api/planner/plan` est corrigé (Tromsø 21/06 : durée 0, 0 plan). Mais **`/api/planner/evaluate` (plan manuel) note encore un créneau en plein jour polaire** : `r3_polar.py` → score **52,3**, couverture **100 %**, altitude moyenne 0,0° (valeur de repli), **aucun avertissement**. `evaluate_custom_plan` n'a ni le court-circuit `duration_minutes <= 0` ni la reprise de `night_bounds.warning_fr`. Correctif : mêmes garde et avertissement que dans `plan_night`. |
+| m8 | **CLOS (horizon, légende, météo) / ROUVERT (glyphes)** | Courbe d'horizon tracée, légende 2 × 2, résumé météo issu du cache seulement (aucun appel réseau dans la route PDF). Pour les glyphes, DejaVu n'est cherchée qu'en deux chemins Linux (Debian/Ubuntu et Arch, `exporter.py:36-45`). Sous Windows et macOS, que le README cite comme plateformes (`README.md:132`), ou sous Fedora (`/usr/share/fonts/dejavu-sans-fonts/`), l'export retombe sur Helvetica WinAnsi, donc sans `α` ni `→`. Correctif : embarquer `DejaVuSans*.ttf` (licence libre) dans le paquet. |
+| m9 | **CLOS** | `window.confirm` avant les 5 suppressions ; `try/catch` avec message sur sauvegarde, suppression et changement de statut. |
+| m10 | **CLOS** | `asyncio.to_thread` pour la lecture du site, `compute_night_bounds` et les E/S de cache (météo, DSS). |
+| m11 | **CLOS** | `(OSError, ValueError)` capturées à la lecture ; écriture `.tmp` + `os.replace`, testée. |
+| m12 | **CLOS** | `paReqIdRef` incrémenté à chaque requête et au changement de cible ou de rig ; les réponses périmées sont ignorées. |
+| m13 | **CLOS** | `PRAGMA user_version` posé, sessions illisibles ignorées dans `list`/`get` (donc aussi dans l'export diagnostic). Pas encore de cadre de migration, mais la version permettra d'en écrire un : suffisant pour un Mineur. |
+| I1 | **CLOS** | Tests oracle (Lune) et tests d'intégration avec données (diagnostic, météo, PDF) ajoutés : 50 → 63 tests backend, 5 → 7 frontend. |
+| I2 | **CLOS** | `scripts/` dans la CI (`ci.yml:18-19`), vert. |
+| I3 | **CLOS** | Docstrings corrigées. L'absence de « changement de cible » est assumée par le propriétaire du projet (voir §7), qui décidera d'une éventuelle `feat:`. |
+| I4 | **ROUVERT** | `state_snapshot.json` est bien arrondi, mais `logs/backend.jsonl` contient encore les **corps de requêtes en clair** (`app.py`, journalisation des corps). Preuve `r3_i4.py` : site créé à `45.764321, 4.835678` → coordonnées exactes retrouvées dans `logs/backend.jsonl` de `logs.zip`. Le README de l'archive affirme désormais « coordonnées arrondies à 0,1° » : **la mention est devenue inexacte**. Correctif : arrondir `latitude_deg`/`longitude_deg` dans les corps journalisés (ou à l'export), puis tester sur l'archive entière. |
+| I5 | **CLOS (décision du propriétaire)** | Hors du périmètre d'une correction de code. |
+| I6 | **CLOS** | Mode clone Git documenté dans le README. |
+| I7 | **CLOS (choix assumé)** | Justification recevable (calculs locaux à 60 fps et toutes les 60 s). |
+| I8 | **CLOS** | Les 5 points sont vérifiés : message `[-10, 90]`, version de repli retirée, double `compute_night_bounds` supprimé, fusion d'en-têtes, `todayIsoDate` avant 06:00 testé. |
+| I9 | **CLOS** | Plus de `git tag` dans `.githooks/post-commit`. Voir I10 pour la documentation restée en l'état. |
+
+### Nouveaux constats introduits par les correctifs
+
+#### m14 — `--host` autre que loopback : toute l'API répond 400 · Mineur · CONFIRMÉ
+- **Localisation** : `src/astroplan/api/app.py:41-44` (introduit par `0db42c9`, M3) ; `cli.py:22`.
+- **Constat** : `TrustedHostMiddleware` n'accepte que `127.0.0.1`, `localhost` et `testserver`,
+  alors que la CLI propose `--host` pour choisir l'adresse d'écoute. Avec `--host 0.0.0.0`
+  (cas typique : tablette au télescope), toutes les requêtes arrivent avec
+  `Host: 192.168.x.y` et reçoivent un 400. `[::1]` est rejeté aussi.
+- **Preuve** : `r3_csrf.py` : `Host: 192.168.1.20:8765`, `monpc.local:8765`, `[::1]:8765` → 400.
+- **Correctif** : construire `allowed_hosts` à partir de l'adresse passée à `--host` (avec
+  une option `--allowed-host` explicite pour l'usage en réseau local), en avertissant que
+  l'exposition en LAN annule la protection loopback ; retirer `testserver` de la
+  configuration de production (le passer depuis les tests).
+
+#### I10 — Documentation et détails résiduels
+- `CLAUDE.md` affirme toujours que le hook « crée automatiquement `chore(release)` + tag
+  `vX.Y.Z` », ce qui n'est plus vrai depuis I9.
+- `exporter.py:402` : `_ = font_regular` est du code mort.
+- `weather.py` et `sky_preview.py` : deux écritures concurrentes partagent le même
+  `.tmp`. Le `os.replace` perdant lève `FileNotFoundError`, qui n'est pas capturée dans
+  `get_night_weather` (seules `httpx.HTTPError` et `ValueError` le sont). C'est rare, mais
+  cela donne un 500 au lieu d'une météo servie. Piste : `tempfile.NamedTemporaryFile(dir=…)`.
+
+### Bilan du round 3
+
+| Verdict | Constats |
+|---|---|
+| CLOS | C1, M1, M2, M4, M5, m1–m6, m9–m13, I1–I3, I5–I9 |
+| ROUVERT | **M3** (contournement CSRF), **m7** partiel (`/evaluate`), **m8** partiel (glyphes hors Linux), **I4** (corps de requêtes) |
+| Nouveaux | **m14** (régression LAN due à M3), I10 |
+
+Priorité pour le round 4 : M3 (correctif d'une ligne et un test), puis I4 et m14, qui
+touchent tous deux la configuration réseau ou les journaux. m7 et m8 sont courts.
 
 ## Annexes
 
@@ -457,6 +529,8 @@ Dossier `docs/audits/2026-11-29-preuves/`, à lancer depuis la racine du dépôt
 - Vérifications inline exécutées pendant l'audit (reproductibles via `TestClient` sur base
   temporaire) : écrasement de projet par « + Journal » (M2) ; type de `detail` en 422 (m5) ;
   Tromsø 21/06 et 21/12 (m7) ; chronométrage des plans 1–4 cibles et de `catalog/tonight`.
+
+- Round 3 (SHA `d92b5c7`) : sorties rejouées `r3_verify_constats.out.txt`, `r3_verify_lune_csrf.out.txt` ; nouveaux scripts `r3_csrf.py` (contournement CSRF M3, hôtes LAN m14), `r3_polar.py` (jour polaire sur toutes les routes, m7), `r3_i4.py` (coordonnées dans `logs.zip`, I4), chacun avec sa sortie `.out.txt`.
 
 Les scripts n'écrivent que dans des répertoires temporaires et ne déclenchent aucun appel
 réseau ni aucune mise à jour réelle.

@@ -1,0 +1,5 @@
+POST /api/system/update Content-Type='text/plain; charset=application/json' -> 200 | apply_update appelé : True
+POST /api/sites même Content-Type -> 422 {"detail":[{"type":"model_attributes_type","loc":["body"],"msg":"Input should be a valid dictionary or object to extract
+GET /api/sites Host=192.168.1.20:8765 -> 400
+GET /api/sites Host=monpc.local:8765 -> 400
+GET /api/sites Host=[::1]:8765 -> 400

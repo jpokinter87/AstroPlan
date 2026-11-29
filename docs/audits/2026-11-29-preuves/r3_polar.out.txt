@@ -1,0 +1,6 @@
+plan -> 200 plans: 0 durée: 0.0
+evaluate -> 200 {"plan":{"rank":1,"total_score":52.3,"coverage_pct":100.0,"slots":[{"target":{"id":"M31","catalog_ids":["M31","NGC224"],"common_name_fr":"Galaxie d'Andromède","constellation":"And","ra_deg":10.68479,"
+catalog/tonight -> 200 {"night_bounds":{"night_date":"2026-06-21","twilight_mode":"astronomical","effective_twilight_mode":"civil","sunset_utc"
+detail -> 200 {"target":{"id":"M31","catalog_ids":["M31","NGC224"],"common_name_fr":"Galaxie d'Andromède","constellation":"And","ra_de
+pdf -> 200 
+evaluate jour polaire : score 52.3 couverture 100.0 | slot 2026-06-21T22:00:00Z 2026-06-21T23:00:00Z 60.0 min, alt moy 0.0 | warnings []

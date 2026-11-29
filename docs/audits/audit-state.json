@@ -4,35 +4,177 @@
   "auditeur": "Claude Opus 5.5",
   "sha_audite": "6d42ab9",
   "sha_reponse": "8a4dbed",
-  "round": 2,
+  "round": 3,
   "constats": {
-    "C1": {"gravite": "critique", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "5ec13ce"},
-    "M1": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "110b7c1"},
-    "M2": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "88fb4ae"},
-    "M3": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "0db42c9"},
-    "M4": {"gravite": "majeur", "confiance": "PROBABLE", "statut": "corrige", "commit": "16f67af"},
-    "M5": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "870a60e"},
-    "m1": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "f6be064"},
-    "m2": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "998c936"},
-    "m3": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "95c9017"},
-    "m4": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "5bf29bf"},
-    "m5": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "983ae97"},
-    "m6": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "26d1a5c"},
-    "m7": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "5f97e9e"},
-    "m8": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "corrige", "commit": "69f31d0"},
-    "m9": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "corrige", "commit": "58d1de4"},
-    "m10": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "corrige", "commit": "bae36fd"},
-    "m11": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "corrige", "commit": "f0f3cb0"},
-    "m12": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "corrige", "commit": "5f6e91e"},
-    "m13": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "corrige", "commit": "5c56ddb"},
-    "I1": {"gravite": "info", "statut": "corrige", "commit": "5ec13ce"},
-    "I2": {"gravite": "info", "statut": "corrige", "commit": "cf8ab27"},
-    "I3": {"gravite": "info", "statut": "corrige", "commit": "7c458bd"},
-    "I4": {"gravite": "info", "statut": "corrige", "commit": "e16e252"},
-    "I5": {"gravite": "info", "statut": "accepte"},
-    "I6": {"gravite": "info", "statut": "corrige", "commit": "8a4dbed"},
-    "I7": {"gravite": "info", "statut": "accepte"},
-    "I8": {"gravite": "info", "statut": "corrige", "commit": "636385c"},
-    "I9": {"gravite": "info", "statut": "corrige", "commit": "8a4dbed"}
-  }
+    "C1": {
+      "gravite": "critique",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "5ec13ce"
+    },
+    "M1": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "110b7c1"
+    },
+    "M2": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "88fb4ae"
+    },
+    "M3": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "rouvert",
+      "commit": "0db42c9"
+    },
+    "M4": {
+      "gravite": "majeur",
+      "confiance": "PROBABLE",
+      "statut": "clos",
+      "commit": "16f67af"
+    },
+    "M5": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "870a60e"
+    },
+    "m1": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "f6be064"
+    },
+    "m2": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "998c936"
+    },
+    "m3": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "95c9017"
+    },
+    "m4": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "5bf29bf"
+    },
+    "m5": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "983ae97"
+    },
+    "m6": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "clos",
+      "commit": "26d1a5c"
+    },
+    "m7": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "rouvert",
+      "commit": "5f97e9e",
+      "note": "partiel : /api/planner/evaluate"
+    },
+    "m8": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "rouvert",
+      "commit": "69f31d0",
+      "note": "partiel : glyphes hors Linux"
+    },
+    "m9": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "clos",
+      "commit": "58d1de4"
+    },
+    "m10": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "clos",
+      "commit": "bae36fd"
+    },
+    "m11": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "clos",
+      "commit": "f0f3cb0"
+    },
+    "m12": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "clos",
+      "commit": "5f6e91e"
+    },
+    "m13": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "clos",
+      "commit": "5c56ddb"
+    },
+    "I1": {
+      "gravite": "info",
+      "statut": "clos",
+      "commit": "5ec13ce"
+    },
+    "I2": {
+      "gravite": "info",
+      "statut": "clos",
+      "commit": "cf8ab27"
+    },
+    "I3": {
+      "gravite": "info",
+      "statut": "clos",
+      "commit": "7c458bd"
+    },
+    "I4": {
+      "gravite": "info",
+      "statut": "rouvert",
+      "commit": "e16e252"
+    },
+    "I5": {
+      "gravite": "info",
+      "statut": "clos"
+    },
+    "I6": {
+      "gravite": "info",
+      "statut": "clos",
+      "commit": "8a4dbed"
+    },
+    "I7": {
+      "gravite": "info",
+      "statut": "clos"
+    },
+    "I8": {
+      "gravite": "info",
+      "statut": "clos",
+      "commit": "636385c"
+    },
+    "I9": {
+      "gravite": "info",
+      "statut": "clos",
+      "commit": "8a4dbed"
+    },
+    "m14": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert",
+      "introduit_par": "0db42c9"
+    },
+    "I10": {
+      "gravite": "info",
+      "statut": "ouvert"
+    }
+  },
+  "sha_contre_verification": "d92b5c7"
 }

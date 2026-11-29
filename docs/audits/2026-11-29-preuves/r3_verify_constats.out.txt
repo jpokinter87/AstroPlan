@@ -1,0 +1,46 @@
+
+=== F1 Séparation Lune
+séparation calculée par AstroPlan (cible posée sur la Lune) : 0.0 ° — attendu ≈ 0–1°
+moon_body.icrs vs moon (GCRS) : 93.14968065063097 23.416109486004064 | 107.959165183259 25.043689496149224
+
+=== F2 Export diagnostic avec projet de journal
+sans projet : 200
+avec 1 projet : 200
+
+=== F3 Export diagnostic avec session sauvegardée
+plan : ['NGC281', 'JE1']
+save : 201
+export avec session : 200
+
+=== F4 Export PDF de cibles dont la description contient & ou <
+IC434 'Silhouette obscure B33 devant le rideau Hα IC 434, à côté de' -> 200
+VEIL_FULL 'Ensemble complet des Dentelles du Cygne (Petite Dentelle, Tr' -> 200
+NGC869 "Couple somptueux d'amas ouverts riches en géantes bleues et " -> 200
+
+=== F5 Doublons catalogue curaté / OpenNGC
+get('IC1275') -> CED154E curated_rank= 1249
+curaté portant l'alias : [('CED154E', 1249)]
+search('IC 1275') -> [('CED154E', 1249)]
+
+=== F6 Fuseau horaire non détecté à la création
+timezone enregistrée : America/New_York
+
+=== F7 CSRF : POST text/plain cross-origin
+POST text/plain /api/sites -> 415
+POST text/plain /api/journal/logs -> 415
+Host arbitraire accepté : 400
+
+=== F8 Id fourni par le client en doublon
+site id dupliqué -> 201
+
+=== F9 Suppression du site par défaut
+sites par défaut restants : 1 sur 2
+
+=== F10 Météo : couverture nuageuse manquante
+nuages None -> None Indisponible (couverture nuageuse manquante)
+
+=== F11 Pas d'échantillonnage réel vs 5 min supposé
+durée nuit 702.7 min ; pas réel = 4.983687943262412 min
+
+=== F12 Le même objet physique planifié deux fois ?
+cibles des plans : ['NGC281', 'JE1', 'MELOTTE15', 'JE1', 'CTB1', 'JE1']
