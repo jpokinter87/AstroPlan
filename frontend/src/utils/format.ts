@@ -83,3 +83,11 @@ export function formatDecDms(decDeg: number): string {
   const s = Math.floor(((abs - d) * 60 - m) * 60);
   return `${sign}${String(d).padStart(2, "0")}° ${String(m).padStart(2, "0")}' ${String(s).padStart(2, "0")}"`;
 }
+
+/** Convertit le texte d'un champ numérique (point ou virgule décimale) ; `null` si vide ou invalide. */
+export function parseNumberInput(raw: string): number | null {
+  const s = raw.trim().replace(",", ".");
+  if (s === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}

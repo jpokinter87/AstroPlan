@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline } from "../components/NightTimeline";
+import { NumberInput } from "../components/NumberInput";
 import type {
   NightPlan,
   ObjectType,
@@ -362,24 +363,22 @@ export function PlannerPage({
             </label>
             <label className="field" style={{ width: 155 }}>
               Min / objet (min)
-              <input
-                type="number"
+              <NumberInput
                 min={30}
                 max={360}
                 step={15}
                 value={minSlotMinutes}
-                onChange={(e) => setMinSlotMinutes(Number(e.target.value))}
+                onChange={(v) => setMinSlotMinutes(v)}
               />
             </label>
             <label className="field" style={{ width: 145 }}>
               Transition (min)
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 max={60}
                 step={1}
                 value={transitionMinutes}
-                onChange={(e) => setTransitionMinutes(Number(e.target.value))}
+                onChange={(v) => setTransitionMinutes(v)}
               />
             </label>
             <label className="field" style={{ width: 180 }}>

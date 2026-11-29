@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { HorizonEditor } from "../components/HorizonEditor";
+import { NumberInput } from "../components/NumberInput";
 import type { HorizonPoint, Site } from "../types/astro";
 
 interface SitesPageProps {
@@ -227,55 +228,50 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
             </label>
             <label className="field">
               Latitude (° Nord positif)
-              <input
-                type="number"
+              <NumberInput
                 step="0.0001"
                 min={-90}
                 max={90}
                 required
                 value={form.latitude_deg}
-                onChange={(e) => setForm({ ...form, latitude_deg: Number(e.target.value), timezone: "" })}
+                onChange={(v) => setForm({ ...form, latitude_deg: v, timezone: "" })}
               />
             </label>
             <label className="field">
               Longitude (° Est positif)
-              <input
-                type="number"
+              <NumberInput
                 step="0.0001"
                 min={-180}
                 max={180}
                 required
                 value={form.longitude_deg}
-                onChange={(e) => setForm({ ...form, longitude_deg: Number(e.target.value), timezone: "" })}
+                onChange={(v) => setForm({ ...form, longitude_deg: v, timezone: "" })}
               />
             </label>
             <label className="field">
               Altitude du site (m)
-              <input
-                type="number"
+              <NumberInput
                 step="10"
                 value={form.elevation_m}
-                onChange={(e) => setForm({ ...form, elevation_m: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, elevation_m: v })}
               />
             </label>
             <label className="field">
               Classe de Bortle (1 noir → 9 urbain)
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 max={9}
                 value={form.bortle_class}
-                onChange={(e) => setForm({ ...form, bortle_class: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, bortle_class: v })}
               />
             </label>
             <label className="field">
               Altitude minimale utile (°)
-              <input
-                type="number"
+              <NumberInput
                 min={0}
                 max={80}
                 value={form.min_useful_altitude_deg}
-                onChange={(e) => setForm({ ...form, min_useful_altitude_deg: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, min_useful_altitude_deg: v })}
               />
             </label>
           </div>
@@ -365,25 +361,23 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
                   {form.horizon_points.map((pt, idx) => (
                     <tr key={`${idx}-${pt.azimuth_deg}`}>
                       <td>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           max={359}
                           step={1}
                           style={{ width: 90 }}
                           value={pt.azimuth_deg}
-                          onChange={(e) => updatePoint(idx, "azimuth_deg", Number(e.target.value))}
+                          onChange={(v) => updatePoint(idx, "azimuth_deg", v)}
                         />
                       </td>
                       <td>
-                        <input
-                          type="number"
+                        <NumberInput
                           min={0}
                           max={90}
                           step={1}
                           style={{ width: 90 }}
                           value={pt.altitude_deg}
-                          onChange={(e) => updatePoint(idx, "altitude_deg", Number(e.target.value))}
+                          onChange={(v) => updatePoint(idx, "altitude_deg", v)}
                         />
                       </td>
                       <td>

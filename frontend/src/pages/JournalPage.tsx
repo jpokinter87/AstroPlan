@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
+import { NumberInput } from "../components/NumberInput";
 import type {
   FilterCode,
   ObservationProject,
@@ -139,13 +140,12 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
         </label>
         <label className="field" style={{ width: 155 }}>
           Objectif (heures)
-          <input
-            type="number"
+          <NumberInput
             min={0.5}
             max={200}
             step={0.5}
             value={newGoalHours}
-            onChange={(e) => setNewGoalHours(Number(e.target.value))}
+            onChange={(v) => setNewGoalHours(v)}
           />
         </label>
         <label className="field" style={{ width: 160 }}>
@@ -318,22 +318,20 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
               </label>
               <label className="field">
                 Nombre de poses retenues
-                <input
-                  type="number"
+                <NumberInput
                   min={1}
                   required
                   value={logCount}
-                  onChange={(e) => setLogCount(Number(e.target.value))}
+                  onChange={(v) => setLogCount(v)}
                 />
               </label>
               <label className="field">
                 Durée unitaire (secondes)
-                <input
-                  type="number"
+                <NumberInput
                   min={1}
                   required
                   value={logSubSec}
-                  onChange={(e) => setLogSubSec(Number(e.target.value))}
+                  onChange={(v) => setLogSubSec(v)}
                 />
               </label>
               <label className="field">

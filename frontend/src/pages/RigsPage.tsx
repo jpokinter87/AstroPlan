@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
+import { NumberInput } from "../components/NumberInput";
 import type { FilterCode, PresetsResponse, Rig, RigWithOptics } from "../types/astro";
 
 interface RigsPageProps {
@@ -319,35 +320,32 @@ export function RigsPage({
             </label>
             <label className="field">
               Focale native (mm)
-              <input
-                type="number"
-                step="1"
+              <NumberInput
+                step="any"
                 min={10}
                 required
                 value={form.focal_length_mm}
-                onChange={(e) => setForm({ ...form, focal_length_mm: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, focal_length_mm: v })}
               />
             </label>
             <label className="field">
               Diamètre / Ouverture (mm)
-              <input
-                type="number"
-                step="1"
+              <NumberInput
+                step="any"
                 min={10}
                 required
                 value={form.aperture_mm}
-                onChange={(e) => setForm({ ...form, aperture_mm: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, aperture_mm: v })}
               />
             </label>
             <label className="field">
               Réducteur / Barlow (ex. 0.8 ou 1.0)
-              <input
-                type="number"
+              <NumberInput
                 step="0.01"
                 min={0.2}
                 max={5}
                 value={form.reducer_factor}
-                onChange={(e) => setForm({ ...form, reducer_factor: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, reducer_factor: v })}
               />
             </label>
             <label className="field">
@@ -371,55 +369,50 @@ export function RigsPage({
             </label>
             <label className="field">
               Largeur capteur (mm)
-              <input
-                type="number"
+              <NumberInput
                 step="0.01"
                 min={1}
                 required
                 value={form.sensor_width_mm}
-                onChange={(e) => setForm({ ...form, sensor_width_mm: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, sensor_width_mm: v })}
               />
             </label>
             <label className="field">
               Hauteur capteur (mm)
-              <input
-                type="number"
+              <NumberInput
                 step="0.01"
                 min={1}
                 required
                 value={form.sensor_height_mm}
-                onChange={(e) => setForm({ ...form, sensor_height_mm: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, sensor_height_mm: v })}
               />
             </label>
             <label className="field">
               Taille de pixel (µm)
-              <input
-                type="number"
+              <NumberInput
                 step="0.01"
                 min={0.5}
                 required
                 value={form.pixel_size_um}
-                onChange={(e) => setForm({ ...form, pixel_size_um: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, pixel_size_um: v })}
               />
             </label>
             <label className="field">
               Recouvrement mosaïque (%)
-              <input
-                type="number"
+              <NumberInput
                 min={5}
                 max={40}
                 value={form.mosaic_overlap_pct}
-                onChange={(e) => setForm({ ...form, mosaic_overlap_pct: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, mosaic_overlap_pct: v })}
               />
             </label>
             <label className="field">
               Max panneaux mosaïque
-              <input
-                type="number"
+              <NumberInput
                 min={1}
                 max={9}
                 value={form.max_mosaic_panels}
-                onChange={(e) => setForm({ ...form, max_mosaic_panels: Number(e.target.value) })}
+                onChange={(v) => setForm({ ...form, max_mosaic_panels: v })}
               />
             </label>
             <div className="col" style={{ justifyContent: "center" }}>
