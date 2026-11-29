@@ -90,7 +90,7 @@ def parse_hrz(text: str) -> list[HorizonPoint]:
         if not (0.0 <= az <= 360.0):
             raise ValueError(f"Ligne {line_no} : azimut hors bornes [0, 360] ({az})")
         if not (-10.0 <= alt <= 90.0):
-            raise ValueError(f"Ligne {line_no} : altitude hors bornes [0, 90] ({alt})")
+            raise ValueError(f"Ligne {line_no} : altitude hors bornes [-10, 90] ({alt})")
 
         norm_az = 0.0 if abs(az - 360.0) < 1e-9 else az
         clamped_alt = max(0.0, alt)

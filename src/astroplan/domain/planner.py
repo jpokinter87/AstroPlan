@@ -875,9 +875,12 @@ def evaluate_custom_plan(
     slot_specs: Sequence[CustomSlotSpec],
     targets_by_id: dict[str, Target],
     project_statuses: dict[str, tuple[ProjectStatus, float]] | None = None,
+    night_bounds: NightBounds | None = None,
 ) -> NightPlan:
     """Réévalue un plan édité manuellement (scores, alertes d'horizon, chevauchement, méridien)."""
-    night_bounds = compute_night_bounds(request.site, request.night_date, request.twilight_mode)
+    night_bounds = night_bounds or compute_night_bounds(
+        request.site, request.night_date, request.twilight_mode
+    )
     moon = compute_moon_ephemeris(request.site, night_bounds)
     statuses = project_statuses or {}
 

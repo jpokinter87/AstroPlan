@@ -340,7 +340,7 @@ export function App() {
       <footer className="app-footer">
         <div className="app-footer-inner">
           <span>
-            AstroPlan v{versionInfo?.current_version ?? "0.1.0"}
+            AstroPlan{versionInfo ? ` v${versionInfo.current_version}` : ""}
             {versionInfo?.local_commit ? ` (${versionInfo.local_commit})` : ""}
           </span>
           <span>

@@ -26,11 +26,15 @@ export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
   completed: "Terminé",
 };
 
-export function todayIsoDate(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, "0");
-  const d = String(now.getDate()).padStart(2, "0");
+export function todayIsoDate(now: Date = new Date()): string {
+  // Entre 00:00 et 05:59 heure locale, la nuit d'observation en cours est celle de la veille.
+  const ref = new Date(now.getTime());
+  if (ref.getHours() < 6) {
+    ref.setDate(ref.getDate() - 1);
+  }
+  const y = ref.getFullYear();
+  const m = String(ref.getMonth() + 1).padStart(2, "0");
+  const d = String(ref.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
 

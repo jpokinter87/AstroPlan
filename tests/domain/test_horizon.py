@@ -87,3 +87,5 @@ def test_parse_hrz_invalid_lines_raise() -> None:
         parse_hrz("400 10\n")
     with pytest.raises(ValueError):
         parse_hrz("abc 10\n")
+    with pytest.raises(ValueError, match=r"\[-10, 90\]"):
+        parse_hrz("90 -15\n")

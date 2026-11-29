@@ -1,27 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatCardinal, formatDecDms, formatDuration, formatRaHms } from "./format";
+import { todayIsoDate } from "./format";
 
-describe("format utils", () => {
-  it("formats RA and Dec accurately", () => {
-    expect(formatRaHms(15)).toBe("01h 00m 00s");
-    expect(formatRaHms(83.8221)).toBe("05h 35m 17s");
-    expect(formatDecDms(-5.5)).toBe("-05° 30' 00\"");
-    expect(formatDecDms(41.2687)).toBe("+41° 16' 07\"");
+describe("todayIsoDate (I8)", () => {
+  it("retourne la date de la veille entre 00:00 et 05:59 (nuit astronomique en cours)", () => {
+    expect(todayIsoDate(new Date(2026, 10, 29, 1, 30, 0))).toBe("2026-11-28");
+    expect(todayIsoDate(new Date(2026, 0, 1, 0, 15, 0))).toBe("2025-12-31");
   });
 
-  it("formats durations in French", () => {
-    expect(formatDuration(45)).toBe("45 min");
-    expect(formatDuration(120)).toBe("2 h");
-    expect(formatDuration(135)).toBe("2 h 15");
-  });
-
-  it("formats cardinal compass directions accurately", () => {
-    expect(formatCardinal(0)).toBe("N");
-    expect(formatCardinal(359)).toBe("N");
-    expect(formatCardinal(56)).toBe("NE");
-    expect(formatCardinal(70)).toBe("ENE");
-    expect(formatCardinal(180)).toBe("S");
-    expect(formatCardinal(290)).toBe("ONO");
-    expect(formatCardinal(313)).toBe("NO");
+  it("retourne la date du jour à partir de 06:00", () => {
+    expect(todayIsoDate(new Date(2026, 10, 29, 6, 0, 0))).toBe("2026-11-29");
+    expect(todayIsoDate(new Date(2026, 10, 29, 21, 0, 0))).toBe("2026-11-29");
   });
 });

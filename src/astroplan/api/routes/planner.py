@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from astroplan.api.deps import AppContainer, get_container
-from astroplan.domain.astronomy import compute_targets_visibility
+from astroplan.domain.astronomy import compute_night_bounds, compute_targets_visibility
 from astroplan.domain.models import (
     NightPlan,
     ObjectType,
@@ -145,12 +145,14 @@ def evaluate_plan(
         transition_minutes=req.transition_minutes,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
     )
-    evaluated = evaluate_custom_plan(
-        plan_req, normalized_specs, targets_by_id, project_statuses=c.journal.status_map()
-    )
-    from astroplan.domain.astronomy import compute_night_bounds
-
     nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
+    evaluated = evaluate_custom_plan(
+        plan_req,
+        normalized_specs,
+        targets_by_id,
+        project_statuses=c.journal.status_map(),
+        night_bounds=nb,
+    )
     curves = compute_targets_visibility(
         site, list(targets_by_id.values()), nb, step_minutes=10, include_samples=True
     )
