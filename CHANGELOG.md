@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.19.0** | 2026-11-29 | [catalog] badge Lune, filtres débutant et direction, repères cardinaux |
 | **0.18.0** | 2026-11-29 | [catalog] saison favorable par cible |
 | **0.17.0** | 2026-11-29 | [catalog] exigences par cible (ciel minimum, temps d'intégration) |
 | **0.16.0** | 2026-11-29 | [weather] vue des 7 prochaines nuits |
