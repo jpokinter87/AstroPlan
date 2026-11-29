@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { TargetRequirements } from "../types/astro";
 import {
+  azimuthSector,
   fitsSky,
   formatHoursRange,
   isStaleFrontend,
+  matchesDirection,
   matchesMosaicFilter,
   parseNumberInput,
   seasonSentence,
+  sectorCrossings,
   todayIsoDate,
 } from "./format";
 
@@ -97,5 +100,33 @@ describe("seasonSentence (L5)", () => {
     expect(seasonSentence({ good_months: [], best_month: null }, 3)).toBe(
       "Jamais bien placée depuis ce site.",
     );
+  });
+});
+
+describe("direction (L6)", () => {
+  it("azimuthSector découpe en 8 secteurs de 45° centrés sur les points cardinaux", () => {
+    expect(azimuthSector(0)).toBe("N");
+    expect(azimuthSector(360)).toBe("N");
+    expect(azimuthSector(22.49)).toBe("N");
+    expect(azimuthSector(22.5)).toBe("NE");
+    expect(azimuthSector(180)).toBe("S");
+    expect(azimuthSector(337.49)).toBe("NO");
+    expect(azimuthSector(337.5)).toBe("N");
+    expect(azimuthSector(-90)).toBe("O");
+  });
+
+  it("matchesDirection exclut les cibles jamais visibles", () => {
+    expect(matchesDirection(170, "S")).toBe(true);
+    expect(matchesDirection(170, "SE")).toBe(false);
+    expect(matchesDirection(null, "S")).toBe(false);
+    expect(matchesDirection(null, "all")).toBe(true);
+  });
+
+  it("sectorCrossings marque le lever puis chaque changement de secteur", () => {
+    expect(sectorCrossings([100, 110, 140, 170, 200], [-5, 10, 30, 40, 35])).toEqual([
+      { index: 1, label: "E" },
+      { index: 2, label: "SE" },
+      { index: 3, label: "S" },
+    ]);
   });
 });

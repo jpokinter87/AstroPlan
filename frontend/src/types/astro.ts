@@ -201,6 +201,7 @@ export interface TargetVisibility {
   intervals: VisibilityInterval[];
   total_visible_minutes: number;
   max_altitude_deg: number;
+  best_azimuth_deg: number | null;
   transit_utc: string | null;
   transit_altitude_deg: number | null;
   min_moon_separation_deg: number | null;
@@ -323,6 +324,7 @@ export interface CatalogTonightItem {
   target: Target;
   total_visible_minutes: number;
   max_altitude_deg: number;
+  best_azimuth_deg: number | null;
   transit_utc: string | null;
   min_moon_separation_deg: number | null;
   framing: FramingAnalysis;

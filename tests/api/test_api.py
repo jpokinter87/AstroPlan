@@ -350,3 +350,17 @@ def test_season_route_and_memory_cache(tmp_path: Path) -> None:
     assert (
         client.get("/api/catalog/season", params={"site_id": "x", "year": 2026}).status_code == 404
     )
+
+
+def test_catalog_items_expose_best_azimuth(tmp_path: Path) -> None:
+    """L6 : direction (azimut au plus haut) de chaque cible visible du catalogue."""
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    items = client.get(
+        "/api/catalog/tonight",
+        params={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"},
+    ).json()["items"]
+    assert items
+    for item in items:
+        assert 0.0 <= item["best_azimuth_deg"] < 360.0

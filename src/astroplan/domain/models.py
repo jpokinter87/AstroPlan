@@ -200,6 +200,8 @@ class TargetVisibility(BaseModel):
     intervals: list[VisibilityInterval] = Field(default_factory=list)
     total_visible_minutes: float = 0.0
     max_altitude_deg: float = 0.0
+    # Azimut au point le plus haut de la visibilité (None si jamais visible).
+    best_azimuth_deg: float | None = None
     transit_utc: datetime | None = None
     transit_altitude_deg: float | None = None
     min_moon_separation_deg: float | None = None

@@ -145,5 +145,5 @@ le frontend.
 | L3 | fait (7 prochaines nuits : un appel Open-Meteo, Lune hors ligne, meilleure nuit) |
 | L4 | fait (ciel minimum + intégration, case « Adaptées à mon ciel », objectif du Journal ; seuils galaxies recalibrés 23/24) |
 | L5 | fait (saison favorable : barre des 12 mois, menu « Saison », cache mémoire ; ~1 s à froid) |
-| L6 | à faire |
+| L6 | fait (badge « ☾ Lune » + infobulle, filtres Débutant et Direction, repères cardinaux en mode une cible) |
 | L7 | à faire |

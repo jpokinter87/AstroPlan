@@ -51,6 +51,7 @@ class CatalogTonightItem(BaseModel):
     target: Target
     total_visible_minutes: float
     max_altitude_deg: float
+    best_azimuth_deg: float | None = None
     transit_utc: str | None = None
     min_moon_separation_deg: float | None = None
     framing: FramingAnalysis
@@ -149,6 +150,7 @@ def catalog_tonight(
                 target=t,
                 total_visible_minutes=vis.total_visible_minutes,
                 max_altitude_deg=vis.max_altitude_deg,
+                best_azimuth_deg=vis.best_azimuth_deg,
                 transit_utc=vis.transit_utc.isoformat() if vis.transit_utc else None,
                 min_moon_separation_deg=vis.min_moon_separation_deg,
                 framing=framing,

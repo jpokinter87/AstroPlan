@@ -6,7 +6,7 @@ import type {
   Site,
   TargetVisibility,
 } from "../types/astro";
-import { formatCardinal, formatLocalTime } from "../utils/format";
+import { formatCardinal, formatLocalTime, sectorCrossings } from "../utils/format";
 
 interface AltitudeChartProps {
   site: Site;
@@ -191,6 +191,19 @@ export function AltitudeChart({
     const a1 = azs[azs.length - 1];
     return `${formatCardinal(a0)} ${Math.round(a0)}° → ${formatCardinal(a1)} ${Math.round(a1)}°`;
   })();
+
+  // Repères cardinaux le long de la trajectoire (fiche d'une seule cible)
+  const cardinalMarks =
+    curves.length === 1 && refCurve
+      ? sectorCrossings(
+          refCurve.visibility.sample_azimuths_deg,
+          refCurve.visibility.sample_altitudes_deg,
+        ).map((m) => ({
+          ...m,
+          x: xOf(refCurve.visibility.sample_times_utc[m.index]),
+          y: yOf(refCurve.visibility.sample_altitudes_deg[m.index]),
+        }))
+      : [];
 
   const moonPolyline = moon.sample_times_utc
     .map((t, i) => {
@@ -389,6 +402,23 @@ export function AltitudeChart({
             </g>
           );
         })}
+
+        {cardinalMarks.map((m) => (
+          <g key={m.index} className="cardinal-mark" style={{ pointerEvents: "none" }}>
+            <circle cx={m.x} cy={m.y} r={2.4} fill="var(--text)" />
+            <text
+              x={m.x}
+              y={m.y - 7}
+              textAnchor="middle"
+              fill="var(--text)"
+              fontSize={10}
+              fontWeight={600}
+              className="mono"
+            >
+              {m.label}
+            </text>
+          </g>
+        ))}
 
         {/* Survol interactif : curseur vertical, points cible/horizon et infobulle */}
         {hoverInfo && (() => {

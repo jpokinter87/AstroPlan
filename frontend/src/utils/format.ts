@@ -160,3 +160,37 @@ export function seasonSentence(season: TargetSeason, currentMonth: number): stri
   }
   return `Revenir en ${bestName}.`;
 }
+
+/** Huit directions de 45°, centrées sur N (337,5°–22,5°), NE, E… */
+export const DIRECTIONS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] as const;
+export type Direction = (typeof DIRECTIONS)[number];
+
+export function azimuthSector(azDeg: number): Direction {
+  const norm = ((azDeg % 360) + 360) % 360;
+  return DIRECTIONS[Math.floor(((norm + 22.5) % 360) / 45)];
+}
+
+/** Filtre direction du catalogue : une cible jamais visible ne correspond à aucune direction. */
+export function matchesDirection(bestAzimuthDeg: number | null, filter: Direction | "all"): boolean {
+  if (filter === "all") return true;
+  return bestAzimuthDeg !== null && azimuthSector(bestAzimuthDeg) === filter;
+}
+
+/** Repères cardinaux d'une trajectoire : premier point levé puis chaque changement de secteur. */
+export function sectorCrossings(
+  azimuths: number[],
+  altitudes: number[],
+): Array<{ index: number; label: Direction }> {
+  const marks: Array<{ index: number; label: Direction }> = [];
+  let previous: Direction | null = null;
+  azimuths.forEach((az, i) => {
+    if ((altitudes[i] ?? -1) < 0) {
+      previous = null;
+      return;
+    }
+    const sector = azimuthSector(az);
+    if (sector !== previous) marks.push({ index: i, label: sector });
+    previous = sector;
+  });
+  return marks;
+}

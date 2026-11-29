@@ -454,11 +454,17 @@ def compute_targets_visibility(
             1,
         )
 
+        best_az: float | None = None
+        if np.any(visible_bool):
+            best_j = int(np.argmax(np.where(visible_bool, t_alts, -np.inf)))
+            best_az = round(float(t_azs[best_j]), 1) % 360.0  # 359,96 -> 0,0
+
         results[target.id] = TargetVisibility(
             target_id=target.id,
             intervals=intervals,
             total_visible_minutes=total_vis,
             max_altitude_deg=max_alt_overall,
+            best_azimuth_deg=best_az,
             transit_utc=transit_utc,
             transit_altitude_deg=transit_alt,
             min_moon_separation_deg=min_sep,

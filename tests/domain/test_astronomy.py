@@ -252,3 +252,29 @@ def test_polar_day_returns_zero_duration_and_no_plan() -> None:
         get_default_catalog().list_curated()[:20],
     )
     assert resp.plans == []
+
+
+def test_best_azimuth_is_azimuth_at_max_visible_altitude() -> None:
+    """L6 : azimut au point le plus haut de la visibilité (direction où regarder)."""
+    site = _lyon_site()
+    bounds = compute_night_bounds(site, date(2026, 12, 15))
+    targets = [
+        Target(
+            id=tid,
+            ra_deg=ra,
+            dec_deg=dec,
+            major_axis_arcmin=10.0,
+            minor_axis_arcmin=10.0,
+            object_type=ObjectType.G,
+        )
+        for tid, ra, dec in [("ORION", 83.8, -5.4), ("AUSTRALE", 100.0, -80.0)]
+    ]
+    res = compute_targets_visibility(site, targets, bounds, step_minutes=5)
+    orion = res["ORION"]
+    i_max = max(range(len(orion.sample_altitudes_deg)), key=lambda i: orion.sample_altitudes_deg[i])
+    assert orion.best_azimuth_deg == pytest.approx(orion.sample_azimuths_deg[i_max], abs=0.1)
+    assert 150.0 < (orion.best_azimuth_deg or 0.0) < 210.0  # culmine plein sud
+    assert res["AUSTRALE"].best_azimuth_deg is None
+
+    light = compute_targets_visibility(site, targets, bounds, step_minutes=5, include_samples=False)
+    assert light["ORION"].best_azimuth_deg == orion.best_azimuth_deg

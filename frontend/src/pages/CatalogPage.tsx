@@ -13,6 +13,8 @@ import type {
   TwilightMode,
 } from "../types/astro";
 import {
+  DIRECTIONS,
+  type Direction,
   formatDecDms,
   formatDuration,
   formatLocalTime,
@@ -20,6 +22,7 @@ import {
   fitsSky,
   formatHoursRange,
   FRAMING_STATUS_LABELS,
+  matchesDirection,
   matchesMosaicFilter,
   MONTH_NAMES_FR,
   type MosaicFilter,
@@ -65,6 +68,8 @@ export function CatalogPage({
   const [curatedOnly, setCuratedOnly] = useState(true);
   const [mosaicFilter, setMosaicFilter] = useState<MosaicFilter>("all");
   const [skyFitOnly, setSkyFitOnly] = useState(false);
+  const [beginnerOnly, setBeginnerOnly] = useState(false);
+  const [direction, setDirection] = useState<Direction | "all">("all");
   const [seasonFilter, setSeasonFilter] = useState<"all" | "current" | number>("all");
   const [seasons, setSeasons] = useState<Record<string, TargetSeason> | null>(null);
   const [loading, setLoading] = useState(false);
@@ -81,6 +86,8 @@ export function CatalogPage({
   const framedItems = (data?.items ?? []).filter(
     (i) =>
       matchesMosaicFilter(i.framing.total_panels, mosaicFilter) &&
+      matchesDirection(i.best_azimuth_deg, direction) &&
+      (!beginnerOnly || i.target.difficulty === "facile") &&
       (seasonMonth === null || (seasons?.[i.target.id]?.good_months.includes(seasonMonth) ?? false)),
   );
   const bortle = activeSite?.bortle_class ?? 9;
@@ -240,6 +247,20 @@ export function CatalogPage({
             ))}
           </select>
         </label>
+        <label className="field" style={{ width: 150 }}>
+          Direction
+          <select
+            value={direction}
+            onChange={(e) => setDirection(e.target.value as Direction | "all")}
+          >
+            <option value="all">Toutes</option>
+            {DIRECTIONS.map((d) => (
+              <option key={d} value={d}>
+                Plus haute au {d}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
           <input
             type="checkbox"
@@ -263,6 +284,14 @@ export function CatalogPage({
             onChange={(e) => setSkyFitOnly(e.target.checked)}
           />
           Adaptées à mon ciel (Bortle {bortle})
+        </label>
+        <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
+          <input
+            type="checkbox"
+            checked={beginnerOnly}
+            onChange={(e) => setBeginnerOnly(e.target.checked)}
+          />
+          Débutant (faciles)
         </label>
       </div>
 
@@ -309,7 +338,18 @@ export function CatalogPage({
                       : ""}
                   </div>
                 </div>
-                {isPinned && <span className="badge badge-accent">Épinglée</span>}
+                <div className="col" style={{ gap: "0.25rem", alignItems: "flex-end" }}>
+                  {item.filters.moon_warning && (
+                    <span
+                      className="badge badge-warning"
+                      style={{ whiteSpace: "nowrap" }}
+                      title={`Sensible à la Lune : ${item.filters.moon_warning}`}
+                    >
+                      ☾ Lune
+                    </span>
+                  )}
+                  {isPinned && <span className="badge badge-accent">Épinglée</span>}
+                </div>
               </button>
             );
           })}
