@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 import traceback
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,7 +37,14 @@ def _is_json_content_type(request: Request) -> bool:
     return essence.strip().lower() == "application/json"
 
 
-def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> FastAPI:
+LOOPBACK_HOSTS = ["127.0.0.1", "localhost"]
+
+
+def create_app(
+    config: AppConfig | None = None,
+    seed_starter: bool = True,
+    allowed_hosts: Sequence[str] | None = None,
+) -> FastAPI:
     cfg = config or AppConfig.from_env()
     container = AppContainer.build(cfg, seed_starter=seed_starter)
 
@@ -50,7 +57,8 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
 
     app.add_middleware(
         TrustedHostMiddleware,
-        allowed_hosts=["127.0.0.1", "localhost", "testserver"],
+        # Protection DNS rebinding ; `testserver` = client de test Starlette.
+        allowed_hosts=[*(allowed_hosts or LOOPBACK_HOSTS), "testserver"],
     )
 
     app.add_middleware(

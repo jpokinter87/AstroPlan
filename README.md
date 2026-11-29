@@ -180,6 +180,15 @@ Vos données (sites, matériel, journal) restent dans `AstroPlan/data/` et ne so
 uv run astroplan --host 127.0.0.1 --port 8765 --data-dir ./data --no-browser
 ```
 
+```bash
+# Ouvrir AstroPlan depuis une tablette ou un autre appareil du réseau local
+uv run astroplan --host 0.0.0.0
+# Adresse IP locale et nom de la machine acceptés d'office ; pour une autre adresse :
+uv run astroplan --host 0.0.0.0 --allowed-host 192.168.1.20 --allowed-host monpc.local
+```
+
+> ⚠️ Sur le réseau local, AstroPlan n'a pas d'authentification : n'utilisez `--host 0.0.0.0` que sur un réseau de confiance.
+
 > Toutes vos données (base SQLite `astroplan.db`, cache DSS/météo et journaux rotatifs) sont stockées localement dans `./data/`.
 > Note : AstroPlan est distribué sous forme de dépôt Git (`uv run astroplan` après `npm run build` dans `frontend/`), et non sous forme de wheel PyPI autonome (les fichiers statiques `frontend/dist` ne sont pas embarqués dans la wheel).
 
