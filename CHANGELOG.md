@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.16.0** | 2026-11-29 | [weather] vue des 7 prochaines nuits |
 | **0.15.0** | 2026-11-29 | [moon] synthèse lunaire de la nuit (frise, filtres, types conseillés) |
 | **0.14.0** | 2026-11-29 | [weather] grille horaire détaillée et planification sur la fenêtre dégagée |
 | **0.13.0** | 2026-11-29 | [macos] raccourci de bureau pour lancer AstroPlan d'un double-clic |
