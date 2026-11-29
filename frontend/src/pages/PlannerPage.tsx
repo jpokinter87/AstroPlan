@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline } from "../components/NightTimeline";
+import { WeatherGrid } from "../components/WeatherGrid";
 import { NumberInput } from "../components/NumberInput";
 import type {
   NightPlan,
@@ -64,6 +65,7 @@ export function PlannerPage({
   const [minSlotMinutes, setMinSlotMinutes] = useState<number>(90);
   const [transitionMinutes, setTransitionMinutes] = useState<number>(5);
   const [allowMosaics, setAllowMosaics] = useState<boolean>(true);
+  const [useClearWindow, setUseClearWindow] = useState<boolean>(false);
   const [excludeCompleted, setExcludeCompleted] = useState<boolean>(false);
   const [typeFilter, setTypeFilter] = useState<ObjectType | "all">("all");
 
@@ -129,6 +131,11 @@ export function PlannerPage({
     };
   }, [activeSiteId, nightDate, twilightMode]);
 
+  const clearWindow =
+    weather?.available && weather.clear_window_start_utc && weather.clear_window_end_utc
+      ? { start: weather.clear_window_start_utc, end: weather.clear_window_end_utc }
+      : null;
+
   const runPlan = async (countOverride?: 1 | 2 | 3 | 4) => {
     if (!activeSiteId || !activeRigId) return;
     const reqId = ++planReqIdRef.current;
@@ -151,6 +158,9 @@ export function PlannerPage({
         pinned_target_ids: pinnedTargetIds,
         object_types: typeFilter === "all" ? null : [typeFilter],
         exclude_completed: excludeCompleted,
+        ...(useClearWindow && clearWindow
+          ? { window_start_utc: clearWindow.start, window_end_utc: clearWindow.end }
+          : {}),
       });
       if (reqId !== planReqIdRef.current) return;
       setPlanResp(res);
@@ -411,6 +421,23 @@ export function PlannerPage({
               />
               Masquer terminés
             </label>
+            <label
+              className="row"
+              style={{ fontSize: "0.84rem", cursor: clearWindow ? "pointer" : "not-allowed", minHeight: 38 }}
+              title={
+                clearWindow
+                  ? "Ne planifier que pendant la fenêtre la plus dégagée annoncée par la météo"
+                  : "Aucune fenêtre dégagée d'au moins 1 h dans la prévision"
+              }
+            >
+              <input
+                type="checkbox"
+                checked={useClearWindow && clearWindow !== null}
+                disabled={!clearWindow}
+                onChange={(e) => setUseClearWindow(e.target.checked)}
+              />
+              Planifier sur la fenêtre dégagée
+            </label>
           </div>
 
           <button
@@ -577,42 +604,9 @@ export function PlannerPage({
         </div>
       )}
 
-      {/* Ruban météo horaire si disponible */}
-      {weather?.available && weather.hours.length > 0 && (
-        <div className="card col" style={{ padding: "0.8rem 1rem" }}>
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <strong style={{ fontSize: "0.88rem" }}>Prévision horaire nuages / vent / buée</strong>
-            {weather.dew_risk_any && (
-              <span className="badge badge-warning">
-                Écart T − point de rosée &lt; 3 °C détecté : prévoir résistance chauffante
-              </span>
-            )}
-          </div>
-          <div className="weather-strip mono">
-            {weather.hours.map((h) => (
-              <div key={h.time_local} className={`weather-cell ${h.dew_risk ? "dew-risk" : ""}`}>
-                <div style={{ fontWeight: 700 }}>{h.time_local.slice(11, 16)}</div>
-                <div
-                  style={{
-                    color:
-                      h.cloud_cover_pct === null
-                        ? "var(--text-muted)"
-                        : h.cloud_cover_pct <= 25
-                          ? "var(--success)"
-                          : h.cloud_cover_pct <= 60
-                            ? "var(--warning)"
-                            : "var(--danger)",
-                  }}
-                >
-                  ☁ {h.cloud_cover_pct !== null ? `${h.cloud_cover_pct.toFixed(0)}%` : "n/d"}
-                </div>
-                <div className="muted">{h.temperature_c !== null ? `${h.temperature_c}°C` : "—"}</div>
-                <div className="muted">{h.wind_kmh !== null ? `${h.wind_kmh} km/h` : "—"}</div>
-                {h.dew_risk && <div style={{ color: "var(--warning)", fontWeight: 700 }}>Buée</div>}
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* Grille météo horaire si disponible */}
+      {weather?.available && weather.hours.length > 0 && activeSite && (
+        <WeatherGrid weather={weather} timeZone={activeSite.timezone} />
       )}
 
       {/* Résultat du plan : sélecteur d'alternatives + timeline + courbe d'altitude + exports */}

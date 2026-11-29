@@ -825,27 +825,6 @@ html[data-theme="day"] .modal-backdrop {
 }
 
 /* ═══ Météo & Checkboxes ═══ */
-.weather-strip {
-  display: flex;
-  gap: 0.45rem;
-  overflow-x: auto;
-  padding-bottom: 0.25rem;
-}
-
-.weather-cell {
-  min-width: 68px;
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.4rem 0.45rem;
-  text-align: center;
-  font-size: 0.74rem;
-}
-
-.weather-cell.dew-risk {
-  border-color: var(--warning);
-}
-
 .checkbox-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -862,4 +841,43 @@ html[data-theme="day"] .modal-backdrop {
   padding: 0.4rem 0.6rem;
   font-size: 0.82rem;
   cursor: pointer;
+}
+
+/* Grille météo horaire (L1) */
+.weather-grid {
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.74rem;
+}
+
+.weather-grid th {
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0.1rem 0.4rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.weather-grid th[scope="row"] {
+  text-align: left;
+}
+
+.weather-grid td {
+  min-width: 34px;
+  padding: 0.15rem 0.3rem;
+  text-align: center;
+  border-radius: 4px;
+  background: var(--bg-input);
+}
+
+.weather-grid td.wx-good {
+  background: var(--success-soft);
+}
+
+.weather-grid td.wx-mid {
+  background: var(--warning-soft);
+}
+
+.weather-grid td.wx-bad {
+  background: var(--danger-soft);
 }

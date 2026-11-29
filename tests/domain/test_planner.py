@@ -235,3 +235,47 @@ def test_smart_telescope_disables_meridian_flip_warnings() -> None:
     assert slot_smart.transit_utc is not None
     assert slot_smart.meridian_flip_in_slot is False
     assert not any("retournement" in w or "méridien" in w.lower() for w in slot_smart.warnings_fr)
+
+
+def test_plan_restricted_to_clear_window() -> None:
+    """L1 : créneaux tous dans la fenêtre dégagée ; la nuit affichée reste entière."""
+    curated = get_default_catalog().list_curated()
+    base = PlanRequest(
+        site=_site_france(),
+        rig=_rig_redcat(),
+        night_date=date(2026, 11, 28),
+        target_count=2,
+        min_slot_minutes=60,
+    )
+    full = plan_night(base, curated)
+    ns = full.night_bounds.night_start_utc
+    w_start, w_end = ns + timedelta(hours=2), ns + timedelta(hours=5)
+
+    resp = plan_night(
+        base.model_copy(update={"window_start_utc": w_start, "window_end_utc": w_end}), curated
+    )
+    assert resp.night_bounds == full.night_bounds
+    assert resp.plans
+    for plan in resp.plans:
+        for slot in plan.slots:
+            assert slot.start_utc >= w_start - timedelta(minutes=1)
+            assert slot.end_utc <= w_end + timedelta(minutes=1)
+
+
+def test_plan_window_outside_night_gives_no_plan_and_warning() -> None:
+    curated = get_default_catalog().list_curated()
+    base = PlanRequest(
+        site=_site_france(), rig=_rig_redcat(), night_date=date(2026, 11, 28), min_slot_minutes=90
+    )
+    ne = plan_night(base, curated).night_bounds.night_end_utc
+    resp = plan_night(
+        base.model_copy(
+            update={
+                "window_start_utc": ne + timedelta(hours=1),
+                "window_end_utc": ne + timedelta(hours=3),
+            }
+        ),
+        curated,
+    )
+    assert resp.plans == []
+    assert any("fenêtre dégagée" in w for w in resp.warnings_fr)

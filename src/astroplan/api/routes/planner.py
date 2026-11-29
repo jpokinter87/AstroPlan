@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
@@ -41,6 +41,8 @@ class ApiPlanRequest(BaseModel):
     object_types: list[ObjectType] | None = None
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
+    window_start_utc: datetime | None = None
+    window_end_utc: datetime | None = None
 
 
 class ApiPlanResponse(PlanResponse):
@@ -97,6 +99,8 @@ def generate_plan(
         object_types=req.object_types,
         exclude_completed=req.exclude_completed,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
+        window_start_utc=req.window_start_utc,
+        window_end_utc=req.window_end_utc,
     )
     resp = plan_night(plan_req, list(targets_map.values()), project_statuses=c.journal.status_map())
 

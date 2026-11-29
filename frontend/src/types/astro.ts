@@ -312,6 +312,7 @@ export interface TargetNightDetail {
 
 export interface WeatherHour {
   time_local: string;
+  time_utc: string | null;
   cloud_cover_pct: number | null;
   cloud_low_pct: number | null;
   cloud_mid_pct: number | null;
@@ -322,6 +323,9 @@ export interface WeatherHour {
   dew_spread_c: number | null;
   dew_risk: boolean;
   wind_kmh: number | null;
+  gusts_kmh: number | null;
+  visibility_km: number | null;
+  rain_probability_pct: number | null;
 }
 
 export interface WeatherForecast {
@@ -333,6 +337,8 @@ export interface WeatherForecast {
   dew_risk_any: boolean;
   message_fr: string | null;
   hours: WeatherHour[];
+  clear_window_start_utc: string | null;
+  clear_window_end_utc: string | null;
 }
 
 export interface ObservationLog {

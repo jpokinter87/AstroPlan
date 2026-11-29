@@ -140,7 +140,7 @@ le frontend.
 
 | Lot | Statut |
 |---|---|
-| L1 | à faire |
+| L1 | fait (grille météo, fenêtre dégagée, option du planificateur) |
 | L2 | à faire |
 | L3 | à faire |
 | L4 | à faire |

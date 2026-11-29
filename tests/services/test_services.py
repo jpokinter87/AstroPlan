@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -14,7 +14,14 @@ import respx
 
 from astroplan.catalog.repository import get_default_catalog
 from astroplan.domain.astronomy import compute_night_bounds
-from astroplan.domain.models import FilterCode, Rig, SensorType, Site
+from astroplan.domain.models import (
+    FilterCode,
+    NightBounds,
+    Rig,
+    SensorType,
+    Site,
+    TwilightMode,
+)
 from astroplan.domain.planner import PlanRequest, plan_night
 from astroplan.services.exporter import (
     export_session_csv,
@@ -24,7 +31,12 @@ from astroplan.services.exporter import (
     format_ra_hms,
 )
 from astroplan.services.sky_preview import HIPS2FITS_URL, SkyPreviewService
-from astroplan.services.weather import OPEN_METEO_URL, WeatherService
+from astroplan.services.weather import (
+    OPEN_METEO_URL,
+    WeatherHour,
+    WeatherService,
+    find_clear_window,
+)
 
 
 @pytest.mark.asyncio
@@ -310,3 +322,84 @@ def test_pdf_chart_draws_horizon_4_target_legend_and_weather() -> None:
         site, rig, resp.optics, resp.night_bounds, resp.moon, plan, weather=fc
     )
     assert pdf_bytes.startswith(b"%PDF-")
+
+
+def _night(start: datetime, hours: float) -> NightBounds:
+    return NightBounds(
+        night_date=start.date(),
+        twilight_mode=TwilightMode.ASTRONOMICAL,
+        effective_twilight_mode=TwilightMode.ASTRONOMICAL,
+        night_start_utc=start,
+        night_end_utc=start + timedelta(hours=hours),
+        duration_minutes=hours * 60.0,
+    )
+
+
+def _hours(start: datetime, clouds: list[float | None]) -> list[WeatherHour]:
+    return [
+        WeatherHour(
+            time_local="",
+            time_utc=start + timedelta(hours=i),
+            cloud_cover_pct=c,
+        )
+        for i, c in enumerate(clouds)
+    ]
+
+
+def test_find_clear_window_longest_run_bounded_to_night() -> None:
+    t0 = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
+    night = _night(t0 + timedelta(minutes=30), 10.0)  # 18:30 → 04:30
+    hours = _hours(t0, [10, 80, 5, 20, 30, 90, 0, 0, 100, 100, 10])
+    window = find_clear_window(hours, night)
+    assert window == (t0 + timedelta(hours=2), t0 + timedelta(hours=5))
+
+    # Première heure claire tronquée au début de la nuit (18:30), puis nuages
+    window = find_clear_window(_hours(t0, [0, 0, 100, 100, 100]), night)
+    assert window == (t0 + timedelta(minutes=30), t0 + timedelta(hours=2))
+
+
+def test_find_clear_window_ties_short_runs_and_missing_data() -> None:
+    t0 = datetime(2026, 12, 1, 18, 0, tzinfo=UTC)
+    night = _night(t0, 10.0)
+    # Deux fenêtres de 2 h : la plus précoce gagne
+    hours = _hours(t0, [0, 0, 90, 0, 0, 90])
+    assert find_clear_window(hours, night) == (t0, t0 + timedelta(hours=2))
+    # Aucune heure ≤ 30 %
+    assert find_clear_window(_hours(t0, [40, 60, 100]), night) is None
+    # Nuages inconnus : jamais « clairs » ; seule l'heure claire isolée (< 60 min utile) reste
+    assert find_clear_window(_hours(t0 - timedelta(minutes=30), [0, None, None]), night) is None
+    # Fenêtre trop courte une fois bornée à la nuit (30 min)
+    late = _night(t0, 2.5)
+    assert find_clear_window(_hours(t0 + timedelta(hours=2), [0, 0]), late) is None
+
+
+def test_parse_hourly_new_fields_and_clear_window(tmp_path: Path) -> None:
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    site = Site(
+        id="s1", name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
+    )
+    nb = compute_night_bounds(site, date(2026, 12, 24))
+    day = "2026-12-24"
+    fc = svc._parse_hourly(
+        {
+            "timezone": "Europe/Paris",
+            "hourly": {
+                "time": [f"{day}T20:00", f"{day}T21:00", f"{day}T22:00", f"{day}T23:00"],
+                "cloud_cover": [90, 10, 5, 20],
+                "visibility": [24000, 30000, 31000, None],
+                "wind_gusts_10m": [12.0, 9.5, 8.0, 7.0],
+                "precipitation_probability": [40, 5, 0, 0],
+            },
+        },
+        nb,
+        False,
+        timezone=site.timezone,
+    )
+    first = fc.hours[0]
+    assert first.visibility_km == 24.0
+    assert first.gusts_kmh == 12.0
+    assert first.rain_probability_pct == 40.0
+    assert fc.hours[3].visibility_km is None
+    assert first.time_utc == datetime(2026, 12, 24, 19, 0, tzinfo=UTC)
+    assert fc.clear_window_start_utc == datetime(2026, 12, 24, 20, 0, tzinfo=UTC)
+    assert fc.clear_window_end_utc == datetime(2026, 12, 24, 23, 0, tzinfo=UTC)

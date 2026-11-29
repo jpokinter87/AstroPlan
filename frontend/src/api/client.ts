@@ -188,6 +188,8 @@ export const api = {
     pinned_target_ids: string[];
     object_types: ObjectType[] | null;
     exclude_completed: boolean;
+    window_start_utc?: string;
+    window_end_utc?: string;
   }) =>
     request<PlanResponse>("/api/planner/plan", {
       method: "POST",

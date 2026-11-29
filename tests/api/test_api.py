@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -227,3 +228,25 @@ def test_csrf_and_dns_rebinding_protection(tmp_path: Path) -> None:
     )
     assert r_ok.status_code == 200
     assert called == [1]
+
+
+def test_plan_api_accepts_clear_window(tmp_path: Path) -> None:
+    """L1 : la route de planification transmet la fenêtre dégagée au planificateur."""
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    body = {"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28", "target_count": 1}
+    full = client.post("/api/planner/plan", json=body).json()
+    start = datetime.fromisoformat(full["night_bounds"]["night_start_utc"]) + timedelta(hours=3)
+    end = start + timedelta(hours=3)
+
+    res = client.post(
+        "/api/planner/plan",
+        json={**body, "window_start_utc": start.isoformat(), "window_end_utc": end.isoformat()},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["night_bounds"] == full["night_bounds"]
+    for slot in data["plans"][0]["slots"]:
+        assert datetime.fromisoformat(slot["start_utc"]) >= start - timedelta(minutes=1)
+        assert datetime.fromisoformat(slot["end_utc"]) <= end + timedelta(minutes=1)

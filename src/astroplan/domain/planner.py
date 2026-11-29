@@ -62,6 +62,9 @@ class PlanRequest(BaseModel):
     object_types: list[ObjectType] | None = None
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
+    # Fenêtre optionnelle (ex. fenêtre dégagée météo) à laquelle restreindre la planification
+    window_start_utc: datetime | None = None
+    window_end_utc: datetime | None = None
 
 
 class CustomSlotSpec(BaseModel):
@@ -776,6 +779,19 @@ def _build_candidates(
     return candidates, warnings
 
 
+def _restrict_to_window(night_bounds: NightBounds, start: datetime, end: datetime) -> NightBounds:
+    """Bornes de nuit restreintes à leur intersection avec [start, end] (durée 0 si disjointes)."""
+    new_start = max(night_bounds.night_start_utc, start)
+    new_end = max(new_start, min(night_bounds.night_end_utc, end))
+    return night_bounds.model_copy(
+        update={
+            "night_start_utc": new_start,
+            "night_end_utc": new_end,
+            "duration_minutes": (new_end - new_start).total_seconds() / 60.0,
+        }
+    )
+
+
 def plan_night(
     request: PlanRequest,
     targets: Sequence[Target],
@@ -787,14 +803,30 @@ def plan_night(
     moon = compute_moon_ephemeris(request.site, night_bounds)
     optics = compute_optics(request.rig)
     statuses = project_statuses or {}
+    display_bounds = night_bounds  # la réponse décrit toujours la nuit entière
 
     warnings: list[str] = []
     if night_bounds.warning_fr:
         warnings.append(night_bounds.warning_fr)
 
+    if (
+        night_bounds.duration_minutes > 0.0
+        and request.window_start_utc is not None
+        and request.window_end_utc is not None
+    ):
+        night_bounds = _restrict_to_window(
+            night_bounds, request.window_start_utc, request.window_end_utc
+        )
+        if night_bounds.duration_minutes < request.min_slot_minutes:
+            warnings.append(
+                f"La fenêtre dégagée ne laisse que {night_bounds.duration_minutes:.0f} min de nuit "
+                f"(minimum {request.min_slot_minutes} min par cible) : aucun plan possible."
+            )
+            night_bounds = night_bounds.model_copy(update={"duration_minutes": 0.0})
+
     if night_bounds.duration_minutes <= 0.0:
         return PlanResponse(
-            night_bounds=night_bounds,
+            night_bounds=display_bounds,
             moon=moon,
             optics=optics,
             plans=[],
@@ -861,7 +893,7 @@ def plan_night(
         )
 
     return PlanResponse(
-        night_bounds=night_bounds,
+        night_bounds=display_bounds,
         moon=moon,
         optics=optics,
         plans=plans,

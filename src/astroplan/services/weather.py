@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import time
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -19,9 +20,15 @@ from astroplan.domain.models import NightBounds, Site
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
+# Fenêtre dégagée (calibrage initial) : heure « claire » si couverture totale ≤ seuil,
+# fenêtre retenue seulement si elle dure au moins CLEAR_WINDOW_MIN_MINUTES dans la nuit.
+CLEAR_SKY_MAX_CLOUD_PCT = 30.0
+CLEAR_WINDOW_MIN_MINUTES = 60.0
+
 
 class WeatherHour(BaseModel):
     time_local: str
+    time_utc: datetime | None = None
     cloud_cover_pct: float | None = None
     cloud_low_pct: float | None = None
     cloud_mid_pct: float | None = None
@@ -32,6 +39,9 @@ class WeatherHour(BaseModel):
     dew_spread_c: float | None = None
     dew_risk: bool = False
     wind_kmh: float | None = None
+    gusts_kmh: float | None = None
+    visibility_km: float | None = None
+    rain_probability_pct: float | None = None
 
 
 class WeatherForecast(BaseModel):
@@ -43,6 +53,43 @@ class WeatherForecast(BaseModel):
     dew_risk_any: bool = False
     message_fr: str | None = None
     hours: list[WeatherHour] = Field(default_factory=list)
+    clear_window_start_utc: datetime | None = None
+    clear_window_end_utc: datetime | None = None
+
+
+def find_clear_window(
+    hours: Sequence[WeatherHour], night_bounds: NightBounds
+) -> tuple[datetime, datetime] | None:
+    """Plus longue suite d'heures claires consécutives dans la nuit (la plus précoce si égalité).
+
+    Chaque heure couvre [h, h + 1 h[. Une heure sans couverture nuageuse connue n'est pas claire.
+    """
+    one_hour = timedelta(hours=1)
+    best: tuple[datetime, datetime] | None = None
+    best_minutes = 0.0
+    run_start: datetime | None = None
+    run_end: datetime | None = None
+
+    def close_run() -> None:
+        nonlocal best, best_minutes
+        if run_start is None or run_end is None:
+            return
+        start = max(run_start, night_bounds.night_start_utc)
+        end = min(run_end, night_bounds.night_end_utc)
+        minutes = (end - start).total_seconds() / 60.0
+        if minutes >= CLEAR_WINDOW_MIN_MINUTES and minutes > best_minutes:
+            best, best_minutes = (start, end), minutes
+
+    timed = sorted(((h.time_utc, h) for h in hours if h.time_utc is not None), key=lambda p: p[0])
+    for t, h in timed:
+        clear = h.cloud_cover_pct is not None and h.cloud_cover_pct <= CLEAR_SKY_MAX_CLOUD_PCT
+        if clear and run_end is not None and t == run_end:
+            run_end = t + one_hour
+            continue
+        close_run()
+        run_start, run_end = (t, t + one_hour) if clear else (None, None)
+    close_run()
+    return best
 
 
 class WeatherService:
@@ -142,6 +189,9 @@ class WeatherService:
                         "relative_humidity_2m",
                         "dew_point_2m",
                         "wind_speed_10m",
+                        "wind_gusts_10m",
+                        "visibility",
+                        "precipitation_probability",
                     ]
                 ),
             }
@@ -182,6 +232,12 @@ class WeatherService:
         hums = hourly.get("relative_humidity_2m", [])
         dews = hourly.get("dew_point_2m", [])
         winds = hourly.get("wind_speed_10m", [])
+        gusts = hourly.get("wind_gusts_10m", [])
+        visibs = hourly.get("visibility", [])
+        rains = hourly.get("precipitation_probability", [])
+
+        def value(series: list[Any], i: int) -> float | None:
+            return float(series[i]) if i < len(series) and series[i] is not None else None
 
         tz_name = str(payload.get("timezone") or timezone or "UTC")
         try:
@@ -216,6 +272,7 @@ class WeatherService:
             hours.append(
                 WeatherHour(
                     time_local=t_str,
+                    time_utc=dt_utc,
                     cloud_cover_pct=round(cc, 1) if cc is not None else None,
                     cloud_low_pct=float(c_low[i])
                     if i < len(c_low) and c_low[i] is not None
@@ -234,6 +291,11 @@ class WeatherService:
                     wind_kmh=round(float(winds[i]), 1)
                     if i < len(winds) and winds[i] is not None
                     else None,
+                    gusts_kmh=value(gusts, i),
+                    visibility_km=(
+                        round(v / 1000.0, 1) if (v := value(visibs, i)) is not None else None
+                    ),
+                    rain_probability_pct=value(rains, i),
                 )
             )
 
@@ -270,6 +332,7 @@ class WeatherService:
         else:
             rating = "Défavorable (couvert)"
 
+        window = find_clear_window(hours, night_bounds)
         return WeatherForecast(
             available=True,
             from_cache=from_cache,
@@ -278,4 +341,6 @@ class WeatherService:
             max_wind_kmh=max_wind,
             dew_risk_any=dew_any,
             hours=hours,
+            clear_window_start_utc=window[0] if window else None,
+            clear_window_end_utc=window[1] if window else None,
         )
