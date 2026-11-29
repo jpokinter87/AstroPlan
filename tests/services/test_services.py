@@ -160,6 +160,39 @@ def test_weather_null_clouds_and_night_bounds_window(tmp_path: Path) -> None:
     assert fc_summer.mean_cloud_cover_pct == pytest.approx(5.0)
 
 
+@pytest.mark.asyncio
+async def test_weather_corrupted_cache_recovered_cleanly(tmp_path: Path) -> None:
+    """m11 : un cache météo JSON tronqué est ignoré sans 500 et remplacé atomiquement."""
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    site = Site(
+        id="s1",
+        name="Lyon",
+        latitude_deg=45.764,
+        longitude_deg=4.8357,
+        timezone="Europe/Paris",
+    )
+    today = date.today()
+    bounds = compute_night_bounds(site, today)
+    cache_path = svc._cache_path(
+        site.latitude_deg, site.longitude_deg, bounds.night_date, site.timezone
+    )
+    cache_path.write_text("{corrupted json", encoding="utf-8")
+
+    d0 = today.isoformat()
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(
+            return_value=httpx.Response(
+                200,
+                json={"hourly": {"time": [f"{d0}T22:00"], "cloud_cover": [12]}},
+            )
+        )
+        fc = await svc.get_night_weather(site, bounds)
+    assert fc.available is True
+    assert fc.from_cache is False
+    assert fc.mean_cloud_cover_pct == pytest.approx(12.0)
+    assert json.loads(cache_path.read_text(encoding="utf-8"))["hourly"]["cloud_cover"] == [12]
+
+
 def test_exports_json_csv_pdf_with_mosaic() -> None:
     assert format_ra_hms(15.0) == "01h 00m 00.0s"
     assert format_dec_dms(-5.5) == "-05° 30' 00.0\""

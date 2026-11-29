@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import time
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -83,16 +84,23 @@ class WeatherService:
         return self._parse_hourly(raw_payload, night_bounds, True, timezone=site.timezone)
 
     def _read_cache_raw(self, cache_path: Path) -> dict[str, Any] | None:
-        if cache_path.is_file():
+        if not cache_path.is_file():
+            return None
+        try:
             age = time.time() - cache_path.stat().st_mtime
             if age < self.ttl_seconds:
-                data: dict[str, Any] = json.loads(cache_path.read_text(encoding="utf-8"))
-                return data
+                data = json.loads(cache_path.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+        except (OSError, ValueError):
+            return None
         return None
 
     @staticmethod
     def _write_cache_raw(cache_path: Path, payload: dict[str, Any]) -> None:
-        cache_path.write_text(json.dumps(payload), encoding="utf-8")
+        tmp_path = cache_path.with_suffix(".tmp")
+        tmp_path.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(tmp_path, cache_path)
 
     async def get_night_weather(
         self,
