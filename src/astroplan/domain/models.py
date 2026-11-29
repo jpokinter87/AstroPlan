@@ -87,7 +87,7 @@ class Site(BaseModel):
     latitude_deg: float = Field(ge=-90.0, le=90.0)
     longitude_deg: float = Field(ge=-180.0, le=180.0)
     elevation_m: float = Field(default=0.0, ge=-500.0, le=9000.0)
-    timezone: str = "Europe/Paris"
+    timezone: str = ""
     bortle_class: int = Field(default=5, ge=1, le=9)
     min_useful_altitude_deg: float = Field(default=20.0, ge=0.0, le=85.0)
     horizon_points: list[HorizonPoint] = Field(default_factory=list)

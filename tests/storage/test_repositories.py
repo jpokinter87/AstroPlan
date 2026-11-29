@@ -225,3 +225,11 @@ def test_default_invariant_maintained_on_delete_and_update(tmp_path: Path) -> No
     assert rigs.delete(cur_def.id) is True
     remaining_rigs = rigs.list_all()
     assert len(remaining_rigs) == 1 and remaining_rigs[0].is_default is True
+
+
+def test_site_timezone_autodetected_when_omitted(tmp_path: Path) -> None:
+    """m4 : omettre timezone déclenche la détection automatique depuis lat/lon."""
+    db = Database(tmp_path / "m4.db")
+    sites = SiteRepository(db)
+    ny = sites.create(Site(name="New York", latitude_deg=40.7128, longitude_deg=-74.006))
+    assert ny.timezone == "America/New_York"
