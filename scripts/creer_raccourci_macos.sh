@@ -12,6 +12,8 @@ if [ ! -f "${REPO_DIR}/pyproject.toml" ]; then
   exit 1
 fi
 mkdir -p "${DESKTOP_DIR}"
+# Chemin échappé pour le script généré (espaces, $, guillemets, accents…)
+REPO_DIR_Q="$(printf '%q' "${REPO_DIR}")"
 
 cat > "${LAUNCHER}" <<EOF
 #!/bin/bash
@@ -26,7 +28,7 @@ if curl -s -o /dev/null --max-time 2 "\${URL}/api/health"; then
   exit 0
 fi
 
-cd "${REPO_DIR}" || { echo "Dossier AstroPlan introuvable : ${REPO_DIR}"; read -r -p "Entrée pour fermer…"; exit 1; }
+cd ${REPO_DIR_Q} || { echo "Dossier AstroPlan introuvable : "${REPO_DIR_Q}; read -r -p "Entrée pour fermer…"; exit 1; }
 if ! command -v uv >/dev/null 2>&1; then
   echo "uv est introuvable. Installez-le (voir README), puis relancez."
   read -r -p "Entrée pour fermer…"
