@@ -792,6 +792,16 @@ def plan_night(
     if night_bounds.warning_fr:
         warnings.append(night_bounds.warning_fr)
 
+    if night_bounds.duration_minutes <= 0.0:
+        return PlanResponse(
+            night_bounds=night_bounds,
+            moon=moon,
+            optics=optics,
+            plans=[],
+            candidate_count=0,
+            warnings_fr=warnings,
+        )
+
     if len(request.pinned_target_ids) > request.target_count:
         warnings.append(
             f"Plus de cibles épinglées ({len(request.pinned_target_ids)}) que le nombre demandé "

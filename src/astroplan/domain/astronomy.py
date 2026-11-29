@@ -147,16 +147,25 @@ def compute_night_bounds(
             break
 
     if start_s is None or end_s is None:
-        # Cas extrême : jour polaire ou quasi-nuit blanche autour du minuit solaire
+        # Cas extrême : jour polaire (Soleil toujours levé >= 0°) ou nuit blanche (-6° < min < 0°)
         min_idx = int(np.argmin(sun_alts))
+        min_sun = float(sun_alts[min_idx])
         center_s = float(offsets_sec[min_idx])
-        start_s = max(0.0, center_s - 2.0 * 3600.0)
-        end_s = min(24.0 * 3600.0, center_s + 2.0 * 3600.0)
         effective_mode = TwilightMode.CIVIL
-        warning_fr = (
-            f"Le Soleil ne descend pas sous -6° (minimum {float(np.min(sun_alts)):.1f}°) : "
-            "nuit blanche, imagerie ciel profond très difficile."
-        )
+        if min_sun >= 0.0:
+            start_s = center_s
+            end_s = center_s
+            warning_fr = (
+                f"Jour polaire : le Soleil reste au-dessus de l'horizon toute la nuit "
+                f"(minimum +{min_sun:.1f}°), aucune fenêtre d'imagerie nocturne."
+            )
+        else:
+            start_s = max(0.0, center_s - 2.0 * 3600.0)
+            end_s = min(24.0 * 3600.0, center_s + 2.0 * 3600.0)
+            warning_fr = (
+                f"Le Soleil ne descend pas sous -6° (minimum {min_sun:.1f}°) : "
+                "nuit blanche, imagerie ciel profond très difficile."
+            )
 
     night_start = solar_noon_utc + timedelta(seconds=start_s)
     night_end = solar_noon_utc + timedelta(seconds=end_s)
@@ -288,6 +297,11 @@ def compute_targets_visibility(
     """Calcule en lot vectorisé les fenêtres de visibilité hors-horizon pour toutes les cibles."""
     if not targets:
         return {}
+    if night_bounds.duration_minutes <= 0.0:
+        return {
+            t.id: TargetVisibility(target_id=t.id, total_visible_minutes=0.0, max_altitude_deg=0.0)
+            for t in targets
+        }
 
     location = _site_location(site)
     duration_min = max(1.0, night_bounds.duration_minutes)

@@ -219,3 +219,36 @@ def test_moon_separation_matches_astropy_reference() -> None:
         assert abs(vis.min_moon_separation_deg - expected) < 0.2
         checked += 1
     assert checked >= 15
+
+
+def test_polar_day_returns_zero_duration_and_no_plan() -> None:
+    """m7 : si le Soleil reste au-dessus de 0° toute la nuit (Tromsø 21/06), durée=0 et 0 plan."""
+    from astroplan.catalog.repository import get_default_catalog
+    from astroplan.domain.models import Rig
+    from astroplan.domain.planner import PlanRequest, plan_night
+
+    tromso = Site(
+        id="tromso",
+        name="Tromsø",
+        latitude_deg=69.65,
+        longitude_deg=18.96,
+        timezone="Europe/Oslo",
+    )
+    nb = compute_night_bounds(tromso, date(2026, 6, 21), TwilightMode.ASTRONOMICAL)
+    assert nb.duration_minutes == 0.0
+    assert nb.warning_fr is not None
+
+    rig = Rig(
+        id="r1",
+        name="Test",
+        focal_length_mm=250.0,
+        aperture_mm=50.0,
+        sensor_width_mm=11.3,
+        sensor_height_mm=11.3,
+        pixel_size_um=3.76,
+    )
+    resp = plan_night(
+        PlanRequest(site=tromso, rig=rig, night_date=date(2026, 6, 21), target_count=1),
+        get_default_catalog().list_curated()[:20],
+    )
+    assert resp.plans == []
