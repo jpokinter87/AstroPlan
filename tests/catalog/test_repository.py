@@ -65,6 +65,11 @@ def test_catalog_lookup_aliases_and_normalization() -> None:
     assert sh2_190 is not None and sh2_190.id == "IC1805"
     c14 = repo.get("C14")
     assert c14 is not None and c14.id == "NGC869"
+    # m1 : un alias de cible curatée ne doit pas être dupliqué par une entrée OpenNGC non curatée
+    ic1275 = repo.get("IC1275")
+    assert ic1275 is not None and ic1275.curated_rank is not None
+    matches_ic1275 = [t for t in repo.search("IC 1275") if t.id == "IC1275" or "IC1275" in t.catalog_ids]
+    assert len(matches_ic1275) == 1
 
 
 def test_catalog_search_accent_and_type_filter() -> None:

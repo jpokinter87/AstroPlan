@@ -104,9 +104,28 @@ class CatalogRepository:
 
         targets: list[Target] = []
         seen: set[str] = set()
-        for raw in (*curated_raw, *openngc_raw):
+        curated_aliases: set[str] = set()
+        for raw in curated_raw:
             tid = str(raw["id"])
             if tid in seen:
+                continue
+            seen.add(tid)
+            target = Target.model_validate(raw)
+            if not target.description_fr:
+                target = target.model_copy(
+                    update={"description_fr": _fallback_description_fr(target)}
+                )
+            targets.append(target)
+            curated_aliases.add(_normalize_code(target.id))
+            for cid in target.catalog_ids:
+                curated_aliases.add(_normalize_code(cid))
+
+        for raw in openngc_raw:
+            tid = str(raw["id"])
+            if tid in seen or _normalize_code(tid) in curated_aliases:
+                continue
+            raw_aliases = raw.get("catalog_ids") or []
+            if any(_normalize_code(str(a)) in curated_aliases for a in raw_aliases):
                 continue
             seen.add(tid)
             target = Target.model_validate(raw)
