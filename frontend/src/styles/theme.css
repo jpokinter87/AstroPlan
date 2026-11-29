@@ -697,6 +697,17 @@ textarea:focus {
   border-color: color-mix(in oklab, var(--danger) 45%, transparent);
 }
 
+.site-map {
+  height: 320px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.city-result {
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
 .sky-scale {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

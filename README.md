@@ -234,8 +234,22 @@ Le dépôt inclut un hook Git `.githooks/post-commit` (`git config core.hooksPat
 
 ---
 
+## Confidentialité et accès réseau
+
+Tous les calculs restent locaux. Les seuls appels réseau sont optionnels, et le repli hors ligne est propre :
+
+- **Météo** (Open-Meteo) : coordonnées du site, à 4 décimales.
+- **Aperçus du ciel réel** (CDS `hips2fits`) : coordonnées de la cible, jamais celles du site.
+- **Recherche de ville** (géocodage Open-Meteo, page Sites) : uniquement le texte saisi, et seulement quand vous cliquez sur « Chercher ».
+- **Carte** (tuiles OpenStreetMap, page Sites) : chargée uniquement quand vous ouvrez « Choisir sur la carte » ; aucune tuile n'est demandée sinon.
+- **« Ma position »** : géolocalisation du navigateur, lue localement et jamais transmise.
+
+---
+
 ## Crédits données astronomiques
 
 - **Catalogue DSO** : [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0) et catalogue DSO [Stellarium](https://github.com/Stellarium/stellarium) v3.23, enrichis d'une sélection curatée de 1 285 objets en français.
 - **Aperçus ciel réel** *(en ligne, optionnel)* : CDS Strasbourg — service `hips2fits` (DSS2 color).
 - **Météo nocturne** *(en ligne, optionnel)* : [Open-Meteo](https://open-meteo.com/).
+- **Recherche de ville** *(en ligne, optionnel)* : [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) (données GeoNames).
+- **Carte** *(en ligne, optionnel)* : [Leaflet](https://leafletjs.com/) et tuiles © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright).

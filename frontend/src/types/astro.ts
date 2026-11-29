@@ -458,3 +458,13 @@ export interface TargetSeason {
   good_months: number[];
   best_month: number | null;
 }
+
+export interface GeocodeResult {
+  name: string;
+  region: string;
+  country: string;
+  latitude_deg: number;
+  longitude_deg: number;
+  elevation_m: number | null;
+  timezone: string;
+}

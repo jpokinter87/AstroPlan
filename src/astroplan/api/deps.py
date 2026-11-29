@@ -10,6 +10,7 @@ from astroplan.catalog.repository import CatalogRepository, get_default_catalog
 from astroplan.config import AppConfig
 from astroplan.domain.season import TargetSeason
 from astroplan.services.diagnostics import DiagnosticsService
+from astroplan.services.geocoding import GeocodingService
 from astroplan.services.sky_preview import SkyPreviewService
 from astroplan.services.updater import UpdateService
 from astroplan.services.weather import WeatherService
@@ -36,6 +37,7 @@ class AppContainer:
     weather: WeatherService
     updater: UpdateService
     diagnostics: DiagnosticsService
+    geocoding: GeocodingService
     # Saisons des cibles curées par (géométrie du site, année, crépuscule) : calcul ~1 s.
     season_cache: dict[tuple[str, int, str], dict[str, TargetSeason]] = field(default_factory=dict)
 
@@ -57,6 +59,7 @@ class AppContainer:
             weather=WeatherService(config.weather_cache_dir),
             updater=UpdateService(),
             diagnostics=DiagnosticsService(config.logs_dir),
+            geocoding=GeocodingService(),
         )
 
 

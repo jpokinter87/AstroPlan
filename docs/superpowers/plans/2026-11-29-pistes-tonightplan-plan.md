@@ -146,4 +146,4 @@ le frontend.
 | L4 | fait (ciel minimum + intégration, case « Adaptées à mon ciel », objectif du Journal ; seuils galaxies recalibrés 23/24) |
 | L5 | fait (saison favorable : barre des 12 mois, menu « Saison », cache mémoire ; ~1 s à froid) |
 | L6 | fait (badge « ☾ Lune » + infobulle, filtres Débutant et Direction, repères cardinaux en mode une cible) |
-| L7 | à faire |
+| L7 | fait (Ma position, recherche de ville via le backend, carte Leaflet/OSM à la demande, ciel en mots, README confidentialité) |

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { HorizonEditor } from "../components/HorizonEditor";
 import { NumberInput } from "../components/NumberInput";
-import type { HorizonPoint, Site } from "../types/astro";
+import { SiteMap } from "../components/SiteMap";
+import type { GeocodeResult, HorizonPoint, Site } from "../types/astro";
+import { SKY_CHOICES, SKY_LEVEL_LABELS, skyLevelForBortle } from "../utils/format";
 
 interface SitesPageProps {
   sites: Site[];
@@ -28,6 +30,11 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cityQuery, setCityQuery] = useState("");
+  const [cityResults, setCityResults] = useState<GeocodeResult[] | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [showMap, setShowMap] = useState(false);
 
   useEffect(() => {
     if (selectedId === "new") return;
@@ -145,6 +152,67 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
     } finally {
       e.target.value = "";
     }
+  };
+
+  // Nouvelle position : le fuseau est recalculé par le serveur à l'enregistrement.
+  const setPosition = (latitude: number, longitude: number, elevation?: number | null) =>
+    setForm((prev) => ({
+      ...prev,
+      latitude_deg: latitude,
+      longitude_deg: longitude,
+      elevation_m: elevation ?? prev.elevation_m,
+      timezone: "",
+    }));
+
+  const handleLocate = () => {
+    if (!navigator.geolocation) {
+      setError("La géolocalisation n'est pas disponible dans ce navigateur.");
+      return;
+    }
+    setError(null);
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const { latitude, longitude, altitude } = pos.coords;
+        setPosition(
+          Math.round(latitude * 10_000) / 10_000,
+          Math.round(longitude * 10_000) / 10_000,
+          altitude === null ? null : Math.round(altitude),
+        );
+        setMessage("Position GPS reprise. Pense à enregistrer.");
+      },
+      (err) => {
+        setLocating(false);
+        setError(`Position introuvable : ${err.message || "accès refusé"}.`);
+      },
+      { enableHighAccuracy: true, timeout: 15_000 },
+    );
+  };
+
+  const handleCitySearch = async () => {
+    const q = cityQuery.trim();
+    if (!q) return;
+    setError(null);
+    setSearching(true);
+    try {
+      setCityResults(await api.geocode(q));
+    } catch (err) {
+      setCityResults(null);
+      setError(err instanceof Error ? err.message : "Recherche de ville impossible.");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handlePickCity = (r: GeocodeResult) => {
+    setPosition(r.latitude_deg, r.longitude_deg, r.elevation_m);
+    setForm((prev) => ({
+      ...prev,
+      name: !prev.name.trim() || prev.name === "Nouveau site" ? r.name : prev.name,
+    }));
+    setCityResults(null);
+    setMessage(`Position de ${r.name} reprise. Pense à enregistrer.`);
   };
 
   const updatePoint = (idx: number, field: keyof HorizonPoint, val: number) => {
@@ -274,6 +342,104 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
                 onChange={(v) => setForm({ ...form, min_useful_altitude_deg: v })}
               />
             </label>
+          </div>
+
+          <div className="row" style={{ alignItems: "flex-end" }}>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={locating}
+              onClick={handleLocate}
+              style={{ minHeight: 38 }}
+            >
+              {locating ? "Localisation..." : "⌖ Ma position"}
+            </button>
+            <label className="field" style={{ flex: "1 1 220px" }}>
+              Rechercher une ville
+              <input
+                placeholder="Ex: Saint-Véran, Lyon..."
+                value={cityQuery}
+                onChange={(e) => setCityQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void handleCitySearch();
+                  }
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={searching || !cityQuery.trim()}
+              onClick={() => void handleCitySearch()}
+              style={{ minHeight: 38 }}
+            >
+              {searching ? "Recherche..." : "Chercher"}
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${showMap ? "btn-primary" : ""}`}
+              onClick={() => setShowMap((v) => !v)}
+              style={{ minHeight: 38 }}
+            >
+              {showMap ? "Masquer la carte" : "Choisir sur la carte"}
+            </button>
+          </div>
+
+          {cityResults && (
+            <div className="col" style={{ gap: "0.3rem" }}>
+              {cityResults.length === 0 && <div className="muted">Aucune ville trouvée.</div>}
+              {cityResults.map((r) => (
+                <button
+                  key={`${r.name}-${r.latitude_deg}-${r.longitude_deg}`}
+                  type="button"
+                  className="list-item city-result"
+                  onClick={() => handlePickCity(r)}
+                >
+                  <span>
+                    <strong>{r.name}</strong>
+                    <span className="muted">
+                      {[r.region, r.country].filter(Boolean).join(", ")
+                        ? ` — ${[r.region, r.country].filter(Boolean).join(", ")}`
+                        : ""}
+                    </span>
+                  </span>
+                  <span className="muted mono">
+                    {r.latitude_deg.toFixed(3)}°, {r.longitude_deg.toFixed(3)}°
+                    {r.elevation_m !== null ? ` · ${Math.round(r.elevation_m)} m` : ""}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {showMap && (
+            <SiteMap
+              latitude={form.latitude_deg}
+              longitude={form.longitude_deg}
+              onPick={(lat, lon) => setPosition(lat, lon)}
+            />
+          )}
+
+          <div className="col" style={{ gap: "0.35rem" }}>
+            <span className="stat-label">Qualité du ciel</span>
+            <div className="segmented" role="group" aria-label="Qualité du ciel">
+              {SKY_CHOICES.map((c) => (
+                <button
+                  key={c.level}
+                  type="button"
+                  className={skyLevelForBortle(form.bortle_class) === c.level ? "active" : ""}
+                  onClick={() => setForm({ ...form, bortle_class: c.bortle })}
+                >
+                  {SKY_LEVEL_LABELS[c.level]}
+                </button>
+              ))}
+            </div>
+            <span className="muted" style={{ fontSize: "0.82rem" }}>
+              {SKY_CHOICES.find((c) => c.level === skyLevelForBortle(form.bortle_class))?.description}{" "}
+              (Bortle {form.bortle_class}, réglable finement ci-dessus)
+            </span>
           </div>
 
           <div className="row" style={{ justifyContent: "space-between", marginTop: "0.3rem" }}>

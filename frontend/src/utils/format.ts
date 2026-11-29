@@ -194,3 +194,19 @@ export function sectorCrossings(
   });
   return marks;
 }
+
+/** Ciel décrit en mots : Bortle réglé par chaque choix (page Sites). */
+export const SKY_CHOICES: Array<{ level: SkyLevel; bortle: number; description: string }> = [
+  { level: "CITY", bortle: 8, description: "Centre-ville, éclairage public direct, Voie lactée invisible." },
+  { level: "SUBURBAN", bortle: 6, description: "Banlieue ou bourg, halo lumineux, Voie lactée à peine devinée." },
+  { level: "RURAL", bortle: 4, description: "Campagne, quelques halos à l'horizon, Voie lactée bien visible." },
+  { level: "DARK", bortle: 2, description: "Site isolé, aucune lumière, Voie lactée structurée et projetant des ombres." },
+];
+
+/** Niveau de ciel d'un Bortle, sur les mêmes plages que les exigences des cibles. */
+export function skyLevelForBortle(bortle: number): SkyLevel {
+  if (bortle <= 2) return "DARK";
+  if (bortle <= 4) return "RURAL";
+  if (bortle <= 7) return "SUBURBAN";
+  return "CITY";
+}

@@ -10,6 +10,8 @@ import {
   parseNumberInput,
   seasonSentence,
   sectorCrossings,
+  SKY_CHOICES,
+  skyLevelForBortle,
   todayIsoDate,
 } from "./format";
 
@@ -127,6 +129,26 @@ describe("direction (L6)", () => {
       { index: 1, label: "E" },
       { index: 2, label: "SE" },
       { index: 3, label: "S" },
+    ]);
+  });
+});
+
+describe("ciel décrit en mots (L7)", () => {
+  it("chaque choix règle un Bortle qui retombe sur son propre niveau", () => {
+    expect(SKY_CHOICES.map((c) => c.bortle)).toEqual([8, 6, 4, 2]);
+    for (const choice of SKY_CHOICES) expect(skyLevelForBortle(choice.bortle)).toBe(choice.level);
+  });
+
+  it("skyLevelForBortle suit les plages des exigences (≤2, ≤4, ≤7, sinon ville)", () => {
+    expect([1, 2, 3, 4, 5, 7, 8, 9].map(skyLevelForBortle)).toEqual([
+      "DARK",
+      "DARK",
+      "RURAL",
+      "RURAL",
+      "SUBURBAN",
+      "SUBURBAN",
+      "CITY",
+      "CITY",
     ]);
   });
 });
