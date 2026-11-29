@@ -12,11 +12,17 @@ from astroplan.domain.models import (
     ObservationLog,
     ProjectStatus,
     Rig,
+    RigCategory,
     SensorType,
     Site,
 )
 from astroplan.storage.database import Database
-from astroplan.storage.presets import CAMERA_PRESETS, SMART_TELESCOPE_PRESETS, TELESCOPE_PRESETS
+from astroplan.storage.presets import (
+    CAMERA_PRESETS,
+    FILTER_CATALOG,
+    SMART_TELESCOPE_PRESETS,
+    TELESCOPE_PRESETS,
+)
 from astroplan.storage.repositories import (
     JournalRepository,
     RigRepository,
@@ -63,6 +69,18 @@ def test_site_crud_and_default_switch(tmp_path: Path) -> None:
 
     assert repo.delete(s2.id) is True
     assert len(repo.list_all()) == 1
+
+
+def test_celestron_c14_presets_and_nbz_filter() -> None:
+    by_id = {p.id: p for p in TELESCOPE_PRESETS}
+    c14 = by_id["c14"]
+    assert c14.category is RigCategory.SCT
+    assert (c14.aperture_mm, c14.focal_length_mm, c14.reducer_factor) == (356.0, 3910.0, 1.0)
+    edge = by_id["edgehd14_reducer"]
+    assert round(edge.focal_length_mm * edge.reducer_factor) == 2737
+    assert by_id["c14_hyperstar"].focal_length_mm == 675.0
+    dual = next(f for f in FILTER_CATALOG if f.code is FilterCode.DUAL_HA_OIII)
+    assert "NBZ" in dual.label_fr
 
 
 def test_rig_crud_and_presets(tmp_path: Path) -> None:

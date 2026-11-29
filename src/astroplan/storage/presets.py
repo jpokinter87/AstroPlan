@@ -126,6 +126,28 @@ TELESCOPE_PRESETS: list[TelescopePreset] = [
         aperture_mm=203.0,
         reducer_factor=0.63,
     ),
+    TelescopePreset(
+        id="c14",
+        name="Celestron C14 (3910 mm, f/11)",
+        category=RigCategory.SCT,
+        focal_length_mm=3910.0,
+        aperture_mm=356.0,
+    ),
+    TelescopePreset(
+        id="edgehd14_reducer",
+        name="Celestron EdgeHD 14 + réducteur 0.7x (2737 mm, f/7.7)",
+        category=RigCategory.SCT,
+        focal_length_mm=3910.0,
+        aperture_mm=356.0,
+        reducer_factor=0.7,
+    ),
+    TelescopePreset(
+        id="c14_hyperstar",
+        name="Celestron C14 + HyperStar (675 mm, f/1.9)",
+        category=RigCategory.SCT,
+        focal_length_mm=675.0,
+        aperture_mm=356.0,
+    ),
 ]
 
 CAMERA_PRESETS: list[CameraPreset] = [
@@ -314,7 +336,7 @@ FILTER_CATALOG: list[FilterMeta] = [
     FilterMeta(code=FilterCode.CLS_UHC, label_fr="CLS / UHC", category="OSC"),
     FilterMeta(
         code=FilterCode.DUAL_HA_OIII,
-        label_fr="Dual-Band Ha/OIII (L-Extreme / L-Ultimate / ALP-T)",
+        label_fr="Dual-Band Ha/OIII (L-Extreme / L-Ultimate / ALP-T / IDAS NBZ-II)",
         category="OSC",
     ),
     FilterMeta(
