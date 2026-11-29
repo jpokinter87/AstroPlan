@@ -78,3 +78,14 @@ def test_visible_minutes_never_exceed_night_duration() -> None:
     targets = get_default_catalog().list_curated()
     minutes, _, duration = _month_visibility(_site(), targets, 2026, 6, TwilightMode.ASTRONOMICAL)
     assert float(minutes.max()) <= duration + 1e-6
+
+
+def test_best_month_prefers_higher_altitude_over_winter_night_length() -> None:
+    """Arbitrage audit m2 : NGC 6543 culmine en été (~69°), pas en décembre (~43°)."""
+    lyon = Site(
+        name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, min_useful_altitude_deg=20.0
+    )
+    ngc6543 = get_default_catalog().get("NGC6543")
+    assert ngc6543 is not None
+    res = compute_season(lyon, [ngc6543], 2026, TwilightMode.ASTRONOMICAL)
+    assert res["NGC6543"].best_month in {6, 7, 8}

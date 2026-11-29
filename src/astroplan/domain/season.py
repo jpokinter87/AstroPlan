@@ -27,6 +27,8 @@ SEASON_STEP_MINUTES = 20.0
 # Mois favorable : au moins 2 h visibles et au moins 25 % de la nuit noire du mois.
 FAVORABLE_MIN_MINUTES = 120.0
 FAVORABLE_NIGHT_FRACTION = 0.25
+# Écart d'altitude considéré comme égalité (absorbe l'erreur de phase du pas de 20 min au transit).
+ALTITUDE_TIE_TOLERANCE_DEG = 1.0
 
 
 class TargetSeason(BaseModel):
@@ -99,7 +101,14 @@ def compute_season(
         good_months = [m + 1 for m in range(12) if good[i, m]]
         best: int | None = None
         if good_months:
-            # Plus de minutes visibles, puis plus haute altitude en cas d'égalité.
-            best = max(good_months, key=lambda mo: (minutes[i, mo - 1], max_alt[i, mo - 1]))
+            # Plus haute altitude atteinte dans la nuit noire (à 1° près pour lisser le pas
+            # de 20 min au transit), départagée par le plus de minutes visibles.
+            peak_alt = max(max_alt[i, mo - 1] for mo in good_months)
+            near_peak = [
+                mo
+                for mo in good_months
+                if max_alt[i, mo - 1] >= peak_alt - ALTITUDE_TIE_TOLERANCE_DEG
+            ]
+            best = max(near_peak, key=lambda mo: (minutes[i, mo - 1], max_alt[i, mo - 1]))
         result[target.id] = TargetSeason(good_months=good_months, best_month=best)
     return result

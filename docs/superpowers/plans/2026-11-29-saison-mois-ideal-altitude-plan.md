@@ -1,6 +1,6 @@
 # Plan — Mois idéal par critère d'altitude (arbitrage audit croisé m2)
 
-**Statut** : à faire. **Décision** : arbitrage humain du 2026-11-29 sur le constat m2 (point 2) de
+**Statut** : fait (tolérance `ALTITUDE_TIE_TOLERANCE_DEG = 1.0°` retenue pour absorber le bruit de phase du pas de 20 min au transit, qui faisait passer octobre devant décembre pour Orion M42 à 0,01° près). **Décision** : arbitrage humain du 2026-11-29 sur le constat m2 (point 2) de
 `docs/audits/2026-11-29-audit-astroplan-claude-par-gemini.md`. **Spec** : §4.4 amendée de
 `docs/superpowers/specs/2026-11-29-pistes-tonightplan-design.md`.
 
