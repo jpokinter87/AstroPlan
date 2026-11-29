@@ -16,6 +16,8 @@ import {
   formatLocalTime,
   formatRaHms,
   FRAMING_STATUS_LABELS,
+  matchesMosaicFilter,
+  type MosaicFilter,
   OBJECT_TYPE_LABELS,
   PROJECT_STATUS_LABELS,
 } from "../utils/format";
@@ -51,6 +53,7 @@ export function CatalogPage({
   const [selectedType, setSelectedType] = useState<ObjectType | "all">("all");
   const [visibleOnly, setVisibleOnly] = useState(true);
   const [curatedOnly, setCuratedOnly] = useState(true);
+  const [mosaicFilter, setMosaicFilter] = useState<MosaicFilter>("all");
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<CatalogTonightResponse | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -58,6 +61,9 @@ export function CatalogPage({
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
+  const items = (data?.items ?? []).filter((i) =>
+    matchesMosaicFilter(i.framing.total_panels, mosaicFilter),
+  );
   const activeRig = rigs.find((r) => r.rig.id === activeRigId)?.rig ?? rigs[0]?.rig;
 
   useEffect(() => {
@@ -166,6 +172,17 @@ export function CatalogPage({
             ))}
           </select>
         </label>
+        <label className="field" style={{ width: 200 }}>
+          Cadrage
+          <select
+            value={mosaicFilter}
+            onChange={(e) => setMosaicFilter(e.target.value as MosaicFilter)}
+          >
+            <option value="all">Tous les cadrages</option>
+            <option value="single">Sans mosaïque (1 champ)</option>
+            <option value="mosaic">Mosaïque uniquement</option>
+          </select>
+        </label>
         <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
           <input
             type="checkbox"
@@ -188,10 +205,10 @@ export function CatalogPage({
         <div className="card col" style={{ maxHeight: "75vh", overflowY: "auto" }}>
           <div className="card-header" style={{ marginBottom: "0.3rem" }}>
             <h2 className="card-title">
-              Cibles ({loading ? "..." : data?.items.length ?? 0})
+              Cibles ({loading ? "..." : items.length})
             </h2>
           </div>
-          {(data?.items ?? []).map((item) => {
+          {items.map((item) => {
             const isPinned = pinnedTargetIds.includes(item.target.id);
             return (
               <button
@@ -221,7 +238,7 @@ export function CatalogPage({
               </button>
             );
           })}
-          {!loading && data && data.items.length === 0 && (
+          {!loading && data && items.length === 0 && (
             <div className="muted">Aucune cible ne correspond à ces filtres.</div>
           )}
         </div>

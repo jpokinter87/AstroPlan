@@ -91,3 +91,12 @@ export function parseNumberInput(raw: string): number | null {
   const n = Number(s);
   return Number.isFinite(n) ? n : null;
 }
+
+export type MosaicFilter = "all" | "single" | "mosaic";
+
+/** Filtre de cadrage du catalogue : un seul champ (`single`), mosaïque (`mosaic`) ou tous. */
+export function matchesMosaicFilter(totalPanels: number, filter: MosaicFilter): boolean {
+  if (filter === "single") return totalPanels <= 1;
+  if (filter === "mosaic") return totalPanels > 1;
+  return true;
+}

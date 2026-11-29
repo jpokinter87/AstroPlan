@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseNumberInput, todayIsoDate } from "./format";
+import { matchesMosaicFilter, parseNumberInput, todayIsoDate } from "./format";
 
 describe("todayIsoDate (I8)", () => {
   it("retourne la date de la veille entre 00:00 et 05:59 (nuit astronomique en cours)", () => {
@@ -26,5 +26,19 @@ describe("parseNumberInput (saisie manuelle des champs numériques)", () => {
     expect(parseNumberInput("   ")).toBeNull();
     expect(parseNumberInput("-")).toBeNull();
     expect(parseNumberInput("abc")).toBeNull();
+  });
+});
+
+describe("matchesMosaicFilter (tri du catalogue avec / sans mosaïque)", () => {
+  it("« sans mosaïque » ne garde que les cibles tenant dans un seul champ", () => {
+    expect(matchesMosaicFilter(1, "single")).toBe(true);
+    expect(matchesMosaicFilter(4, "single")).toBe(false);
+  });
+
+  it("« mosaïque » ne garde que les cibles à plusieurs panneaux ; « tous » garde tout", () => {
+    expect(matchesMosaicFilter(4, "mosaic")).toBe(true);
+    expect(matchesMosaicFilter(1, "mosaic")).toBe(false);
+    expect(matchesMosaicFilter(1, "all")).toBe(true);
+    expect(matchesMosaicFilter(9, "all")).toBe(true);
   });
 });
