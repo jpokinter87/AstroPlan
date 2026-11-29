@@ -119,6 +119,12 @@ def test_diagnostics_logs_api_client_and_zip_export(tmp_path: Path) -> None:
 
         snapshot = json.loads(zf.read("state_snapshot.json").decode("utf-8"))
         assert len(snapshot["sites"]) >= 1
+        # I4 : coordonnées GPS arrondies à 0,1° dans state_snapshot.json
+        for s_dump in snapshot["sites"]:
+            assert round(s_dump["latitude_deg"], 1) == s_dump["latitude_deg"]
+            assert round(s_dump["longitude_deg"], 1) == s_dump["longitude_deg"]
+        readme_txt = zf.read("README.txt").decode("utf-8")
+        assert "0,1°" in readme_txt
         assert len(snapshot["rigs"]) >= 1
         assert "optics" in snapshot["rigs"][0]
         assert len(snapshot["saved_sessions"]) == 1

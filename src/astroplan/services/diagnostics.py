@@ -175,7 +175,12 @@ class DiagnosticsService:
             "weather_cache_files": sum(1 for _ in container.config.weather_cache_dir.glob("*")),
         }
 
-        sites_dump = [s.model_dump(mode="json") for s in container.sites.list_all()]
+        sites_dump = []
+        for s in container.sites.list_all():
+            dumped = s.model_dump(mode="json")
+            dumped["latitude_deg"] = round(float(dumped["latitude_deg"]), 1)
+            dumped["longitude_deg"] = round(float(dumped["longitude_deg"]), 1)
+            sites_dump.append(dumped)
         rigs_dump = [
             {
                 "rig": r.model_dump(mode="json"),
@@ -219,10 +224,12 @@ class DiagnosticsService:
             "Ce fichier contient uniquement des informations techniques utiles pour\n"
             "reproduire et corriger un bug :\n"
             "- environment.json    : version d'AstroPlan, OS, Python, taille des caches\n"
-            "- state_snapshot.json : sites/horizons, télescopes (optiques), résumé sessions\n"
+            "- state_snapshot.json : sites (coordonnées arrondies à 0,1°), horizons, "
+            "télescopes, résumé sessions\n"
             "- logs/backend.jsonl  : requêtes API, temps de réponse et erreurs serveur\n"
             "- logs/frontend.jsonl : actions UI récentes, erreurs navigateur et crashs JS/React\n\n"
-            "Aucune donnée personnelle hors AstroPlan ni aucun mot de passe n'est inclus.\n"
+            "Aucun mot de passe n'est inclus ; les coordonnées GPS sont arrondies à 0,1° "
+            "(~11 km) pour préserver votre confidentialité.\n"
         )
 
         buf = io.BytesIO()
