@@ -212,7 +212,7 @@ def render(markdown: str, pdf: ManualPDF) -> None:
             flush()
             block: list[str] = []
             i += 1
-            while not lines[i].strip().startswith("```"):
+            while i < len(lines) and not lines[i].strip().startswith("```"):
                 block.append(lines[i])
                 i += 1
             pdf.code(block)
