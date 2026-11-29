@@ -3,87 +3,105 @@
   "auteur": "Claude Opus 5.5",
   "auditeur": "Gemini (Antigravity)",
   "sha_audite": "a8008c3",
-  "round": 2,
+  "sha_reponse": "a53e245",
+  "sha_contre_verification": "543ed72",
+  "round": 3,
   "constats": {
     "M1": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "fc7eb4a"
     },
     "M2": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "7ef58d2"
     },
     "M3": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "7e697f6"
     },
     "M4": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige",
-      "note": "M4b : pas de doublon 02:00 dans l'API réelle ; défaut réel = décalage fixe utc_offset_seconds, corrigé"
+      "statut": "clos",
+      "commit": "8478313",
+      "note": "M4b : mécanisme initial retiré après contre-preuve API réelle ; défaut réel utc_offset_seconds corrigé et vérifié"
     },
     "m1": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "d84ed90"
     },
     "m2": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "accepte",
-      "note": "point 1 corrigé (7353ca9) ; point 2 tranché par l'arbitre : critère d'altitude retenu, spec §4.4 amendée, correctif à faire (plan 2026-11-29-saison-mois-ideal-altitude-plan.md)"
+      "statut": "rouvert",
+      "commit": "7353ca9",
+      "note": "point 1 clos (7353ca9) ; point 2 arbitré (critère d'altitude, 543ed72) en attente d'implémentation"
     },
     "m3": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "6dade02"
     },
     "m4": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "c7ca0c3"
     },
     "m5": {
       "gravite": "mineur",
       "confiance": "PROBABLE",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "10d46f5"
     },
     "m6": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "5736f71"
     },
     "m7": {
       "gravite": "mineur",
       "confiance": "PROBABLE",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "56c885a"
     },
     "m8": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "corrige"
+      "statut": "rouvert",
+      "commit": "e7ef67d",
+      "note": "partiel : --host ::1 (IPv6 explicite non joker) reste sans crochets -> Host [::1]:8765 rejeté en 400"
     },
     "I1": {
       "gravite": "info",
-      "statut": "conteste",
-      "note": "précisé : aucun appelant à date future, pas de correctif"
+      "statut": "clos",
+      "note": "précision acceptée sans correctif"
     },
     "I2": {
       "gravite": "info",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "040789b",
+      "note": "point col_widths retiré après contestation fondée"
     },
     "I3": {
       "gravite": "info",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "02ed26c"
     },
     "I4": {
       "gravite": "info",
-      "statut": "corrige"
+      "statut": "clos",
+      "commit": "a53e245"
     }
-  },
-  "sha_reponse": "a53e245"
+  }
 }

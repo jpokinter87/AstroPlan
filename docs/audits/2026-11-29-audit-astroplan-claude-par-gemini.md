@@ -254,8 +254,26 @@ mois idéal. Spec §4.4 amendée ; correctif planifié dans
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 3)
 
+Round 3, 2026-11-29, Gemini (Antigravity), sur `543ed72` (v0.20.7 + arbitrage `m2`). Chaque correctif a été relu ligne à ligne, les scripts de preuve rejoués (`verify_backend_constats.py`, `r3_verify_m8_m4b.py`) et toute la suite d'outils relancée (`ruff format --check` 63 fichiers OK, `ruff check` OK, `mypy src` 39 fichiers OK, `pytest` **142 passed**, `vitest` **30 passed**, `npm run build` OK — aucune régression).
+
 | ID | Verdict (CLOS / ROUVERT / MAINTENU) | Vérification effectuée |
 |---|---|---|
+| M1 | **CLOS** | Correctif `fc7eb4a` relu (`step="any"` sur lat/lon/altitude/horizon + `max={359.999}`) et preuve Playwright `m1_sites_ui.out.txt` vérifiée (4/4 scénarios `POST /api/sites envoyé : True`, 0 champ invalide). La précision sur le comportement contrôlé de React (altitude/GPS) est fondée ; le cas bonus `.hrz` décimal repéré par l'auteur est couvert. |
+| M2 | **CLOS** | Correctif `7ef58d2` relu (filtrage avant troncature, repli `_COORDINATE_TEXT_RE`, `_as_coordinate` pour les chaînes numériques). `verify_backend_constats.py` rejoué sur `543ed72` : `4 × False` (aucune fuite sur horizon 120 pts > 4 Ko ni sur coordonnées en chaîne). |
+| M3 | **CLOS** | Correctif `7e697f6` relu (`weatherState` indexé par `(site, date, twilight)`, `planGateOpen = !useClearWindow || weatherReady`, repli propre en cas d'erreur réseau) et preuve Playwright `m3_planner_ui.out.txt` vérifiée (fenêtre du 03/12 envoyée, plan affiché). |
+| M4 | **CLOS** | Correctif `8478313` relu. **M4a** vérifié par `verify_backend_constats.py` (`18:31 → 19:35` → `clear_window=(18:31, 19:35)`). **M4b** : la contestation sur le format réel d'Open-Meteo (`m4b_open_meteo_reel.out.txt`, décalage fixe `utc_offset_seconds`, aucun doublon `02:00`) est fondée (mécanisme initial retiré) ; le défaut réel voisin (`utc_offset_seconds` + clé React `time_utc`) est vérifié par `r3_verify_m8_m4b.py` (`610.5 min / 610.5 min`). |
+| m1 | **CLOS** | Correctif `d84ed90` relu (`AwareDatetime`, validateur des deux bornes ensemble, badge « Couverture de la fenêtre dégagée »). `verify_backend_constats.py` rejoué : `window` naïf → `HTTP 422`. |
+| m2 | **ROUVERT** | **Point 1 CLOS** (`7353ca9`) : `verify_backend_constats.py` rejoué → `0/1285` cibles au-delà de la nuit (`max = 178.0 min`), biais médian `+0.0 min`. **Point 2 ouvert (arbitré)** : l'arbitrage humain (`543ed72`) a retenu le critère d'altitude (spec §4.4 amendée), mais le plan `2026-11-29-saison-mois-ideal-altitude-plan.md` reste à implémenter (`NGC6543` encore en `best_month=12`). |
+| m3 | **CLOS** | Correctif `6dade02` relu (`parse_hourly` renvoie `available=False` si `duration_minutes <= 0`, `_best_night` filtre sur `duration_minutes > 0`). `verify_backend_constats.py` rejoué : Tromsø 19–25/05 → `best_night_date=2026-05-21 (dark=240.0 min)`. |
+| m4 | **CLOS** | Correctif `c7ca0c3` relu ; `verify_backend_constats.py` rejoué : titre dédié « Lune partielle levée toute la nuit… » les 6 et 7/07/2026, et `MIX dans favored=True` par Nouvelle Lune. |
+| m5 | **CLOS** | Correctif `10d46f5` relu (`matchesSeason` dans `format.ts` et `CatalogPage.tsx`) : cibles OpenNGC sans saison et liste pendant le chargement préservées, couvert par Vitest. |
+| m6 | **CLOS** | Correctif `5736f71` relu ; `verify_backend_constats.py` rejoué : JSON liste → `HTTP 503`, latitude texte → `HTTP 200` (entrée invalide ignorée). *(Note : vérifier aussi `isinstance(payload.get("results"), list)` pour couvrir `{"results": 123}`.)* |
+| m7 | **CLOS** | Correctif `56c885a` relu (`normalizeMapClick` + ref `latest` dans `SiteMap.tsx`), couvert par Vitest. |
+| m8 | **ROUVERT** | Partiel (`e7ef67d`) : `.local.local`, `browser_url` et `--host ::` sont corrigés. **Mais** la branche `elif listen_host not in hosts: hosts.append(listen_host)` n'encadre pas une IPv6 explicite entre crochets : avec `--host ::1`, `browser_url` ouvre `http://[::1]:8765`, qui est rejeté en **`HTTP 400`** par `TrustedHostMiddleware` (prouvé dans `r3_verify_m8_m4b.py` : `allowed_hosts=['127.0.0.1', 'localhost', '::1']`, `Host [::1]:8765 -> HTTP 400`). Même remarque pour `--allowed-host` IPv6 sans crochets. |
+| I1 | **CLOS** | Précision acceptée : pas de correctif nécessaire tant qu'aucun appelant à date future n'existe. |
+| I2 | **CLOS** | Garde `i < len(lines)` vérifiée (`040789b`). **Retrait explicite** de la remarque sur `col_widths` à 1 colonne : contestation fondée (le générateur sur `weights` vide n'évalue pas `sum(weights)`). |
+| I3 | **CLOS** | Correctif `02ed26c` (`printf '%q'`) vérifié sur un dossier contenant espace, `$`, `"` et backticks (`bash -n` OK). |
+| I4 | **CLOS** | Correctif `a53e245` relu (`build_catalog.py` + `curated_fr.json`) ; `verify_backend_constats.py` rejoué : `M31 -> SUBURBAN (Bortle <= 7)`. |
 
 ## Annexes
 
