@@ -1,0 +1,35 @@
+/home/jp/PythonProject/AstroPlan/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+=== M2 : Fuite des coordonnées GPS dans backend.jsonl et logs.zip ===
+Taille JSON horizon 120 pts : 5647 car. (> 4000)
+48.856614 présent en clair dans logs.zip : True
+2.352222  présent en clair dans logs.zip : True
+45.123456 (chaîne JSON) en clair dans logs.zip : True
+6.789123  (chaîne JSON) en clair dans logs.zip : True
+
+=== M3 (côté API) & m1 : Fenêtre dégagée périmée, datetime naïf, coverage_pct ===
+M3 fenêtre veille sur 25/12 -> plans=0, warnings=['La fenêtre dégagée ne laisse que 0 min de nuit (minimum 90 min par cible) : aucun plan possible.']
+m1 window naïf -> HTTP 500 (Internal Server Error)
+m1 fenêtre 2h sur nuit 702.7 min -> slot=120.0 min, coverage_pct=100.0% (ratio réel sur nuit=17.1%)
+
+=== M4, m3 & I1 : Fenêtre dégagée, DST automne, jour polaire, J+9 ===
+M4a nuit claire 18:31->19:35 (64 min) -> hours=['2026-11-29T19:00', '2026-11-29T20:00'], clear_window=(None, None)
+M4b nuit DST 24/10/2026 (100% clair, 610.5 min) -> fenêtre trouvée=390.2 min (18:29->01:00 UTC)
+m3 Tromsø 19–25/05/2026 -> best_night_date=2026-05-22 (dark=0.0 min, rating='Excellente (ciel dégagé)')
+I1 get_range_payload(J+9, days=8) -> payload=None
+
+=== m2 : Saison favorable (surestimation minutes & biais décembre) ===
+Juin 45.8°N (durée nuit=178.0 min) : 570/1285 cibles ont minutes > durée de la nuit (max=197.8 min, +19.8 min)
+Mars (100 cibles vs oracle 1 min) : biais médian=+14.6 min, max=+32.7 min
+NGC6543 (Œil de Chat) -> best_month=12 (alt_max=42.7°) vs juillet (alt_max=69.1°)
+Distribution best_month sur 1285 curées : décembre=244, juin=60
+
+=== m4 : Synthèse lunaire (PARTIAL à 0 min sans Lune & absence de MIX) ===
+Paris 2026-07-06 : category=PARTIAL, illum=58.5%, moon_free=0.0 min, headline='Lune partielle : objets faibles pendant les heures sans Lune, bande étroite sinon'
+Paris 2026-07-07 : category=PARTIAL, illum=47.7%, moon_free=0.0 min, headline='Lune partielle : objets faibles pendant les heures sans Lune, bande étroite sinon'
+Nouvelle Lune 2026-12-09 : MIX dans favored=False, discouraged=False
+
+=== m6 (géocodage 500), m8 (CLI .local.local), I4 (M31 min_sky) ===
+m6 géocodage JSON liste -> HTTP 500 | latitude texte -> HTTP 500
+m8 macOS hostname .local -> ['127.0.0.1', 'localhost', '192.168.1.10', 'MacBook-Pro.local', 'MacBook-Pro.local.local']
+I4 M31 (mag=3.44, sb=23.63) -> RURAL (Bortle <= 4) | M51 (mag=8.36, sb=22.9) -> SUBURBAN

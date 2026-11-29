@@ -1,0 +1,32 @@
+<pre id="out">{
+  "formValid": false,
+  "fields": [
+    {
+      "id": "lat",
+      "defaultValue": "45.764",
+      "value": "45.74846",
+      "step": "0.0001",
+      "valid": false,
+      "stepMismatch": true,
+      "message": "Veuillez saisir une valeur valide. Les deux valeurs valides les plus proches sont \"45,7484\" et \"45,7485\"."
+    },
+    {
+      "id": "lon",
+      "defaultValue": "4.8357",
+      "value": "4.84671",
+      "step": "0.0001",
+      "valid": false,
+      "stepMismatch": true,
+      "message": "Veuillez saisir une valeur valide. Les deux valeurs valides les plus proches sont \"4,8467\" et \"4,8468\"."
+    },
+    {
+      "id": "elev",
+      "defaultValue": "200",
+      "value": "173",
+      "step": "10",
+      "valid": false,
+      "stepMismatch": true,
+      "message": "Veuillez saisir une valeur valide. Les deux valeurs valides les plus proches sont \"170\" et \"180\"."
+    }
+  ]
+}</pre>
