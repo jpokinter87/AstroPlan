@@ -12,7 +12,7 @@
   - `feat:` / `feat(scope):` → incrément **MINOR** (`x.Y+1.0`)
   - `fix:`, `perf:`, `refactor:` → incrément **PATCH** (`x.y.Z+1`)
   - `docs:`, `chore:`, `test:`, `ci:` → pas de bump automatique
-- Le hook `.githooks/post-commit` crée automatiquement `chore(release): vX.Y.Z` + tag `vX.Y.Z`.
+- Le hook `.githooks/post-commit` crée automatiquement le commit `chore(release): vX.Y.Z` (sans tag local : le tag `vX.Y.Z` est créé par la CI au push).
 - Désactivation ponctuelle : `ASTROPLAN_SKIP_BUMP=1 git commit ...`.
 - Bump manuel : `uv run python scripts/bump_version.py --level patch|minor|major --summary "..."`.
-- Sur GitHub, `.github/workflows/release.yml` crée automatiquement la **GitHub Release** dès qu'une nouvelle version est poussée sur `main`, et le bouton **`↻ MAJ`** d'AstroPlan propose aussitôt la mise à jour aux utilisateurs locaux.
+- Sur GitHub, `.github/workflows/release.yml` crée automatiquement le tag et la **GitHub Release** dès qu'une nouvelle version est poussée sur `main`, et le bouton **`↻ MAJ`** d'AstroPlan propose aussitôt la mise à jour aux utilisateurs locaux.
