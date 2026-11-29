@@ -77,6 +77,7 @@ export function PlannerPage({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [planResp, setPlanResp] = useState<PlanResponse | null>(null);
+  const [planUsedWindow, setPlanUsedWindow] = useState(false);
   const [activePlanIdx, setActivePlanIdx] = useState(0);
   const [customPlan, setCustomPlan] = useState<NightPlan | null>(null);
   const [curves, setCurves] = useState<Record<string, TargetVisibility>>({});
@@ -154,6 +155,7 @@ export function PlannerPage({
     setSaveMsg(null);
     setCustomPlan(null);
     setPreviewSlot(null);
+    const planWindow = useClearWindow ? clearWindow : null;
     try {
       const res = await api.generatePlan({
         site_id: activeSiteId,
@@ -167,12 +169,11 @@ export function PlannerPage({
         pinned_target_ids: pinnedTargetIds,
         object_types: typeFilter === "all" ? null : [typeFilter],
         exclude_completed: excludeCompleted,
-        ...(useClearWindow && clearWindow
-          ? { window_start_utc: clearWindow.start, window_end_utc: clearWindow.end }
-          : {}),
+        ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
       });
       if (reqId !== planReqIdRef.current) return;
       setPlanResp(res);
+      setPlanUsedWindow(planWindow !== null);
       setActivePlanIdx(0);
       setCurves(res.curves_by_target);
     } catch (err) {
@@ -660,7 +661,8 @@ export function PlannerPage({
                 )}
               </div>
               <span className="badge badge-accent mono">
-                Couverture : {displayedPlan.coverage_pct.toFixed(0)} %
+                {planUsedWindow ? "Couverture de la fenêtre dégagée" : "Couverture"} :{" "}
+                {displayedPlan.coverage_pct.toFixed(0)} %
               </span>
             </div>
 

@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from astroplan.api.deps import AppContainer, get_container
 from astroplan.domain.astronomy import compute_night_bounds, compute_targets_visibility
@@ -42,8 +42,14 @@ class ApiPlanRequest(BaseModel):
     object_types: list[ObjectType] | None = None
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
-    window_start_utc: datetime | None = None
-    window_end_utc: datetime | None = None
+    window_start_utc: AwareDatetime | None = None
+    window_end_utc: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def _window_has_both_bounds(self) -> ApiPlanRequest:
+        if (self.window_start_utc is None) != (self.window_end_utc is None):
+            raise ValueError("La fenêtre dégagée exige window_start_utc et window_end_utc.")
+        return self
 
 
 class ApiPlanResponse(PlanResponse):

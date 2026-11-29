@@ -273,6 +273,19 @@ def test_plan_api_accepts_clear_window(tmp_path: Path) -> None:
         assert datetime.fromisoformat(slot["end_utc"]) <= end + timedelta(minutes=1)
 
 
+def test_plan_api_rejects_naive_or_half_clear_window(tmp_path: Path) -> None:
+    """Audit croisé m1 : fenêtre sans fuseau ou à une seule borne → 422, jamais 500."""
+    cfg = AppConfig.from_env(data_dir=tmp_path / "data")
+    client = TestClient(create_app(config=cfg, seed_starter=True), raise_server_exceptions=False)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    body = {"site_id": site_id, "rig_id": rig_id, "night_date": "2026-12-24", "target_count": 1}
+    naive = {"window_start_utc": "2026-12-24T22:00:00", "window_end_utc": "2026-12-25T02:00:00"}
+    assert client.post("/api/planner/plan", json={**body, **naive}).status_code == 422
+    half = {"window_start_utc": "2026-12-24T22:00:00Z"}
+    assert client.post("/api/planner/plan", json={**body, **half}).status_code == 422
+
+
 def test_night_summary_in_plan_and_catalog_responses(tmp_path: Path) -> None:
     """L2 : la synthèse lunaire accompagne le plan et le catalogue du soir."""
     client = _make_client(tmp_path)
