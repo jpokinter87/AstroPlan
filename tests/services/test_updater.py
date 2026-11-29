@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+from typing import Any
+
+import pytest
 
 from astroplan import __version__, get_app_version
 from astroplan.services.updater import (
@@ -83,7 +86,62 @@ def test_updater_detects_new_version_from_local_bare_remote(tmp_path: Path) -> N
     assert "non committées" in refused.message_fr
     (work / "dirty.txt").unlink()
 
-    # Arbre propre -> pull --ff-only réussi
+    # Arbre propre -> pull --ff-only réussi (sans dépendances cassées dans le dépôt factice)
     applied = svc.apply_update()
     assert applied.success is True
     assert applied.restart_required is True
+
+
+def test_updater_diff_after_pull_npm_ci_and_build_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """M4 : diff calculé après pull, npm ci si lockfile modifié, échec npm -> success=False."""
+    bare = tmp_path / "origin.git"
+    work = tmp_path / "repo"
+    peer = tmp_path / "peer"
+
+    subprocess.run(
+        ["git", "init", "--bare", "-b", "main", str(bare)], check=True, capture_output=True
+    )
+    subprocess.run(["git", "init", "-b", "main", str(work)], check=True, capture_output=True)
+    for key, val in [("user.name", "Test"), ("user.email", "test@example.com")]:
+        subprocess.run(["git", "config", key, val], cwd=work, check=True)
+
+    (work / "frontend").mkdir()
+    (work / "frontend" / "package-lock.json").write_text("{}\n")
+    (work / "frontend" / "app.ts").write_text("export const v = 1;\n")
+    subprocess.run(["git", "add", "."], cwd=work, check=True)
+    subprocess.run(["git", "commit", "-m", "init"], cwd=work, check=True, capture_output=True)
+    subprocess.run(["git", "remote", "add", "origin", str(bare)], cwd=work, check=True)
+    subprocess.run(
+        ["git", "push", "-u", "origin", "main"], cwd=work, check=True, capture_output=True
+    )
+
+    # Peer pousse un changement frontend sans que work n'ait fait `git fetch`
+    subprocess.run(["git", "clone", str(bare), str(peer)], check=True, capture_output=True)
+    for key, val in [("user.name", "Test"), ("user.email", "test@example.com")]:
+        subprocess.run(["git", "config", key, val], cwd=peer, check=True)
+    (peer / "frontend" / "package-lock.json").write_text('{"lockfileVersion": 3}\n')
+    (peer / "frontend" / "app.ts").write_text("export const v = 2;\n")
+    subprocess.run(["git", "add", "."], cwd=peer, check=True)
+    subprocess.run(["git", "commit", "-m", "feat: ui"], cwd=peer, check=True, capture_output=True)
+    subprocess.run(["git", "push", "origin", "main"], cwd=peer, check=True, capture_output=True)
+
+    real_run = subprocess.run
+    npm_calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], *args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        if cmd and cmd[0] == "npm":
+            npm_calls.append(list(cmd))
+            if cmd[:3] == ["npm", "run", "build"]:
+                return subprocess.CompletedProcess(cmd, 1, "", "vite build failed")
+            return subprocess.CompletedProcess(cmd, 0, "ok", "")
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr("astroplan.services.updater.subprocess.run", fake_run)
+    svc = UpdateService(project_root=work)
+    res = svc.apply_update()
+    assert ["npm", "ci"] in npm_calls
+    assert ["npm", "run", "build"] in npm_calls
+    assert res.success is False
+    assert "vite build failed" in res.message_fr or "build" in res.message_fr.lower()

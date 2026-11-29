@@ -248,9 +248,9 @@ class UpdateService:
             )
         steps.append("Arbre Git propre vérifié.")
 
-        # 2. Liste des fichiers impactés avant le pull
-        diff_proc = self._run_git(["diff", "--name-only", "HEAD..origin/main"], timeout=10.0)
-        changed_files = diff_proc.stdout.strip().splitlines() if diff_proc.returncode == 0 else []
+        # 2. Mémoriser le SHA courant avant le pull
+        old_sha_proc = self._run_git(["rev-parse", "HEAD"], timeout=5.0)
+        old_sha = old_sha_proc.stdout.strip() if old_sha_proc.returncode == 0 else ""
 
         # 3. git pull --ff-only
         pull = self._run_git(["pull", "--ff-only", "origin", "main"], timeout=30.0)
@@ -265,7 +265,28 @@ class UpdateService:
             )
         steps.append("Code mis à jour depuis origin/main.")
 
-        # 4. Synchroniser les dépendances Python si pyproject/uv.lock ont changé
+        # 4. Liste exacte des fichiers modifiés entre OLD_HEAD et NEW_HEAD après le pull
+        new_sha_proc = self._run_git(["rev-parse", "HEAD"], timeout=5.0)
+        new_sha = new_sha_proc.stdout.strip() if new_sha_proc.returncode == 0 else ""
+        changed_files: list[str] = []
+        if old_sha and new_sha and old_sha != new_sha:
+            diff_proc = self._run_git(["diff", "--name-only", f"{old_sha}..{new_sha}"], timeout=10.0)
+            if diff_proc.returncode == 0:
+                changed_files = diff_proc.stdout.strip().splitlines()
+
+        new_ver = self._get_local_version()
+
+        def _fail(msg: str) -> UpdateApplyResult:
+            self._cached = None
+            return UpdateApplyResult(
+                success=False,
+                old_version=old_ver,
+                new_version=new_ver,
+                steps=steps,
+                message_fr=msg,
+            )
+
+        # 5. Synchroniser les dépendances Python si pyproject/uv.lock ont changé
         if any(f in ("pyproject.toml", "uv.lock") for f in changed_files):
             try:
                 sync = subprocess.run(
@@ -276,15 +297,41 @@ class UpdateService:
                     timeout=120,
                     check=False,
                 )
-                if sync.returncode == 0:
-                    steps.append("Dépendances Python synchronisées (uv sync).")
-            except (subprocess.SubprocessError, OSError):
-                pass
+            except (subprocess.SubprocessError, OSError) as exc:
+                return _fail(f"Échec de `uv sync` : {exc}")
+            if sync.returncode != 0:
+                err = sync.stderr.strip() or sync.stdout.strip() or f"code {sync.returncode}"
+                return _fail(f"Échec de `uv sync` : {err}")
+            steps.append("Dépendances Python synchronisées (uv sync).")
 
-        # 5. Recompiler le frontend si des sources frontend/ ont changé
+        # 6. Installer les dépendances npm (si lockfile/package.json modifié) puis recompiler l'UI
         if any(f.startswith("frontend/") for f in changed_files):
             frontend_dir = self.project_root / "frontend"
             if frontend_dir.is_dir():
+                if any(
+                    f in ("frontend/package-lock.json", "frontend/package.json")
+                    for f in changed_files
+                ):
+                    try:
+                        ci_proc = subprocess.run(
+                            ["npm", "ci"],
+                            cwd=frontend_dir,
+                            capture_output=True,
+                            text=True,
+                            timeout=180,
+                            check=False,
+                        )
+                    except (subprocess.SubprocessError, OSError) as exc:
+                        return _fail(f"Échec de `npm ci` : {exc}")
+                    if ci_proc.returncode != 0:
+                        err = (
+                            ci_proc.stderr.strip()
+                            or ci_proc.stdout.strip()
+                            or f"code {ci_proc.returncode}"
+                        )
+                        return _fail(f"Échec de `npm ci` : {err}")
+                    steps.append("Dépendances frontend installées (npm ci).")
+
                 try:
                     build = subprocess.run(
                         ["npm", "run", "build"],
@@ -294,13 +341,14 @@ class UpdateService:
                         timeout=120,
                         check=False,
                     )
-                    if build.returncode == 0:
-                        steps.append("Interface web recompilée (npm run build).")
-                except (subprocess.SubprocessError, OSError):
-                    pass
+                except (subprocess.SubprocessError, OSError) as exc:
+                    return _fail(f"Échec de `npm run build` : {exc}")
+                if build.returncode != 0:
+                    err = build.stderr.strip() or build.stdout.strip() or f"code {build.returncode}"
+                    return _fail(f"Échec de `npm run build` : {err}")
+                steps.append("Interface web recompilée (npm run build).")
 
         self._cached = None
-        new_ver = self._get_local_version()
         return UpdateApplyResult(
             success=True,
             old_version=old_ver,
