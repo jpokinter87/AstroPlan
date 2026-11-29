@@ -142,7 +142,7 @@ le frontend.
 |---|---|
 | L1 | fait (grille météo, fenêtre dégagée, option du planificateur) |
 | L2 | fait (synthèse lunaire : frise, verdicts de filtres, types conseillés) |
-| L3 | à faire |
+| L3 | fait (7 prochaines nuits : un appel Open-Meteo, Lune hors ligne, meilleure nuit) |
 | L4 | à faire |
 | L5 | à faire |
 | L6 | à faire |

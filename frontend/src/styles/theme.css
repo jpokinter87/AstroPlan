@@ -944,3 +944,11 @@ html[data-theme="day"] .modal-backdrop {
   border-radius: 2px;
   border: 1px solid var(--border);
 }
+
+/* Les 7 prochaines nuits (L3) */
+.list-item.week-night {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.45rem 0.7rem;
+}

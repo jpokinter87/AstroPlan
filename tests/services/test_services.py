@@ -134,7 +134,7 @@ def test_weather_null_clouds_and_night_bounds_window(tmp_path: Path) -> None:
     )
     # 1. Nuages à None -> jamais "Excellente" ni 0 %
     nb_winter = compute_night_bounds(site, date(2026, 12, 24))
-    fc_null = svc._parse_hourly(
+    fc_null = svc.parse_hourly(
         {
             "hourly": {
                 "time": ["2026-12-24T20:00", "2026-12-24T21:00"],
@@ -151,7 +151,7 @@ def test_weather_null_clouds_and_night_bounds_window(tmp_path: Path) -> None:
 
     # 2. Nuit courte d'été (21 juin) : 18h et 07h sont de jour -> exclus de la moyenne nocturne
     nb_summer = compute_night_bounds(site, date(2026, 6, 21))
-    fc_summer = svc._parse_hourly(
+    fc_summer = svc.parse_hourly(
         {
             "hourly": {
                 "time": [
@@ -373,14 +373,14 @@ def test_find_clear_window_ties_short_runs_and_missing_data() -> None:
     assert find_clear_window(_hours(t0 + timedelta(hours=2), [0, 0]), late) is None
 
 
-def test_parse_hourly_new_fields_and_clear_window(tmp_path: Path) -> None:
+def testparse_hourly_new_fields_and_clear_window(tmp_path: Path) -> None:
     svc = WeatherService(cache_dir=tmp_path / "weather")
     site = Site(
         id="s1", name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
     )
     nb = compute_night_bounds(site, date(2026, 12, 24))
     day = "2026-12-24"
-    fc = svc._parse_hourly(
+    fc = svc.parse_hourly(
         {
             "timezone": "Europe/Paris",
             "hourly": {

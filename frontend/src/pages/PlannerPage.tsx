@@ -5,6 +5,7 @@ import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { WeatherGrid } from "../components/WeatherGrid";
+import { WeekAheadList } from "../components/WeekAheadList";
 import { NumberInput } from "../components/NumberInput";
 import type {
   NightPlan,
@@ -603,6 +604,15 @@ export function PlannerPage({
             )}
           </div>
         </div>
+      )}
+
+      {activeSite && (
+        <WeekAheadList
+          siteId={activeSite.id}
+          twilightMode={twilightMode}
+          selectedDate={nightDate}
+          onSelectDate={onChangeDate}
+        />
       )}
 
       {planResp && activeSite && (

@@ -371,6 +371,24 @@ export interface WeatherForecast {
   clear_window_end_utc: string | null;
 }
 
+export interface WeekNight {
+  night_date: string;
+  night_bounds: NightBounds;
+  moon_illumination_pct: number;
+  moon_free_dark_minutes: number;
+  category: NightCategory;
+  mean_cloud_cover_pct: number | null;
+  rating_fr: string;
+  clear_window_start_utc: string | null;
+  clear_window_end_utc: string | null;
+}
+
+export interface WeekAhead {
+  weather_available: boolean;
+  best_night_date: string | null;
+  nights: WeekNight[];
+}
+
 export interface ObservationLog {
   id: string;
   target_id: string;

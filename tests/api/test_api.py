@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -271,3 +271,30 @@ def test_night_summary_in_plan_and_catalog_responses(tmp_path: Path) -> None:
         params={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"},
     ).json()
     assert tonight["night_summary"] == summary
+
+
+def test_week_ahead_route_offline(tmp_path: Path) -> None:
+    """L3 : la route des 7 nuits répond même sans météo (réseau coupé)."""
+    import httpx
+    import respx
+
+    from astroplan.services.weather import OPEN_METEO_URL
+
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(side_effect=httpx.ConnectError("hors ligne"))
+        res = client.get(
+            "/api/weather/week",
+            params={"site_id": site_id, "start_date": date.today().isoformat()},
+        )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["weather_available"] is False
+    assert len(data["nights"]) == 7
+    assert (
+        client.get(
+            "/api/weather/week", params={"site_id": "x", "start_date": "2026-12-01"}
+        ).status_code
+        == 404
+    )

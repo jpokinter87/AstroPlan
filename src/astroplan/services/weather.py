@@ -128,7 +128,7 @@ class WeatherService:
             raw_payload = json.loads(cache_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
-        return self._parse_hourly(raw_payload, night_bounds, True, timezone=site.timezone)
+        return self.parse_hourly(raw_payload, night_bounds, True, timezone=site.timezone)
 
     def _read_cache_raw(self, cache_path: Path) -> dict[str, Any] | None:
         if not cache_path.is_file():
@@ -149,6 +149,62 @@ class WeatherService:
         tmp_path.write_text(json.dumps(payload), encoding="utf-8")
         os.replace(tmp_path, cache_path)
 
+    async def _fetch_payload(
+        self, site: Site, start: date, end: date, cache_path: Path
+    ) -> tuple[dict[str, Any] | None, bool]:
+        """Prévisions horaires brutes [start, end] (cache disque TTL, sinon Open-Meteo).
+
+        Retourne (payload, depuis_le_cache) ; payload vaut None hors ligne.
+        """
+        raw_payload = await asyncio.to_thread(self._read_cache_raw, cache_path)
+        if raw_payload is not None:
+            return raw_payload, True
+        params = {
+            "latitude": f"{site.latitude_deg:.4f}",
+            "longitude": f"{site.longitude_deg:.4f}",
+            "start_date": start.isoformat(),
+            "end_date": end.isoformat(),
+            "timezone": site.timezone or "UTC",
+            "hourly": ",".join(
+                [
+                    "cloud_cover",
+                    "cloud_cover_low",
+                    "cloud_cover_mid",
+                    "cloud_cover_high",
+                    "temperature_2m",
+                    "relative_humidity_2m",
+                    "dew_point_2m",
+                    "wind_speed_10m",
+                    "wind_gusts_10m",
+                    "visibility",
+                    "precipitation_probability",
+                ]
+            ),
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
+                resp = await client.get(OPEN_METEO_URL, params=params)
+                resp.raise_for_status()
+                payload: dict[str, Any] = resp.json()
+        except (httpx.HTTPError, ValueError):
+            return None, False
+        await asyncio.to_thread(self._write_cache_raw, cache_path, payload)
+        return payload, False
+
+    async def get_range_payload(
+        self, site: Site, start: date, days: int
+    ) -> tuple[dict[str, Any] | None, bool]:
+        """Prévisions brutes sur `days` jours dès `start` (un seul appel, cache dédié)."""
+        delta_days = (start - date.today()).days
+        if delta_days < -2 or delta_days + days - 1 > 15:
+            return None, False
+        raw = (
+            f"range_{site.latitude_deg:.2f}_{site.longitude_deg:.2f}_{start}_{days}_{site.timezone}"
+        )
+        digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+        cache_path = self.cache_dir / f"weather_week_{digest}.json"
+        return await self._fetch_payload(site, start, start + timedelta(days=days - 1), cache_path)
+
     async def get_night_weather(
         self,
         site: Site,
@@ -168,48 +224,20 @@ class WeatherService:
         cache_path = self._cache_path(
             site.latitude_deg, site.longitude_deg, night_bounds.night_date, site.timezone
         )
-        raw_payload = await asyncio.to_thread(self._read_cache_raw, cache_path)
-        from_cache = raw_payload is not None
-
+        raw_payload, from_cache = await self._fetch_payload(
+            site,
+            night_bounds.night_date,
+            night_bounds.night_date + timedelta(days=1),
+            cache_path,
+        )
         if raw_payload is None:
-            end_date = night_bounds.night_date + timedelta(days=1)
-            params = {
-                "latitude": f"{site.latitude_deg:.4f}",
-                "longitude": f"{site.longitude_deg:.4f}",
-                "start_date": night_bounds.night_date.isoformat(),
-                "end_date": end_date.isoformat(),
-                "timezone": site.timezone or "UTC",
-                "hourly": ",".join(
-                    [
-                        "cloud_cover",
-                        "cloud_cover_low",
-                        "cloud_cover_mid",
-                        "cloud_cover_high",
-                        "temperature_2m",
-                        "relative_humidity_2m",
-                        "dew_point_2m",
-                        "wind_speed_10m",
-                        "wind_gusts_10m",
-                        "visibility",
-                        "precipitation_probability",
-                    ]
-                ),
-            }
-            try:
-                async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
-                    resp = await client.get(OPEN_METEO_URL, params=params)
-                    resp.raise_for_status()
-                    raw_payload = resp.json()
-                    await asyncio.to_thread(self._write_cache_raw, cache_path, raw_payload)
-            except (httpx.HTTPError, ValueError):
-                return WeatherForecast(
-                    available=False,
-                    message_fr="Météo indisponible (hors-ligne ou service Open-Meteo injoignable).",
-                )
+            return WeatherForecast(
+                available=False,
+                message_fr="Météo indisponible (hors-ligne ou service Open-Meteo injoignable).",
+            )
+        return self.parse_hourly(raw_payload, night_bounds, from_cache, timezone=site.timezone)
 
-        return self._parse_hourly(raw_payload, night_bounds, from_cache, timezone=site.timezone)
-
-    def _parse_hourly(
+    def parse_hourly(
         self,
         payload: dict[str, Any],
         night_bounds: NightBounds,

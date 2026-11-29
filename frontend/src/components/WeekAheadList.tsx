@@ -1,0 +1,96 @@
+import { useEffect, useState } from "react";
+import { api } from "../api/client";
+import type { NightCategory, TwilightMode, WeekAhead } from "../types/astro";
+import { formatDuration, todayIsoDate } from "../utils/format";
+
+interface WeekAheadListProps {
+  siteId: string;
+  twilightMode: TwilightMode;
+  selectedDate: string;
+  onSelectDate: (d: string) => void;
+}
+
+const MOON_ICONS: Record<NightCategory, string> = { DARK: "●", PARTIAL: "◐", MOONLIT: "○" };
+
+function cloudIcon(pct: number | null): string {
+  if (pct === null) return "·";
+  if (pct <= 15) return "☀";
+  if (pct <= 35) return "🌤";
+  if (pct <= 65) return "⛅";
+  return "☁";
+}
+
+function dayLabel(iso: string, today: string): string {
+  if (iso === today) return "Ce soir";
+  return new Date(`${iso}T12:00:00`).toLocaleDateString("fr-FR", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
+}
+
+/** Les 7 prochaines nuits : météo (si disponible), Lune et heures sans Lune ; clic = choisir la nuit. */
+export function WeekAheadList({ siteId, twilightMode, selectedDate, onSelectDate }: WeekAheadListProps) {
+  const [week, setWeek] = useState<WeekAhead | null>(null);
+  const today = todayIsoDate();
+
+  useEffect(() => {
+    if (!siteId) return;
+    let cancelled = false;
+    api
+      .getWeekAhead(siteId, today, twilightMode)
+      .then((w) => {
+        if (!cancelled) setWeek(w);
+      })
+      .catch(() => {
+        if (!cancelled) setWeek(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [siteId, twilightMode, today]);
+
+  if (!week) return null;
+  return (
+    <div className="card col" style={{ padding: "0.8rem 1rem", gap: "0.4rem" }}>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <strong style={{ fontSize: "0.88rem" }}>Les 7 prochaines nuits</strong>
+        {!week.weather_available && (
+          <span className="muted" style={{ fontSize: "0.8rem" }}>
+            Météo indisponible : Lune et nuit noire seulement
+          </span>
+        )}
+      </div>
+      {week.nights.map((n) => {
+        const isBest = n.night_date === week.best_night_date;
+        return (
+          <button
+            key={n.night_date}
+            type="button"
+            className={`list-item week-night ${n.night_date === selectedDate ? "active" : ""}`}
+            onClick={() => onSelectDate(n.night_date)}
+          >
+            <span className="mono" style={{ minWidth: 110, textAlign: "left" }}>
+              {dayLabel(n.night_date, today)}
+            </span>
+            <span style={{ flex: 1, textAlign: "left" }}>
+              {cloudIcon(n.mean_cloud_cover_pct)}{" "}
+              {n.mean_cloud_cover_pct !== null
+                ? `${n.rating_fr} · ${n.mean_cloud_cover_pct.toFixed(0)} % nuages`
+                : "Météo inconnue"}
+              {isBest && (
+                <span className="badge badge-success" style={{ marginLeft: "0.5rem" }}>
+                  Meilleure nuit
+                </span>
+              )}
+            </span>
+            <span className="muted mono" style={{ fontSize: "0.8rem" }}>
+              {MOON_ICONS[n.category]} Lune {n.moon_illumination_pct.toFixed(0)} % ·{" "}
+              {formatDuration(n.moon_free_dark_minutes)} sans Lune
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

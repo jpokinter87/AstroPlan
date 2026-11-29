@@ -21,6 +21,7 @@ import type {
   UpdateApplyResult,
   VersionInfo,
   WeatherForecast,
+  WeekAhead,
 } from "../types/astro";
 import { flushClientLogs, logClientEvent } from "../utils/logger";
 
@@ -224,6 +225,10 @@ export const api = {
   deleteSession: (id: string) => request<void>(`/api/planner/sessions/${id}`, { method: "DELETE" }),
 
   // Weather
+  getWeekAhead: (siteId: string, startDate: string, twilightMode: TwilightMode = "astronomical") =>
+    request<WeekAhead>(
+      `/api/weather/week?site_id=${siteId}&start_date=${startDate}&twilight_mode=${twilightMode}`,
+    ),
   getWeather: (siteId: string, nightDate: string, twilightMode: TwilightMode = "astronomical") =>
     request<WeatherForecast>(
       `/api/weather?site_id=${siteId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
