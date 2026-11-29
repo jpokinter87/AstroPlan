@@ -63,3 +63,32 @@ async def test_week_ahead_offline_keeps_moon_and_darkness(tmp_path: Path) -> Non
     assert all(n.night_bounds.duration_minutes > 0 for n in week.nights)
     best = max(week.nights, key=lambda n: n.moon_free_dark_minutes)
     assert week.best_night_date == best.night_date
+
+
+@pytest.mark.asyncio
+async def test_week_ahead_never_elects_a_night_without_darkness(tmp_path: Path) -> None:
+    """Audit croisé m3 : à Tromsø fin mai, un jour polaire (0 min de nuit) n'est pas noté."""
+    tromso = Site(
+        name="Tromsø", latitude_deg=69.6492, longitude_deg=18.9553, timezone="Europe/Oslo"
+    )
+    start = date(2026, 5, 19)
+    times, clouds = [], []
+    t0 = datetime(start.year, start.month, start.day)
+    for h in range(8 * 24):
+        cur = t0 + timedelta(hours=h)
+        times.append(cur.strftime("%Y-%m-%dT%H:%M"))
+        clouds.append(25 if cur.day <= 21 else 0)
+    payload = {"timezone": "Europe/Oslo", "hourly": {"time": times, "cloud_cover": clouds}}
+
+    async def fake_range(*_a: object, **_kw: object) -> tuple[dict[str, object], bool]:
+        return payload, False
+
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    svc.get_range_payload = fake_range  # type: ignore[method-assign]
+    week = await compute_week_ahead(svc, tromso, start, TwilightMode.ASTRONOMICAL)
+    assert any(n.night_bounds.duration_minutes <= 0.0 for n in week.nights)
+    for n in week.nights:
+        if n.night_bounds.duration_minutes <= 0.0:
+            assert n.mean_cloud_cover_pct is None
+    best = next(n for n in week.nights if n.night_date == week.best_night_date)
+    assert best.night_bounds.duration_minutes > 0.0

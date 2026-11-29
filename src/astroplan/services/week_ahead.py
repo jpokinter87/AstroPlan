@@ -51,7 +51,8 @@ def _astro_nights(site: Site, start: date, mode: TwilightMode, days: int) -> lis
 
 
 def _best_night(nights: list[WeekNight]) -> date | None:
-    """Nuit la moins nuageuse puis la plus longue sans Lune."""
+    """Nuit la moins nuageuse puis la plus longue sans Lune (jamais un jour sans nuit noire)."""
+    nights = [n for n in nights if n.night_bounds.duration_minutes > 0.0]
     if not nights:
         return None
     rated = [n for n in nights if n.mean_cloud_cover_pct is not None]

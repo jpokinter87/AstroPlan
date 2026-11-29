@@ -245,6 +245,12 @@ class WeatherService:
         from_cache: bool,
         timezone: str = "UTC",
     ) -> WeatherForecast:
+        if night_bounds.duration_minutes <= 0.0:
+            return WeatherForecast(
+                available=False,
+                from_cache=from_cache,
+                message_fr="Pas de nuit noire à cette date : aucune prévision nocturne à noter.",
+            )
         hourly = payload.get("hourly")
         if not isinstance(hourly, dict) or not hourly.get("time"):
             return WeatherForecast(
