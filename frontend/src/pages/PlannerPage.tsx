@@ -211,19 +211,35 @@ export function PlannerPage({
 
   const handleSaveSession = async () => {
     if (!displayedPlan || !activeSite || !activeRigEntry) return;
+    setError(null);
     const targetsLabel = displayedPlan.slots.map((s) => s.target.id).join(" + ");
-    await api.saveSession({
-      name: `${nightDate} — ${targetsLabel}`,
-      night_date: nightDate,
-      site_id: activeSite.id,
-      rig_id: activeRigEntry.rig.id,
-      target_count: displayedPlan.slots.length,
-      twilight_mode: twilightMode,
-      plan: displayedPlan,
-      notes: "",
-    });
-    setSaveMsg("Session sauvegardée localement.");
-    await loadSessions();
+    try {
+      await api.saveSession({
+        name: `${nightDate} — ${targetsLabel}`,
+        night_date: nightDate,
+        site_id: activeSite.id,
+        rig_id: activeRigEntry.rig.id,
+        target_count: displayedPlan.slots.length,
+        twilight_mode: twilightMode,
+        plan: displayedPlan,
+        notes: "",
+      });
+      setSaveMsg("Session sauvegardée localement.");
+      await loadSessions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Échec de la sauvegarde de la session.");
+    }
+  };
+
+  const handleDeleteSession = async (session: SavedSession) => {
+    if (!window.confirm(`Supprimer la session sauvegardée « ${session.name} » ?`)) return;
+    setError(null);
+    try {
+      await api.deleteSession(session.id);
+      await loadSessions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Échec de la suppression de la session.");
+    }
   };
 
   const handleExport = async (format: "pdf" | "json" | "csv") => {
@@ -808,7 +824,7 @@ export function PlannerPage({
                     <button
                       type="button"
                       className="btn btn-sm btn-danger"
-                      onClick={() => void api.deleteSession(s.id).then(loadSessions)}
+                      onClick={() => void handleDeleteSession(s)}
                     >
                       Supprimer
                     </button>

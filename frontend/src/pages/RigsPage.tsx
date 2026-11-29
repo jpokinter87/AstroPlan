@@ -161,6 +161,10 @@ export function RigsPage({
 
   const handleDelete = async () => {
     if (selectedId === "new") return;
+    if (!window.confirm(`Supprimer définitivement le matériel « ${form.name || selectedId} » ?`)) {
+      return;
+    }
+    setError(null);
     try {
       await api.deleteRig(selectedId);
       await onRefresh();

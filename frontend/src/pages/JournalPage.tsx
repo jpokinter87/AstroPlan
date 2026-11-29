@@ -62,12 +62,39 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
   };
 
   const handleStatusChange = async (proj: ObservationProject, status: ProjectStatus) => {
-    await api.upsertProject(proj.target_id, {
-      status,
-      goal_hours: proj.goal_hours,
-      notes: proj.notes,
-    });
-    await load();
+    setError(null);
+    try {
+      await api.upsertProject(proj.target_id, {
+        status,
+        goal_hours: proj.goal_hours,
+        notes: proj.notes,
+      });
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de mettre à jour le statut.");
+    }
+  };
+
+  const handleDeleteProject = async (targetId: string) => {
+    if (!window.confirm(`Retirer le projet ${targetId} et toutes ses poses du journal ?`)) return;
+    setError(null);
+    try {
+      await api.deleteProject(targetId);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de supprimer le projet.");
+    }
+  };
+
+  const handleDeleteLog = async (logId: string) => {
+    if (!window.confirm("Supprimer cette entrée de poses du journal ?")) return;
+    setError(null);
+    try {
+      await api.deleteLog(logId);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Impossible de supprimer l'entrée.");
+    }
   };
 
   const handleAddLog = async (e: React.FormEvent) => {
@@ -186,7 +213,7 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
                   <button
                     type="button"
                     className="btn btn-sm btn-danger"
-                    onClick={() => void api.deleteProject(proj.target_id).then(load)}
+                    onClick={() => void handleDeleteProject(proj.target_id)}
                   >
                     Retirer
                   </button>
@@ -237,7 +264,7 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
                           <button
                             type="button"
                             className="btn btn-sm btn-danger"
-                            onClick={() => void api.deleteLog(l.id).then(load)}
+                            onClick={() => void handleDeleteLog(l.id)}
                           >
                             ×
                           </button>

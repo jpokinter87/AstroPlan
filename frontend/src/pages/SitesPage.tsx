@@ -115,6 +115,9 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
 
   const handleDelete = async () => {
     if (selectedId === "new") return;
+    if (!window.confirm(`Supprimer définitivement le site « ${form.name || selectedId} » et son horizon ?`)) {
+      return;
+    }
     setError(null);
     try {
       await api.deleteSite(selectedId);
