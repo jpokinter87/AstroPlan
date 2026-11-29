@@ -30,10 +30,32 @@ COORDINATE_KEYS = {"latitude_deg", "longitude_deg", "latitude", "longitude"}
 COORDINATE_DECIMALS = 1  # ~11 km, suffisant pour diagnostiquer un calcul
 _GEOCODE_QUERY_RE = re.compile(r"(/api/sites/geocode\?q=)[^\s&\"']*")
 _GEOCODE_PATH = "/api/sites/geocode"
+# Repli pour un JSON illisible (corps tronqué) : "latitude_deg": 45.123456 ou "45.123456"
+_COORDINATE_TEXT_RE = re.compile(
+    r'("(?:' + "|".join(sorted(COORDINATE_KEYS)) + r')"\s*:\s*)"?(-?\d+(?:\.\d+)?)"?'
+)
+
+
+def _round_coordinate_match(match: re.Match[str]) -> str:
+    return f"{match.group(1)}{round(float(match.group(2)), COORDINATE_DECIMALS)}"
 
 
 def _redact_text(text: str) -> str:
+    text = _COORDINATE_TEXT_RE.sub(_round_coordinate_match, text)
     return _GEOCODE_QUERY_RE.sub(r"\1[masqué]", text)
+
+
+def _as_coordinate(value: Any) -> float | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return None
+    return None
 
 
 def redact_personal_data(value: Any, key: str = "") -> Any:
@@ -48,8 +70,8 @@ def redact_personal_data(value: Any, key: str = "") -> Any:
         return redacted
     if isinstance(value, list):
         return [redact_personal_data(v, key) for v in value]
-    if key in COORDINATE_KEYS and isinstance(value, int | float) and not isinstance(value, bool):
-        return round(float(value), COORDINATE_DECIMALS)
+    if key in COORDINATE_KEYS and (coordinate := _as_coordinate(value)) is not None:
+        return round(coordinate, COORDINATE_DECIMALS)
     if isinstance(value, str):
         if key == "request_body":
             try:
@@ -170,7 +192,9 @@ class DiagnosticsService:
             "duration_ms": round(duration_ms, 1),
         }
         if request_body:
-            payload["request_body"] = request_body[:MAX_BODY_CHARS]
+            # Filtrer avant de tronquer : un JSON coupé ne serait plus décodable (audit M2)
+            redacted_body = str(redact_personal_data(request_body, "request_body"))
+            payload["request_body"] = redacted_body[:MAX_BODY_CHARS]
         if error_detail:
             payload["error"] = error_detail[:MAX_BODY_CHARS]
         self._emit_json(self._backend_handler, payload)

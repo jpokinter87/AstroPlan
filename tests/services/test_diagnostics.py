@@ -214,3 +214,35 @@ def test_logs_archive_contains_no_exact_location(tmp_path: Path) -> None:
     assert "45.8" in full  # coordonnée arrondie à 0,1° conservée pour le diagnostic
     readme = archive.read("README.txt").decode("utf-8")
     assert "arrondies à 0,1°" in readme
+
+
+def test_logs_redact_coordinates_in_long_bodies_and_numeric_strings(tmp_path: Path) -> None:
+    """Audit croisé M2 : un horizon > 4 000 car. ou des coordonnées en chaîne ne fuient pas."""
+    cfg = AppConfig.from_env(data_dir=tmp_path)
+    app = create_app(cfg, seed_starter=False)
+    client = TestClient(app)
+    diag = app.state.container.diagnostics
+
+    horizon = [{"azimuth_deg": a * 3.0, "altitude_deg": 12.345} for a in range(120)]
+    site = {
+        "name": "Maison",
+        "latitude_deg": 48.856614,
+        "longitude_deg": 2.352222,
+        "horizon_points": horizon,
+    }
+    assert len(json.dumps(site)) > 4000
+    assert client.post("/api/sites", json=site).status_code == 201
+    as_strings = {"name": "Chalet", "latitude_deg": "45.123456", "longitude_deg": "6.789123"}
+    assert client.post("/api/sites", json=as_strings).status_code == 201
+    # Ligne tronquée écrite par une ancienne version (JSON invalide)
+    with diag.backend_log_path.open("a", encoding="utf-8") as fh:
+        truncated = '{"name": "Vieux", "latitude_deg": 43.611111, "longitude_deg": "1.444444", "ho'
+        fh.write(json.dumps({"kind": "http", "request_body": truncated}) + "\n")
+
+    on_disk = diag.backend_log_path.read_text(encoding="utf-8")
+    archive = zipfile.ZipFile(io.BytesIO(client.get("/api/system/logs/export").content))
+    exported = "\n".join(archive.read(n).decode("utf-8") for n in archive.namelist())
+    for secret in ("48.856614", "2.352222", "45.123456", "6.789123"):
+        assert secret not in on_disk, secret
+    for secret in ("48.856614", "2.352222", "45.123456", "6.789123", "43.611111", "1.444444"):
+        assert secret not in exported, secret
