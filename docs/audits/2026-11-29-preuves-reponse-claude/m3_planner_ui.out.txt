@@ -1,0 +1,11 @@
+# Avant correctif (a8008c3)
+Requêtes plan après passage au 2026-12-03 : 1
+  night_date=2026-12-03 window=2026-12-02T20:00:00Z → 2026-12-03T03:00:00Z
+Fenêtre périmée (veille) envoyée : True
+Écran « aucun plan possible » affiché : True
+
+# Après correctif
+Requêtes plan après passage au 2026-12-03 : 1
+  night_date=2026-12-03 window=2026-12-03T20:00:00Z → 2026-12-04T03:00:00Z
+Fenêtre périmée (veille) envoyée : False
+Écran « aucun plan possible » affiché : False

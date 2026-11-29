@@ -80,7 +80,10 @@ export function PlannerPage({
   const [activePlanIdx, setActivePlanIdx] = useState(0);
   const [customPlan, setCustomPlan] = useState<NightPlan | null>(null);
   const [curves, setCurves] = useState<Record<string, TargetVisibility>>({});
-  const [weather, setWeather] = useState<WeatherForecast | null>(null);
+  // Météo rattachée à sa nuit : celle d'une autre nuit ne doit jamais servir (audit M3)
+  const [weatherState, setWeatherState] = useState<{ key: string; data: WeatherForecast | null } | null>(
+    null,
+  );
   const [sessions, setSessions] = useState<SavedSession[]>([]);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
 
@@ -117,16 +120,20 @@ export function PlannerPage({
   }, [pinQuery]);
 
   // Charge la météo pour le site & la date
+  const weatherKey = `${activeSiteId}|${nightDate}|${twilightMode}`;
+  const weatherReady = weatherState?.key === weatherKey;
+  const weather = weatherReady ? weatherState.data : null;
   useEffect(() => {
     if (!activeSiteId || !nightDate) return;
     let cancelled = false;
+    const key = `${activeSiteId}|${nightDate}|${twilightMode}`;
     api
       .getWeather(activeSiteId, nightDate, twilightMode)
       .then((w) => {
-        if (!cancelled) setWeather(w);
+        if (!cancelled) setWeatherState({ key, data: w });
       })
       .catch(() => {
-        if (!cancelled) setWeather(null);
+        if (!cancelled) setWeatherState({ key, data: null });
       });
     return () => {
       cancelled = true;
@@ -176,12 +183,14 @@ export function PlannerPage({
     }
   };
 
-  // Recalcule automatiquement le plan dès que site, matériel, date ou crépuscule change
+  // Recalcule automatiquement le plan dès que site, matériel, date ou crépuscule change ;
+  // avec la fenêtre dégagée, on attend la météo de la nouvelle nuit.
+  const planGateOpen = !useClearWindow || weatherReady;
   useEffect(() => {
-    if (activeSiteId && activeRigId) {
+    if (activeSiteId && activeRigId && planGateOpen) {
       void runPlan();
     }
-  }, [activeSiteId, activeRigId, nightDate, twilightMode]);
+  }, [activeSiteId, activeRigId, nightDate, twilightMode, planGateOpen]);
 
   const displayedPlan: NightPlan | null =
     customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
