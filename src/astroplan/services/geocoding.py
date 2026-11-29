@@ -32,15 +32,19 @@ class GeocodingService:
             async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
                 resp = await client.get(GEOCODING_URL, params=params)
                 resp.raise_for_status()
-                payload: dict[str, Any] = resp.json()
+                payload: Any = resp.json()
         except (httpx.HTTPError, ValueError):
+            return None
+        if not isinstance(payload, dict):
             return None
         results: list[GeocodeResult] = []
         for raw in payload.get("results") or []:
+            if not isinstance(raw, dict):
+                continue
             if raw.get("latitude") is None or raw.get("longitude") is None:
                 continue
-            results.append(
-                GeocodeResult(
+            try:
+                result = GeocodeResult(
                     name=str(raw.get("name", "")),
                     region=str(raw.get("admin1") or ""),
                     country=str(raw.get("country") or ""),
@@ -49,5 +53,7 @@ class GeocodingService:
                     elevation_m=raw.get("elevation"),
                     timezone=str(raw.get("timezone") or ""),
                 )
-            )
+            except (TypeError, ValueError):  # ValidationError dérive de ValueError
+                continue
+            results.append(result)
         return results[:MAX_RESULTS]

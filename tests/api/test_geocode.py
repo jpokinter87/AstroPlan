@@ -75,3 +75,18 @@ def test_geocode_rejects_blank_query(tmp_path: Path) -> None:
     client = _client(tmp_path)
     assert client.get("/api/sites/geocode", params={"q": "  "}).status_code == 422
     assert client.get("/api/sites/geocode").status_code == 422
+
+
+def test_geocode_unexpected_payload_never_500(tmp_path: Path) -> None:
+    """Audit croisé m6 : réponse JSON inattendue → 503, entrée invalide → ignorée."""
+    cfg = AppConfig.from_env(data_dir=tmp_path / "data")
+    client = TestClient(create_app(config=cfg, seed_starter=True), raise_server_exceptions=False)
+    with respx.mock:
+        respx.get(GEOCODING_URL).mock(return_value=httpx.Response(200, json=[LYON]))
+        assert client.get("/api/sites/geocode", params={"q": "Lyon"}).status_code == 503
+    bad = [{**LYON, "latitude": "bad"}, {**LYON, "elevation": "haut"}, "pas un objet", LYON]
+    with respx.mock:
+        respx.get(GEOCODING_URL).mock(return_value=httpx.Response(200, json={"results": bad}))
+        res = client.get("/api/sites/geocode", params={"q": "Lyon"})
+    assert res.status_code == 200
+    assert [r["latitude_deg"] for r in res.json()] == [45.74846]
