@@ -49,7 +49,9 @@ export function WeatherGrid({ weather, timeZone }: WeatherGridProps) {
             <tr>
               <th />
               {weather.hours.map((h) => (
-                <th key={h.time_local}>{h.time_local.slice(11, 13)}h</th>
+                <th key={h.time_utc ?? h.time_local}>
+                  {h.time_utc ? formatLocalTime(h.time_utc, timeZone).slice(0, 2) : h.time_local.slice(11, 13)}h
+                </th>
               ))}
             </tr>
           </thead>
@@ -61,7 +63,7 @@ export function WeatherGrid({ weather, timeZone }: WeatherGridProps) {
                   const v = row.value(h);
                   const level = row.metric ? weatherLevel(row.metric, v) : "na";
                   return (
-                    <td key={h.time_local} className={`wx-${level}`}>
+                    <td key={h.time_utc ?? h.time_local} className={`wx-${level}`}>
                       {v === null ? "—" : Math.round(v)}
                     </td>
                   );

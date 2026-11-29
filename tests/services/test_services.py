@@ -405,6 +405,63 @@ def testparse_hourly_new_fields_and_clear_window(tmp_path: Path) -> None:
     assert fc.clear_window_end_utc == datetime(2026, 12, 24, 23, 0, tzinfo=UTC)
 
 
+def test_parse_hourly_keeps_hour_overlapping_night_start(tmp_path: Path) -> None:
+    """Audit croisé M4a : l'heure 18:00 couvre [18:00, 19:00[ et recoupe une nuit à 18:31."""
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    t0 = datetime(2026, 11, 29, 18, 31, tzinfo=UTC)
+    night = _night(t0, 64.0 / 60.0)  # 18:31 → 19:35
+    fc = svc.parse_hourly(
+        {
+            "timezone": "UTC",
+            "hourly": {
+                "time": ["2026-11-29T18:00", "2026-11-29T19:00", "2026-11-29T20:00"],
+                "cloud_cover": [0, 0, 100],
+            },
+        },
+        night,
+        False,
+        timezone="UTC",
+    )
+    assert [h.time_local for h in fc.hours] == ["2026-11-29T18:00", "2026-11-29T19:00"]
+    assert (fc.clear_window_start_utc, fc.clear_window_end_utc) == (
+        t0,
+        t0 + timedelta(minutes=64),
+    )
+
+
+def test_parse_hourly_uses_open_meteo_fixed_utc_offset(tmp_path: Path) -> None:
+    """Audit croisé M4b : Open-Meteo étiquette toute la série avec `utc_offset_seconds` fixe.
+
+    Constaté sur l'API réelle (requête de novembre pour le 24/10/2026, encore en heure d'été) :
+    `utc_offset_seconds = 3600`, 48 heures sur deux jours, pas de « 02:00 » dupliqué. Relire les
+    heures avec le fuseau du site (règles d'heure d'été) décale donc tout d'une heure ou crée un
+    trou la nuit du changement d'heure.
+    """
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    paris = Site(name="Paris", latitude_deg=48.8566, longitude_deg=2.3522, timezone="Europe/Paris")
+    nb = compute_night_bounds(paris, date(2026, 10, 24), TwilightMode.ASTRONOMICAL)
+    start = datetime(2026, 10, 24, 12, 0)
+    times = [(start + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(24)]
+    fc = svc.parse_hourly(
+        {
+            "timezone": "Europe/Paris",
+            "utc_offset_seconds": 3600,
+            "hourly": {"time": times, "cloud_cover": [0] * len(times)},
+        },
+        nb,
+        False,
+        timezone="Europe/Paris",
+    )
+    first = next(h for h in fc.hours if h.time_local == "2026-10-24T20:00")
+    assert first.time_utc == datetime(2026, 10, 24, 19, 0, tzinfo=UTC)
+    utc_hours = [h.time_utc for h in fc.hours]
+    assert all(b - a == timedelta(hours=1) for a, b in zip(utc_hours, utc_hours[1:], strict=False))
+    assert (fc.clear_window_start_utc, fc.clear_window_end_utc) == (
+        nb.night_start_utc,
+        nb.night_end_utc,
+    )
+
+
 def test_pdf_font_is_bundled_and_covers_greek_and_arrows() -> None:
     """Audit m8 : police Unicode embarquée, indépendante des polices installées sur l'OS."""
     from reportlab.pdfbase import pdfmetrics

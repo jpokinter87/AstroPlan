@@ -1,0 +1,9 @@
+# Requêtes réelles à api.open-meteo.com le 2026-11-29 (coordonnées génériques de Paris 48.85, 2.35)
+# GET /v1/forecast?latitude=48.85&longitude=2.35&hourly=cloud_cover&timezone=Europe/Paris&start_date=2026-10-24&end_date=2026-10-25
+utc_offset_seconds=3600  timezone_abbreviation=GMT+1  len(time)=48   (le 25/10 dure pourtant 25 h en heure locale)
+time[22:30] = ['2026-10-24T22:00', '2026-10-24T23:00', '2026-10-25T00:00', '2026-10-25T01:00',
+               '2026-10-25T02:00', '2026-10-25T03:00', '2026-10-25T04:00', '2026-10-25T05:00']
+# Même décalage pour start_date=2026-09-10 (heure d'été en vigueur) : utc_offset_seconds=3600, GMT+1
+=> Série étiquetée avec un décalage FIXE (celui en vigueur au moment de la requête), pas de « 02:00 »
+   dupliqué. Interpréter ces heures avec ZoneInfo("Europe/Paris") décale d'1 h les nuits situées de
+   l'autre côté d'un changement d'heure (prévisions à 16 jours) et crée un trou la nuit du changement.

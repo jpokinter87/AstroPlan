@@ -8,7 +8,8 @@ import json
 import os
 import time
 from collections.abc import Sequence
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
+from datetime import timezone as dt_timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -267,15 +268,19 @@ class WeatherService:
         def value(series: list[Any], i: int) -> float | None:
             return float(series[i]) if i < len(series) and series[i] is not None else None
 
-        tz_name = str(payload.get("timezone") or timezone or "UTC")
-        try:
-            tz_info = ZoneInfo(tz_name)
-        except (ZoneInfoNotFoundError, ValueError):
-            tz_info = ZoneInfo("UTC")
-
-        # Fenêtre exacte de la nuit utile (marge ±30 min pour inclure les heures pleines de bord)
-        win_start = night_bounds.night_start_utc - timedelta(minutes=30)
-        win_end = night_bounds.night_end_utc + timedelta(minutes=30)
+        # Open-Meteo étiquette toute la série avec un décalage fixe (`utc_offset_seconds`),
+        # sans suivre l'heure d'été : le fuseau nommé ne sert qu'en l'absence de ce champ.
+        offset = payload.get("utc_offset_seconds")
+        tz_info: tzinfo
+        if isinstance(offset, int) and not isinstance(offset, bool):
+            tz_info = dt_timezone(timedelta(seconds=offset))
+        else:
+            tz_name = str(payload.get("timezone") or timezone or "UTC")
+            try:
+                tz_info = ZoneInfo(tz_name)
+            except (ZoneInfoNotFoundError, ValueError):
+                tz_info = ZoneInfo("UTC")
+        one_hour = timedelta(hours=1)
 
         hours: list[WeatherHour] = []
         for i, t_str in enumerate(times):
@@ -288,7 +293,11 @@ class WeatherService:
                 if dt.tzinfo is not None
                 else dt.replace(tzinfo=tz_info).astimezone(UTC)
             )
-            if not (win_start <= dt_utc <= win_end):
+            # L'heure h couvre [h, h + 1 h[ : on garde celles qui recoupent la nuit utile
+            if not (
+                dt_utc + one_hour > night_bounds.night_start_utc
+                and dt_utc < night_bounds.night_end_utc
+            ):
                 continue
 
             cc = float(clouds[i]) if i < len(clouds) and clouds[i] is not None else None
