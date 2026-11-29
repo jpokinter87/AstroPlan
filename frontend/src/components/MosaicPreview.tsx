@@ -34,8 +34,10 @@ export function MosaicPreview({
   const [dragging, setDragging] = useState(false);
   const dragOriginRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const paReqIdRef = useRef(0);
 
   useEffect(() => {
+    paReqIdRef.current += 1;
     setFraming(initialFraming);
     setPaDeg(Math.round(initialFraming.camera_pa_deg));
     setShowMosaic(true);
@@ -109,6 +111,7 @@ export function MosaicPreview({
   };
 
   const handlePaChange = async (nextPa: number) => {
+    const reqId = ++paReqIdRef.current;
     setPaDeg(nextPa);
     try {
       const updated = await api.previewFraming({
@@ -117,6 +120,7 @@ export function MosaicPreview({
         custom_pa_deg: nextPa,
         slot_minutes: slotMinutes,
       });
+      if (reqId !== paReqIdRef.current) return;
       setFraming(updated);
     } catch {
       // conserve le dernier cadrage valide
