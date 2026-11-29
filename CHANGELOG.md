@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.22.0** | 2026-11-29 | [ui] blocs et sous-blocs dépliables avec mémorisation d'état |
 | **0.21.1** | 2026-11-29 | [scripts] éviter que la fermeture du terminal ne tue l'ouverture navigateur sous Linux |
 | **0.21.0** | 2026-11-29 | [ui] icône AstroPlan dans l'en-tête, favicon et lanceurs macOS/Linux/Windows |
 | **0.20.8** | 2026-11-29 | [season] m2 mois idéal par altitude maximale (arbitrage) |
