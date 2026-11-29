@@ -10,12 +10,15 @@
 
 ## Sommaire
 
+> 📘 **Première utilisation ?** Suivez le [manuel d'utilisation](docs/manuel-utilisation.md) : installation, premier site, première soirée, pas à pas.
+
 1. [Niveau 1 — L'essentiel en un coup d'œil](#niveau-1--lessentiel-en-un-coup-dœil)
 2. [Niveau 2 — Guide détaillé des fonctionnalités](#niveau-2--guide-détaillé-des-fonctionnalités)
 3. [Installation & démarrage rapide](#installation--démarrage-rapide)
 4. [Guide des testeurs : remonter un bug (`↓ Logs`)](#guide-des-testeurs--remonter-un-bug--logs)
 5. [Développement, tests & versionning](#développement-tests--versionning)
-6. [Crédits données astronomiques](#crédits-données-astronomiques)
+6. [Confidentialité et accès réseau](#confidentialité-et-accès-réseau)
+7. [Crédits données astronomiques](#crédits-données-astronomiques)
 
 ---
 
@@ -23,10 +26,12 @@
 
 | Domaine | Ce que fait AstroPlan |
 | :--- | :--- |
-| **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**1 285 cibles curatées en français** + **3 972 objets OpenNGC**, soit **5 257 objets**) fonctionnent sans connexion Internet. |
+| **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**1 285 cibles curatées en français** + **3 887 objets OpenNGC**, soit **5 172 objets**) fonctionnent sans connexion Internet. |
 | **Horizon réel de votre site** | Dessinez votre horizon d'obstacles à la souris ou importez un fichier `.hrz` (Stellarium / N.I.N.A. / KStars) : AstroPlan ne propose que ce qui passe réellement au-dessus de vos murs et arbres. |
 | **Matériel & smartscopes** | Lunettes, Newtons, SCT, caméras/APN **et** smartscopes (**Seestar S50 / S50 Pro / S30 / S30 Pro, Dwarf 3, DWARFLAB Draco / Draco SHO, Vespera II**) avec calcul FOV, échantillonnage et mosaïques. |
+| **Est-ce que je sors ce soir ?** | Vue des **7 prochaines nuits** (nuages, Lune, heures sans Lune, meilleure nuit), **météo heure par heure** avec la **fenêtre la plus dégagée**, et **synthèse lunaire** de la nuit (frise nuit noire / Lune levée, filtres adaptés, types d'objets conseillés). |
 | **Planning de nuit (1 à 4 cibles)** | Génère automatiquement le meilleur enchaînement de la soirée (avec 3 alternatives), tient compte de la Lune, de votre horizon, de vos filtres et permet d'ajuster manuellement chaque créneau. |
+| **Bien choisir ses cibles** | Pour chaque cible : **ciel minimum** (Ville → Ciel noir) et **temps d'intégration** conseillé, **saison favorable** (mois idéal), direction où elle culmine. Filtres « Adaptées à mon ciel », « Débutant », « Saison » et « Direction ». |
 | **Aperçu ciel & mosaïque** | Visualisation sur image ciel réel (DSS2) avec **zoom à la molette**, bascule **Mosaïque / Champ natif 1×1**, coordonnées J2000 des panneaux et rotation capteur (selon matériel). |
 | **Météo & filtres** | Prévisions horaires Open-Meteo (nuages, vent, alerte buée) et conseils de filtres adaptés à votre ciel (Bortle), la Lune et vos filtres possédés. |
 | **Journal & Exports** | Suivi de vos projets multi-nuits (`À faire` / `En cours` / `Terminé`) et export en **PDF imprimable**, **JSON** ou **CSV**. |
@@ -40,6 +45,7 @@
 <summary><strong>1. Sites d'observation & masque d'occultation d'horizon</strong></summary>
 
 - **Multi-sites** : enregistrez autant de lieux que souhaité (jardin, balcon, site nomade) avec latitude, longitude, altitude, fuseau horaire détecté automatiquement, classe de pollution lumineuse (**Bortle 1 à 9**) et **plancher d'altitude minimale utile** (ex. `20°`).
+- **Création facile d'un site** : bouton **« Ma position »** (GPS du navigateur), **recherche de ville** (nom → coordonnées et altitude), **choix sur une carte** OpenStreetMap, et qualité du ciel **décrite en mots** (Ville, Périurbain, Campagne, Ciel noir) qui règle la classe de Bortle.
 - **Site / horizon par défaut** : choisissez votre site par défaut en un clic et copiez l'horizon d'un site existant vers un autre.
 - **Éditeur SVG interactif** : cliquez sur le profil `0°–360°` pour ajouter un obstacle, glissez un point pour l'ajuster, clic droit pour le supprimer, ou éditez les couples `(azimut, hauteur)` au degré près dans le tableau.
 - **Import / Export `.hrz`** : compatible directement avec les fichiers d'horizon de **Stellarium**, **N.I.N.A.** et **KStars**.
@@ -66,10 +72,13 @@
 <details>
 <summary><strong>3. Catalogue DSO embarqué & aperçu de cadrage / mosaïque</strong></summary>
 
-- **Double catalogue embarqué (hors-ligne, 5 257 objets)** :
+- **Double catalogue embarqué (hors-ligne, 5 172 objets)** :
   - **1 285 cibles curatées en français** couvrant tous les niveaux : grands classiques (Messier, Caldwell, NGC/IC) **et** catalogues spécialisés pour astrophotographes aguerris (**Sharpless Sh2**, nébuleuses par réflexion **VdB**, nébuleuses obscures **Barnard / LDN**, nébuleuses brillantes **LBN / Cederblad**, nébuleuses planétaires **Abell**, rémanents **SNR**, bulles **Wolf-Rayet**, galaxies particulières **Arp** et groupes compacts **Hickson HCG**).
-  - **3 972 objets OpenNGC** complémentaires accessibles instantanément via la recherche dès qu'on tape un identifiant ou qu'on décoche le filtre curaté.
-- **Filtrage intelligent** : par texte (nom français ou identifiant Messier/NGC/IC/Sh2), type d'objet (`HII`, `SNR`, `Galaxie`, `PN`, `RN`, `DN`, amas…), et visibilité réelle hors-horizon pour la nuit choisie.
+  - **3 887 objets OpenNGC** complémentaires accessibles instantanément via la recherche dès qu'on tape un identifiant ou qu'on décoche le filtre curaté.
+- **Filtrage intelligent** : par texte (nom français ou identifiant Messier/NGC/IC/Sh2), type d'objet (`HII`, `SNR`, `Galaxie`, `PN`, `RN`, `DN`, amas…), visibilité réelle hors-horizon pour la nuit choisie, cadrage (champ unique ou mosaïque), **saison** (favorables ce mois-ci ou un mois choisi), **direction** où la cible culmine (N, NE, E…), **« Débutant »** (cibles faciles) et **« Adaptées à mon ciel »** (avec le nombre de cibles accessibles sous un ciel plus noir).
+- **Ce qu'il faut pour chaque cible** : ciel minimum sur l'échelle Ville → Ciel noir (compatible ou non avec votre site), temps d'intégration conseillé et filtres. Valeurs estimées (mention « estimation ») sauf quand le catalogue les précise. L'objectif d'heures proposé dans le Journal en découle.
+- **Saison favorable** : barre des 12 mois (mois favorables, mois idéal, mois courant) et conseil du type « Meilleure période : maintenant » ou « Revenir en mars », calculés depuis votre site et votre horizon.
+- **Badge « ☾ Lune »** sur les cibles gênées par la Lune ce soir, et repères cardinaux (N, NE, E…) le long de la courbe d'altitude de la fiche.
 - **Aperçu ciel réel (DSS2) & cadrage interactif** :
   - Fond de ciel réel téléchargé via CDS `hips2fits` et **mis en cache sur disque** (repli schématique propre en mode hors-ligne).
   - **Zoom à la molette (`1×` à `8×`)**, déplacement au cliquer-glisser, double-clic pour réinitialiser.
@@ -90,7 +99,9 @@
 - **Graphique d'altitude interactif** :
   - Silhouette continue de **votre horizon réel** sur toute la nuit (y compris pendant les transitions), accompagnée des **plages d'azimut/cap** au-dessus de chaque créneau (`NE 56° → N 9°`, `NO 321° → NO 313°`…).
   - **Survol à la souris** : curseur vertical et infobulle en direct affichant l'heure locale, l'azimut/cap, la hauteur de la cible, la hauteur exacte de l'obstacle à cet azimut (avec la marge disponible) et la hauteur de la Lune.
-- **Météo nocturne (optionnelle, mise en cache)** : couverture nuageuse horaire, vent et **alerte de risque de buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo).
+- **Les 7 prochaines nuits** : pour chaque nuit, couverture nuageuse moyenne, illumination de la Lune et heures de nuit noire sans Lune ; la meilleure nuit est mise en avant et un clic la sélectionne.
+- **Synthèse lunaire** : bandeau « nuit noire / Lune partielle / nuit lunaire », frise de la nuit (crépuscule, nuit noire, Lune levée), verdict par famille de filtres et types d'objets conseillés ou déconseillés.
+- **Météo nocturne heure par heure (optionnelle, mise en cache)** : nuages bas, moyens, hauts et total, température, écart au point de rosée, visibilité, rafales, risque de pluie, **alerte buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo), et **fenêtre la plus dégagée** de la nuit. Option **« Planifier sur la fenêtre dégagée »** (décochée par défaut) pour limiter le plan à cette fenêtre.
 - **Sauvegarde locale** : enregistrez vos soirées planifiées dans la base SQLite locale.
 
 </details>
@@ -99,7 +110,7 @@
 <summary><strong>5. Journal d'observations multi-nuits & exports terrain</strong></summary>
 
 - **Suivi de projets** : ajoutez n'importe quelle cible au journal (`À faire`, `En cours`, `Terminé`), fixez un objectif d'intégration (ex. `6 h`) et consignez vos poses par nuit, filtre, temps unitaire et nombre d'images.
-- **Export PDF imprimable** : fiche de soirée structurée avec résumé site/matériel/Lune, **graphique vectoriel d'altitude**, paramètres de chaque créneau, filtres recommandés et tableau complet des panneaux de mosaïque.
+- **Export PDF imprimable** : fiche de soirée structurée avec résumé site/matériel/Lune/météo, **graphique vectoriel d'altitude**, paramètres de chaque créneau, filtres recommandés et tableau complet des panneaux de mosaïque.
 - **Exports JSON & CSV** : exploitables directement dans un tableur ou des scripts d'automatisation.
 
 </details>
@@ -170,7 +181,7 @@ Une icône **AstroPlan.command** apparaît sur le bureau. Double-cliquez dessus 
 
 ### 4. Mettre à jour
 
-Cliquez sur **↻ MAJ** dans l'application, puis relancez `uv run astroplan`.
+Cliquez sur **↻ MAJ** dans l'application, puis **arrêtez AstroPlan (`Ctrl+C`) et relancez `uv run astroplan`** : tant que le serveur n'est pas relancé, l'interface affiche « Redémarrage d'AstroPlan nécessaire ».
 Vos données (sites, matériel, journal) restent dans `AstroPlan/data/` et ne sont pas touchées.
 
 ### Options de lancement utiles
@@ -205,7 +216,7 @@ Si vous rencontrez un comportement inattendu, un cadrage bizarre ou une erreur p
 **Que contient cette archive ?**
 - `environment.json` : version d'AstroPlan, OS, Python, état du cache.
 - `state_snapshot.json` : vos sites (coordonnées GPS arrondies à 0,1° pour la confidentialité), horizons et configurations matériel (pour reproduire exactement votre cadrage et vos calculs).
-- `logs/backend.jsonl` & `logs/frontend.jsonl` : historique technique récent des requêtes, actions UI et erreurs éventuelles.
+- `logs/backend.jsonl` & `logs/frontend.jsonl` : historique technique récent des requêtes, actions UI et erreurs éventuelles (coordonnées également arrondies à 0,1°, villes recherchées masquées).
 - Aucun mot de passe ni aucun fichier personnel hors AstroPlan n'est inclus.
 
 ---

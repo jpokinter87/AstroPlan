@@ -1,0 +1,283 @@
+# Manuel d'utilisation d'AstroPlan
+
+AstroPlan vous aide à répondre à deux questions avant une séance d'astrophotographie :
+
+1. **Est-ce que ça vaut la peine de sortir ce soir ?** (nuages, Lune, meilleure nuit de la semaine)
+2. **Quoi photographier, dans quel ordre et avec quels réglages ?** (cibles visibles au-dessus
+   de *votre* horizon, adaptées à *votre* matériel et à *votre* ciel)
+
+Tout fonctionne sur votre ordinateur : pas de compte, pas d'abonnement, et les calculs se font
+même sans Internet. Ce manuel vous guide pas à pas, de l'installation à votre première soirée.
+
+---
+
+## Sommaire
+
+1. [Installer AstroPlan (une seule fois)](#1-installer-astroplan-une-seule-fois)
+2. [Lancer, arrêter, mettre à jour](#2-lancer-arrêter-mettre-à-jour)
+3. [Découvrir l'écran](#3-découvrir-lécran)
+4. [Étape 1 : déclarer votre site d'observation](#4-étape-1--déclarer-votre-site-dobservation)
+5. [Étape 2 : déclarer votre matériel](#5-étape-2--déclarer-votre-matériel)
+6. [Étape 3 : est-ce que je sors ce soir ?](#6-étape-3--est-ce-que-je-sors-ce-soir-)
+7. [Étape 4 : préparer la soirée](#7-étape-4--préparer-la-soirée)
+8. [Choisir ses cibles dans le Catalogue](#8-choisir-ses-cibles-dans-le-catalogue)
+9. [Suivre ses projets dans le Journal](#9-suivre-ses-projets-dans-le-journal)
+10. [Sur le terrain](#10-sur-le-terrain)
+11. [En cas de problème](#11-en-cas-de-problème)
+12. [Petit lexique](#12-petit-lexique)
+
+---
+
+## 1. Installer AstroPlan (une seule fois)
+
+Il vous faut trois outils gratuits : **Git**, **uv** et **Node.js** (version 20 ou plus). Les liens
+et commandes pour Windows, macOS et Linux sont dans le
+[README, section Installation](../README.md#installation--démarrage-rapide). Python n'est pas
+nécessaire : `uv` s'en charge.
+
+Une fois ces outils installés, **fermez et rouvrez le terminal** (PowerShell sous Windows), puis
+tapez :
+
+```bash
+git clone https://github.com/jpokinter87/AstroPlan.git
+cd AstroPlan
+uv sync
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+> Tapez bien `npm ci`, pas `npm install` : sinon le bouton de mise à jour refusera plus tard de
+> fonctionner.
+
+## 2. Lancer, arrêter, mettre à jour
+
+| Je veux… | Je fais… |
+|---|---|
+| **Lancer** AstroPlan | Dans le dossier `AstroPlan`, tapez `uv run astroplan`. Le navigateur s'ouvre tout seul sur http://127.0.0.1:8765. |
+| **Arrêter** AstroPlan | `Ctrl+C` dans le terminal où il tourne. |
+| **Mettre à jour** | Cliquez sur **↻ MAJ** en haut à droite, puis **arrêtez et relancez** AstroPlan. |
+| Un **raccourci** sur le bureau (macOS) | Une seule fois : `bash scripts/creer_raccourci_macos.sh`, puis double-clic sur **AstroPlan.command**. |
+
+Vos sites, votre matériel et votre journal sont conservés dans le dossier `AstroPlan/data/`. Les
+mises à jour n'y touchent pas.
+
+> **Important après une mise à jour :** tant que vous n'avez pas relancé AstroPlan, la page
+> affiche « Redémarrage d'AstroPlan nécessaire ». C'est normal : arrêtez (`Ctrl+C`), relancez
+> `uv run astroplan`, puis rechargez la page.
+
+## 3. Découvrir l'écran
+
+En haut de la page :
+
+- **Les onglets** : *Planifier*, *Catalogue*, *Sites & Horizons*, *Matériel*, *Journal*.
+- **Les thèmes** : *Auto*, *Nuit* (tout en rouge, pour préserver votre vision nocturne),
+  *Crép.* (le thème par défaut, sombre et doux) et *Jour*. *Auto* change de thème selon la
+  hauteur du Soleil.
+- **↓ Logs** : télécharge un fichier de diagnostic à joindre si vous signalez un problème.
+- **↻ MAJ** : met AstroPlan à jour quand une nouvelle version est disponible.
+
+Au premier lancement, AstroPlan crée un site d'exemple (« Mon jardin ») et un matériel d'exemple
+(une lunette de 80 mm). Vous pouvez tester tout de suite avec eux, puis les remplacer par les
+vôtres.
+
+## 4. Étape 1 : déclarer votre site d'observation
+
+Onglet **Sites & Horizons**, bouton **+ Nouveau**.
+
+### Où êtes-vous ?
+
+Trois façons de remplir latitude, longitude et altitude, au choix :
+
+- **⌖ Ma position** : utilise la localisation de votre ordinateur ou tablette (le navigateur vous
+  demandera l'autorisation).
+- **Rechercher une ville** : tapez le nom, cliquez sur **Chercher**, puis choisissez la bonne
+  ville dans la liste.
+- **Choisir sur la carte** : ouvre une carte ; cliquez à l'endroit exact où vous installez votre
+  matériel.
+
+Le fuseau horaire est détecté automatiquement à l'enregistrement.
+
+### Quelle qualité de ciel ?
+
+Choisissez le mot qui décrit le mieux votre ciel :
+
+| Choix | Votre ciel ressemble à… |
+|---|---|
+| **Ville** | centre-ville, éclairage public direct, Voie lactée invisible |
+| **Périurbain** | banlieue ou bourg, halo lumineux, Voie lactée à peine devinée |
+| **Campagne** | quelques halos à l'horizon, Voie lactée bien visible |
+| **Ciel noir** | site isolé, aucune lumière, Voie lactée très contrastée |
+
+Ce choix règle la **classe de Bortle**, une échelle de 1 (ciel parfait) à 9 (centre-ville). Si
+vous connaissez la valeur exacte, vous pouvez l'ajuster dans le champ numérique.
+
+### Quelle hauteur minimale ?
+
+**Altitude minimale utile** : en dessous de cette hauteur, l'image est trop dégradée par
+l'atmosphère. 20° est une bonne valeur de départ.
+
+### Dessiner votre horizon (fortement conseillé)
+
+C'est ce qui rend AstroPlan précis : il ne vous proposera que ce qui passe **au-dessus de vos
+arbres, toits et murs**.
+
+- **Cliquez** sur le graphique pour ajouter un obstacle (direction en bas, hauteur à gauche).
+- **Glissez** un point pour l'ajuster, **clic droit** pour le supprimer.
+- Vous avez déjà un horizon dans Stellarium, N.I.N.A. ou KStars ? Utilisez **Importer .hrz**.
+
+Astuce : debout à l'emplacement de votre trépied, repérez la hauteur des obstacles dans chaque
+direction (N, NE, E…). Un poing tendu à bout de bras couvre environ 10°.
+
+Cliquez sur **Enregistrer**. Cochez **Définir comme site par défaut** pour qu'AstroPlan
+l'utilise d'office.
+
+## 5. Étape 2 : déclarer votre matériel
+
+Onglet **Matériel**, bouton **+ Nouveau** (ou modifiez le matériel d'exemple).
+
+1. **Préréglages rapides** : choisissez votre optique et votre caméra, **ou** directement votre
+   smartscope (Seestar, Dwarf, Vespera, Draco). Tout se remplit tout seul.
+2. Vérifiez les valeurs : focale, diamètre, réducteur éventuel, taille du capteur.
+3. Cochez vos **filtres possédés** : AstroPlan s'en sert pour ses conseils.
+4. **Enregistrer**.
+
+AstroPlan affiche alors votre **champ de vision** et votre **échantillonnage**. Vous pouvez
+enregistrer plusieurs configurations et passer de l'une à l'autre depuis n'importe quel onglet.
+
+## 6. Étape 3 : est-ce que je sors ce soir ?
+
+Onglet **Planifier**. Trois blocs répondent à cette question :
+
+### Les 7 prochaines nuits
+
+Pour chaque nuit : la couverture nuageuse prévue, l'illumination de la Lune et le nombre
+d'**heures sans Lune**. La **meilleure nuit** est mise en avant. **Cliquez sur une nuit** pour
+la sélectionner : tout le reste de la page se recalcule pour cette date.
+
+Sans Internet, la météo est absente mais la Lune et la durée de nuit noire restent affichées.
+
+### Le bandeau de la Lune
+
+Il résume la nuit en une phrase, par exemple « Lune partielle : objets faibles pendant les heures
+sans Lune, bande étroite sinon ». Cliquez sur **Détails** pour voir :
+
+- la frise de la nuit (crépuscule, nuit noire, Lune levée) ;
+- quels filtres conviennent ce soir (large bande, bi-bande, Hα, OIII) ;
+- les types d'objets conseillés ou déconseillés.
+
+### La météo heure par heure
+
+Une grille colorée (vert = favorable, rouge = défavorable) : nuages bas, moyens et hauts,
+température, écart au point de rosée (risque de **buée** s'il est faible), visibilité, rafales
+de vent, risque de pluie. AstroPlan indique la **fenêtre la plus dégagée** de la nuit.
+
+## 7. Étape 4 : préparer la soirée
+
+Toujours dans **Planifier** :
+
+1. Vérifiez la **date**, le **site** et le **matériel**.
+2. Choisissez le **nombre d'objets** sur la nuit (1 à 4). Pour débuter, 1 ou 2 objets : plus de
+   temps de pose par objet, de meilleures images.
+3. Options utiles :
+   - **Crépuscule** : *Astronomique* pour une vraie nuit noire (conseillé).
+   - **Min / objet** : durée minimale consacrée à chaque objet.
+   - **Autoriser mosaïques** : décochez si vous ne voulez pas assembler plusieurs images.
+   - **Planifier sur la fenêtre dégagée** : limite le programme aux heures sans nuages prévues.
+4. Cliquez sur **Planifier la soirée**.
+
+AstroPlan propose un **Plan optimal** et des **alternatives** : comparez-les avec les boutons
+au-dessus du programme. Pour chaque créneau, vous voyez l'heure de début et de fin, la hauteur
+de la cible, les **filtres conseillés**, le cadrage et les alertes (retournement au méridien,
+Lune proche…).
+
+Pour aller plus loin :
+
+- **Imposer une cible** : tapez-la dans **Épingler une cible** (ex. M31) ; elle sera forcément
+  dans le programme.
+- **Ajuster un créneau** : boutons **-15m / +15m** sur la frise ; le score est recalculé.
+- **La courbe d'altitude** : passez la souris dessus pour lire l'heure, la direction, la hauteur
+  de la cible et celle de l'obstacle de votre horizon.
+- **Garder le programme** : **Sauvegarder** (il apparaît dans *Sessions sauvegardées*), ou
+  **Export PDF** pour une fiche à imprimer ou à emporter sur le terrain.
+
+## 8. Choisir ses cibles dans le Catalogue
+
+L'onglet **Catalogue** liste les cibles visibles cette nuit-là depuis votre site. Les filtres
+les plus utiles pour débuter :
+
+| Filtre | À quoi il sert |
+|---|---|
+| **Débutant (faciles)** | ne garde que les cibles faciles à réussir |
+| **Adaptées à mon ciel** | masque les cibles qui demandent un ciel plus noir que le vôtre (le nombre masqué est indiqué) |
+| **Saison** | cibles bien placées ce mois-ci, ou un mois de votre choix |
+| **Direction** | cibles qui culminent dans une direction dégagée chez vous (ex. S) |
+| **Type d'objet** | galaxies, nébuleuses, amas… |
+
+Le badge **☾ Lune** signale une cible gênée par la Lune ce soir.
+
+Cliquez sur une cible pour ouvrir sa **fiche** :
+
+- **Ce qu'il faut** : ciel minimum (Ville → Ciel noir), compatible ou non avec votre site, et
+  **temps d'intégration** conseillé (temps de pose total). La mention « estimation » signale une
+  valeur calculée, à prendre comme ordre de grandeur.
+- **Saison favorable** : les 12 mois de l'année ; le mois idéal est en surbrillance, avec un
+  conseil du type « Meilleure période : maintenant » ou « Revenir en mars ».
+- **Trajectoire** : courbe de hauteur pendant la nuit, avec les directions (E, SE, S…).
+- **Aperçu cadrage & mosaïque** : l'objet sur une vraie photo du ciel, avec le cadre de votre
+  capteur. Molette pour zoomer, cliquer-glisser pour se déplacer.
+- **☆ Épingler pour la nuit** : impose la cible dans le programme de l'onglet Planifier.
+- **+ Journal** : ajoute la cible à vos projets.
+
+## 9. Suivre ses projets dans le Journal
+
+Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le compte :
+
+1. **Ajouter une cible au suivi** : tapez son nom (ex. M31). L'**objectif en heures** se remplit
+   avec le temps d'intégration conseillé ; modifiez-le si vous le souhaitez.
+2. Après chaque séance : **+ Logger des poses** (date, site, matériel, filtre utilisé, nombre de
+   poses retenues et durée de chaque pose).
+3. La barre de progression montre où vous en êtes. Passez le projet en **Terminé** une fois
+   l'objectif atteint.
+
+Le planificateur tient compte du journal : il favorise les projets *En cours* et peut masquer
+les *Terminés*.
+
+## 10. Sur le terrain
+
+- **Thème Nuit** : tout passe en rouge pour ne pas éblouir vos yeux habitués au noir.
+- **Sans Internet** : tous les calculs fonctionnent (positions, Lune, horizon, programme). Seules
+  la météo, la recherche de ville, la carte et les aperçus photo du ciel nécessitent Internet.
+  Les aperçus déjà consultés restent en mémoire. Préparez votre soirée à la maison et emportez
+  l'**Export PDF**.
+- **Depuis une tablette** : lancez `uv run astroplan --host 0.0.0.0` sur l'ordinateur, puis
+  ouvrez sur la tablette l'adresse de l'ordinateur suivie de `:8765` (ex.
+  `http://192.168.1.20:8765`). À n'utiliser que sur un réseau de confiance (pas de mot de
+  passe).
+
+## 11. En cas de problème
+
+| Ce que je vois | Ce que je fais |
+|---|---|
+| « Redémarrage d'AstroPlan nécessaire » | `Ctrl+C` dans le terminal, `uv run astroplan`, puis recharger la page. |
+| « Météo indisponible » | Pas d'Internet ou service météo injoignable : tout le reste fonctionne. |
+| Aucune cible proposée | Vérifiez la date, l'altitude minimale utile et votre horizon (des obstacles trop hauts masquent tout). Aux hautes latitudes en été, la nuit noire est courte ou absente : AstroPlan bascule alors seul sur un crépuscule moins strict et l'indique par un avertissement. |
+| La page ne répond plus | Vérifiez que le terminal d'AstroPlan est toujours ouvert, puis rechargez la page. |
+| Une erreur ou un résultat bizarre | Cliquez sur **↓ Logs** et envoyez le fichier `.zip` avec deux ou trois lignes d'explication. Vos coordonnées y sont arrondies (à environ 11 km près) et aucun mot de passe n'y figure. |
+
+Pour signaler un problème ou proposer une idée :
+[github.com/jpokinter87/AstroPlan/issues](https://github.com/jpokinter87/AstroPlan/issues).
+
+## 12. Petit lexique
+
+| Terme | Signification |
+|---|---|
+| **Bortle** | Échelle de pollution lumineuse, de 1 (ciel parfait) à 9 (centre-ville). |
+| **Crépuscule astronomique** | Le Soleil est à plus de 18° sous l'horizon : c'est la vraie nuit noire. |
+| **Temps d'intégration** | Temps de pose total cumulé sur une cible (toutes nuits confondues). |
+| **Méridien / retournement** | La cible passe au plus haut, plein sud ; une monture équatoriale doit souvent se retourner à ce moment. Les smartscopes ne sont pas concernés. |
+| **Mosaïque** | Plusieurs images assemblées pour couvrir un objet plus grand que le champ du capteur. |
+| **Bande étroite** | Filtres (Hα, OIII, SII, bi-bande) qui ne laissent passer que la lumière des nébuleuses : efficaces malgré la Lune ou la pollution lumineuse. |
+| **Large bande** | Filtres qui laissent passer tout le spectre visible (UV/IR Cut, L-Pro) : pour galaxies et amas, sous un ciel sans Lune. |
+| **Échantillonnage** | Portion de ciel couverte par un pixel, en secondes d'arc (″/px). |
