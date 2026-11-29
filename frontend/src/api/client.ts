@@ -24,6 +24,30 @@ import type {
 } from "../types/astro";
 import { flushClientLogs, logClientEvent } from "../utils/logger";
 
+export function formatApiErrorDetail(detail: unknown, status: number): string {
+  if (typeof detail === "string" && detail.trim()) {
+    return detail;
+  }
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object") {
+          const rec = item as { loc?: unknown[]; msg?: unknown };
+          const field = Array.isArray(rec.loc)
+            ? rec.loc.filter((seg) => seg !== "body").join(".")
+            : "";
+          const msg = typeof rec.msg === "string" ? rec.msg : JSON.stringify(item);
+          return field ? `${field} : ${msg}` : msg;
+        }
+        return String(item);
+      })
+      .filter(Boolean);
+    if (parts.length > 0) return parts.join(" ; ");
+  }
+  return `Erreur HTTP ${status}`;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     ...init,
@@ -36,8 +60,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) {
     let detail = `Erreur HTTP ${res.status}`;
     try {
-      const data = (await res.json()) as { detail?: string };
-      if (data.detail) detail = data.detail;
+      const data = (await res.json()) as { detail?: unknown };
+      detail = formatApiErrorDetail(data.detail, res.status);
     } catch {
       // ignore
     }
