@@ -913,6 +913,12 @@ def evaluate_custom_plan(
     night_bounds = night_bounds or compute_night_bounds(
         request.site, request.night_date, request.twilight_mode
     )
+    # Même garde que plan_night : sans nuit (jour polaire), aucun créneau n'est noté.
+    night_warnings = [night_bounds.warning_fr] if night_bounds.warning_fr else []
+    if night_bounds.duration_minutes <= 0.0:
+        return NightPlan(
+            rank=1, total_score=0.0, coverage_pct=0.0, slots=[], warnings_fr=night_warnings
+        )
     moon = compute_moon_ephemeris(request.site, night_bounds)
     statuses = project_statuses or {}
 
@@ -922,7 +928,7 @@ def evaluate_custom_plan(
     )
 
     slots: list[PlannedSlot] = []
-    plan_warnings: list[str] = []
+    plan_warnings: list[str] = list(night_warnings)
 
     ordered = sorted(slot_specs, key=lambda s: s.start_utc)
     for idx, spec in enumerate(ordered):

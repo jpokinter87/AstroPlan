@@ -279,3 +279,29 @@ def test_plan_window_outside_night_gives_no_plan_and_warning() -> None:
     )
     assert resp.plans == []
     assert any("fenêtre dégagée" in w for w in resp.warnings_fr)
+
+
+def test_custom_plan_evaluation_in_polar_day_scores_nothing() -> None:
+    """Audit m7 : en jour polaire, un plan manuel n'est ni noté ni couvert, et l'on prévient."""
+    from datetime import UTC, datetime
+
+    catalog = get_default_catalog()
+    tromso = _site_france().model_copy(
+        update={"latitude_deg": 69.65, "longitude_deg": 18.96, "timezone": "Europe/Oslo"}
+    )
+    req = PlanRequest(site=tromso, rig=_rig_redcat(), night_date=date(2026, 6, 21))
+    custom = evaluate_custom_plan(
+        req,
+        [
+            CustomSlotSpec(
+                target_id="M31",
+                start_utc=datetime(2026, 6, 21, 22, 0, tzinfo=UTC),
+                end_utc=datetime(2026, 6, 21, 23, 0, tzinfo=UTC),
+            )
+        ],
+        {t.id: t for t in catalog.list_curated()},
+    )
+    assert custom.slots == []
+    assert custom.total_score == 0.0
+    assert custom.coverage_pct == 0.0
+    assert any("Jour polaire" in w for w in custom.warnings_fr)
