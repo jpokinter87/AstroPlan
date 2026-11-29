@@ -4,6 +4,7 @@ import type {
   ProjectStatus,
   SkyLevel,
   TargetRequirements,
+  TargetSeason,
 } from "../types/astro";
 
 export const OBJECT_TYPE_LABELS: Record<ObjectType, string> = {
@@ -131,4 +132,31 @@ export function fitsSky(requirements: TargetRequirements, bortleClass: number): 
 export function formatHoursRange([low, high]: [number, number]): string {
   const fmt = (h: number) => String(h).replace(".", ",");
   return `${fmt(low)}–${fmt(high)} h`;
+}
+
+export const MONTH_NAMES_FR = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
+
+/** Phrase de saison d'une cible pour le mois courant (1–12). */
+export function seasonSentence(season: TargetSeason, currentMonth: number): string {
+  const best = season.best_month;
+  if (best === null) return "Jamais bien placée depuis ce site.";
+  if (best === currentMonth) return "Meilleure période : maintenant.";
+  const bestName = MONTH_NAMES_FR[best - 1];
+  if (season.good_months.includes(currentMonth)) {
+    return `Bonne période : maintenant (idéal en ${bestName}).`;
+  }
+  return `Revenir en ${bestName}.`;
 }

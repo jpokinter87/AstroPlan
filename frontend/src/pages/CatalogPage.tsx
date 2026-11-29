@@ -9,6 +9,7 @@ import type {
   RigWithOptics,
   Site,
   TargetNightDetail,
+  TargetSeason,
   TwilightMode,
 } from "../types/astro";
 import {
@@ -20,11 +21,13 @@ import {
   formatHoursRange,
   FRAMING_STATUS_LABELS,
   matchesMosaicFilter,
+  MONTH_NAMES_FR,
   type MosaicFilter,
   OBJECT_TYPE_LABELS,
   PROJECT_STATUS_LABELS,
   SKY_LEVEL_LABELS,
   SKY_LEVELS,
+  seasonSentence,
 } from "../utils/format";
 
 interface CatalogPageProps {
@@ -39,6 +42,8 @@ interface CatalogPageProps {
   onChangeRig: (rigId: string) => void;
   onTogglePin: (targetId: string) => void;
 }
+
+const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
 const ALL_TYPES: ObjectType[] = ["HII", "SNR", "G", "MIX", "RN", "PN", "GCl", "OCl", "DN"];
 
@@ -60,6 +65,8 @@ export function CatalogPage({
   const [curatedOnly, setCuratedOnly] = useState(true);
   const [mosaicFilter, setMosaicFilter] = useState<MosaicFilter>("all");
   const [skyFitOnly, setSkyFitOnly] = useState(false);
+  const [seasonFilter, setSeasonFilter] = useState<"all" | "current" | number>("all");
+  const [seasons, setSeasons] = useState<Record<string, TargetSeason> | null>(null);
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<CatalogTonightResponse | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -67,8 +74,14 @@ export function CatalogPage({
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
-  const framedItems = (data?.items ?? []).filter((i) =>
-    matchesMosaicFilter(i.framing.total_panels, mosaicFilter),
+  const year = Number(nightDate.slice(0, 4));
+  const currentMonth = Number(nightDate.slice(5, 7));
+  const seasonMonth =
+    seasonFilter === "all" ? null : seasonFilter === "current" ? currentMonth : seasonFilter;
+  const framedItems = (data?.items ?? []).filter(
+    (i) =>
+      matchesMosaicFilter(i.framing.total_panels, mosaicFilter) &&
+      (seasonMonth === null || (seasons?.[i.target.id]?.good_months.includes(seasonMonth) ?? false)),
   );
   const bortle = activeSite?.bortle_class ?? 9;
   const items = skyFitOnly
@@ -106,6 +119,21 @@ export function CatalogPage({
       cancelled = true;
     };
   }, [activeSiteId, activeRigId, nightDate, twilightMode, query, selectedType, curatedOnly, visibleOnly]);
+
+  useEffect(() => {
+    if (!activeSiteId) return;
+    let cancelled = false;
+    setSeasons(null);
+    api
+      .getSeason(activeSiteId, year, twilightMode)
+      .then((res) => {
+        if (!cancelled) setSeasons(res);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSiteId, year, twilightMode]);
 
   useEffect(() => {
     if (!selectedId || !activeSiteId || !activeRigId) {
@@ -192,6 +220,24 @@ export function CatalogPage({
             <option value="all">Tous les cadrages</option>
             <option value="single">Sans mosaïque (1 champ)</option>
             <option value="mosaic">Mosaïque uniquement</option>
+          </select>
+        </label>
+        <label className="field" style={{ width: 190 }}>
+          Saison
+          <select
+            value={String(seasonFilter)}
+            onChange={(e) => {
+              const v = e.target.value;
+              setSeasonFilter(v === "all" || v === "current" ? v : Number(v));
+            }}
+          >
+            <option value="all">Toutes saisons</option>
+            <option value="current">Favorables ce mois-ci</option>
+            {MONTH_NAMES_FR.map((name, i) => (
+              <option key={name} value={i + 1}>
+                Favorables en {name}
+              </option>
+            ))}
           </select>
         </label>
         <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
@@ -425,6 +471,29 @@ export function CatalogPage({
                     )}
                   </div>
                 </div>
+
+                {seasons?.[detail.target.id] && (
+                  <div className="stat-box col" style={{ gap: "0.45rem" }}>
+                    <div className="stat-label">Saison favorable ({year})</div>
+                    <div className="season-bar" aria-label="Mois favorables">
+                      {MONTH_INITIALS.map((initial, i) => {
+                        const season = seasons[detail.target.id];
+                        const m = i + 1;
+                        const cls = [
+                          season.good_months.includes(m) ? "good" : "",
+                          season.best_month === m ? "best" : "",
+                          m === currentMonth ? "current" : "",
+                        ].join(" ");
+                        return (
+                          <div key={m} className={`season-month ${cls}`} title={MONTH_NAMES_FR[i]}>
+                            {initial}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div>{seasonSentence(seasons[detail.target.id], currentMonth)}</div>
+                  </div>
+                )}
 
                 {detail.visibility.intervals.length > 0 && (
                   <div className="row">

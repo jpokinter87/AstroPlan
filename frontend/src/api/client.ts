@@ -17,6 +17,7 @@ import type {
   Target,
   TargetNightDetail,
   TargetRequirements,
+  TargetSeason,
   TargetVisibility,
   TwilightMode,
   UpdateApplyResult,
@@ -165,6 +166,10 @@ export const api = {
   ) =>
     request<TargetNightDetail>(
       `/api/catalog/${encodeURIComponent(targetId)}/detail?site_id=${siteId}&rig_id=${rigId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
+    ),
+  getSeason: (siteId: string, year: number, twilightMode: TwilightMode = "astronomical") =>
+    request<Record<string, TargetSeason>>(
+      `/api/catalog/season?site_id=${siteId}&year=${year}&twilight_mode=${twilightMode}`,
     ),
   getTargetRequirements: (targetId: string) =>
     request<TargetRequirements>(`/api/catalog/${encodeURIComponent(targetId)}/requirements`),

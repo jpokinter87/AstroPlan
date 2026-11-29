@@ -324,3 +324,29 @@ def test_requirements_in_catalog_responses(tmp_path: Path) -> None:
     }
     assert client.get("/api/catalog/m45/requirements").json() == detail["requirements"]
     assert client.get("/api/catalog/INCONNU/requirements").status_code == 404
+
+
+def test_season_route_and_memory_cache(tmp_path: Path) -> None:
+    """L5 : saisons des cibles curées, recalculées seulement si l'horizon du site change."""
+    import time
+
+    client = _make_client(tmp_path)
+    site = client.get("/api/sites").json()[0]
+    params = {"site_id": site["id"], "year": 2026}
+
+    res = client.get("/api/catalog/season", params=params)
+    assert res.status_code == 200
+    seasons = res.json()
+    assert seasons["M42"]["best_month"] in {11, 12, 1}  # horizon du site d'exemple
+    assert 7 not in seasons["M42"]["good_months"]
+
+    t0 = time.perf_counter()
+    assert client.get("/api/catalog/season", params=params).json() == seasons
+    assert time.perf_counter() - t0 < 0.5  # cache mémoire (sérialisation JSON comprise)
+
+    site["horizon_points"] = [{"azimuth_deg": 0.0, "altitude_deg": 80.0}]
+    assert client.put(f"/api/sites/{site['id']}", json=site).status_code == 200
+    assert client.get("/api/catalog/season", params=params).json() != seasons
+    assert (
+        client.get("/api/catalog/season", params={"site_id": "x", "year": 2026}).status_code == 404
+    )

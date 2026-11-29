@@ -451,3 +451,8 @@ export interface UpdateApplyResult {
   restart_required: boolean;
   message_fr: string;
 }
+
+export interface TargetSeason {
+  good_months: number[];
+  best_month: number | null;
+}

@@ -29,6 +29,7 @@ from astroplan.domain.models import (
 from astroplan.domain.night_summary import NightSummary, summarize_night
 from astroplan.domain.optics import analyze_framing, compute_optics
 from astroplan.domain.requirements import TargetRequirements, estimate_requirements
+from astroplan.domain.season import TargetSeason, compute_season
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -173,6 +174,34 @@ def catalog_tonight(
         items=items,
         night_summary=summarize_night(night_bounds, moon),
     )
+
+
+@router.get("/season", response_model=dict[str, TargetSeason])
+def catalog_season(
+    site_id: str,
+    year: int = Query(ge=1900, le=2100),
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> dict[str, TargetSeason]:
+    """Mois favorables et mois idéal de chaque cible curée, depuis ce site."""
+    site = c.sites.get(site_id)
+    if site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    geometry = site.model_dump_json(
+        include={
+            "latitude_deg",
+            "longitude_deg",
+            "elevation_m",
+            "min_useful_altitude_deg",
+            "horizon_points",
+        }
+    )
+    key = (geometry, year, twilight_mode.value)
+    if key not in c.season_cache:
+        if len(c.season_cache) >= 16:
+            c.season_cache.clear()
+        c.season_cache[key] = compute_season(site, c.catalog.list_curated(), year, twilight_mode)
+    return c.season_cache[key]
 
 
 @router.get("/sky-preview")

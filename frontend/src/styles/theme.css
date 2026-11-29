@@ -715,8 +715,9 @@ textarea:focus {
 }
 
 .sky-step.ok {
-  color: var(--text-secondary);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
 }
 
 .sky-step.min {
@@ -724,6 +725,41 @@ textarea:focus {
   background: var(--accent);
   border-color: var(--accent);
   font-weight: 700;
+}
+
+.season-bar {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 3px;
+}
+
+.season-month {
+  padding: 0.25rem 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+}
+
+.season-month.good {
+  color: var(--text);
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+.season-month.best {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.season-month.current {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
 }
 
 .stat-box {

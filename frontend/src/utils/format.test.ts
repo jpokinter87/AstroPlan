@@ -6,6 +6,7 @@ import {
   isStaleFrontend,
   matchesMosaicFilter,
   parseNumberInput,
+  seasonSentence,
   todayIsoDate,
 } from "./format";
 
@@ -80,5 +81,21 @@ describe("exigences par cible (L4)", () => {
   it("formatHoursRange affiche une fourchette avec virgule décimale", () => {
     expect(formatHoursRange([3, 6])).toBe("3–6 h");
     expect(formatHoursRange([6, 22.5])).toBe("6–22,5 h");
+  });
+});
+
+describe("seasonSentence (L5)", () => {
+  const winter = { good_months: [10, 11, 12, 1, 2], best_month: 12 };
+
+  it("distingue mois idéal, mois favorable et hors saison", () => {
+    expect(seasonSentence(winter, 12)).toBe("Meilleure période : maintenant.");
+    expect(seasonSentence(winter, 1)).toBe("Bonne période : maintenant (idéal en décembre).");
+    expect(seasonSentence(winter, 6)).toBe("Revenir en décembre.");
+  });
+
+  it("signale une cible jamais favorable", () => {
+    expect(seasonSentence({ good_months: [], best_month: null }, 3)).toBe(
+      "Jamais bien placée depuis ce site.",
+    );
   });
 });

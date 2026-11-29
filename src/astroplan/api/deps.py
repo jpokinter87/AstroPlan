@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from fastapi import Request
 
 from astroplan.catalog.repository import CatalogRepository, get_default_catalog
 from astroplan.config import AppConfig
+from astroplan.domain.season import TargetSeason
 from astroplan.services.diagnostics import DiagnosticsService
 from astroplan.services.sky_preview import SkyPreviewService
 from astroplan.services.updater import UpdateService
@@ -35,6 +36,8 @@ class AppContainer:
     weather: WeatherService
     updater: UpdateService
     diagnostics: DiagnosticsService
+    # Saisons des cibles curées par (géométrie du site, année, crépuscule) : calcul ~1 s.
+    season_cache: dict[tuple[str, int, str], dict[str, TargetSeason]] = field(default_factory=dict)
 
     @classmethod
     def build(cls, config: AppConfig, seed_starter: bool = True) -> AppContainer:
