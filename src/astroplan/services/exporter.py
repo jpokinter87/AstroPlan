@@ -6,7 +6,10 @@ import csv
 import io
 import json
 from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
+from xml.sax.saxutils import escape as xml_escape
 from zoneinfo import ZoneInfo
 
 from reportlab.graphics.shapes import Drawing, Line, PolyLine, Rect, String
@@ -14,6 +17,8 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from astroplan.domain.astronomy import compute_targets_visibility
@@ -26,6 +31,37 @@ from astroplan.domain.models import (
     Rig,
     Site,
 )
+from astroplan.services.weather import WeatherForecast
+
+_DEJAVU_CANDIDATES = (
+    (
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+    ),
+    (
+        Path("/usr/share/fonts/TTF/DejaVuSans.ttf"),
+        Path("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"),
+    ),
+)
+
+
+@lru_cache(maxsize=1)
+def _get_pdf_fonts() -> tuple[str, str]:
+    """Enregistre DejaVu Sans (Unicode complet : α, →, °) si disponible, sinon Helvetica."""
+    for reg_path, bold_path in _DEJAVU_CANDIDATES:
+        if reg_path.is_file() and bold_path.is_file():
+            try:
+                pdfmetrics.registerFont(TTFont("AstroSans", str(reg_path)))
+                pdfmetrics.registerFont(TTFont("AstroSans-Bold", str(bold_path)))
+                pdfmetrics.registerFontFamily(
+                    "AstroSans",
+                    normal="AstroSans",
+                    bold="AstroSans-Bold",
+                )
+                return ("AstroSans", "AstroSans-Bold")
+            except Exception:
+                break
+    return ("Helvetica", "Helvetica-Bold")
 
 
 def format_ra_hms(ra_deg: float) -> str:
@@ -178,11 +214,13 @@ def _build_altitude_chart_drawing(
     moon: MoonSummary,
     plan: NightPlan,
     width: float = 175 * mm,
-    height: float = 68 * mm,
+    height: float = 72 * mm,
 ) -> Drawing:
     """Construit un graphique vectoriel ReportLab des courbes d'altitude + seuil d'horizon."""
+    font_regular, font_bold = _get_pdf_fonts()
     drawing = Drawing(width, height)
-    ml, mr, mb, mt = 28.0, 12.0, 22.0, 14.0
+    legend_rows = 2 if len(plan.slots) > 2 else 1
+    ml, mr, mb, mt = 28.0, 12.0, 22.0, 14.0 + (legend_rows - 1) * 11.0
     pw = width - ml - mr
     ph = height - mb - mt
 
@@ -288,6 +326,32 @@ def _build_altitude_chart_drawing(
     targets = [sl.target for sl in plan.slots]
     vis_map = compute_targets_visibility(site, targets, night_bounds, step_minutes=10)
 
+    ordered_slots = sorted(plan.slots, key=lambda sl: sl.start_utc)
+    ref_vis = next((v for v in vis_map.values() if v.sample_times_utc), None)
+    if ref_vis and ordered_slots:
+        horizon_pts: list[float] = []
+        for i, dt in enumerate(ref_vis.sample_times_utc):
+            chosen_slot = ordered_slots[-1]
+            for k, sl in enumerate(ordered_slots):
+                if k + 1 < len(ordered_slots):
+                    if dt < ordered_slots[k + 1].start_utc:
+                        chosen_slot = sl
+                        break
+                else:
+                    chosen_slot = sl
+            slot_vis = vis_map.get(chosen_slot.target.id) or ref_vis
+            az = slot_vis.sample_azimuths_deg[i] if i < len(slot_vis.sample_azimuths_deg) else 0.0
+            h_alt = effective_min_altitude(site, az)
+            horizon_pts.extend([x_of(dt), y_of(h_alt)])
+        if len(horizon_pts) >= 4:
+            drawing.add(
+                PolyLine(
+                    horizon_pts,
+                    strokeColor=colors.HexColor("#475569"),
+                    strokeWidth=1.1,
+                )
+            )
+
     for idx, slot in enumerate(plan.slots):
         col = palette[idx % len(palette)]
         # Bande semi-claire du créneau attribué
@@ -307,32 +371,35 @@ def _build_altitude_chart_drawing(
         vis = vis_map.get(slot.target.id)
         if vis and vis.sample_times_utc:
             pts: list[float] = []
-            h_pts: list[float] = []
-            for dt, alt, az in zip(
+            for dt, alt in zip(
                 vis.sample_times_utc,
                 vis.sample_altitudes_deg,
-                vis.sample_azimuths_deg,
                 strict=True,
             ):
                 if alt >= 0.0:
                     pts.extend([x_of(dt), y_of(alt)])
-                h_alt = effective_min_altitude(site, az)
-                h_pts.extend([x_of(dt), y_of(h_alt)])
             if len(pts) >= 4:
                 drawing.add(PolyLine(pts, strokeColor=col, strokeWidth=1.6))
-            # Légende en haut du graphique
-            drawing.add(
-                String(
-                    ml + 4 + idx * 145,
-                    mb + ph + 4,
-                    f"■ {slot.target.id} ({_fmt_local_hm(slot.start_utc, site.timezone)}–"
-                    f"{_fmt_local_hm(slot.end_utc, site.timezone)})",
-                    fontName="Helvetica-Bold",
-                    fontSize=7.5,
-                    fillColor=col,
-                )
-            )
 
+        # Légende en 2 colonnes × N lignes (ne déborde pas même à 4 cibles) + pastille vectorielle
+        col_idx = idx % 2
+        row_idx = idx // 2
+        lx = ml + 4 + col_idx * (pw / 2.0)
+        ly = mb + ph + 4 + (legend_rows - 1 - row_idx) * 10.5
+        drawing.add(Rect(lx, ly + 0.5, 6.0, 6.0, fillColor=col, strokeColor=None))
+        drawing.add(
+            String(
+                lx + 9.0,
+                ly,
+                f"{slot.target.id} ({_fmt_local_hm(slot.start_utc, site.timezone)}-"
+                f"{_fmt_local_hm(slot.end_utc, site.timezone)})",
+                fontName=font_bold,
+                fontSize=7.3,
+                fillColor=col,
+            )
+        )
+
+    _ = font_regular
     return drawing
 
 
@@ -343,8 +410,10 @@ def export_session_pdf(
     night_bounds: NightBounds,
     moon: MoonSummary,
     plan: NightPlan,
+    weather: WeatherForecast | None = None,
 ) -> bytes:
     """Génère une fiche de soirée imprimable au format PDF (ReportLab)."""
+    font_regular, font_bold = _get_pdf_fonts()
     buf = io.BytesIO()
     doc = SimpleDocTemplate(
         buf,
@@ -360,6 +429,7 @@ def export_session_pdf(
     title_style = ParagraphStyle(
         "AstroTitle",
         parent=styles["Heading1"],
+        fontName=font_bold,
         fontSize=15,
         textColor=colors.HexColor("#0f172a"),
         spaceAfter=4,
@@ -367,6 +437,7 @@ def export_session_pdf(
     h2_style = ParagraphStyle(
         "AstroH2",
         parent=styles["Heading2"],
+        fontName=font_bold,
         fontSize=11,
         textColor=colors.HexColor("#1e3a8a"),
         spaceBefore=8,
@@ -375,6 +446,7 @@ def export_session_pdf(
     body_style = ParagraphStyle(
         "AstroBody",
         parent=styles["Normal"],
+        fontName=font_regular,
         fontSize=8.5,
         leading=12,
         textColor=colors.HexColor("#1e293b"),
@@ -415,12 +487,27 @@ def export_session_pdf(
             f"Alt. max {moon.max_altitude_deg:.0f}°",
         ],
     ]
+    if weather is not None and weather.available:
+        dew_txt = " — Risque de buée !" if weather.dew_risk_any else ""
+        cloud_txt = (
+            f"{weather.mean_cloud_cover_pct:.0f} %"
+            if weather.mean_cloud_cover_pct is not None
+            else "n/d"
+        )
+        wind_txt = f"{weather.max_wind_kmh:.0f} km/h" if weather.max_wind_kmh is not None else "n/d"
+        meta_rows.append(
+            [
+                "Météo nocturne",
+                f"{weather.rating_fr} — Nuages moy. {cloud_txt} — Vent max {wind_txt}{dew_txt}",
+            ]
+        )
     meta_table = Table(meta_rows, colWidths=[38 * mm, 138 * mm])
     meta_table.setStyle(
         TableStyle(
             [
                 ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f1f5f9")),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+                ("FONTNAME", (0, 0), (-1, -1), font_regular),
+                ("FONTNAME", (0, 0), (0, -1), font_bold),
                 ("FONTSIZE", (0, 0), (-1, -1), 8.5),
                 ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cbd5e1")),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -452,10 +539,13 @@ def export_session_pdf(
         if t.common_name_fr:
             title_txt += f" — {t.common_name_fr}"
         story.append(
-            Paragraph(f"<b>{title_txt}</b> ({t.object_type.value}, {t.constellation})", body_style)
+            Paragraph(
+                f"<b>{xml_escape(title_txt)}</b> ({t.object_type.value}, {xml_escape(t.constellation)})",
+                body_style,
+            )
         )
         if t.description_fr:
-            story.append(Paragraph(t.description_fr, body_style))
+            story.append(Paragraph(xml_escape(t.description_fr), body_style))
 
         slot_rows = [
             [
@@ -486,8 +576,9 @@ def export_session_pdf(
                 [
                     ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f8fafc")),
                     ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#f8fafc")),
-                    ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                    ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
+                    ("FONTNAME", (0, 0), (-1, -1), font_regular),
+                    ("FONTNAME", (0, 0), (0, -1), font_bold),
+                    ("FONTNAME", (2, 0), (2, -1), font_bold),
                     ("FONTSIZE", (0, 0), (-1, -1), 8),
                     ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#cbd5e1")),
                     ("LEFTPADDING", (0, 0), (-1, -1), 4),
@@ -515,7 +606,8 @@ def export_session_pdf(
                 TableStyle(
                     [
                         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e2e8f0")),
-                        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                        ("FONTNAME", (0, 0), (-1, -1), font_regular),
+                        ("FONTNAME", (0, 0), (-1, 0), font_bold),
                         ("FONTSIZE", (0, 0), (-1, -1), 7.5),
                         ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#cbd5e1")),
                         ("LEFTPADDING", (0, 0), (-1, -1), 4),
@@ -528,7 +620,9 @@ def export_session_pdf(
         if slot.warnings_fr:
             story.append(
                 Paragraph(
-                    "<i>Alertes : " + " | ".join(slot.warnings_fr) + "</i>",
+                    "<i>Alertes : "
+                    + " | ".join(xml_escape(w) for w in slot.warnings_fr)
+                    + "</i>",
                     body_style,
                 )
             )

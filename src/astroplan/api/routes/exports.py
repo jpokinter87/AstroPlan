@@ -78,7 +78,8 @@ def export_pdf(
     bounds = compute_night_bounds(site, req.night_date, req.twilight_mode)
     moon = compute_moon_ephemeris(site, bounds)
     optics = compute_optics(rig)
-    pdf_bytes = export_session_pdf(site, rig, optics, bounds, moon, req.plan)
+    weather = c.weather.get_cached_night_weather(site, bounds)
+    pdf_bytes = export_session_pdf(site, rig, optics, bounds, moon, req.plan, weather=weather)
     fname = f"astroplan_{req.night_date.isoformat()}.pdf"
     return Response(
         content=pdf_bytes,

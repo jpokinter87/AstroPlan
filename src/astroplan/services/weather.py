@@ -62,6 +62,25 @@ class WeatherService:
         digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
         return self.cache_dir / f"weather_{digest}.json"
 
+    def get_cached_night_weather(
+        self,
+        site: Site,
+        night_bounds: NightBounds,
+    ) -> WeatherForecast | None:
+        """Retourne la météo mise en cache disque (sans appel réseau), ou None."""
+        cache_path = self._cache_path(
+            site.latitude_deg, site.longitude_deg, night_bounds.night_date, site.timezone
+        )
+        if not cache_path.is_file():
+            return None
+        try:
+            if (time.time() - cache_path.stat().st_mtime) >= self.ttl_seconds:
+                return None
+            raw_payload = json.loads(cache_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return None
+        return self._parse_hourly(raw_payload, night_bounds, True, timezone=site.timezone)
+
     async def get_night_weather(
         self,
         site: Site,

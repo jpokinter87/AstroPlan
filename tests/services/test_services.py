@@ -208,3 +208,70 @@ def test_exports_json_csv_pdf_with_mosaic() -> None:
     pdf_bytes = export_session_pdf(site, rig, resp.optics, resp.night_bounds, resp.moon, plan)
     assert pdf_bytes.startswith(b"%PDF-")
     assert len(pdf_bytes) > 2000
+
+
+def test_pdf_chart_draws_horizon_4_target_legend_and_weather() -> None:
+    """m8 : PDF trace la courbe d'horizon, dispose 4 légendes sans déborder et inclut la météo."""
+    from reportlab.graphics.shapes import PolyLine, String
+
+    from astroplan.domain.models import HorizonPoint
+    from astroplan.services.exporter import _build_altitude_chart_drawing
+    from astroplan.services.weather import WeatherForecast
+
+    site = Site(
+        id="s1",
+        name="Jardin",
+        latitude_deg=45.764,
+        longitude_deg=4.8357,
+        timezone="Europe/Paris",
+        horizon_points=[
+            HorizonPoint(azimuth_deg=0.0, altitude_deg=25.0),
+            HorizonPoint(azimuth_deg=180.0, altitude_deg=55.0),
+            HorizonPoint(azimuth_deg=359.0, altitude_deg=25.0),
+        ],
+    )
+    rig = Rig(
+        id="r1",
+        name="RedCat 51",
+        focal_length_mm=250.0,
+        aperture_mm=51.0,
+        sensor_width_mm=11.3,
+        sensor_height_mm=11.3,
+        pixel_size_um=3.76,
+        owned_filters=[FilterCode.UV_IR_CUT],
+    )
+    resp = plan_night(
+        PlanRequest(
+            site=site,
+            rig=rig,
+            night_date=date(2026, 11, 28),
+            target_count=4,
+            min_slot_minutes=60,
+        ),
+        get_default_catalog().list_curated(),
+    )
+    assert resp.plans
+    plan = resp.plans[0]
+    assert len(plan.slots) == 4
+
+    drawing = _build_altitude_chart_drawing(site, resp.night_bounds, resp.moon, plan)
+    polylines = [c for c in drawing.contents if isinstance(c, PolyLine)]
+    # 4 courbes cibles + au moins 1 courbe d'horizon (et éventuellement la Lune)
+    assert len(polylines) >= 5
+    # Aucune légende ne doit sortir du cadre (largeur 496 pt)
+    legend_strings = [c for c in drawing.contents if isinstance(c, String) and c.x >= 30 and c.y > 140]
+    assert len(legend_strings) == 4
+    assert all(s.x < drawing.width - 120 for s in legend_strings)
+    assert all("■" not in s.text for s in legend_strings)
+
+    fc = WeatherForecast(
+        available=True,
+        rating_fr="Excellente (ciel dégagé)",
+        mean_cloud_cover_pct=8.0,
+        max_wind_kmh=10.0,
+        dew_risk_any=False,
+    )
+    pdf_bytes = export_session_pdf(
+        site, rig, resp.optics, resp.night_bounds, resp.moon, plan, weather=fc
+    )
+    assert pdf_bytes.startswith(b"%PDF-")
