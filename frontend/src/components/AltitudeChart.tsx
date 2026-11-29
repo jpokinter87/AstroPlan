@@ -44,8 +44,140 @@ function rawHorizonAt(site: Site, az: number): number {
   return 0;
 }
 
-function horizonAt(site: Site, az: number): number {
-  return Math.max(rawHorizonAt(site, az), site.min_useful_altitude_deg);
+export interface HorizonSample {
+  targetId: string;
+  x: number;
+  rawAltDeg: number;
+  effAltDeg: number;
+  y: number;
+}
+
+export interface HorizonSegment {
+  targetId: string;
+  path: string;
+  line: string;
+  boundaryX: number | null;
+}
+
+/**
+ * Découpe la silhouette d'horizon en segments distincts par cible active afin
+ * d'éviter une pente artificielle entre deux directions différentes lors d'un
+ * changement de créneau.
+ */
+export function buildHorizonSegments(
+  samples: HorizonSample[],
+  yZero: number,
+  xLeft: number,
+  xRight: number,
+): { segments: HorizonSegment[]; plottedMaxRawDeg: number } {
+  if (samples.length < 2) return { segments: [], plottedMaxRawDeg: 0 };
+
+  const groups: HorizonSample[][] = [];
+  let plottedMaxRawDeg = 0;
+
+  for (const s of samples) {
+    if (s.rawAltDeg > plottedMaxRawDeg) plottedMaxRawDeg = s.rawAltDeg;
+    const current = groups[groups.length - 1];
+    if (!current || current[0].targetId !== s.targetId) {
+      groups.push([s]);
+    } else {
+      current.push(s);
+    }
+  }
+
+  const segments: HorizonSegment[] = groups.map((group, idx) => {
+    const prevGroup = idx > 0 ? groups[idx - 1] : null;
+    const nextGroup = idx + 1 < groups.length ? groups[idx + 1] : null;
+
+    const boundaryX = prevGroup
+      ? (prevGroup[prevGroup.length - 1].x + group[0].x) / 2
+      : null;
+    const segStartX = boundaryX ?? xLeft;
+    const segEndX = nextGroup
+      ? (group[group.length - 1].x + nextGroup[0].x) / 2
+      : xRight;
+
+    const first = group[0];
+    const last = group[group.length - 1];
+    const pts: string[] = [];
+
+    if (segStartX < first.x - 0.1) {
+      pts.push(`${segStartX.toFixed(1)},${first.y.toFixed(1)}`);
+    }
+    for (const s of group) {
+      pts.push(`${s.x.toFixed(1)},${s.y.toFixed(1)}`);
+    }
+    if (segEndX > last.x + 0.1) {
+      pts.push(`${segEndX.toFixed(1)},${last.y.toFixed(1)}`);
+    }
+
+    return {
+      targetId: first.targetId,
+      path: `M ${segStartX.toFixed(1)},${yZero.toFixed(1)} L ${pts.join(" L ")} L ${segEndX.toFixed(1)},${yZero.toFixed(1)} Z`,
+      line: pts.join(" "),
+      boundaryX,
+    };
+  });
+
+  return { segments, plottedMaxRawDeg };
+}
+
+export interface UnseenHorizonSummary {
+  maxAltDeg: number;
+  sectorLabel: string | null;
+}
+
+/**
+ * Détecte si le profil 360° du site comporte des obstacles nettement plus hauts
+ * (>= +10°) dans des directions non parcourues par les cibles affichées.
+ */
+export function summarizeUnseenHorizon(
+  site: Pick<Site, "horizon_points" | "min_useful_altitude_deg">,
+  plottedMaxRawDeg: number,
+): UnseenHorizonSummary | null {
+  const pts = site.horizon_points;
+  if (!pts.length) return null;
+
+  let maxAlt = 0;
+  for (const p of pts) {
+    if (p.altitude_deg > maxAlt) maxAlt = p.altitude_deg;
+  }
+  const visibleRef = Math.max(plottedMaxRawDeg, site.min_useful_altitude_deg);
+  if (maxAlt < visibleRef + 10) return null;
+
+  const peakPts = pts
+    .filter((p) => p.altitude_deg >= maxAlt - 5)
+    .sort((a, b) => a.azimuth_deg - b.azimuth_deg);
+
+  if (peakPts.length === 1) {
+    return {
+      maxAltDeg: Math.round(maxAlt),
+      sectorLabel: `au ${formatCardinal(peakPts[0].azimuth_deg)}`,
+    };
+  }
+
+  let maxGap = -1;
+  let maxGapIdx = 0;
+  for (let i = 0; i < peakPts.length; i++) {
+    const next = peakPts[(i + 1) % peakPts.length];
+    const gap = (next.azimuth_deg - peakPts[i].azimuth_deg + 360) % 360;
+    if (gap > maxGap) {
+      maxGap = gap;
+      maxGapIdx = i;
+    }
+  }
+
+  if (maxGap < 90) {
+    return { maxAltDeg: Math.round(maxAlt), sectorLabel: null };
+  }
+
+  const startAz = peakPts[(maxGapIdx + 1) % peakPts.length].azimuth_deg;
+  const endAz = peakPts[maxGapIdx].azimuth_deg;
+  const cStart = formatCardinal(startAz);
+  const cEnd = formatCardinal(endAz);
+  const sectorLabel = cStart === cEnd ? `au ${cStart}` : `secteur ${cStart}–${cEnd}`;
+
+  return { maxAltDeg: Math.round(maxAlt), sectorLabel };
 }
 
 function nearestSampleIndex(times: string[], targetMs: number): number {
@@ -120,22 +252,30 @@ export function AltitudeChart({
     return curves.find((c) => c.id === chosenSlot.target.id) ?? refCurve;
   };
 
-  // Silhouette réelle de l'horizon dessinée en continu sur 100 % de la nuit :
+  // Silhouette réelle de l'horizon découpée par cible active :
   // - 1 courbe : le long de l'azimut de cette cible sur toute la nuit
-  // - multi-cibles : partition continue [tStart, tEnd] sans trou (avant, pendant et entre les créneaux)
-  const fullNightHorizon: { path: string; line: string } | null = (() => {
-    if (!refCurve || sampleTimes.length < 2) return null;
-    const pts = sampleTimes.map((t, i) => {
+  // - multi-cibles : un segment par créneau pour éviter un faux « mur » lors du changement de direction
+  const { segments: horizonSegments, plottedMaxRawDeg } = (() => {
+    if (!refCurve || sampleTimes.length < 2) {
+      return { segments: [] as HorizonSegment[], plottedMaxRawDeg: 0 };
+    }
+    const samples: HorizonSample[] = sampleTimes.map((t, i) => {
       const match = activeCurveForTime(new Date(t).getTime()) ?? refCurve;
       const az = match.visibility.sample_azimuths_deg[i] ?? 0;
-      const h = horizonAt(site, az);
-      return `${xOf(t).toFixed(1)},${yOf(h).toFixed(1)}`;
+      const rawAltDeg = rawHorizonAt(site, az);
+      const effAltDeg = Math.max(rawAltDeg, site.min_useful_altitude_deg);
+      return {
+        targetId: match.id,
+        x: xOf(t),
+        rawAltDeg,
+        effAltDeg,
+        y: yOf(effAltDeg),
+      };
     });
-    return {
-      path: `M ${ml},${yOf(0)} L ${pts.join(" L ")} L ${ml + pw},${yOf(0)} Z`,
-      line: pts.join(" "),
-    };
+    return buildHorizonSegments(samples, yOf(0), ml, ml + pw);
   })();
+
+  const unseenHorizon = summarizeUnseenHorizon(site, plottedMaxRawDeg);
 
   // Plage d'azimut/cap parcourue sur chaque créneau (ex. "NE 56° → N 9°")
   const slotAzRanges = slots.map((slot) => {
@@ -294,18 +434,30 @@ export function AltitudeChart({
           strokeDasharray="5 4"
         />
 
-        {/* Masque d'horizon réel (obstacles) continu sur toute la nuit */}
-        {fullNightHorizon && (
-          <g>
-            <path d={fullNightHorizon.path} fill="var(--horizon-fill)" />
+        {/* Masque d'horizon réel (obstacles) suivi dans la direction de chaque cible active */}
+        {horizonSegments.map((seg, idx) => (
+          <g key={`horizon-${seg.targetId}-${idx}`}>
+            <path d={seg.path} fill="var(--horizon-fill)" />
             <polyline
-              points={fullNightHorizon.line}
+              points={seg.line}
               fill="none"
               stroke="var(--horizon-stroke)"
               strokeWidth={1.5}
             />
+            {seg.boundaryX !== null && (
+              <line
+                x1={seg.boundaryX}
+                y1={mt}
+                x2={seg.boundaryX}
+                y2={yOf(0)}
+                stroke="var(--horizon-stroke)"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                opacity={0.55}
+              />
+            )}
           </g>
-        )}
+        ))}
 
         {/* Bandes des créneaux attribués + plage d'azimut/cap */}
         {slots.map((slot, idx) => {
@@ -315,11 +467,13 @@ export function AltitudeChart({
           const width = Math.max(2, x1 - x0);
           const azRange = slotAzRanges[idx];
           const azText =
-            azRange && width >= 104
-              ? azRange.full
-              : azRange && width >= 54
-                ? azRange.compact
-                : null;
+            azRange && width >= 136
+              ? `Dir. ${azRange.full}`
+              : azRange && width >= 104
+                ? azRange.full
+                : azRange && width >= 54
+                  ? azRange.compact
+                  : null;
           return (
             <g key={`${slot.target.id}-${idx}`}>
               <rect
@@ -336,10 +490,12 @@ export function AltitudeChart({
                   x={(x0 + x1) / 2}
                   y={mt - 7}
                   textAnchor="middle"
-                  fill="var(--text-muted)"
+                  fill="var(--text)"
+                  opacity={0.82}
                   fontSize={9.5}
                   className="mono"
                 >
+                  <title>{`Direction visée par ${slot.target.id} : ${azRange?.full ?? azText} (l'horizon gris suit cet azimut)`}</title>
                   {azText}
                 </text>
               )}
@@ -353,11 +509,12 @@ export function AltitudeChart({
             x={ml + pw}
             y={mt - 7}
             textAnchor="end"
-            fill="var(--text-muted)"
+            fill="var(--text)"
+            opacity={0.82}
             fontSize={9.5}
             className="mono"
           >
-            Az : {singleCurveAzRange}
+            Dir. : {singleCurveAzRange}
           </text>
         )}
 
@@ -422,7 +579,7 @@ export function AltitudeChart({
 
         {/* Survol interactif : curseur vertical, points cible/horizon et infobulle */}
         {hoverInfo && (() => {
-          const tipW = 196;
+          const tipW = 232;
           const showMoon = hoverInfo.moonAlt >= 0;
           const tipH = showMoon ? 82 : 68;
           const flipLeft = hoverInfo.x > ml + pw * 0.56;
@@ -430,11 +587,12 @@ export function AltitudeChart({
             ? Math.max(ml + 4, hoverInfo.x - tipW - 10)
             : Math.min(ml + pw - tipW - 4, hoverInfo.x + 10);
           const tipY = mt + 10;
+          const card = formatCardinal(hoverInfo.az);
           const horizonLine =
             site.horizon_points.length > 0 && hoverInfo.rawHor > site.min_useful_altitude_deg
-              ? `Obstacle : ${hoverInfo.rawHor.toFixed(0)}° (marge ${hoverInfo.alt - hoverInfo.rawHor >= 0 ? "+" : ""}${(hoverInfo.alt - hoverInfo.rawHor).toFixed(0)}°)`
+              ? `Obstacle au ${card} : ${hoverInfo.rawHor.toFixed(0)}° (marge ${hoverInfo.alt - hoverInfo.rawHor >= 0 ? "+" : ""}${(hoverInfo.alt - hoverInfo.rawHor).toFixed(0)}°)`
               : site.horizon_points.length > 0
-                ? `Horizon : ${site.min_useful_altitude_deg.toFixed(0)}° (obst. ${hoverInfo.rawHor.toFixed(0)}°)`
+                ? `Horizon au ${card} : ${site.min_useful_altitude_deg.toFixed(0)}° (obst. ${hoverInfo.rawHor.toFixed(0)}°)`
                 : `Plancher : ${site.min_useful_altitude_deg.toFixed(0)}°`;
 
           return (
@@ -530,7 +688,11 @@ export function AltitudeChart({
           ◆ {isSmartTelescope ? "Culmination (alt. max)" : "Passage au méridien"}
         </span>
         {site.horizon_points.length > 0 && (
-          <span className="row muted" style={{ gap: "0.35rem" }}>
+          <span
+            className="row muted"
+            style={{ gap: "0.35rem" }}
+            title="L'axe horizontal représente le temps : la silhouette grise indique uniquement la hauteur d'obstacle dans la direction (azimut) pointée par la cible active à cet instant, et non tout le profil 360° du site."
+          >
             <span
               style={{
                 width: 12,
@@ -540,7 +702,7 @@ export function AltitudeChart({
                 display: "inline-block",
               }}
             />
-            Obstacles horizon ({site.name})
+            Horizon dans l'axe de la cible ({site.name})
           </span>
         )}
         {sampleTimes.length > 1 && (
@@ -549,6 +711,13 @@ export function AltitudeChart({
           </span>
         )}
       </div>
+      {site.horizon_points.length > 0 && sampleTimes.length > 1 && (
+        <div className="muted" style={{ fontSize: "0.74rem", lineHeight: 1.35 }}>
+          {unseenHorizon
+            ? `ℹ L'horizon gris suit uniquement la direction de la cible active à chaque instant — vos obstacles plus élevés (jusqu'à ${unseenHorizon.maxAltDeg}°${unseenHorizon.sectorLabel ? `, ${unseenHorizon.sectorLabel}` : ""}) ne sont pas dans ces directions (profil 360° dans Sites & Horizons).`
+            : "ℹ L'horizon gris suit la direction (azimut) de la cible active à chaque instant (profil 360° complet dans Sites & Horizons)."}
+        </div>
+      )}
     </div>
   );
 }
