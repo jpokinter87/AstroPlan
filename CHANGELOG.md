@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.10.1** | 2026-11-29 | Corrections de l'audit croisé round 1 (C1, M1–M5, m1–m13, I1–I9) |
 | **0.10.0** | 2026-11-28 | enrichir le catalogue curaté à 1 285 cibles (Sh2, VdB, Barnard, Arp, HCG, Caldwell, LBN/LDN) |
 | **0.9.2** | 2026-11-28 | aligner les barres de filtres des onglets Catalogue et Journal |
 | **0.9.1** | 2026-11-28 | aligner les champs crépuscule, min/objet, transition et type de cible |
