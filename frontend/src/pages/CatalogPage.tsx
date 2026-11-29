@@ -111,8 +111,24 @@ export function CatalogPage({
   }, [selectedId, activeSiteId, activeRigId, nightDate, twilightMode]);
 
   const handleAddJournal = async (targetId: string) => {
-    await api.upsertProject(targetId, { status: "todo", goal_hours: 4, notes: "" });
-    setJournalMsg(`${targetId} ajouté au journal d'observations.`);
+    try {
+      const created = await api.createProject({
+        target_id: targetId,
+        status: "todo",
+        goal_hours: 4,
+        notes: "",
+      });
+      setDetail((prev) =>
+        prev && prev.target.id === targetId
+          ? { ...prev, project_status: created.status, logged_hours: created.total_minutes / 60 }
+          : prev,
+      );
+      setJournalMsg(`${targetId} ajouté au journal d'observations.`);
+    } catch (err) {
+      setJournalMsg(
+        err instanceof Error ? err.message : `${targetId} est déjà présent dans le journal.`,
+      );
+    }
   };
 
   return (
@@ -261,9 +277,10 @@ export function CatalogPage({
                     <button
                       type="button"
                       className="btn btn-sm"
+                      disabled={Boolean(detail.project_status)}
                       onClick={() => void handleAddJournal(detail.target.id)}
                     >
-                      + Journal
+                      {detail.project_status ? "✓ Dans le journal" : "+ Journal"}
                     </button>
                   </div>
                 </div>

@@ -159,3 +159,28 @@ def test_spa_static_serving_when_dist_present(tmp_path: Path) -> None:
         assert "AstroPlan" in res.text
         assert client.get("/fonts.css").status_code == 200
         assert client.get("/img/constellations-pattern.svg").status_code == 200
+
+
+def test_journal_create_project_does_not_overwrite_existing(tmp_path: Path) -> None:
+    """M2 : POST /api/journal/projects crée sans jamais écraser un projet existant."""
+    client = _make_client(tmp_path)
+    r1 = client.post(
+        "/api/journal/projects",
+        json={
+            "target_id": "M31",
+            "status": "completed",
+            "goal_hours": 12.0,
+            "notes": "Notes précieuses",
+        },
+    )
+    assert r1.status_code == 201
+    r2 = client.post(
+        "/api/journal/projects",
+        json={"target_id": "M31", "status": "todo", "goal_hours": 4.0, "notes": ""},
+    )
+    assert r2.status_code == 409
+    projs = client.get("/api/journal/projects").json()
+    m31 = [p for p in projs if p["target_id"] == "M31"][0]
+    assert m31["status"] == "completed"
+    assert m31["goal_hours"] == 12.0
+    assert m31["notes"] == "Notes précieuses"

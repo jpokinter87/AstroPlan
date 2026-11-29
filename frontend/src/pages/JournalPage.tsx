@@ -48,7 +48,8 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
     if (!newTargetId.trim()) return;
     setError(null);
     try {
-      await api.upsertProject(newTargetId.trim(), {
+      await api.createProject({
+        target_id: newTargetId.trim(),
         status: newStatus,
         goal_hours: newGoalHours,
         notes: "",

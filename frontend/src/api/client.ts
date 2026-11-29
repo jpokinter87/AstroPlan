@@ -195,6 +195,16 @@ export const api = {
 
   // Journal
   listProjects: () => request<ObservationProject[]>("/api/journal/projects"),
+  createProject: (payload: {
+    target_id: string;
+    status: ProjectStatus;
+    goal_hours: number;
+    notes: string;
+  }) =>
+    request<ObservationProject>("/api/journal/projects", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
   upsertProject: (
     targetId: string,
     payload: { status: ProjectStatus; goal_hours: number; notes: string },

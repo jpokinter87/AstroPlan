@@ -17,12 +17,36 @@ class UpsertProjectRequest(BaseModel):
     notes: str = ""
 
 
+class CreateProjectRequest(UpsertProjectRequest):
+    target_id: str = Field(min_length=1, max_length=64)
+
+
 @router.get("/projects", response_model=list[ObservationProject])
 def list_projects(
     status: ProjectStatus | None = None,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> list[ObservationProject]:
     return c.journal.list_projects(status=status)
+
+
+@router.post("/projects", response_model=ObservationProject, status_code=201)
+def create_project(
+    req: CreateProjectRequest,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> ObservationProject:
+    target = c.catalog.get(req.target_id)
+    resolved_id = target.id if target else req.target_id.strip().upper()
+    if c.journal.get_project(resolved_id) is not None:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Le projet {resolved_id} existe déjà dans le journal.",
+        )
+    return c.journal.upsert_project(
+        target_id=resolved_id,
+        status=req.status,
+        goal_hours=req.goal_hours,
+        notes=req.notes,
+    )
 
 
 @router.put("/projects/{target_id}", response_model=ObservationProject)
