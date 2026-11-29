@@ -206,7 +206,7 @@ def test_default_invariant_maintained_on_delete_and_update(tmp_path: Path) -> No
             is_default=True,
         )
     )
-    r2 = rigs.create(
+    rigs.create(
         Rig(
             name="Rig 2",
             focal_length_mm=160.0,

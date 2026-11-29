@@ -337,7 +337,7 @@ def compute_targets_visibility(
     margins = alts_deg - effective_mins  # >= 0 => visible hors-horizon
 
     # Positions topocentriques de la Lune (T points) dans le repère GCRS (axes alignés sur ICRS) :
-    # ne pas convertir en `.icrs`, qui déplacerait l'origine au barycentre du système solaire (~1 UA).
+    # ne pas convertir en `.icrs`, qui déplacerait l'origine au barycentre (~1 UA).
     moon_body = get_body("moon", sample_times, location=location)
     moon_altaz = moon_body.transform_to(AltAz(obstime=sample_times, location=location))
     moon_up_mask = np.asarray(moon_altaz.alt.deg, dtype=np.float64) > 0.0

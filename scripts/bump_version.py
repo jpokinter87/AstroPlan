@@ -1,4 +1,4 @@
-"""Incrémentation automatique de version SemVer (pyproject.toml, frontend/package.json, CHANGELOG.md).
+"""Incrémentation SemVer automatique (pyproject.toml, frontend/package.json, CHANGELOG.md).
 
 Convention (Conventional Commits) :
 - `feat!:` / `fix!:` / `BREAKING CHANGE` -> major (X+1.0.0)
@@ -44,8 +44,7 @@ def detect_bump_level(commit_message: str) -> tuple[BumpLevel, str]:
         return "none", subject
 
     has_breaking_footer = any(
-        ln.startswith("BREAKING CHANGE:") or ln.startswith("BREAKING-CHANGE:")
-        for ln in lines[1:]
+        ln.startswith("BREAKING CHANGE:") or ln.startswith("BREAKING-CHANGE:") for ln in lines[1:]
     )
 
     match = CONVENTIONAL_RE.match(subject)
@@ -95,7 +94,7 @@ def write_pyproject_version(pyproject_path: Path, old_ver: str, new_ver: str) ->
     pattern = re.compile(rf'^(version\s*=\s*"){re.escape(old_ver)}(")', re.MULTILINE)
     updated, count = pattern.subn(rf"\g<1>{new_ver}\g<2>", content, count=1)
     if count != 1:
-        raise ValueError(f"Impossible de remplacer version = \"{old_ver}\" dans {pyproject_path}")
+        raise ValueError(f'Impossible de remplacer version = "{old_ver}" dans {pyproject_path}')
     pyproject_path.write_text(updated, encoding="utf-8")
 
 

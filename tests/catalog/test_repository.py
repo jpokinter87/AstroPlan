@@ -68,7 +68,9 @@ def test_catalog_lookup_aliases_and_normalization() -> None:
     # m1 : un alias de cible curatée ne doit pas être dupliqué par une entrée OpenNGC non curatée
     ic1275 = repo.get("IC1275")
     assert ic1275 is not None and ic1275.curated_rank is not None
-    matches_ic1275 = [t for t in repo.search("IC 1275") if t.id == "IC1275" or "IC1275" in t.catalog_ids]
+    matches_ic1275 = [
+        t for t in repo.search("IC 1275") if t.id == "IC1275" or "IC1275" in t.catalog_ids
+    ]
     assert len(matches_ic1275) == 1
 
 

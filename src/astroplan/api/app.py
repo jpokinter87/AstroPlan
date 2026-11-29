@@ -72,7 +72,9 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
                 return JSONResponse(
                     status_code=415,
                     content={
-                        "detail": "Requête rejetée : Content-Type application/json ou X-AstroPlan requis."
+                        "detail": (
+                            "Requête rejetée : Content-Type application/json ou X-AstroPlan requis."
+                        )
                     },
                 )
 

@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-
 from scripts.advanced_targets import ADVANCED_EXTRA_TARGETS, ADVANCED_OPENNGC_OVERRIDES
 from scripts.stellarium_catalog import enrich_curated_with_stellarium
 
@@ -808,48 +807,129 @@ EXTRA_TARGETS: list[dict[str, Any]] = [
 # Noms français pour les autres Messier non encore listés ci-dessus
 MESSIER_FR_NAMES: dict[str, tuple[str, str]] = {
     "M2": ("Amas globulaire M2", "Grand amas globulaire dense et lumineux dans le Verseau."),
-    "M3": ("Amas globulaire M3", "L'un des plus beaux amas globulaires du printemps dans les Chiens de Chasse."),
+    "M3": (
+        "Amas globulaire M3",
+        "L'un des plus beaux amas globulaires du printemps dans les Chiens de Chasse.",
+    ),
     "M4": ("Amas globulaire M4", "Amas globulaire proche d'Antarès, facilement résolu en étoiles."),
     "M5": ("Amas globulaire M5", "Riche amas globulaire du Serpent rivalisant avec M13."),
-    "M6": ("Amas du Papillon", "Amas ouvert brillant du Scorpion aux étoiles orangées et bleutées."),
-    "M7": ("Amas de Ptolémée", "Vaste amas ouvert brillant sur fond riche de Voie Lactée dans le Scorpion."),
+    "M6": (
+        "Amas du Papillon",
+        "Amas ouvert brillant du Scorpion aux étoiles orangées et bleutées.",
+    ),
+    "M7": (
+        "Amas de Ptolémée",
+        "Vaste amas ouvert brillant sur fond riche de Voie Lactée dans le Scorpion.",
+    ),
     "M9": ("Amas globulaire M9", "Amas globulaire d'Ophiuchus bordé par la nébuleuse obscure B64."),
     "M10": ("Amas globulaire M10", "Amas globulaire lumineux d'Ophiuchus, voisin de M12."),
-    "M11": ("Amas des Canards Sauvages", "Amas ouvert très dense et spectaculaire dans l'Écu de Sobieski."),
+    "M11": (
+        "Amas des Canards Sauvages",
+        "Amas ouvert très dense et spectaculaire dans l'Écu de Sobieski.",
+    ),
     "M12": ("Amas globulaire M12", "Amas globulaire assez lâche et bien résolu dans Ophiuchus."),
-    "M15": ("Amas globulaire M15", "Amas globulaire très concentré de Pégase au cœur extrêmement brillant."),
-    "M22": ("Amas globulaire M22", "Immense amas globulaire brillant du Sagittaire, très spectaculaire."),
-    "M24": ("Nuage stellaire du Sagittaire", "Fenêtre spectaculaire sur la Voie Lactée riche en nébuleuses obscures."),
-    "M34": ("Amas ouvert M34", "Bel amas ouvert brillant de Persée, bien adapté aux focales moyennes."),
-    "M35": ("Amas ouvert M35 & NGC 2158", "Duo superbe dans les Gémeaux : grand amas bleu M35 collé au lointain amas doré NGC 2158."),
+    "M15": (
+        "Amas globulaire M15",
+        "Amas globulaire très concentré de Pégase au cœur extrêmement brillant.",
+    ),
+    "M22": (
+        "Amas globulaire M22",
+        "Immense amas globulaire brillant du Sagittaire, très spectaculaire.",
+    ),
+    "M24": (
+        "Nuage stellaire du Sagittaire",
+        "Fenêtre spectaculaire sur la Voie Lactée riche en nébuleuses obscures.",
+    ),
+    "M34": (
+        "Amas ouvert M34",
+        "Bel amas ouvert brillant de Persée, bien adapté aux focales moyennes.",
+    ),
+    "M35": (
+        "Amas ouvert M35 & NGC 2158",
+        "Duo superbe dans les Gémeaux : grand amas bleu M35 collé au lointain amas doré NGC 2158.",
+    ),
     "M36": ("Amas ouvert M36", "Jeune amas ouvert brillant au cœur du Cocher."),
     "M37": ("Amas ouvert M37", "Le plus riche des trois amas ouverts du Cocher, superbe en RGB."),
     "M38": ("Amas ouvert M38", "Amas ouvert en croix du Cocher accompagné de NGC 1907."),
-    "M44": ("Amas de la Crèche (Praesepe)", "Vaste amas ouvert brillant du Cancer, idéal aux courtes focales."),
-    "M46": ("Amas ouvert M46 & NGC 2438", "Riche amas de la Poupe contenant en avant-plan la nébuleuse planétaire NGC 2438."),
-    "M52": ("Amas ouvert M52", "Riche amas ouvert de Cassiopée, voisin immédiat de la nébuleuse de la Bulle."),
+    "M44": (
+        "Amas de la Crèche (Praesepe)",
+        "Vaste amas ouvert brillant du Cancer, idéal aux courtes focales.",
+    ),
+    "M46": (
+        "Amas ouvert M46 & NGC 2438",
+        "Riche amas de la Poupe contenant en avant-plan la nébuleuse planétaire NGC 2438.",
+    ),
+    "M52": (
+        "Amas ouvert M52",
+        "Riche amas ouvert de Cassiopée, voisin immédiat de la nébuleuse de la Bulle.",
+    ),
     "M53": ("Amas globulaire M53", "Amas globulaire compact de la Chevelure de Bérénice."),
     "M61": ("Galaxie spirale M61", "Belle spirale vue de face dans l'amas de la Vierge."),
-    "M66": ("Galaxie M66 (Triplet du Lion)", "Spirale brillante et asymétrique du Triplet du Lion."),
+    "M66": (
+        "Galaxie M66 (Triplet du Lion)",
+        "Spirale brillante et asymétrique du Triplet du Lion.",
+    ),
     "M67": ("Amas ouvert M67", "Très vieil amas ouvert du Cancer aux nombreuses géantes orangées."),
-    "M74": ("Galaxie du Fantôme", "Spirale grand-design vue parfaitement de face dans les Poissons ; faible brillance de surface."),
-    "M76": ("Petite Haltère", "Nébuleuse planétaire bipolaire compacte de Persée, riche en Ha/OIII."),
-    "M83": ("Galaxie du Moulinet Austral", "Magnifique spirale barrée très riche en HII dans l'Hydre (basse au Sud en France)."),
-    "M84": ("Chaîne de Markarian (M84 / M86)", "Cœur de l'amas de la Vierge : dizaines de galaxies dans un seul champ grand/moyen."),
-    "M86": ("Galaxie M86 (Chaîne de Markarian)", "Grande galaxie lenticulaire au centre de la Chaîne de Markarian."),
-    "M87": ("Galaxie M87 (Vierge)", "Géante elliptique célèbre pour son jet relativiste et son trou noir supermassif."),
+    "M74": (
+        "Galaxie du Fantôme",
+        "Spirale grand-design vue parfaitement de face dans les Poissons ; faible brillance de surface.",
+    ),
+    "M76": (
+        "Petite Haltère",
+        "Nébuleuse planétaire bipolaire compacte de Persée, riche en Ha/OIII.",
+    ),
+    "M83": (
+        "Galaxie du Moulinet Austral",
+        "Magnifique spirale barrée très riche en HII dans l'Hydre (basse au Sud en France).",
+    ),
+    "M84": (
+        "Chaîne de Markarian (M84 / M86)",
+        "Cœur de l'amas de la Vierge : dizaines de galaxies dans un seul champ grand/moyen.",
+    ),
+    "M86": (
+        "Galaxie M86 (Chaîne de Markarian)",
+        "Grande galaxie lenticulaire au centre de la Chaîne de Markarian.",
+    ),
+    "M87": (
+        "Galaxie M87 (Vierge)",
+        "Géante elliptique célèbre pour son jet relativiste et son trou noir supermassif.",
+    ),
     "M88": ("Galaxie spirale M88", "Élégante spirale inclinée de la Chevelure de Bérénice."),
     "M90": ("Galaxie spirale M90", "L'une des plus grandes spirales de l'amas de la Vierge."),
-    "M92": ("Amas globulaire M92", "Superbe amas globulaire d'Hercule, presque aussi brillant que M13."),
-    "M94": ("Galaxie de l'Œil de Chat", "Spirale très brillante dotée d'un anneau interne de formation d'étoiles et d'un halo externe faible."),
+    "M92": (
+        "Amas globulaire M92",
+        "Superbe amas globulaire d'Hercule, presque aussi brillant que M13.",
+    ),
+    "M94": (
+        "Galaxie de l'Œil de Chat",
+        "Spirale très brillante dotée d'un anneau interne de formation d'étoiles et d'un halo externe faible.",
+    ),
     "M95": ("Galaxie spirale barrée M95", "Belle spirale barrée du Lion formant un duo avec M96."),
     "M96": ("Galaxie spirale M96", "Spirale lumineuse asymétrique au cœur du groupe du Lion."),
-    "M99": ("Galaxie du Moulinet de la Vierge", "Spirale asymétrique vue de face dans la Chevelure de Bérénice."),
-    "M100": ("Galaxie spirale M100", "Grande spirale symétrique vue de face dans la Chevelure de Bérénice."),
-    "M102": ("Galaxie du Fuseau (NGC 5866)", "Galaxie lenticulaire vue par la tranche avec une très fine ligne de poussière."),
-    "M105": ("Trio M105 / NGC 3384 / NGC 3389", "Joli trio de galaxies elliptiques et spirales dans le Lion."),
-    "M108": ("Galaxie de la Planche de Surf", "Galaxie spirale par la tranche très grumeleuse, voisine de la nébuleuse du Hibou (M97)."),
-    "M109": ("Galaxie spirale barrée M109", "Belle spirale barrée juste à côté de Phecda dans la Grande Ourse."),
+    "M99": (
+        "Galaxie du Moulinet de la Vierge",
+        "Spirale asymétrique vue de face dans la Chevelure de Bérénice.",
+    ),
+    "M100": (
+        "Galaxie spirale M100",
+        "Grande spirale symétrique vue de face dans la Chevelure de Bérénice.",
+    ),
+    "M102": (
+        "Galaxie du Fuseau (NGC 5866)",
+        "Galaxie lenticulaire vue par la tranche avec une très fine ligne de poussière.",
+    ),
+    "M105": (
+        "Trio M105 / NGC 3384 / NGC 3389",
+        "Joli trio de galaxies elliptiques et spirales dans le Lion.",
+    ),
+    "M108": (
+        "Galaxie de la Planche de Surf",
+        "Galaxie spirale par la tranche très grumeleuse, voisine de la nébuleuse du Hibou (M97).",
+    ),
+    "M109": (
+        "Galaxie spirale barrée M109",
+        "Belle spirale barrée juste à côté de Phecda dans la Grande Ourse.",
+    ),
     "M110": ("Galaxie satellite M110", "Galaxie elliptique naine satellite de M31 dans Andromède."),
 }
 
@@ -1097,7 +1177,16 @@ def main() -> None:
 
         candidates_extra.sort(key=lambda x: x[0], reverse=True)
         # Équilibrer par type pour ne pas saturer uniquement en galaxies ou en amas
-        quotas = {"G": 55, "HII": 20, "MIX": 15, "PN": 15, "RN": 10, "GCl": 12, "OCl": 18, "SNR": 10}
+        quotas = {
+            "G": 55,
+            "HII": 20,
+            "MIX": 15,
+            "PN": 15,
+            "RN": 10,
+            "GCl": 12,
+            "OCl": 18,
+            "SNR": 10,
+        }
         counts_by_type: dict[str, int] = {}
         rank_cursor = 165
         for _, cand in candidates_extra:

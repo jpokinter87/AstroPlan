@@ -15,8 +15,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: uv sync --extra dev
-      - run: uv run --extra dev ruff format --check src tests
-      - run: uv run --extra dev ruff check src tests
+      - run: uv run --extra dev ruff format --check src tests scripts
+      - run: uv run --extra dev ruff check src tests scripts
       - run: uv run --extra dev mypy src
       - run: uv run --extra dev pytest -v
 

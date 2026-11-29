@@ -540,7 +540,8 @@ def export_session_pdf(
             title_txt += f" — {t.common_name_fr}"
         story.append(
             Paragraph(
-                f"<b>{xml_escape(title_txt)}</b> ({t.object_type.value}, {xml_escape(t.constellation)})",
+                f"<b>{xml_escape(title_txt)}</b> "
+                f"({t.object_type.value}, {xml_escape(t.constellation)})",
                 body_style,
             )
         )
@@ -620,9 +621,7 @@ def export_session_pdf(
         if slot.warnings_fr:
             story.append(
                 Paragraph(
-                    "<i>Alertes : "
-                    + " | ".join(xml_escape(w) for w in slot.warnings_fr)
-                    + "</i>",
+                    "<i>Alertes : " + " | ".join(xml_escape(w) for w in slot.warnings_fr) + "</i>",
                     body_style,
                 )
             )

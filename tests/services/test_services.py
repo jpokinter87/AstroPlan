@@ -292,7 +292,9 @@ def test_pdf_chart_draws_horizon_4_target_legend_and_weather() -> None:
     # 4 courbes cibles + au moins 1 courbe d'horizon (et éventuellement la Lune)
     assert len(polylines) >= 5
     # Aucune légende ne doit sortir du cadre (largeur 496 pt)
-    legend_strings = [c for c in drawing.contents if isinstance(c, String) and c.x >= 30 and c.y > 140]
+    legend_strings = [
+        c for c in drawing.contents if isinstance(c, String) and c.x >= 30 and c.y > 140
+    ]
     assert len(legend_strings) == 4
     assert all(s.x < drawing.width - 120 for s in legend_strings)
     assert all("■" not in s.text for s in legend_strings)

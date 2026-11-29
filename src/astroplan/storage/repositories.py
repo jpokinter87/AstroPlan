@@ -57,7 +57,7 @@ class SavedSession(BaseModel):
 
 
 def _ensure_one_default(conn: sqlite3.Connection, table: str) -> None:
-    """Garantit qu'au moins un enregistrement est `is_default = 1` tant que la table est non vide."""
+    """Garantit qu'au moins une ligne reste `is_default = 1` tant que la table est non vide."""
     has_default = conn.execute(f"SELECT 1 FROM {table} WHERE is_default = 1 LIMIT 1").fetchone()
     if has_default is None:
         first = conn.execute(f"SELECT id FROM {table} ORDER BY name ASC LIMIT 1").fetchone()

@@ -270,7 +270,9 @@ class UpdateService:
         new_sha = new_sha_proc.stdout.strip() if new_sha_proc.returncode == 0 else ""
         changed_files: list[str] = []
         if old_sha and new_sha and old_sha != new_sha:
-            diff_proc = self._run_git(["diff", "--name-only", f"{old_sha}..{new_sha}"], timeout=10.0)
+            diff_proc = self._run_git(
+                ["diff", "--name-only", f"{old_sha}..{new_sha}"], timeout=10.0
+            )
             if diff_proc.returncode == 0:
                 changed_files = diff_proc.stdout.strip().splitlines()
 
