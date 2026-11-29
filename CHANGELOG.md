@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.20.3** | 2026-11-29 | [planner] plan manuel non noté en jour polaire (m7) |
 | **0.20.2** | 2026-11-29 | [diagnostics] aucune position exacte dans les logs ni dans logs.zip (I4) |
 | **0.20.1** | 2026-11-29 | [api] garde CSRF sur le type MIME exact (contournement M3) |
 | **0.20.0** | 2026-11-29 | [sites] position GPS, recherche de ville, carte et ciel décrit en mots |
