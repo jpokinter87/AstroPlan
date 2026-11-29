@@ -6,8 +6,9 @@ import time
 from datetime import date
 
 import astropy.units as u
+import numpy as np
 import pytest
-from astropy.coordinates import AltAz, EarthLocation, SkyCoord
+from astropy.coordinates import AltAz, EarthLocation, SkyCoord, get_body
 from astropy.time import Time
 
 from astroplan.domain.astronomy import (
@@ -160,3 +161,61 @@ def test_performance_300_targets_under_half_second() -> None:
     elapsed = time.perf_counter() - t0
     assert len(res) == 300
     assert elapsed < 0.5, f"Calcul trop lent : {elapsed:.3f}s"
+
+
+def test_moon_separation_matches_astropy_reference() -> None:
+    """Test oracle (C1) : séparation Lune-cible conforme à SkyCoord.separation (écart < 0.2°)."""
+    site = _lyon_site(min_alt=0.0)
+    bounds = compute_night_bounds(site, date(2026, 12, 24))
+    loc = EarthLocation(
+        lat=site.latitude_deg * u.deg,
+        lon=site.longitude_deg * u.deg,
+        height=site.elevation_m * u.m,
+    )
+    mid = Time(bounds.night_start_utc) + (bounds.duration_minutes / 2.0) * u.min
+    moon_mid = get_body("moon", mid, location=loc)
+
+    # 1. Cible posée exactement sur la Lune à mi-nuit → séparation proche de 0°
+    on_moon = Target(
+        id="ONMOON",
+        ra_deg=float(moon_mid.ra.deg) % 360.0,
+        dec_deg=float(moon_mid.dec.deg),
+        major_axis_arcmin=10.0,
+        minor_axis_arcmin=10.0,
+        object_type=ObjectType.G,
+    )
+    # 2. Échantillon varié sur toute la voûte céleste
+    rng = np.random.default_rng(42)
+    sample_targets = [on_moon] + [
+        Target(
+            id=f"REF{i}",
+            ra_deg=float(rng.uniform(0.0, 360.0)),
+            dec_deg=float(rng.uniform(-15.0, 80.0)),
+            major_axis_arcmin=10.0,
+            minor_axis_arcmin=10.0,
+            object_type=ObjectType.G,
+        )
+        for i in range(25)
+    ]
+
+    vis_map = compute_targets_visibility(site, sample_targets, bounds, step_minutes=15)
+    assert vis_map["ONMOON"].min_moon_separation_deg is not None
+    assert vis_map["ONMOON"].min_moon_separation_deg < 0.5
+
+    times = Time(vis_map["ONMOON"].sample_times_utc)
+    moon_all = get_body("moon", times, location=loc)
+    moon_up = moon_all.transform_to(AltAz(obstime=times, location=loc)).alt.deg > 0.0
+
+    checked = 0
+    for tgt in sample_targets:
+        vis = vis_map[tgt.id]
+        if vis.min_moon_separation_deg is None:
+            continue
+        mask = (np.array(vis.sample_altitudes_deg) >= 0.0) & moon_up
+        if not mask.any():
+            continue
+        sc = SkyCoord(ra=tgt.ra_deg * u.deg, dec=tgt.dec_deg * u.deg, frame="icrs")
+        expected = float(np.min(moon_all[mask].separation(sc).deg))
+        assert abs(vis.min_moon_separation_deg - expected) < 0.2
+        checked += 1
+    assert checked >= 15

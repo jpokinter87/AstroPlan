@@ -322,13 +322,13 @@ def compute_targets_visibility(
     effective_mins = np.maximum(horizon_alts, site.min_useful_altitude_deg)
     margins = alts_deg - effective_mins  # >= 0 => visible hors-horizon
 
-    # Positions de la Lune (T points) pour la séparation angulaire exacte
+    # Positions topocentriques de la Lune (T points) dans le repère GCRS (axes alignés sur ICRS) :
+    # ne pas convertir en `.icrs`, qui déplacerait l'origine au barycentre du système solaire (~1 UA).
     moon_body = get_body("moon", sample_times, location=location)
     moon_altaz = moon_body.transform_to(AltAz(obstime=sample_times, location=location))
     moon_up_mask = np.asarray(moon_altaz.alt.deg, dtype=np.float64) > 0.0
-    moon_icrs = moon_body.icrs
-    moon_ra = np.asarray(moon_icrs.ra.rad, dtype=np.float64)
-    moon_dec = np.asarray(moon_icrs.dec.rad, dtype=np.float64)
+    moon_ra = np.asarray(moon_body.ra.rad, dtype=np.float64)
+    moon_dec = np.asarray(moon_body.dec.rad, dtype=np.float64)
     moon_vec = np.stack(
         [np.cos(moon_dec) * np.cos(moon_ra), np.cos(moon_dec) * np.sin(moon_ra), np.sin(moon_dec)],
         axis=1,
