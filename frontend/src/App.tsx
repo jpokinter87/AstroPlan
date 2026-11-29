@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api/client";
 import { CatalogPage } from "./pages/CatalogPage";
 import { JournalPage } from "./pages/JournalPage";
@@ -20,6 +20,7 @@ import { resolveThemeChoice, type ThemeChoice } from "./utils/theme";
 type TabId = "planner" | "catalog" | "sites" | "rigs" | "journal";
 
 const THEME_STORAGE_KEY = "astroplan-theme";
+const VERSION_RECHECK_MS = 15 * 60 * 1000;
 
 function loadStoredThemeChoice(): ThemeChoice {
   const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -49,6 +50,9 @@ export function App() {
   const [updating, setUpdating] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateApplyResult | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
+  const [checkingVersion, setCheckingVersion] = useState(false);
+  const [versionNotice, setVersionNotice] = useState<string | null>(null);
+  const lastVersionCheckRef = useRef(0);
   const [exportingLogs, setExportingLogs] = useState(false);
   const [logsError, setLogsError] = useState<string | null>(null);
 
@@ -123,11 +127,30 @@ export function App() {
       refreshSites(),
       refreshRigs(),
       api.getPresets().then(setPresets),
-      api.getVersion().then(setVersionInfo).catch(() => null),
+      api
+        .getVersion()
+        .then((info) => {
+          lastVersionCheckRef.current = Date.now();
+          setVersionInfo(info);
+        })
+        .catch(() => null),
     ]).catch((err) => {
       setBootError(err instanceof Error ? err.message : "Impossible de joindre l'API AstroPlan.");
     });
   }, [refreshSites, refreshRigs]);
+
+  // Revérifie la version (sans le cache serveur) quand l'onglet revient au premier plan,
+  // au plus une fois toutes les 15 min : une release publiée pendant la session est proposée.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastVersionCheckRef.current < VERSION_RECHECK_MS) return;
+      lastVersionCheckRef.current = Date.now();
+      api.getVersion(true).then(setVersionInfo).catch(() => null);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
 
   const togglePin = (targetId: string) => {
     setPinnedTargetIds((prev) =>
@@ -177,8 +200,35 @@ export function App() {
 
   const majReady = Boolean(versionInfo?.update_available);
   const majTooltip = versionInfo
-    ? versionInfo.message_fr
+    ? majReady
+      ? versionInfo.message_fr
+      : `${versionInfo.message_fr} Cliquer pour vérifier maintenant.`
     : "Vérification de version en cours...";
+
+  // Sans mise à jour connue, le clic force une vérification immédiate (contourne le cache serveur)
+  const handleMajClick = async () => {
+    setUpdateResult(null);
+    setUpdateError(null);
+    setVersionNotice(null);
+    if (majReady) {
+      setUpdateModalOpen(true);
+      return;
+    }
+    setCheckingVersion(true);
+    try {
+      const info = await api.getVersion(true);
+      lastVersionCheckRef.current = Date.now();
+      setVersionInfo(info);
+      if (info.update_available) setUpdateModalOpen(true);
+      else setVersionNotice(info.message_fr);
+    } catch (err) {
+      setVersionNotice(
+        err instanceof Error ? err.message : "Vérification de la version impossible.",
+      );
+    } finally {
+      setCheckingVersion(false);
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -262,15 +312,13 @@ export function App() {
             <button
               type="button"
               className={`maj-btn ${majReady ? "update-ready" : ""}`}
-              disabled={!majReady}
+              disabled={checkingVersion}
               title={majTooltip}
-              onClick={() => {
-                setUpdateResult(null);
-                setUpdateError(null);
-                setUpdateModalOpen(true);
-              }}
+              onClick={() => void handleMajClick()}
             >
-              ↻ {majReady && versionInfo?.latest_version ? `MAJ v${versionInfo.latest_version}` : "MAJ"}
+              {checkingVersion
+                ? "⏳ MAJ"
+                : `↻ ${majReady && versionInfo?.latest_version ? `MAJ v${versionInfo.latest_version}` : "MAJ"}`}
             </button>
           </div>
         </div>
@@ -278,6 +326,14 @@ export function App() {
 
       <main className="main-content">
         {bootError && <div className="alert alert-error">{bootError}</div>}
+        {versionNotice && (
+          <div className="alert row" style={{ justifyContent: "space-between" }}>
+            <span>{versionNotice}</span>
+            <button type="button" className="btn btn-sm" onClick={() => setVersionNotice(null)}>
+              Fermer
+            </button>
+          </div>
+        )}
         {logsError && (
           <div className="alert alert-error row" style={{ justifyContent: "space-between" }}>
             <span>{logsError}</span>
