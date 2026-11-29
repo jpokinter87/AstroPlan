@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.20.5** | 2026-11-29 | [export] police DejaVu Sans embarquée pour le PDF (m8) |
 | **0.20.4** | 2026-11-29 | [cli] --host en réseau local utilisable (m14) |
 | **0.20.3** | 2026-11-29 | [planner] plan manuel non noté en jour polaire (m7) |
 | **0.20.2** | 2026-11-29 | [diagnostics] aucune position exacte dans les logs ni dans logs.zip (I4) |
