@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import time
@@ -81,6 +82,18 @@ class WeatherService:
             return None
         return self._parse_hourly(raw_payload, night_bounds, True, timezone=site.timezone)
 
+    def _read_cache_raw(self, cache_path: Path) -> dict[str, Any] | None:
+        if cache_path.is_file():
+            age = time.time() - cache_path.stat().st_mtime
+            if age < self.ttl_seconds:
+                data: dict[str, Any] = json.loads(cache_path.read_text(encoding="utf-8"))
+                return data
+        return None
+
+    @staticmethod
+    def _write_cache_raw(cache_path: Path, payload: dict[str, Any]) -> None:
+        cache_path.write_text(json.dumps(payload), encoding="utf-8")
+
     async def get_night_weather(
         self,
         site: Site,
@@ -100,14 +113,8 @@ class WeatherService:
         cache_path = self._cache_path(
             site.latitude_deg, site.longitude_deg, night_bounds.night_date, site.timezone
         )
-        raw_payload: dict[str, Any] | None = None
-        from_cache = False
-
-        if cache_path.is_file():
-            age = time.time() - cache_path.stat().st_mtime
-            if age < self.ttl_seconds:
-                raw_payload = json.loads(cache_path.read_text(encoding="utf-8"))
-                from_cache = True
+        raw_payload = await asyncio.to_thread(self._read_cache_raw, cache_path)
+        from_cache = raw_payload is not None
 
         if raw_payload is None:
             end_date = night_bounds.night_date + timedelta(days=1)
@@ -135,7 +142,7 @@ class WeatherService:
                     resp = await client.get(OPEN_METEO_URL, params=params)
                     resp.raise_for_status()
                     raw_payload = resp.json()
-                    cache_path.write_text(json.dumps(raw_payload), encoding="utf-8")
+                    await asyncio.to_thread(self._write_cache_raw, cache_path, raw_payload)
             except (httpx.HTTPError, ValueError):
                 return WeatherForecast(
                     available=False,

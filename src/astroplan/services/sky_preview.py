@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -33,6 +35,18 @@ class SkyPreviewService:
         digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
         return self.cache_dir / f"{digest}.jpg"
 
+    @staticmethod
+    def _read_cached(path: Path) -> bytes | None:
+        if path.is_file() and path.stat().st_size > 0:
+            return path.read_bytes()
+        return None
+
+    @staticmethod
+    def _write_atomic(path: Path, data: bytes) -> None:
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+
     async def fetch_cutout(
         self,
         ra_deg: float,
@@ -44,9 +58,10 @@ class SkyPreviewService:
         clamped_size = max(128, min(1024, size_px))
         path = self._cache_path(ra_deg, dec_deg, clamped_fov, clamped_size)
 
-        if path.is_file() and path.stat().st_size > 0:
+        cached_bytes = await asyncio.to_thread(self._read_cached, path)
+        if cached_bytes is not None:
             return SkyPreviewResult(
-                image_bytes=path.read_bytes(),
+                image_bytes=cached_bytes,
                 content_type="image/jpeg",
                 from_cache=True,
                 offline_fallback=False,
@@ -74,7 +89,7 @@ class SkyPreviewService:
                         from_cache=False,
                         offline_fallback=True,
                     )
-                path.write_bytes(resp.content)
+                await asyncio.to_thread(self._write_atomic, path, resp.content)
                 return SkyPreviewResult(
                     image_bytes=resp.content,
                     content_type="image/jpeg",
