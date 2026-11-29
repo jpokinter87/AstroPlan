@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
+import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
@@ -318,7 +319,19 @@ export function PlannerPage({
   return (
     <div className="col" style={{ gap: "1.1rem" }}>
       {/* Panneau de configuration de la soirée */}
-      <div className="card col">
+      <CollapsibleSection
+        title="Paramètres de la soirée"
+        storageKey="planner-config"
+        defaultOpen={true}
+        summary={
+          <span className="mono">
+            {nightDate}
+            {activeSite ? ` · ${activeSite.name}` : ""}
+            {activeRigEntry ? ` · ${activeRigEntry.rig.name}` : ""}
+            {` · ${targetCount} objet${targetCount > 1 ? "s" : ""}`}
+          </span>
+        }
+      >
         <div className="grid-4">
           <label className="field">
             Date de la nuit (soirée du)
@@ -543,7 +556,7 @@ export function PlannerPage({
             </span>
           )}
         </div>
-      </div>
+      </CollapsibleSection>
 
       {error && <div className="alert alert-error">{error}</div>}
       {saveMsg && <div className="badge badge-success" style={{ padding: "0.5rem 0.8rem" }}>{saveMsg}</div>}
@@ -617,60 +630,99 @@ export function PlannerPage({
       )}
 
       {activeSite && (
-        <WeekAheadList
-          siteId={activeSite.id}
-          twilightMode={twilightMode}
-          selectedDate={nightDate}
-          onSelectDate={onChangeDate}
-        />
-      )}
+        <CollapsibleSection
+          title="Météo & conditions nocturnes"
+          storageKey="planner-weather-group"
+          defaultOpen={false}
+          summary={
+            <>
+              {weather?.available ? (
+                <span className="mono">
+                  {weather.rating_fr} ({weather.mean_cloud_cover_pct?.toFixed(0)} % nuages)
+                </span>
+              ) : (
+                <span>Météo indisponible</span>
+              )}
+              {clearWindow && (
+                <span className="badge badge-success mono">
+                  Fenêtre {formatLocalTime(clearWindow.start, activeSite.timezone)} →{" "}
+                  {formatLocalTime(clearWindow.end, activeSite.timezone)}
+                </span>
+              )}
+              {planResp && (
+                <span className="mono">
+                  · Lune {planResp.night_summary.illumination_pct.toFixed(0)} % (
+                  {formatDuration(planResp.night_summary.moon_free_dark_minutes)} sans Lune)
+                </span>
+              )}
+            </>
+          }
+        >
+          <CollapsibleSection
+            title="Les 7 prochaines nuits"
+            storageKey="planner-week-ahead"
+            defaultOpen={true}
+            nested={true}
+            summary={<span>Cliquer sur une nuit change la date du programme</span>}
+          >
+            <WeekAheadList
+              siteId={activeSite.id}
+              twilightMode={twilightMode}
+              selectedDate={nightDate}
+              onSelectDate={onChangeDate}
+              embedded={true}
+            />
+          </CollapsibleSection>
 
-      {planResp && activeSite && (
-        <NightSummaryBanner summary={planResp.night_summary} timeZone={activeSite.timezone} />
-      )}
+          {planResp && (
+            <NightSummaryBanner summary={planResp.night_summary} timeZone={activeSite.timezone} />
+          )}
 
-      {/* Grille météo horaire si disponible */}
-      {weather?.available && weather.hours.length > 0 && activeSite && (
-        <WeatherGrid weather={weather} timeZone={activeSite.timezone} />
+          {weather?.available && weather.hours.length > 0 && (
+            <CollapsibleSection
+              title="Prévision heure par heure"
+              storageKey="planner-weather-grid"
+              defaultOpen={true}
+              nested={true}
+              summary={
+                clearWindow ? (
+                  <span className="badge badge-success mono">
+                    {formatLocalTime(clearWindow.start, activeSite.timezone)} →{" "}
+                    {formatLocalTime(clearWindow.end, activeSite.timezone)}
+                  </span>
+                ) : (
+                  <span>Aucune fenêtre dégagée ≥ 1 h</span>
+                )
+              }
+            >
+              <WeatherGrid weather={weather} timeZone={activeSite.timezone} embedded={true} />
+            </CollapsibleSection>
+          )}
+        </CollapsibleSection>
       )}
 
       {/* Résultat du plan : sélecteur d'alternatives + timeline + courbe d'altitude + exports */}
       {planResp && displayedPlan && activeSite && (
-        <div className="card col">
-          <div className="card-header">
-            <div className="row">
-              <h2 className="card-title">Programme de la nuit</h2>
-              <div className="segmented">
-                {planResp.plans.map((p, idx) => (
-                  <button
-                    key={p.rank}
-                    type="button"
-                    className={!customPlan && activePlanIdx === idx ? "active" : ""}
-                    onClick={() => {
-                      setCustomPlan(null);
-                      setActivePlanIdx(idx);
-                    }}
-                  >
-                    {idx === 0 ? "Plan optimal" : `Alternative ${idx + 1}`} ({p.total_score.toFixed(0)})
-                  </button>
-                ))}
-                {customPlan && (
-                  <button type="button" className="active">
-                    Ajusté ({customPlan.total_score.toFixed(0)})
-                  </button>
-                )}
-              </div>
-              <span className="badge badge-accent mono">
-                {planUsedWindow ? "Couverture de la fenêtre dégagée" : "Couverture"} :{" "}
-                {displayedPlan.coverage_pct.toFixed(0)} %
-              </span>
-            </div>
-
-            <div className="row">
+        <CollapsibleSection
+          title="Programme de la nuit"
+          storageKey="planner-program"
+          defaultOpen={true}
+          summary={
+            <span className="badge badge-accent mono">
+              {planUsedWindow ? "Couverture de la fenêtre dégagée" : "Couverture"} :{" "}
+              {displayedPlan.coverage_pct.toFixed(0)} %
+            </span>
+          }
+          actions={
+            <>
               <button type="button" className="btn btn-sm" onClick={() => void handleSaveSession()}>
                 Sauvegarder
               </button>
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => void handleExport("pdf")}>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => void handleExport("pdf")}
+              >
                 Export PDF
               </button>
               <button type="button" className="btn btn-sm" onClick={() => void handleExport("json")}>
@@ -679,6 +731,29 @@ export function PlannerPage({
               <button type="button" className="btn btn-sm" onClick={() => void handleExport("csv")}>
                 CSV
               </button>
+            </>
+          }
+        >
+          <div className="row">
+            <div className="segmented">
+              {planResp.plans.map((p, idx) => (
+                <button
+                  key={p.rank}
+                  type="button"
+                  className={!customPlan && activePlanIdx === idx ? "active" : ""}
+                  onClick={() => {
+                    setCustomPlan(null);
+                    setActivePlanIdx(idx);
+                  }}
+                >
+                  {idx === 0 ? "Plan optimal" : `Alternative ${idx + 1}`} ({p.total_score.toFixed(0)})
+                </button>
+              ))}
+              {customPlan && (
+                <button type="button" className="active">
+                  Ajusté ({customPlan.total_score.toFixed(0)})
+                </button>
+              )}
             </div>
           </div>
 
@@ -704,12 +779,22 @@ export function PlannerPage({
             isSmartTelescope={isSmartTelescope}
             height={270}
           />
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* Cartes détaillées des objets planifiés */}
       {displayedPlan && activeSite && (
-        <div className={displayedPlan.slots.length === 1 ? "col" : "grid-2"}>
+        <CollapsibleSection
+          title={`Détails des cibles planifiées (${displayedPlan.slots.length})`}
+          storageKey="planner-slots"
+          defaultOpen={true}
+          summary={
+            <span className="mono">
+              {displayedPlan.slots.map((sl) => sl.target.id).join(" · ")}
+            </span>
+          }
+        >
+          <div className={displayedPlan.slots.length === 1 ? "col" : "grid-2"}>
           {displayedPlan.slots.map((slot, idx) => (
             <div key={`${slot.target.id}-${idx}`} className="card col">
               <div className="card-header" style={{ marginBottom: 0 }}>
@@ -815,13 +900,18 @@ export function PlannerPage({
               ))}
             </div>
           ))}
-        </div>
+          </div>
+        </CollapsibleSection>
       )}
 
       {/* Sessions sauvegardées */}
       {sessions.length > 0 && (
-        <div className="card col">
-          <h3 className="card-title">Sessions sauvegardées ({sessions.length})</h3>
+        <CollapsibleSection
+          title={`Sessions sauvegardées (${sessions.length})`}
+          storageKey="planner-sessions"
+          defaultOpen={false}
+          summary={<span>Historique local</span>}
+        >
           <table className="data-table">
             <thead>
               <tr>
@@ -852,7 +942,7 @@ export function PlannerPage({
               ))}
             </tbody>
           </table>
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* Modal aperçu cadrage / mosaïque */}

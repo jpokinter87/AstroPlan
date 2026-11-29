@@ -8,6 +8,7 @@ interface WeekAheadListProps {
   twilightMode: TwilightMode;
   selectedDate: string;
   onSelectDate: (d: string) => void;
+  embedded?: boolean;
 }
 
 const MOON_ICONS: Record<NightCategory, string> = { DARK: "●", PARTIAL: "◐", MOONLIT: "○" };
@@ -30,7 +31,13 @@ function dayLabel(iso: string, today: string): string {
 }
 
 /** Les 7 prochaines nuits : météo (si disponible), Lune et heures sans Lune ; clic = choisir la nuit. */
-export function WeekAheadList({ siteId, twilightMode, selectedDate, onSelectDate }: WeekAheadListProps) {
+export function WeekAheadList({
+  siteId,
+  twilightMode,
+  selectedDate,
+  onSelectDate,
+  embedded = false,
+}: WeekAheadListProps) {
   const [week, setWeek] = useState<WeekAhead | null>(null);
   const today = todayIsoDate();
 
@@ -51,16 +58,23 @@ export function WeekAheadList({ siteId, twilightMode, selectedDate, onSelectDate
   }, [siteId, twilightMode, today]);
 
   if (!week) return null;
-  return (
-    <div className="card col" style={{ padding: "0.8rem 1rem", gap: "0.4rem" }}>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <strong style={{ fontSize: "0.88rem" }}>Les 7 prochaines nuits</strong>
-        {!week.weather_available && (
-          <span className="muted" style={{ fontSize: "0.8rem" }}>
-            Météo indisponible : Lune et nuit noire seulement
-          </span>
-        )}
-      </div>
+  const content = (
+    <>
+      {!embedded && (
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <strong style={{ fontSize: "0.88rem" }}>Les 7 prochaines nuits</strong>
+          {!week.weather_available && (
+            <span className="muted" style={{ fontSize: "0.8rem" }}>
+              Météo indisponible : Lune et nuit noire seulement
+            </span>
+          )}
+        </div>
+      )}
+      {embedded && !week.weather_available && (
+        <span className="muted" style={{ fontSize: "0.8rem" }}>
+          Météo indisponible : Lune et nuit noire seulement
+        </span>
+      )}
       {week.nights.map((n) => {
         const isBest = n.night_date === week.best_night_date;
         return (
@@ -91,6 +105,19 @@ export function WeekAheadList({ siteId, twilightMode, selectedDate, onSelectDate
           </button>
         );
       })}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="col" style={{ gap: "0.4rem" }}>
+        {content}
+      </div>
+    );
+  }
+  return (
+    <div className="card col" style={{ padding: "0.8rem 1rem", gap: "0.4rem" }}>
+      {content}
     </div>
   );
 }

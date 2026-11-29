@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
+import { CollapsibleSection } from "../components/CollapsibleSection";
 import { HorizonEditor } from "../components/HorizonEditor";
 import { NumberInput } from "../components/NumberInput";
 import { SiteMap } from "../components/SiteMap";
@@ -514,57 +515,65 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
           />
 
           {form.horizon_points.length > 0 && (
-            <div style={{ maxHeight: 220, overflowY: "auto" }}>
-              <table className="data-table mono">
-                <thead>
-                  <tr>
-                    <th>Azimut (°)</th>
-                    <th>Hauteur obstacle (°)</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {form.horizon_points.map((pt, idx) => (
-                    <tr key={`${idx}-${pt.azimuth_deg}`}>
-                      <td>
-                        <NumberInput
-                          min={0}
-                          max={359.999}
-                          step="any"
-                          style={{ width: 90 }}
-                          value={pt.azimuth_deg}
-                          onChange={(v) => updatePoint(idx, "azimuth_deg", v)}
-                        />
-                      </td>
-                      <td>
-                        <NumberInput
-                          min={0}
-                          max={90}
-                          step="any"
-                          style={{ width: 90 }}
-                          value={pt.altitude_deg}
-                          onChange={(v) => updatePoint(idx, "altitude_deg", v)}
-                        />
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-danger"
-                          onClick={() =>
-                            setForm({
-                              ...form,
-                              horizon_points: form.horizon_points.filter((_, i) => i !== idx),
-                            })
-                          }
-                        >
-                          Supprimer
-                        </button>
-                      </td>
+            <CollapsibleSection
+              title={`Tableau des points d'horizon (${form.horizon_points.length})`}
+              storageKey="sites-horizon-table"
+              defaultOpen={false}
+              nested={true}
+              summary={<span>Édition numérique azimut / hauteur</span>}
+            >
+              <div style={{ maxHeight: 220, overflowY: "auto" }}>
+                <table className="data-table mono">
+                  <thead>
+                    <tr>
+                      <th>Azimut (°)</th>
+                      <th>Hauteur obstacle (°)</th>
+                      <th />
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {form.horizon_points.map((pt, idx) => (
+                      <tr key={`${idx}-${pt.azimuth_deg}`}>
+                        <td>
+                          <NumberInput
+                            min={0}
+                            max={359.999}
+                            step="any"
+                            style={{ width: 90 }}
+                            value={pt.azimuth_deg}
+                            onChange={(v) => updatePoint(idx, "azimuth_deg", v)}
+                          />
+                        </td>
+                        <td>
+                          <NumberInput
+                            min={0}
+                            max={90}
+                            step="any"
+                            style={{ width: 90 }}
+                            value={pt.altitude_deg}
+                            onChange={(v) => updatePoint(idx, "altitude_deg", v)}
+                          />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger"
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                horizon_points: form.horizon_points.filter((_, i) => i !== idx),
+                              })
+                            }
+                          >
+                            Supprimer
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CollapsibleSection>
           )}
         </div>
       </form>

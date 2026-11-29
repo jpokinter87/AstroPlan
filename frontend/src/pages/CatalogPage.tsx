@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
+import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import type {
@@ -186,7 +187,21 @@ export function CatalogPage({
 
   return (
     <div className="col" style={{ gap: "1rem" }}>
-      <div className="card row" style={{ alignItems: "flex-end" }}>
+      <CollapsibleSection
+        title="Filtres du catalogue"
+        storageKey="catalog-filters"
+        defaultOpen={true}
+        summary={
+          <span className="mono">
+            {loading ? "..." : `${items.length} cible${items.length > 1 ? "s" : ""}`}
+            {activeRig ? ` · ${activeRig.name}` : ""}
+            {selectedType !== "all" ? ` · ${selectedType}` : ""}
+            {beginnerOnly ? " · Débutant" : ""}
+            {skyFitOnly ? ` · Bortle ≤ ${bortle}` : ""}
+          </span>
+        }
+      >
+        <div className="row" style={{ alignItems: "flex-end" }}>
         <label className="field" style={{ flex: "1 1 220px" }}>
           Rechercher une cible
           <input
@@ -294,7 +309,8 @@ export function CatalogPage({
           />
           Débutant (faciles)
         </label>
-      </div>
+        </div>
+      </CollapsibleSection>
 
       {data && activeSite && (
         <NightSummaryBanner summary={data.night_summary} timeZone={activeSite.timezone} />

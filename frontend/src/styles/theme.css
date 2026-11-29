@@ -1024,3 +1024,90 @@ html[data-theme="day"] .modal-backdrop {
   gap: 0.8rem;
   padding: 0.45rem 0.7rem;
 }
+
+/* Blocs et sous-blocs repliables */
+.collapsible {
+  gap: 0.75rem;
+}
+
+.collapsible[data-open="false"] {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.collapsible-nested {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.65rem 0.85rem;
+}
+
+.collapsible-nested[data-open="false"] {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.collapsible-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0.1rem 0;
+  flex-wrap: wrap;
+}
+
+.collapsible-toggle:hover .collapsible-chevron {
+  color: var(--accent);
+}
+
+.collapsible-chevron {
+  display: inline-block;
+  width: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  transition: color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.collapsible-title-nested {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.collapsible-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-left: 0.25rem;
+}
+
+.collapsible-actions {
+  flex-shrink: 0;
+}
+
+.collapsible-body {
+  gap: 0.75rem;
+}

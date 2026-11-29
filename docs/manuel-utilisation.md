@@ -182,7 +182,10 @@ enregistrer plusieurs configurations et passer de l'une à l'autre depuis n'impo
 
 ## 6. Étape 3 : est-ce que je sors ce soir ?
 
-Onglet **Planifier**. Trois blocs répondent à cette question :
+Onglet **Planifier**. Cliquez sur le bloc dépliable **Météo & conditions nocturnes** (replié par
+défaut pour alléger l'écran, avec un résumé nuages / fenêtre dégagée / Lune toujours visible) : il
+regroupe trois sous-blocs eux aussi repliables individuellement (votre choix ouvert/replié est
+mémorisé automatiquement sur chaque bloc de l'application) :
 
 ### Les 7 prochaines nuits
 

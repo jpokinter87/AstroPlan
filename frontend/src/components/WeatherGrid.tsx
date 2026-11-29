@@ -5,6 +5,7 @@ import { weatherLevel, type WeatherMetric } from "../utils/weather";
 interface WeatherGridProps {
   weather: WeatherForecast;
   timeZone: string;
+  embedded?: boolean;
 }
 
 interface Row {
@@ -26,12 +27,12 @@ const ROWS: Row[] = [
 ];
 
 /** Grille météo horaire de la nuit (couches nuageuses, rosée, visibilité, rafales, pluie). */
-export function WeatherGrid({ weather, timeZone }: WeatherGridProps) {
+export function WeatherGrid({ weather, timeZone, embedded = false }: WeatherGridProps) {
   const hasWindow = weather.clear_window_start_utc && weather.clear_window_end_utc;
-  return (
-    <div className="card col" style={{ padding: "0.8rem 1rem" }}>
+  const content = (
+    <>
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
-        <strong style={{ fontSize: "0.88rem" }}>Prévision heure par heure</strong>
+        {!embedded && <strong style={{ fontSize: "0.88rem" }}>Prévision heure par heure</strong>}
         <span className={`badge ${hasWindow ? "badge-success" : ""}`}>
           {hasWindow
             ? `Fenêtre la plus dégagée : ${formatLocalTime(weather.clear_window_start_utc, timeZone)} → ${formatLocalTime(weather.clear_window_end_utc, timeZone)}`
@@ -73,6 +74,19 @@ export function WeatherGrid({ weather, timeZone }: WeatherGridProps) {
           </tbody>
         </table>
       </div>
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <div className="col" style={{ gap: "0.55rem" }}>
+        {content}
+      </div>
+    );
+  }
+  return (
+    <div className="card col" style={{ padding: "0.8rem 1rem" }}>
+      {content}
     </div>
   );
 }
