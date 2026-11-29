@@ -34,8 +34,8 @@
     "m2": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "arbitrage",
-      "note": "point 1 corrigé (7353ca9) ; point 2 (critère best_month, spec §4.4) soumis à arbitrage"
+      "statut": "accepte",
+      "note": "point 1 corrigé (7353ca9) ; point 2 tranché par l'arbitre : critère d'altitude retenu, spec §4.4 amendée, correctif à faire (plan 2026-11-29-saison-mois-ideal-altitude-plan.md)"
     },
     "m3": {
       "gravite": "mineur",

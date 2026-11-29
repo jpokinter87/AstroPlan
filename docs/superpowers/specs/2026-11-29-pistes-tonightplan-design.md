@@ -129,7 +129,12 @@ pictogramme et note météo, Lune %, heures sans Lune) ; la meilleure nuit est m
 Fonction `compute_season(site, targets, year, twilight_mode)` : pour le 15 de chaque mois,
 visibilité vectorisée de toutes les cibles (pas de 20 min, horizon du site compris).
 - Mois « favorable » : minutes visibles ≥ max(120, 25 % de la nuit noire du mois).
-- Mois « idéal » : maximum de minutes visibles (à égalité, plus haute altitude au transit).
+- Mois « idéal » : ~~maximum de minutes visibles (à égalité, plus haute altitude au transit)~~
+  **amendé le 2026-11-29 (arbitrage audit croisé m2)** : parmi les mois favorables, celui où
+  l'altitude maximale atteinte pendant la nuit noire est la plus haute (à égalité, le plus de
+  minutes visibles). Motif : le critère « durée » élisait décembre pour les cibles circumpolaires
+  d'été (NGC 6543 : 42,7° en décembre contre 69,1° en juillet). À implémenter : plan
+  `docs/superpowers/plans/2026-11-29-saison-mois-ideal-altitude-plan.md`.
 - Résultat mis en cache **en mémoire** par (site, version de l'horizon, année, crépuscule).
 - Objectif de performance : < 3 s au premier appel pour les 1 285 cibles curées, < 50 ms
   ensuite (mesure ajoutée aux tests de performance).

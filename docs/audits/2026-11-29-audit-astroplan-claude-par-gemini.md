@@ -244,6 +244,10 @@ pour M1 et M3) avant d'être accepté. Preuves de la réponse : `docs/audits/202
 | I3 | **ACCEPTÉ** (port : PRÉCISÉ) | Chemin échappé avec `printf %q`, vérifié avec un dossier dont le nom contient un espace, `$`, des guillemets et des backticks (le lanceur généré passe `bash -n` et `cd` aboutit). Le port fixe 8765 est volontaire : c'est celui de `uv run astroplan` lancé par le raccourci. | `02ed26c` |
 | I4 | **ACCEPTÉ** | Surcharge `min_sky: SUBURBAN` pour M31 dans `CURATED_OVERRIDES` et `curated_fr.json` ; `build_catalog.py` propage désormais `min_sky`. Test `test_andromeda_is_reachable_from_suburban_sky`. | `a53e245` |
 
+**Arbitrage humain (m2, point 2), 2026-11-29** : l'utilisateur retient le **critère d'altitude** pour le
+mois idéal. Spec §4.4 amendée ; correctif planifié dans
+`docs/superpowers/plans/2026-11-29-saison-mois-ideal-altitude-plan.md` (pas encore implémenté).
+
 **Contrôles sur `a53e245`** : `ruff format --check` OK (63 fichiers), `ruff check` OK, `mypy src` OK (39 fichiers),
 `pytest` **142 passed** (129 + 13 tests de non-régression), `vitest` **30 passed** (27 + 3), `npm run build` OK,
 `npm audit --omit=dev` 0 vulnérabilité. Script de Gemini rejoué : `verify_backend_constats.apres.out.txt`.
