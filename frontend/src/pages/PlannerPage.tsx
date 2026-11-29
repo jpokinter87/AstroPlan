@@ -331,6 +331,16 @@ export function PlannerPage({
             {` · ${targetCount} objet${targetCount > 1 ? "s" : ""}`}
           </span>
         }
+        actions={
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled={loading || !activeSiteId || !activeRigId}
+            onClick={() => void runPlan()}
+          >
+            {loading ? "Calcul astronomique..." : "Planifier la soirée"}
+          </button>
+        }
       >
         <div className="grid-4">
           <label className="field">
@@ -380,11 +390,7 @@ export function PlannerPage({
           </div>
         </div>
 
-        <div
-          className="row"
-          style={{ justifyContent: "space-between", alignItems: "flex-end", marginTop: "0.25rem" }}
-        >
-          <div className="row" style={{ alignItems: "flex-end" }}>
+        <div className="row" style={{ alignItems: "flex-end", marginTop: "0.25rem" }}>
             <label className="field" style={{ width: 185 }}>
               Crépuscule
               <select
@@ -463,17 +469,6 @@ export function PlannerPage({
               />
               Planifier sur la fenêtre dégagée
             </label>
-          </div>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={loading || !activeSiteId || !activeRigId}
-            onClick={() => void runPlan()}
-            style={{ minHeight: 38 }}
-          >
-            {loading ? "Calcul astronomique..." : "Planifier la soirée"}
-          </button>
         </div>
 
         {/* Épinglage de cible(s) prioritaire(s) */}
