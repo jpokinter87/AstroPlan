@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.20.7** | 2026-11-29 | Correctifs de l'audit croisé Gemini (M1–M4, m1–m8, I2–I4) : enregistrement d'un site après recherche de ville ou import .hrz, confidentialité des logs, fenêtre dégagée (changement de nuit, bord de nuit, heure d'été), jour polaire, saison, géocodage, carte, CLI --host |
 | **0.20.6** | 2026-11-29 | [ui] message de redémarrage si le serveur est plus ancien que l'interface |
 | **0.20.5** | 2026-11-29 | [export] police DejaVu Sans embarquée pour le PDF (m8) |
 | **0.20.4** | 2026-11-29 | [cli] --host en réseau local utilisable (m14) |
