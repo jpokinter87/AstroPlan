@@ -264,6 +264,35 @@ export interface PlanResponse {
   candidate_count: number;
   warnings_fr: string[];
   curves_by_target: Record<string, TargetVisibility>;
+  night_summary: NightSummary;
+}
+
+export type NightCategory = "DARK" | "PARTIAL" | "MOONLIT";
+export type FilterVerdict = "IDEAL" | "OK" | "NOT_IDEAL";
+
+export interface NightSegment {
+  kind: "twilight" | "dark" | "moon";
+  start_utc: string;
+  end_utc: string;
+}
+
+export interface FamilyVerdict {
+  family: "BROADBAND" | "DUAL_BAND" | "HA_SII" | "OIII";
+  label_fr: string;
+  verdict: FilterVerdict;
+}
+
+export interface NightSummary {
+  category: NightCategory;
+  headline_fr: string;
+  illumination_pct: number;
+  dark_minutes: number;
+  moon_free_dark_minutes: number;
+  severity: number;
+  segments: NightSegment[];
+  filter_verdicts: FamilyVerdict[];
+  favored_types: ObjectType[];
+  discouraged_types: ObjectType[];
 }
 
 export interface SavedSession {
@@ -296,6 +325,7 @@ export interface CatalogTonightResponse {
   moon: MoonSummary;
   optics: OpticsSummary;
   items: CatalogTonightItem[];
+  night_summary: NightSummary;
 }
 
 export interface TargetNightDetail {

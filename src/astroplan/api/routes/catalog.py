@@ -26,6 +26,7 @@ from astroplan.domain.models import (
     TargetVisibility,
     TwilightMode,
 )
+from astroplan.domain.night_summary import NightSummary, summarize_night
 from astroplan.domain.optics import analyze_framing, compute_optics
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
@@ -60,6 +61,7 @@ class CatalogTonightResponse(BaseModel):
     moon: MoonSummary
     optics: OpticsSummary
     items: list[CatalogTonightItem]
+    night_summary: NightSummary
 
 
 class FramingPreviewRequest(BaseModel):
@@ -165,6 +167,7 @@ def catalog_tonight(
         moon=moon,
         optics=optics,
         items=items,
+        night_summary=summarize_night(night_bounds, moon),
     )
 
 

@@ -141,7 +141,7 @@ le frontend.
 | Lot | Statut |
 |---|---|
 | L1 | fait (grille météo, fenêtre dégagée, option du planificateur) |
-| L2 | à faire |
+| L2 | fait (synthèse lunaire : frise, verdicts de filtres, types conseillés) |
 | L3 | à faire |
 | L4 | à faire |
 | L5 | à faire |

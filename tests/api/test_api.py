@@ -250,3 +250,24 @@ def test_plan_api_accepts_clear_window(tmp_path: Path) -> None:
     for slot in data["plans"][0]["slots"]:
         assert datetime.fromisoformat(slot["start_utc"]) >= start - timedelta(minutes=1)
         assert datetime.fromisoformat(slot["end_utc"]) <= end + timedelta(minutes=1)
+
+
+def test_night_summary_in_plan_and_catalog_responses(tmp_path: Path) -> None:
+    """L2 : la synthèse lunaire accompagne le plan et le catalogue du soir."""
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    plan = client.post(
+        "/api/planner/plan",
+        json={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"},
+    ).json()
+    summary = plan["night_summary"]
+    assert summary["category"] in {"DARK", "PARTIAL", "MOONLIT"}
+    assert len(summary["filter_verdicts"]) == 4
+    assert summary["dark_minutes"] == plan["night_bounds"]["duration_minutes"]
+
+    tonight = client.get(
+        "/api/catalog/tonight",
+        params={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-11-28"},
+    ).json()
+    assert tonight["night_summary"] == summary

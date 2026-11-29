@@ -16,6 +16,7 @@ from astroplan.domain.models import (
     TargetVisibility,
     TwilightMode,
 )
+from astroplan.domain.night_summary import NightSummary, summarize_night
 from astroplan.domain.planner import (
     CustomSlotSpec,
     PlanRequest,
@@ -47,6 +48,7 @@ class ApiPlanRequest(BaseModel):
 
 class ApiPlanResponse(PlanResponse):
     curves_by_target: dict[str, TargetVisibility] = Field(default_factory=dict)
+    night_summary: NightSummary
 
 
 class ApiEvaluateRequest(BaseModel):
@@ -116,7 +118,11 @@ def generate_plan(
         step_minutes=10,
         include_samples=True,
     )
-    return ApiPlanResponse(**resp.model_dump(), curves_by_target=curves)
+    return ApiPlanResponse(
+        **resp.model_dump(),
+        curves_by_target=curves,
+        night_summary=summarize_night(resp.night_bounds, resp.moon),
+    )
 
 
 @router.post("/evaluate", response_model=ApiEvaluateResponse)

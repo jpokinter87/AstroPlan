@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline } from "../components/NightTimeline";
+import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { WeatherGrid } from "../components/WeatherGrid";
 import { NumberInput } from "../components/NumberInput";
 import type {
@@ -602,6 +603,10 @@ export function PlannerPage({
             )}
           </div>
         </div>
+      )}
+
+      {planResp && activeSite && (
+        <NightSummaryBanner summary={planResp.night_summary} timeZone={activeSite.timezone} />
       )}
 
       {/* Grille météo horaire si disponible */}

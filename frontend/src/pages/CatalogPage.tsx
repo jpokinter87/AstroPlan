@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { MosaicPreview } from "../components/MosaicPreview";
+import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import type {
   CatalogTonightResponse,
   ObjectType,
@@ -200,6 +201,10 @@ export function CatalogPage({
           Sélection astrophotographie (curaté)
         </label>
       </div>
+
+      {data && activeSite && (
+        <NightSummaryBanner summary={data.night_summary} timeZone={activeSite.timezone} />
+      )}
 
       <div className="split-layout">
         <div className="card col" style={{ maxHeight: "75vh", overflowY: "auto" }}>
