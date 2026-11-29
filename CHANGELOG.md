@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.12.1** | 2026-11-29 | [frontend] proposer de recharger la page quand le serveur a changé de version |
 | **0.12.0** | 2026-11-29 | [catalog] filtrer les cibles avec ou sans mosaïque |
 | **0.11.1** | 2026-11-29 | [frontend] rendre le bouton MAJ toujours cliquable et revérifier la version |
 | **0.11.0** | 2026-11-29 | [presets] ajouter le Celestron C14 (natif, EdgeHD 0.7x, HyperStar) et le filtre IDAS NBZ-II |
