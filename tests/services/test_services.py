@@ -403,3 +403,20 @@ def testparse_hourly_new_fields_and_clear_window(tmp_path: Path) -> None:
     assert first.time_utc == datetime(2026, 12, 24, 19, 0, tzinfo=UTC)
     assert fc.clear_window_start_utc == datetime(2026, 12, 24, 20, 0, tzinfo=UTC)
     assert fc.clear_window_end_utc == datetime(2026, 12, 24, 23, 0, tzinfo=UTC)
+
+
+def test_pdf_font_is_bundled_and_covers_greek_and_arrows() -> None:
+    """Audit m8 : police Unicode embarquée, indépendante des polices installées sur l'OS."""
+    from reportlab.pdfbase import pdfmetrics
+
+    from astroplan.services.exporter import FONTS_DIR, _get_pdf_fonts
+
+    regular, bold = _get_pdf_fonts()
+    assert (regular, bold) == ("AstroSans", "AstroSans-Bold")
+    assert (FONTS_DIR / "DejaVuSans.ttf").is_file()
+    assert (FONTS_DIR / "LICENSE-DejaVu.txt").is_file()
+    for name in (regular, bold):
+        face = pdfmetrics.getFont(name).face
+        assert str(FONTS_DIR) in face.filename
+        for char in "Hα → ° ■":
+            assert ord(char) in face.charToGlyph, (name, char)

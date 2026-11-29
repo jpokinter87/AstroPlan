@@ -33,35 +33,21 @@ from astroplan.domain.models import (
 )
 from astroplan.services.weather import WeatherForecast
 
-_DEJAVU_CANDIDATES = (
-    (
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-    ),
-    (
-        Path("/usr/share/fonts/TTF/DejaVuSans.ttf"),
-        Path("/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"),
-    ),
-)
+# DejaVu Sans embarquée (licence dans LICENSE-DejaVu.txt) : même rendu sur Linux, macOS et
+# Windows, glyphes α, →, ° et ■ compris (Helvetica standard ne les contient pas).
+FONTS_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 
 
 @lru_cache(maxsize=1)
 def _get_pdf_fonts() -> tuple[str, str]:
-    """Enregistre DejaVu Sans (Unicode complet : α, →, °) si disponible, sinon Helvetica."""
-    for reg_path, bold_path in _DEJAVU_CANDIDATES:
-        if reg_path.is_file() and bold_path.is_file():
-            try:
-                pdfmetrics.registerFont(TTFont("AstroSans", str(reg_path)))
-                pdfmetrics.registerFont(TTFont("AstroSans-Bold", str(bold_path)))
-                pdfmetrics.registerFontFamily(
-                    "AstroSans",
-                    normal="AstroSans",
-                    bold="AstroSans-Bold",
-                )
-                return ("AstroSans", "AstroSans-Bold")
-            except Exception:
-                break
-    return ("Helvetica", "Helvetica-Bold")
+    """Enregistre DejaVu Sans embarquée ; repli sur Helvetica si les fichiers manquent."""
+    try:
+        pdfmetrics.registerFont(TTFont("AstroSans", str(FONTS_DIR / "DejaVuSans.ttf")))
+        pdfmetrics.registerFont(TTFont("AstroSans-Bold", str(FONTS_DIR / "DejaVuSans-Bold.ttf")))
+        pdfmetrics.registerFontFamily("AstroSans", normal="AstroSans", bold="AstroSans-Bold")
+    except Exception:
+        return ("Helvetica", "Helvetica-Bold")
+    return ("AstroSans", "AstroSans-Bold")
 
 
 def format_ra_hms(ra_deg: float) -> str:
