@@ -39,7 +39,12 @@ URL="http://127.0.0.1:8765"
 
 if curl -s -o /dev/null --max-time 2 "\${URL}/api/health"; then
   echo "AstroPlan tourne déjà : ouverture du navigateur."
-  xdg-open "\${URL}" >/dev/null 2>&1 &
+  if command -v gio >/dev/null 2>&1; then
+    gio open "\${URL}" >/dev/null 2>&1 || setsid -f xdg-open "\${URL}" >/dev/null 2>&1
+  else
+    setsid -f xdg-open "\${URL}" >/dev/null 2>&1
+    sleep 1
+  fi
   exit 0
 fi
 
