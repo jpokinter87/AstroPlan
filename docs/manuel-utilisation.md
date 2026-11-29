@@ -53,6 +53,38 @@ cd ..
 > Tapez bien `npm ci`, pas `npm install` : sinon le bouton de mise à jour refusera plus tard de
 > fonctionner.
 
+### Créer un raccourci de lancement avec icône (recommandé)
+
+Pour lancer AstroPlan d'un simple double-clic depuis votre bureau (sans avoir à rouvrir le terminal
+et retaper la commande à chaque fois), exécutez **une seule fois** depuis le dossier `AstroPlan` la
+commande correspondant à votre système :
+
+- **macOS** (crée **AstroPlan.command** sur le Bureau avec l'icône AstroPlan) :
+
+```bash
+bash scripts/creer_raccourci_macos.sh
+```
+
+- **Linux** (crée **AstroPlan.desktop** sur le Bureau et dans le menu d'applications avec l'icône) :
+
+```bash
+bash scripts/creer_raccourci_linux.sh
+```
+
+- **Windows** (dans PowerShell — crée **AstroPlan.lnk** sur le Bureau et dans le menu Démarrer avec l'icône) :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\creer_raccourci_windows.ps1
+```
+
+Au double-clic sur l'icône **AstroPlan**, le terminal s'ouvre, démarre le serveur local puis ouvre
+automatiquement votre navigateur. Fermer cette fenêtre de terminal arrête AstroPlan. Si AstroPlan
+tourne déjà, le raccourci ouvre simplement le navigateur.
+
+> Sous Linux (GNOME / Ubuntu), lors du tout premier lancement depuis le bureau, faites un clic droit
+> sur l'icône puis **Autoriser le lancement** si le système vous le demande. Si vous déplacez le
+> dossier `AstroPlan`, relancez simplement le script ci-dessus.
+
 ## 2. Lancer, arrêter, mettre à jour
 
 | Je veux… | Je fais… |

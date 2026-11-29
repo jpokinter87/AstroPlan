@@ -10,6 +10,10 @@ Les conventions détaillées du dépôt sont dans `CLAUDE.md` : elles s'applique
 - Conventional Commits sur `main` : `feat:` → MINOR, `fix:`/`perf:`/`refactor:` → PATCH,
   `docs:`/`chore:`/`test:`/`ci:` → pas de bump. Le hook `.githooks/post-commit` crée le commit
   de release ; activer avec `git config core.hooksPath .githooks`.
+- **Synchronisation manuel PDF** : toute modification majeure de `README.md` (nouvelle
+  fonctionnalité, installation, lanceurs, confidentialité…) impose de mettre à jour
+  `docs/manuel-utilisation.md` et de régénérer `docs/manuel-utilisation.pdf` via
+  `uv run --with fpdf2 python scripts/manuel_pdf.py`.
 
 ## Audits croisés entre IA
 Le code de ce dépôt fait l'objet d'audits croisés : une IA audite le code écrit par une autre,
