@@ -181,3 +181,47 @@ def test_create_ignores_client_supplied_duplicate_ids(tmp_path: Path) -> None:
     s2 = sites.create(Site(id=s1.id, name="Site B", latitude_deg=46.0, longitude_deg=6.0))
     assert s2.id != s1.id
     assert len(sites.list_all()) == 2
+
+
+def test_default_invariant_maintained_on_delete_and_update(tmp_path: Path) -> None:
+    """m3 : supprimer ou décocher le site/rig par défaut réattribue le défaut à un restant."""
+    db = Database(tmp_path / "m3.db")
+    sites = SiteRepository(db)
+    s1 = sites.create(Site(name="A", latitude_deg=45.0, longitude_deg=5.0, is_default=True))
+    s2 = sites.create(Site(name="B", latitude_deg=46.0, longitude_deg=6.0, is_default=False))
+    assert sites.delete(s1.id) is True
+    remaining_sites = sites.list_all()
+    assert len(remaining_sites) == 1 and remaining_sites[0].id == s2.id
+    assert remaining_sites[0].is_default is True
+
+    rigs = RigRepository(db)
+    r1 = rigs.create(
+        Rig(
+            name="Rig 1",
+            focal_length_mm=250.0,
+            aperture_mm=50.0,
+            sensor_width_mm=6.26,
+            sensor_height_mm=11.14,
+            pixel_size_um=2.9,
+            is_default=True,
+        )
+    )
+    r2 = rigs.create(
+        Rig(
+            name="Rig 2",
+            focal_length_mm=160.0,
+            aperture_mm=30.0,
+            sensor_width_mm=6.26,
+            sensor_height_mm=11.14,
+            pixel_size_um=2.9,
+            is_default=False,
+        )
+    )
+    # Décocher is_default sur r1 -> r2 devient défaut
+    rigs.update(r1.id, r1.model_copy(update={"is_default": False}))
+    assert sum(r.is_default for r in rigs.list_all()) == 1
+    # Supprimer le défaut courant -> le restant devient défaut
+    cur_def = [r for r in rigs.list_all() if r.is_default][0]
+    assert rigs.delete(cur_def.id) is True
+    remaining_rigs = rigs.list_all()
+    assert len(remaining_rigs) == 1 and remaining_rigs[0].is_default is True

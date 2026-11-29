@@ -56,6 +56,15 @@ class SavedSession(BaseModel):
     created_at: str = ""
 
 
+def _ensure_one_default(conn: sqlite3.Connection, table: str) -> None:
+    """Garantit qu'au moins un enregistrement est `is_default = 1` tant que la table est non vide."""
+    has_default = conn.execute(f"SELECT 1 FROM {table} WHERE is_default = 1 LIMIT 1").fetchone()
+    if has_default is None:
+        first = conn.execute(f"SELECT id FROM {table} ORDER BY name ASC LIMIT 1").fetchone()
+        if first is not None:
+            conn.execute(f"UPDATE {table} SET is_default = 1 WHERE id = ?", (first["id"],))
+
+
 class SiteRepository:
     def __init__(self, db: Database) -> None:
         self.db = db
@@ -158,6 +167,7 @@ class SiteRepository:
                     site_id,
                 ),
             )
+            _ensure_one_default(conn, "sites")
         return self.get(site_id)
 
     def set_default(self, site_id: str) -> Site | None:
@@ -171,6 +181,8 @@ class SiteRepository:
     def delete(self, site_id: str) -> bool:
         with self.db.connect() as conn:
             cur = conn.execute("DELETE FROM sites WHERE id = ?", (site_id,))
+            if cur.rowcount > 0:
+                _ensure_one_default(conn, "sites")
             return cur.rowcount > 0
 
 
@@ -290,11 +302,14 @@ class RigRepository:
                     rig_id,
                 ),
             )
+            _ensure_one_default(conn, "rigs")
         return self.get(rig_id)
 
     def delete(self, rig_id: str) -> bool:
         with self.db.connect() as conn:
             cur = conn.execute("DELETE FROM rigs WHERE id = ?", (rig_id,))
+            if cur.rowcount > 0:
+                _ensure_one_default(conn, "rigs")
             return cur.rowcount > 0
 
 
