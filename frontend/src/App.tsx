@@ -13,7 +13,7 @@ import type {
   UpdateApplyResult,
   VersionInfo,
 } from "./types/astro";
-import { isStaleFrontend, todayIsoDate } from "./utils/format";
+import { isFrontendAheadOfServer, isStaleFrontend, todayIsoDate } from "./utils/format";
 import { logClientEvent } from "./utils/logger";
 import { resolveThemeChoice, type ThemeChoice } from "./utils/theme";
 
@@ -54,6 +54,10 @@ export function App() {
   const [versionNotice, setVersionNotice] = useState<string | null>(null);
   const lastVersionCheckRef = useRef(0);
   const [serverVersionChanged, setServerVersionChanged] = useState<string | null>(null);
+  // Version du serveur connue ; non nulle dans `serverBehind` si le serveur n'a pas été redémarré
+  // après une mise à jour (interface plus récente que l'API : pages masquées pour ne pas planter).
+  const [serverChecked, setServerChecked] = useState(false);
+  const [serverBehind, setServerBehind] = useState<string | null>(null);
   const [exportingLogs, setExportingLogs] = useState(false);
   const [logsError, setLogsError] = useState<string | null>(null);
 
@@ -160,10 +164,15 @@ export function App() {
       if (document.visibilityState !== "visible") return;
       api
         .getHealth()
-        .then((h) =>
-          setServerVersionChanged(isStaleFrontend(__APP_VERSION__, h.version) ? h.version : null),
-        )
-        .catch(() => null);
+        .then((h) => {
+          const behind = isFrontendAheadOfServer(__APP_VERSION__, h.version);
+          setServerBehind(behind ? h.version : null);
+          setServerVersionChanged(
+            !behind && isStaleFrontend(__APP_VERSION__, h.version) ? h.version : null,
+          );
+        })
+        .catch(() => null)
+        .finally(() => setServerChecked(true));
     };
     checkServerVersion();
     document.addEventListener("visibilitychange", checkServerVersion);
@@ -380,7 +389,27 @@ export function App() {
           </div>
         )}
 
-        {tab === "planner" && (
+        {serverBehind && (
+          <div className="card col" role="alert">
+            <h2 className="card-title">Redémarrage d'AstroPlan nécessaire</h2>
+            <p style={{ margin: 0 }}>
+              L'interface v{__APP_VERSION__} est installée, mais le serveur tourne encore en
+              v{serverBehind}. Arrête AstroPlan (Ctrl+C dans son terminal), relance{" "}
+              <code>uv run astroplan</code>, puis recharge cette page.
+            </p>
+            <div>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => window.location.reload()}
+              >
+                Recharger la page
+              </button>
+            </div>
+          </div>
+        )}
+
+        {serverChecked && !serverBehind && tab === "planner" && (
           <PlannerPage
             sites={sites}
             rigs={rigs}
@@ -398,7 +427,7 @@ export function App() {
           />
         )}
 
-        {tab === "catalog" && (
+        {serverChecked && !serverBehind && tab === "catalog" && (
           <CatalogPage
             sites={sites}
             rigs={rigs}
@@ -415,9 +444,9 @@ export function App() {
           />
         )}
 
-        {tab === "sites" && <SitesPage sites={sites} onRefresh={refreshSites} />}
+        {serverChecked && !serverBehind && tab === "sites" && <SitesPage sites={sites} onRefresh={refreshSites} />}
 
-        {tab === "rigs" && (
+        {serverChecked && !serverBehind && tab === "rigs" && (
           <RigsPage
             rigs={rigs}
             activeRigId={activeRigId}
@@ -427,7 +456,7 @@ export function App() {
           />
         )}
 
-        {tab === "journal" && <JournalPage sites={sites} rigs={rigs} presets={presets} />}
+        {serverChecked && !serverBehind && tab === "journal" && <JournalPage sites={sites} rigs={rigs} presets={presets} />}
       </main>
 
       <footer className="app-footer">

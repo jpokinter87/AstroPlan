@@ -108,6 +108,21 @@ export function matchesMosaicFilter(totalPanels: number, filter: MosaicFilter): 
   return true;
 }
 
+/**
+ * Vrai si l'interface est plus récente que le serveur : mise à jour installée (UI recompilée)
+ * mais serveur pas encore redémarré. Comparaison numérique (0.10.0 > 0.9.2).
+ */
+export function isFrontendAheadOfServer(buildVersion: string, serverVersion: string): boolean {
+  if (!buildVersion || !serverVersion) return false;
+  const a = buildVersion.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  const b = serverVersion.split(".").map((n) => Number.parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const diff = (a[i] ?? 0) - (b[i] ?? 0);
+    if (diff !== 0) return diff > 0;
+  }
+  return false;
+}
+
 /** Vrai si l'interface chargée est d'une autre version que le serveur (onglet à recharger). */
 export function isStaleFrontend(buildVersion: string, serverVersion: string): boolean {
   return Boolean(buildVersion && serverVersion && buildVersion !== serverVersion);

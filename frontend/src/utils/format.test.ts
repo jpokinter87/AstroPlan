@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TargetRequirements } from "../types/astro";
 import {
   azimuthSector,
+  isFrontendAheadOfServer,
   fitsSky,
   formatHoursRange,
   isStaleFrontend,
@@ -150,5 +151,20 @@ describe("ciel décrit en mots (L7)", () => {
       "CITY",
       "CITY",
     ]);
+  });
+});
+
+describe("isFrontendAheadOfServer (serveur non redémarré après mise à jour)", () => {
+  it("compare les versions numériquement", () => {
+    expect(isFrontendAheadOfServer("0.20.5", "0.10.1")).toBe(true);
+    expect(isFrontendAheadOfServer("0.10.0", "0.9.2")).toBe(true);
+    expect(isFrontendAheadOfServer("1.0.0", "0.99.9")).toBe(true);
+  });
+
+  it("faux si versions égales, serveur plus récent ou version inconnue", () => {
+    expect(isFrontendAheadOfServer("0.20.5", "0.20.5")).toBe(false);
+    expect(isFrontendAheadOfServer("0.9.2", "0.10.0")).toBe(false);
+    expect(isFrontendAheadOfServer("", "0.10.0")).toBe(false);
+    expect(isFrontendAheadOfServer("0.20.5", "")).toBe(false);
   });
 });
