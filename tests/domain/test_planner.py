@@ -134,6 +134,17 @@ def test_four_targets_with_three_pinned_fills_night() -> None:
     assert best.coverage_pct > 75.0
 
 
+def test_real_sample_step_used_for_altitude_indexing() -> None:
+    """m6 : l'indexation des échantillons utilise le pas réel (linspace), pas 5.0 min fixe."""
+    from astroplan.domain.planner import _sample_step_minutes
+
+    # Nuit de 702.7 min -> 142 échantillons (141 intervalles), pas réel = 4.98368... min
+    step = _sample_step_minutes(702.7, 142)
+    assert abs(step - (702.7 / 141)) < 1e-9
+    # À la fin de nuit (702.7 min), l'indice doit tomber exactement sur 141 (dernier échantillon)
+    assert round(702.7 / step) == 141
+
+
 def test_full_moon_prefers_emission_over_galaxies() -> None:
     curated = get_default_catalog().list_curated()
     # 2026-11-24 : Pleine Lune (~99 %)

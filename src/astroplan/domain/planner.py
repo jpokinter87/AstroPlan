@@ -208,6 +208,13 @@ class _CandidateData:
     logged_hours: float
 
 
+def _sample_step_minutes(duration_minutes: float, sample_count: int) -> float:
+    """Calcule le pas réel (min) entre échantillons linspace de `compute_targets_visibility`."""
+    if sample_count <= 1 or duration_minutes <= 0.0:
+        return 5.0
+    return duration_minutes / (sample_count - 1)
+
+
 def _best_subinterval(
     cand: _CandidateData,
     win_start_min: float,
@@ -222,8 +229,8 @@ def _best_subinterval(
         e = min(iv_e, win_end_min)
         dur = e - s
         if dur >= min_slot_min and dur > best_dur:
-            i0 = max(0, int(s / cand.step_minutes))
-            i1 = min(len(cand.alt_samples), max(i0 + 1, int(e / cand.step_minutes) + 1))
+            i0 = max(0, round(s / cand.step_minutes))
+            i1 = min(len(cand.alt_samples), max(i0 + 1, round(e / cand.step_minutes) + 1))
             seg = cand.alt_samples[i0:i1]
             mean_alt = sum(seg) / len(seg) if seg else cand.vis.max_altitude_deg
             max_alt = max(seg) if seg else cand.vis.max_altitude_deg
@@ -758,7 +765,9 @@ def _build_candidates(
                 static_score=static,
                 intervals_min=intervals_min,
                 alt_samples=vis.sample_altitudes_deg,
-                step_minutes=5.0,
+                step_minutes=_sample_step_minutes(
+                    night_bounds.duration_minutes, len(vis.sample_altitudes_deg)
+                ),
                 project_status=p_status,
                 logged_hours=p_hours,
             )
@@ -883,10 +892,13 @@ def evaluate_custom_plan(
             plan_warnings.append(f"Créneau invalide pour {target.id} (fin <= début).")
             continue
 
-        i0 = max(0, int(max(0.0, s_min) / 5.0))
+        real_step = _sample_step_minutes(
+            night_bounds.duration_minutes, len(vis.sample_altitudes_deg)
+        )
+        i0 = max(0, round(max(0.0, s_min) / real_step))
         i1 = min(
             len(vis.sample_altitudes_deg),
-            max(i0 + 1, int(min(night_bounds.duration_minutes, e_min) / 5.0) + 1),
+            max(i0 + 1, round(min(night_bounds.duration_minutes, e_min) / real_step) + 1),
         )
         seg = vis.sample_altitudes_deg[i0:i1]
         mean_alt = sum(seg) / len(seg) if seg else vis.max_altitude_deg
@@ -900,7 +912,7 @@ def evaluate_custom_plan(
             static_score=0.0,
             intervals_min=[],
             alt_samples=vis.sample_altitudes_deg,
-            step_minutes=5.0,
+            step_minutes=real_step,
             project_status=proj[0] if proj else None,
             logged_hours=proj[1] if proj else 0.0,
         )
