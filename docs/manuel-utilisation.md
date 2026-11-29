@@ -9,6 +9,8 @@ AstroPlan vous aide à répondre à deux questions avant une séance d'astrophot
 Tout fonctionne sur votre ordinateur : pas de compte, pas d'abonnement, et les calculs se font
 même sans Internet. Ce manuel vous guide pas à pas, de l'installation à votre première soirée.
 
+> Ce manuel existe aussi en [version PDF imprimable](manuel-utilisation.pdf).
+
 ---
 
 ## Sommaire

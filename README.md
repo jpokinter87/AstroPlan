@@ -10,7 +10,7 @@
 
 ## Sommaire
 
-> 📘 **Première utilisation ?** Suivez le [manuel d'utilisation](docs/manuel-utilisation.md) : installation, premier site, première soirée, pas à pas.
+> 📘 **Première utilisation ?** Suivez le [manuel d'utilisation](docs/manuel-utilisation.md) ([version PDF imprimable](docs/manuel-utilisation.pdf)) : installation, premier site, première soirée, pas à pas.
 
 1. [Niveau 1 — L'essentiel en un coup d'œil](#niveau-1--lessentiel-en-un-coup-dœil)
 2. [Niveau 2 — Guide détaillé des fonctionnalités](#niveau-2--guide-détaillé-des-fonctionnalités)
