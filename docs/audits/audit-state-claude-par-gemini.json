@@ -41,9 +41,9 @@
     "m2": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "rouvert",
-      "commit": "7353ca9",
-      "note": "point 1 clos (7353ca9) ; point 2 arbitré (critère d'altitude, 543ed72) en attente d'implémentation"
+      "statut": "clos",
+      "commit": "8f6563a",
+      "note": "point 1 clos (7353ca9) ; point 2 implémenté suite à arbitrage (critère d'altitude avec tolérance 1°, 8f6563a)"
     },
     "m3": {
       "gravite": "mineur",
