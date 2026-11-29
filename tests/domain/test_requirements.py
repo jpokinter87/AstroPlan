@@ -135,3 +135,12 @@ def test_partial_override_keeps_estimate_for_the_rest() -> None:
 )
 def test_sky_compatibility(min_sky: SkyLevel, bortle: int, expected: bool) -> None:
     assert is_sky_compatible(min_sky, bortle) is expected
+
+
+def test_andromeda_is_reachable_from_suburban_sky() -> None:
+    """Audit croisé I4 : M31 (noyau très brillant) se photographie en périurbain."""
+    from astroplan.catalog.repository import get_default_catalog
+
+    m31 = get_default_catalog().get("M31")
+    assert m31 is not None
+    assert estimate_requirements(m31).min_sky is SkyLevel.SUBURBAN

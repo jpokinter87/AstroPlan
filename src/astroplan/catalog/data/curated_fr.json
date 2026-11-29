@@ -17,7 +17,8 @@
     "object_type": "G",
     "description_fr": "Notre grande voisine spirale accompagnée de M32 et M110. Très étendue (3°) : idéale aux courtes focales ou en mosaïque, avec poses HDR pour le noyau.",
     "difficulty": "facile",
-    "curated_rank": 1
+    "curated_rank": 1,
+    "min_sky": "SUBURBAN"
   },
   {
     "id": "M42",

@@ -115,6 +115,7 @@ CURATED_OVERRIDES: dict[str, dict[str, Any]] = {
         "position_angle_deg": 35.0,
         "difficulty": "facile",
         "curated_rank": 1,
+        "min_sky": "SUBURBAN",  # noyau très brillant : accessible en périurbain (audit I4)
         "description_fr": "Notre grande voisine spirale accompagnée de M32 et M110. Très étendue (3°) : idéale aux courtes focales ou en mosaïque, avec poses HDR pour le noyau.",
     },
     "M33": {
@@ -1083,6 +1084,8 @@ def main() -> None:
             entry["description_fr"] = override["description_fr"]
             entry["difficulty"] = override["difficulty"]
             entry["curated_rank"] = override["curated_rank"]
+            if "min_sky" in override:
+                entry["min_sky"] = override["min_sky"]
             curated_targets.append(entry)
             seen_curated_ids.add(primary_id)
         elif is_messier and messier_id is not None:
