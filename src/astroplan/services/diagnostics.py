@@ -187,7 +187,7 @@ class DiagnosticsService:
             {
                 "id": s.id,
                 "name": s.name,
-                "night_date": s.night_date,
+                "night_date": s.night_date.isoformat(),
                 "site_id": s.site_id,
                 "rig_id": s.rig_id,
                 "target_count": s.target_count,
@@ -201,8 +201,8 @@ class DiagnosticsService:
                 "target_id": p.target_id,
                 "status": p.status.value,
                 "goal_hours": p.goal_hours,
-                "logged_hours": p.logged_hours,
-                "entries_count": len(p.entries),
+                "logged_hours": round(p.total_minutes / 60.0, 2),
+                "entries_count": len(p.logs),
             }
             for p in container.journal.list_projects()
         ]
@@ -234,7 +234,7 @@ class DiagnosticsService:
             )
             zf.writestr(
                 "state_snapshot.json",
-                json.dumps(snapshot, indent=2, ensure_ascii=False),
+                json.dumps(snapshot, indent=2, ensure_ascii=False, default=str),
             )
             with self._lock:
                 for log_file in sorted(self.logs_dir.glob("*.jsonl*")):

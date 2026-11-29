@@ -19,8 +19,59 @@ def test_diagnostics_logs_api_client_and_zip_export(tmp_path: Path) -> None:
     client = TestClient(app)
 
     # 1. Déclenche quelques appels API (succès + 404) pour alimenter backend.jsonl
-    assert client.get("/api/sites").status_code == 200
+    sites = client.get("/api/sites").json()
+    rigs = client.get("/api/rigs").json()
+    assert sites and rigs
+    site_id = sites[0]["id"]
+    rig_id = rigs[0]["rig"]["id"]
     assert client.get("/api/catalog/OBJET_INEXISTANT_XYZ").status_code == 404
+
+    # 1b. Crée un projet de journal, une entrée de pose et une session sauvegardée (M1)
+    assert (
+        client.put(
+            "/api/journal/projects/M31",
+            json={"status": "in_progress", "goal_hours": 6.0, "notes": "Test M1"},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            "/api/journal/logs",
+            json={
+                "target_id": "M31",
+                "session_date": "2026-11-28",
+                "exposure_count": 30,
+                "sub_exposure_sec": 180,
+                "total_minutes": 90,
+            },
+        ).status_code
+        == 201
+    )
+    plan_res = client.post(
+        "/api/planner/plan",
+        json={
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "night_date": "2026-12-24",
+            "target_count": 2,
+        },
+    )
+    assert plan_res.status_code == 200
+    p0 = plan_res.json()["plans"][0]
+    assert (
+        client.post(
+            "/api/planner/sessions",
+            json={
+                "name": "Session M1",
+                "night_date": "2026-12-24",
+                "site_id": site_id,
+                "rig_id": rig_id,
+                "target_count": 2,
+                "plan": p0,
+            },
+        ).status_code
+        == 201
+    )
 
     # 2. Envoie un lot de logs navigateur (action UI + erreur JS)
     res_client = client.post(
@@ -70,6 +121,12 @@ def test_diagnostics_logs_api_client_and_zip_export(tmp_path: Path) -> None:
         assert len(snapshot["sites"]) >= 1
         assert len(snapshot["rigs"]) >= 1
         assert "optics" in snapshot["rigs"][0]
+        assert len(snapshot["saved_sessions"]) == 1
+        assert snapshot["saved_sessions"][0]["night_date"] == "2026-12-24"
+        assert len(snapshot["journal_projects"]) == 1
+        assert snapshot["journal_projects"][0]["target_id"] == "M31"
+        assert snapshot["journal_projects"][0]["logged_hours"] == 1.5
+        assert snapshot["journal_projects"][0]["entries_count"] == 1
 
         backend_lines = [
             json.loads(line)

@@ -50,6 +50,7 @@ export function App() {
   const [updateResult, setUpdateResult] = useState<UpdateApplyResult | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [exportingLogs, setExportingLogs] = useState(false);
+  const [logsError, setLogsError] = useState<string | null>(null);
 
   // Horloge pied de page (style DriftApp)
   const [clock, setClock] = useState(() =>
@@ -162,15 +163,13 @@ export function App() {
 
   const handleDownloadLogs = async () => {
     setExportingLogs(true);
+    setLogsError(null);
     try {
       await api.downloadLogsZip();
     } catch (err) {
-      logClientEvent(
-        "logs_export_error",
-        err instanceof Error ? err.message : "Échec de l'export logs.zip",
-        {},
-        "error",
-      );
+      const msg = err instanceof Error ? err.message : "Échec de l'export logs.zip.";
+      setLogsError(`Impossible de télécharger logs.zip : ${msg}`);
+      logClientEvent("logs_export_error", msg, {}, "error");
     } finally {
       setExportingLogs(false);
     }
@@ -279,6 +278,14 @@ export function App() {
 
       <main className="main-content">
         {bootError && <div className="alert alert-error">{bootError}</div>}
+        {logsError && (
+          <div className="alert alert-error row" style={{ justifyContent: "space-between" }}>
+            <span>{logsError}</span>
+            <button type="button" className="btn btn-sm" onClick={() => setLogsError(null)}>
+              Fermer
+            </button>
+          </div>
+        )}
 
         {tab === "planner" && (
           <PlannerPage
