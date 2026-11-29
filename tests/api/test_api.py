@@ -52,11 +52,17 @@ def test_full_api_workflow(tmp_path: Path) -> None:
         "/api/sites",
         json={"name": "Montagne", "latitude_deg": 44.5, "longitude_deg": 6.0},
     ).json()
-    def_res = client.post(f"/api/sites/{s2['id']}/set-default")
+    def_res = client.post(
+        f"/api/sites/{s2['id']}/set-default",
+        headers={"X-AstroPlan": "1"},
+    )
     assert def_res.status_code == 200
     assert def_res.json()["is_default"] is True
     # Remettre le site 1 par défaut pour la suite du test
-    assert client.post(f"/api/sites/{site_id}/set-default").status_code == 200
+    assert (
+        client.post(f"/api/sites/{site_id}/set-default", headers={"X-AstroPlan": "1"}).status_code
+        == 200
+    )
 
     # Catalogue + visibilité ce soir + détail d'une cible
     search = client.get("/api/catalog/search", params={"q": "andromede"}).json()
@@ -184,3 +190,40 @@ def test_journal_create_project_does_not_overwrite_existing(tmp_path: Path) -> N
     assert m31["status"] == "completed"
     assert m31["goal_hours"] == 12.0
     assert m31["notes"] == "Notes précieuses"
+
+
+def test_csrf_and_dns_rebinding_protection(tmp_path: Path) -> None:
+    """M3 : bloque Host arbitraire (DNS rebinding) et POST form cross-origin sur /system/update."""
+    from astroplan.services.updater import UpdateApplyResult
+
+    cfg = AppConfig.from_env(data_dir=tmp_path / "data")
+    app = create_app(cfg, seed_starter=False)
+    called: list[int] = []
+    app.state.container.updater.apply_update = lambda: (
+        called.append(1)
+        or UpdateApplyResult(success=True, old_version="0.1", new_version="0.2", message_fr="ok")
+    )
+    client = TestClient(app)
+
+    # DNS rebinding : Host non autorisé -> 400
+    r_host = client.get("/api/health", headers={"host": "evil.example"})
+    assert r_host.status_code == 400
+
+    # CSRF simple form-urlencoded sur /api/system/update -> bloqué (415) sans exécuter apply_update
+    r_csrf = client.post(
+        "/api/system/update",
+        headers={
+            "content-type": "application/x-www-form-urlencoded",
+            "origin": "http://evil.example",
+        },
+    )
+    assert r_csrf.status_code in (403, 415)
+    assert not called
+
+    # Appel légitime avec X-AstroPlan / JSON -> autorisé (200)
+    r_ok = client.post(
+        "/api/system/update",
+        headers={"content-type": "application/json", "X-AstroPlan": "1"},
+    )
+    assert r_ok.status_code == 200
+    assert called == [1]

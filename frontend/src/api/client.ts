@@ -26,8 +26,12 @@ import { flushClientLogs, logClientEvent } from "../utils/logger";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     ...init,
+    headers: {
+      "Content-Type": "application/json",
+      "X-AstroPlan": "1",
+      ...(init?.headers ?? {}),
+    },
   });
   if (!res.ok) {
     let detail = `Erreur HTTP ${res.status}`;
@@ -50,7 +54,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 async function downloadFile(path: string, filename: string, init?: RequestInit): Promise<void> {
-  const res = await fetch(path, init);
+  const res = await fetch(path, {
+    ...init,
+    headers: {
+      "X-AstroPlan": "1",
+      ...(init?.headers ?? {}),
+    },
+  });
   if (!res.ok) throw new Error(`Échec du téléchargement (${res.status})`);
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);

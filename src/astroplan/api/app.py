@@ -8,8 +8,9 @@ from collections.abc import Awaitable, Callable
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from astroplan import __version__
 from astroplan.api.deps import AppContainer
@@ -38,6 +39,11 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
     app.state.container = container
 
     app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=["127.0.0.1", "localhost", "testserver"],
+    )
+
+    app.add_middleware(
         CORSMiddleware,
         allow_origins=[
             "http://localhost:5173",
@@ -56,7 +62,21 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
         call_next: Callable[[Request], Awaitable[Response]],
     ) -> Response:
         path = request.url.path
-        if not path.startswith("/api/") or path == "/api/system/client-logs":
+        if not path.startswith("/api/"):
+            return await call_next(request)
+
+        # Protection CSRF : toute route mutante doit imposer un pré-vol CORS (JSON ou X-AstroPlan)
+        if request.method in ("POST", "PUT", "PATCH"):
+            ctype = request.headers.get("content-type", "").lower()
+            if "application/json" not in ctype and request.headers.get("x-astroplan") != "1":
+                return JSONResponse(
+                    status_code=415,
+                    content={
+                        "detail": "Requête rejetée : Content-Type application/json ou X-AstroPlan requis."
+                    },
+                )
+
+        if path == "/api/system/client-logs":
             return await call_next(request)
 
         req_body: str | None = None
