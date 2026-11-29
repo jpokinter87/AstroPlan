@@ -1,0 +1,11 @@
+# Avant correctif (a8008c3, UI réelle compilée, Chromium 1148)
+[ville] POST /api/sites envoyé : False | champs invalides : ['LATITUDE (° NORD POSITIF) = 45.74846 (... 45,7484 and 45,7485.)', 'LONGITUDE (° EST POSITIF) = 4.84671 (... 4,8467 and 4,8468.)']
+[gps] POST /api/sites envoyé : True | champs invalides : []
+[gps+alt] POST /api/sites envoyé : True | champs invalides : []
+[hrz] POST /api/sites envoyé : False | champs invalides : ['12.5 (12 and 13)', '90.5', '8.25', '270.75', '10.4', '359.5 (Value must be less than or equal to 359.)']
+
+# Après correctif
+[ville] POST /api/sites envoyé : True | champs invalides : []
+[gps] POST /api/sites envoyé : True | champs invalides : []
+[gps+alt] POST /api/sites envoyé : True | champs invalides : []
+[hrz] POST /api/sites envoyé : True | champs invalides : []

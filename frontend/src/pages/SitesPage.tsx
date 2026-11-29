@@ -297,7 +297,7 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
             <label className="field">
               Latitude (° Nord positif)
               <NumberInput
-                step="0.0001"
+                step="any"
                 min={-90}
                 max={90}
                 required
@@ -308,7 +308,7 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
             <label className="field">
               Longitude (° Est positif)
               <NumberInput
-                step="0.0001"
+                step="any"
                 min={-180}
                 max={180}
                 required
@@ -319,7 +319,7 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
             <label className="field">
               Altitude du site (m)
               <NumberInput
-                step="10"
+                step="any"
                 value={form.elevation_m}
                 onChange={(v) => setForm({ ...form, elevation_m: v })}
               />
@@ -529,8 +529,8 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
                       <td>
                         <NumberInput
                           min={0}
-                          max={359}
-                          step={1}
+                          max={359.999}
+                          step="any"
                           style={{ width: 90 }}
                           value={pt.azimuth_deg}
                           onChange={(v) => updatePoint(idx, "azimuth_deg", v)}
@@ -540,7 +540,7 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
                         <NumberInput
                           min={0}
                           max={90}
-                          step={1}
+                          step="any"
                           style={{ width: 90 }}
                           value={pt.altitude_deg}
                           onChange={(v) => updatePoint(idx, "altitude_deg", v)}
