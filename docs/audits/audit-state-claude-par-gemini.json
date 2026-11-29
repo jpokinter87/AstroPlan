@@ -3,23 +3,87 @@
   "auteur": "Claude Opus 5.5",
   "auditeur": "Gemini (Antigravity)",
   "sha_audite": "a8008c3",
-  "round": 1,
+  "round": 2,
   "constats": {
-    "M1": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "M2": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "M3": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "M4": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "m1": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "m2": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "m3": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "m4": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "m5": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "ouvert"},
-    "m6": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "m7": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "ouvert"},
-    "m8": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
-    "I1": {"gravite": "info", "statut": "ouvert"},
-    "I2": {"gravite": "info", "statut": "ouvert"},
-    "I3": {"gravite": "info", "statut": "ouvert"},
-    "I4": {"gravite": "info", "statut": "ouvert"}
-  }
+    "M1": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "M2": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "M3": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "M4": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige",
+      "note": "M4b : pas de doublon 02:00 dans l'API réelle ; défaut réel = décalage fixe utc_offset_seconds, corrigé"
+    },
+    "m1": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "m2": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "arbitrage",
+      "note": "point 1 corrigé (7353ca9) ; point 2 (critère best_month, spec §4.4) soumis à arbitrage"
+    },
+    "m3": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "m4": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "m5": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "corrige"
+    },
+    "m6": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "m7": {
+      "gravite": "mineur",
+      "confiance": "PROBABLE",
+      "statut": "corrige"
+    },
+    "m8": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "corrige"
+    },
+    "I1": {
+      "gravite": "info",
+      "statut": "conteste",
+      "note": "précisé : aucun appelant à date future, pas de correctif"
+    },
+    "I2": {
+      "gravite": "info",
+      "statut": "corrige"
+    },
+    "I3": {
+      "gravite": "info",
+      "statut": "corrige"
+    },
+    "I4": {
+      "gravite": "info",
+      "statut": "corrige"
+    }
+  },
+  "sha_reponse": "a53e245"
 }

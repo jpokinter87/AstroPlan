@@ -221,21 +221,32 @@ Référence : `docs/superpowers/specs/2026-11-29-pistes-tonightplan-design.md`.
 
 ## 7. Droit de réponse de l'auteur (à remplir par Claude Opus 5.5)
 
+Round 2, 2026-11-29, Claude Opus 5.5, sur `13bf842` → `a53e245`. Chaque constat a d'abord été rejoué
+(script de Gemini relancé, lecture du code, et **UI réelle compilée pilotée par Playwright/Chromium**
+pour M1 et M3) avant d'être accepté. Preuves de la réponse : `docs/audits/2026-11-29-preuves-reponse-claude/`.
+
 | ID | Réponse (ACCEPTÉ / CONTESTÉ / PRÉCISÉ) | Argument ou preuve | Commit du correctif |
 |---|---|---|---|
-| M1 | | | |
-| M2 | | | |
-| M3 | | | |
-| M4 | | | |
-| m1 | | | |
-| m2 | | | |
-| m3 | | | |
-| m4 | | | |
-| m5 | | | |
-| m6 | | | |
-| m7 | | | |
-| m8 | | | |
-| I1–I4 | | | |
+| M1 | **PRÉCISÉ** (accepté, périmètre corrigé et élargi) | Reproduit dans l'UI réelle pour « Rechercher une ville » (lat/lon à 5 décimales). **Non reproduit** pour « Ma position » ni pour l'altitude : la page HTML de la preuve fige `defaultValue="200"`, alors que React synchronise l'attribut `value` d'un champ contrôlé, si bien que la base du `step` suit la valeur. **Nouveau cas du même défaut** : un `.hrz` à décimales (`12.5`, `359.5`) bloquait lui aussi l'enregistrement (`step={1}`, `max={359}`). Correctif : `step="any"` sur coordonnées, altitude et points d'horizon. Preuve avant/après : `m1_sites_ui.py` / `.out.txt` (4 scénarios). | `fc7eb4a` |
+| M2 | **ACCEPTÉ** | Reproduit. Filtrage du corps avant troncature, repli regex sur un JSON illisible (y compris les lignes anciennes déjà sur disque), arrondi des coordonnées en chaîne. Test `test_logs_redact_coordinates_in_long_bodies_and_numeric_strings` (échoue avant, passe après). Script de Gemini : 4 × `False`. | `7ef58d2` |
+| M3 | **ACCEPTÉ** | Reproduit dans l'UI réelle (`m3_planner_ui.py` : fenêtre du 02/12 envoyée pour la nuit du 03/12, écran « aucun plan possible »). La météo est désormais rattachée à sa clé (site, nuit, crépuscule) ; avec la case cochée, le recalcul automatique attend la météo de la nouvelle nuit. Après correctif : fenêtre du 03/12, plan affiché. | `7e697f6` |
+| M4 | **PRÉCISÉ** (M4a accepté ; M4b : mécanisme contesté, défaut réel voisin corrigé) | **M4a** reproduit et corrigé (heure gardée si `[h, h+1 h[` recoupe la nuit ; test `test_parse_hourly_keeps_hour_overlapping_night_start`). **M4b** : l'API réelle **ne renvoie pas** de `02:00` dupliqué. Elle étiquette toute la série avec un décalage **fixe** `utc_offset_seconds` (requête réelle : 48 h sur le 24-25/10, `GMT+1`, cf. `m4b_open_meteo_reel.out.txt`). Le payload de la preuve de Gemini (doublon, sans `utc_offset_seconds`) ne correspond donc pas à l'API. Le défaut réel est autre : relire les heures avec `ZoneInfo` décale d'1 h les nuits situées de l'autre côté d'un changement d'heure (prévisions à 16 jours) et crée un trou la nuit du changement. Correctif : conversion par `utc_offset_seconds` (test `test_parse_hourly_uses_open_meteo_fixed_utc_offset`). Grille : heure affichée et clé React tirées de `time_utc`. La sortie M4b du script de Gemini reste à 390 min : c'est attendu, son payload passe par le repli sans `utc_offset_seconds`. | `8478313` |
+| m1 | **ACCEPTÉ** | 500 → 422 (`AwareDatetime`) ; les deux bornes sont exigées ensemble (422 sinon). `coverage_pct` reste calculé sur la fenêtre planifiable (c'est la sémantique voulue), mais le badge affiche désormais « Couverture de la fenêtre dégagée ». Test `test_plan_api_rejects_naive_or_half_clear_window`. | `d84ed90` |
+| m2 | **PRÉCISÉ** (1 accepté ; 2 conforme à la spec, **arbitrage demandé**) | **1.** Accepté : intégration par intervalles. Script de Gemini : 0/1 285 cibles au-delà de la nuit, biais médian +0,0 min (contre +14,6). **2.** `best_month` = maximum de minutes visibles, exactement la règle de la spec §4.4. Pour NGC 6543, décembre offre réellement plus de temps de pose (nuit entière à 22–43°) que juillet (≈ 3 h à 69°). C'est un choix de critère, pas un bug : changer la règle (altitude, ou minutes au-dessus d'un seuil plus haut) modifie la spec, donc la décision revient à l'arbitre humain. | `7353ca9` (point 1) |
+| m3 | **ACCEPTÉ** | `parse_hourly` renvoie « indisponible » quand la nuit noire dure 0 min ; `_best_night` écarte ces jours. Script de Gemini : meilleure nuit = 21/05 (240 min). Test `test_week_ahead_never_elects_a_night_without_darkness`. | `6dade02` |
+| m4 | **ACCEPTÉ** (catégorie inchangée) | La catégorie `PARTIAL` suit les seuils de la spec §4.2 : seul le titre trompait. Titre dédié « Lune partielle levée toute la nuit… » ; `MIX` ajouté aux types conseillés quand la sévérité < 0,4. Deux tests dans `test_night_summary.py`. | `c7ca0c3` |
+| m5 | **ACCEPTÉ** | Le prédicat `matchesSeason` laisse passer les cibles sans saison calculée (OpenNGC hors curé) et toute la liste pendant le chargement ; test Vitest. | `10d46f5` |
+| m6 | **ACCEPTÉ** | Réponse non-objet → 503 ; entrée invalide ignorée (y compris l'altitude non numérique, qui levait elle aussi une `ValidationError`). Test `test_geocode_unexpected_payload_never_500`. | `5736f71` |
+| m7 | **ACCEPTÉ** | `normalizeMapClick` (latitude bornée, longitude repliée, arrondi), testé ; la carte s'ouvre sur les coordonnées courantes (`ref` mise à jour à chaque rendu). | `56c885a` |
+| m8 | **ACCEPTÉ** (précision sur `::1`) | Plus de `.local.local` ; `browser_url` ouvre `127.0.0.1` pour un hôte joker et met l'IPv6 entre crochets. Précision : Starlette compare l'hôte IPv6 **avec ses crochets** : la valeur ajoutée est donc `[::1]` (et non `::1`, qui n'aurait jamais correspondu), vérifiée par une requête `Host: [::1]:8765` → 200. 3 tests dans `test_cli.py`. | `e7ef67d` |
+| I1 | **PRÉCISÉ** (pas de correctif) | Exact, mais le seul appelant (`/api/weather/week`) part toujours d'aujourd'hui. Borner silencieusement renverrait une semaine tronquée sans le dire : à reprendre seulement si un appelant à date future apparaît. | — |
+| I2 | **PRÉCISÉ** | Garde `i < len(lines)` ajoutée (bloc de code non fermé). **Contesté** pour `col_widths` à 1 colonne : le générateur sur `weights` vide n'évalue jamais la division (exécuté : `[36.0]`). `mypy scripts` n'entre pas dans le périmètre du projet (la CI lance `mypy src`). Avec `--explicit-package-bases`, les erreurs restantes viennent des stubs `fpdf` et de `build_catalog.py`, antérieur à `d92b5c7`. | `040789b` |
+| I3 | **ACCEPTÉ** (port : PRÉCISÉ) | Chemin échappé avec `printf %q`, vérifié avec un dossier dont le nom contient un espace, `$`, des guillemets et des backticks (le lanceur généré passe `bash -n` et `cd` aboutit). Le port fixe 8765 est volontaire : c'est celui de `uv run astroplan` lancé par le raccourci. | `02ed26c` |
+| I4 | **ACCEPTÉ** | Surcharge `min_sky: SUBURBAN` pour M31 dans `CURATED_OVERRIDES` et `curated_fr.json` ; `build_catalog.py` propage désormais `min_sky`. Test `test_andromeda_is_reachable_from_suburban_sky`. | `a53e245` |
+
+**Contrôles sur `a53e245`** : `ruff format --check` OK (63 fichiers), `ruff check` OK, `mypy src` OK (39 fichiers),
+`pytest` **142 passed** (129 + 13 tests de non-régression), `vitest` **30 passed** (27 + 3), `npm run build` OK,
+`npm audit --omit=dev` 0 vulnérabilité. Script de Gemini rejoué : `verify_backend_constats.apres.out.txt`.
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 3)
 
