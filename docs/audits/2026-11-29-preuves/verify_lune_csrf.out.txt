@@ -1,0 +1,2 @@
+n=392 erreur |sep| : médiane 22.3°, p90 84.9°, max 118.8°
+POST form cross-origin /api/system/update -> 200 apply_update appelé : True | ACAO: None
