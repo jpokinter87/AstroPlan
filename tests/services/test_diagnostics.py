@@ -158,3 +158,59 @@ def test_diagnostics_logs_api_client_and_zip_export(tmp_path: Path) -> None:
         assert frontend_lines[1]["user_agent"] == "TestBrowser/1.0"
 
     app.state.container.diagnostics.close()
+
+
+def test_logs_archive_contains_no_exact_location(tmp_path: Path) -> None:
+    """Audit I4 : ni coordonnées exactes ni ville recherchée dans les logs ni dans logs.zip."""
+    import httpx
+    import respx
+
+    from astroplan.services.geocoding import GEOCODING_URL
+
+    cfg = AppConfig.from_env(data_dir=tmp_path)
+    app = create_app(cfg, seed_starter=False)
+    client = TestClient(app)
+    diag = app.state.container.diagnostics
+
+    # Ligne héritée d'une version antérieure (coordonnées exactes déjà sur disque)
+    diag.log_http_request(
+        method="POST",
+        path="/api/sites",
+        query="",
+        status_code=201,
+        duration_ms=1.0,
+        request_body='{"name": "Ancien", "latitude_deg": 47.123456, "longitude_deg": -1.654321}',
+    )
+    for line in diag.backend_log_path.read_text(encoding="utf-8").splitlines():
+        assert "47.123456" not in line  # filtré dès l'écriture
+
+    site = {"name": "Maison", "latitude_deg": 45.764321, "longitude_deg": 4.835678}
+    created = client.post("/api/sites", json=site).json()
+    client.put(f"/api/sites/{created['id']}", json={**site, "latitude_deg": 45.764399})
+    with respx.mock:
+        respx.get(GEOCODING_URL).mock(side_effect=httpx.ConnectError("hors ligne"))
+        client.get("/api/sites/geocode", params={"q": "Villeneuve-Secrète"})
+    client.post(
+        "/api/system/client-logs",
+        json={
+            "entries": [
+                {
+                    "level": "error",
+                    "kind": "api_error",
+                    "message": "GET /api/sites/geocode?q=Villeneuve-Secr%C3%A8te -> 503: x",
+                    "context": {"path": "/api/sites/geocode?q=Villeneuve-Secrète"},
+                }
+            ]
+        },
+    )
+    # Ligne écrite directement sur disque par une ancienne version, sans filtrage
+    with diag.backend_log_path.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"kind": "http", "request_body": '{"latitude_deg": 47.123456}'}) + "\n")
+
+    archive = zipfile.ZipFile(io.BytesIO(client.get("/api/system/logs/export").content))
+    full = "\n".join(archive.read(n).decode("utf-8") for n in archive.namelist())
+    for secret in ("45.764321", "4.835678", "45.764399", "47.123456", "Villeneuve", "Secr"):
+        assert secret not in full, secret
+    assert "45.8" in full  # coordonnée arrondie à 0,1° conservée pour le diagnostic
+    readme = archive.read("README.txt").decode("utf-8")
+    assert "arrondies à 0,1°" in readme

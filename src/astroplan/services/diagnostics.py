@@ -6,6 +6,7 @@ import io
 import json
 import logging
 import platform
+import re
 import sys
 import threading
 import zipfile
@@ -23,6 +24,49 @@ MAX_LOG_BYTES = 2 * 1024 * 1024  # 2 Mo par fichier
 BACKEND_BACKUPS = 4
 FRONTEND_BACKUPS = 2
 MAX_BODY_CHARS = 4000
+
+# Confidentialité (audit I4) : la position d'un site est souvent le domicile de l'utilisateur.
+COORDINATE_KEYS = {"latitude_deg", "longitude_deg", "latitude", "longitude"}
+COORDINATE_DECIMALS = 1  # ~11 km, suffisant pour diagnostiquer un calcul
+_GEOCODE_QUERY_RE = re.compile(r"(/api/sites/geocode\?q=)[^\s&\"']*")
+_GEOCODE_PATH = "/api/sites/geocode"
+
+
+def _redact_text(text: str) -> str:
+    return _GEOCODE_QUERY_RE.sub(r"\1[masqué]", text)
+
+
+def redact_personal_data(value: Any, key: str = "") -> Any:
+    """Arrondit les coordonnées et masque la ville recherchée, à toute profondeur.
+
+    Les corps de requête journalisés (chaînes JSON) sont décodés puis filtrés eux aussi.
+    """
+    if isinstance(value, dict):
+        redacted = {k: redact_personal_data(v, k) for k, v in value.items()}
+        if redacted.get("path") == _GEOCODE_PATH and redacted.get("query"):
+            redacted["query"] = "q=[masqué]"
+        return redacted
+    if isinstance(value, list):
+        return [redact_personal_data(v, key) for v in value]
+    if key in COORDINATE_KEYS and isinstance(value, int | float) and not isinstance(value, bool):
+        return round(float(value), COORDINATE_DECIMALS)
+    if isinstance(value, str):
+        if key == "request_body":
+            try:
+                decoded = json.loads(value)
+            except ValueError:
+                return _redact_text(value)
+            return json.dumps(redact_personal_data(decoded), ensure_ascii=False)
+        return _redact_text(value)
+    return value
+
+
+def _redact_log_line(line: str) -> str:
+    try:
+        payload = json.loads(line)
+    except ValueError:
+        return _redact_text(line)
+    return json.dumps(redact_personal_data(payload), ensure_ascii=False, default=str)
 
 
 class ClientLogEntry(BaseModel):
@@ -75,7 +119,7 @@ class DiagnosticsService:
         return handler
 
     def _emit_json(self, handler: RotatingFileHandler, payload: dict[str, Any]) -> None:
-        line = json.dumps(payload, ensure_ascii=False, default=str)
+        line = json.dumps(redact_personal_data(payload), ensure_ascii=False, default=str)
         record = logging.LogRecord(
             name="astroplan.diagnostics",
             level=logging.INFO,
@@ -228,8 +272,9 @@ class DiagnosticsService:
             "télescopes, résumé sessions\n"
             "- logs/backend.jsonl  : requêtes API, temps de réponse et erreurs serveur\n"
             "- logs/frontend.jsonl : actions UI récentes, erreurs navigateur et crashs JS/React\n\n"
-            "Aucun mot de passe n'est inclus ; les coordonnées GPS sont arrondies à 0,1° "
-            "(~11 km) pour préserver votre confidentialité.\n"
+            "Aucun mot de passe n'est inclus. Dans tous les fichiers, logs compris, les "
+            "coordonnées GPS sont arrondies à 0,1° (~11 km) et les villes recherchées sont "
+            "masquées, pour préserver votre confidentialité.\n"
         )
 
         buf = io.BytesIO()
@@ -246,7 +291,10 @@ class DiagnosticsService:
             with self._lock:
                 for log_file in sorted(self.logs_dir.glob("*.jsonl*")):
                     if log_file.is_file():
-                        zf.write(log_file, arcname=f"logs/{log_file.name}")
+                        # Refiltrage : les lignes écrites par d'anciennes versions sont brutes.
+                        lines = log_file.read_text(encoding="utf-8", errors="replace")
+                        cleaned = "\n".join(_redact_log_line(ln) for ln in lines.splitlines())
+                        zf.writestr(f"logs/{log_file.name}", cleaned + "\n" if cleaned else "")
 
         return buf.getvalue()
 
