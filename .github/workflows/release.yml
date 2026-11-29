@@ -42,6 +42,5 @@ jobs:
               print(f"Release AstroPlan v{ver}")
           PY
           )"
-          git tag -a "${TAG}" -m "Release ${TAG}"
-          git push origin "${TAG}"
-          gh release create "${TAG}" --title "AstroPlan ${TAG}" --notes "${NOTES}"
+          # Le tag est créé côté GitHub par l'API Releases (aucune identité Git requise sur le runner).
+          gh release create "${TAG}" --target "${GITHUB_SHA}" --title "AstroPlan ${TAG}" --notes "${NOTES}"
