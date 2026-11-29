@@ -65,8 +65,12 @@ def _month_visibility(
     horizon = horizon_altitude_array(site.horizon_points, azs.ravel()).reshape(azs.shape)
     visible = alts >= np.maximum(horizon, site.min_useful_altitude_deg)
 
+    # Intégration par intervalles : un intervalle compte s'il est visible aux deux bouts,
+    # pour moitié à une transition (n échantillons = n − 1 intervalles).
     step = duration / (n_steps - 1)
-    minutes = visible.sum(axis=1) * step
+    both = (visible[:, :-1] & visible[:, 1:]).sum(axis=1)
+    edges = (visible[:, :-1] ^ visible[:, 1:]).sum(axis=1)
+    minutes = (both + 0.5 * edges) * step
     max_alt = np.where(visible, alts, 0.0).max(axis=1)
     return minutes, max_alt, duration
 

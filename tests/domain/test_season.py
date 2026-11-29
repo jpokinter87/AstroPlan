@@ -64,3 +64,17 @@ def test_performance_curated_catalog_under_three_seconds() -> None:
     elapsed = time.perf_counter() - t0
     assert len(res) == len(targets)
     assert elapsed < 3.0, f"Calcul trop lent : {elapsed:.3f}s"
+
+
+def test_visible_minutes_never_exceed_night_duration() -> None:
+    """Audit croisé m2 : n échantillons = n − 1 intervalles, pas de pas supplémentaire compté."""
+    from astroplan.domain.season import _month_visibility
+
+    minutes, _, duration = _month_visibility(
+        _site(), TARGETS[:1], 2026, 6, TwilightMode.ASTRONOMICAL
+    )
+    assert duration > 0.0
+    assert abs(minutes[0] - duration) < 1e-6  # circumpolaire haute : visible toute la nuit
+    targets = get_default_catalog().list_curated()
+    minutes, _, duration = _month_visibility(_site(), targets, 2026, 6, TwilightMode.ASTRONOMICAL)
+    assert float(minutes.max()) <= duration + 1e-6
