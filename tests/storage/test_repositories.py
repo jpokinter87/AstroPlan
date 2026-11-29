@@ -171,3 +171,13 @@ def test_saved_sessions_and_starter_seed(tmp_path: Path) -> None:
     assert sessions.get(saved.id) is not None
     assert sessions.delete(saved.id) is True
     assert detect_timezone(48.8566, 2.3522) == "Europe/Paris"
+
+
+def test_create_ignores_client_supplied_duplicate_ids(tmp_path: Path) -> None:
+    """m2 : un id fourni par le client en doublon ne lève jamais IntegrityError."""
+    db = Database(tmp_path / "m2.db")
+    sites = SiteRepository(db)
+    s1 = sites.create(Site(name="Site A", latitude_deg=45.0, longitude_deg=5.0))
+    s2 = sites.create(Site(id=s1.id, name="Site B", latitude_deg=46.0, longitude_deg=6.0))
+    assert s2.id != s1.id
+    assert len(sites.list_all()) == 2

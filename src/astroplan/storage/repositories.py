@@ -88,7 +88,7 @@ class SiteRepository:
             return self._from_row(row) if row else None
 
     def create(self, site: Site) -> Site:
-        site_id = site.id or str(uuid.uuid4())[:8]
+        site_id = str(uuid.uuid4())[:8]
         tz = site.timezone or detect_timezone(site.latitude_deg, site.longitude_deg)
         norm_pts = normalize_horizon(site.horizon_points)
         horizon_json = json.dumps([p.model_dump() for p in norm_pts])
@@ -212,7 +212,7 @@ class RigRepository:
             return self._from_row(row) if row else None
 
     def create(self, rig: Rig) -> Rig:
-        rig_id = rig.id or str(uuid.uuid4())[:8]
+        rig_id = str(uuid.uuid4())[:8]
         filters_json = json.dumps([f.value for f in rig.owned_filters])
         with self.db.connect() as conn:
             if rig.is_default:
@@ -332,7 +332,7 @@ class SessionRepository:
             return self._from_row(row) if row else None
 
     def create(self, session: SavedSession) -> SavedSession:
-        sid = session.id or str(uuid.uuid4())[:8]
+        sid = str(uuid.uuid4())[:8]
         now = _now_iso()
         with self.db.connect() as conn:
             conn.execute(
@@ -470,7 +470,7 @@ class JournalRepository:
 
     def add_log(self, log: ObservationLog) -> ObservationProject:
         tid = log.target_id.upper()
-        lid = log.id or str(uuid.uuid4())[:8]
+        lid = str(uuid.uuid4())[:8]
         total_min = round((log.exposure_count * log.sub_exposure_sec) / 60.0, 2)
 
         with self.db.connect() as conn:
