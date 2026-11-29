@@ -24,6 +24,7 @@ import {
   FRAMING_STATUS_LABELS,
   matchesDirection,
   matchesMosaicFilter,
+  matchesSeason,
   MONTH_NAMES_FR,
   type MosaicFilter,
   OBJECT_TYPE_LABELS,
@@ -88,7 +89,7 @@ export function CatalogPage({
       matchesMosaicFilter(i.framing.total_panels, mosaicFilter) &&
       matchesDirection(i.best_azimuth_deg, direction) &&
       (!beginnerOnly || i.target.difficulty === "facile") &&
-      (seasonMonth === null || (seasons?.[i.target.id]?.good_months.includes(seasonMonth) ?? false)),
+      matchesSeason(seasons, i.target.id, seasonMonth),
   );
   const bortle = activeSite?.bortle_class ?? 9;
   const items = skyFitOnly

@@ -165,6 +165,19 @@ export const MONTH_NAMES_FR = [
 ];
 
 /** Phrase de saison d'une cible pour le mois courant (1–12). */
+/**
+ * Filtre « Saison » : seules les cibles dont la saison est calculée (catalogue curé) sont
+ * filtrées ; les autres, et toute la liste pendant le chargement, restent affichées.
+ */
+export function matchesSeason(
+  seasons: Record<string, TargetSeason> | null,
+  targetId: string,
+  month: number | null,
+): boolean {
+  const season = seasons?.[targetId];
+  return month === null || season === undefined || season.good_months.includes(month);
+}
+
 export function seasonSentence(season: TargetSeason, currentMonth: number): string {
   const best = season.best_month;
   if (best === null) return "Jamais bien placée depuis ce site.";

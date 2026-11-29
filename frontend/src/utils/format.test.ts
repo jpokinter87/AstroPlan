@@ -8,6 +8,7 @@ import {
   isStaleFrontend,
   matchesDirection,
   matchesMosaicFilter,
+  matchesSeason,
   parseNumberInput,
   seasonSentence,
   sectorCrossings,
@@ -166,5 +167,18 @@ describe("isFrontendAheadOfServer (serveur non redémarré après mise à jour)"
     expect(isFrontendAheadOfServer("0.9.2", "0.10.0")).toBe(false);
     expect(isFrontendAheadOfServer("", "0.10.0")).toBe(false);
     expect(isFrontendAheadOfServer("0.20.5", "")).toBe(false);
+  });
+});
+
+describe("matchesSeason (audit croisé m5)", () => {
+  const seasons = { M42: { good_months: [11, 12, 1], best_month: 12 } };
+  it("filtre les cibles dont la saison est calculée", () => {
+    expect(matchesSeason(seasons, "M42", 12)).toBe(true);
+    expect(matchesSeason(seasons, "M42", 7)).toBe(false);
+    expect(matchesSeason(seasons, "M42", null)).toBe(true);
+  });
+  it("ne masque ni les cibles sans saison calculée (OpenNGC) ni la liste pendant le chargement", () => {
+    expect(matchesSeason(seasons, "NGC7000_OPENNGC", 7)).toBe(true);
+    expect(matchesSeason(null, "M42", 7)).toBe(true);
   });
 });
