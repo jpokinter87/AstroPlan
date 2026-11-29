@@ -40,11 +40,22 @@ def build_allowed_hosts(
     if listen_host in WILDCARD_HOSTS:
         lan_ip = detect_lan_ip()
         name = hostname if hostname is not None else socket.gethostname()
-        hosts += [h for h in (lan_ip, name, f"{name}.local" if name else None) if h]
+        mdns = name if name.endswith(".local") else f"{name}.local" if name else None
+        hosts += [h for h in (lan_ip, name, mdns) if h]
+        if listen_host == "::":
+            hosts.append("[::1]")  # Starlette compare l'hôte IPv6 avec ses crochets
     elif listen_host not in hosts:
         hosts.append(listen_host)
     hosts += extra_hosts
     return list(dict.fromkeys(hosts))
+
+
+def browser_url(listen_host: str, port: int) -> str:
+    """Adresse à ouvrir sur cette machine : boucle locale pour une écoute joker, IPv6 entre []."""
+    host = "127.0.0.1" if listen_host in WILDCARD_HOSTS else listen_host
+    if ":" in host:
+        host = f"[{host}]"
+    return f"http://{host}:{port}"
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -81,7 +92,7 @@ def main(argv: list[str] | None = None) -> None:
             flush=True,
         )
 
-    url = f"http://{args.host}:{args.port}"
+    url = browser_url(args.host, args.port)
     if not args.no_browser:
 
         def _open() -> None:
