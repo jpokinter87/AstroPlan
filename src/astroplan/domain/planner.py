@@ -413,7 +413,7 @@ def _optimize_schedule(
     pinned_ids: set[str],
     excluded_ids: set[str],
 ) -> list[tuple[_CandidateData, float, float, float, float]] | None:
-    """Trouve la planification optimale exacte pour 1 à 4 cibles sur la nuit."""
+    """Recherche heuristique (grille 15 min + top-K par fenêtre) pour 1 à 4 cibles sur la nuit."""
     active = [c for c in pool if c.target.id not in excluded_ids]
     if len(active) < target_count:
         return None
@@ -782,7 +782,7 @@ def plan_night(
     project_statuses: dict[str, tuple[ProjectStatus, float]] | None = None,
     max_alternatives: int = 3,
 ) -> PlanResponse:
-    """Calcule le plan optimal (et jusqu'à 2 alternatives diversifiées) pour 1, 2 ou 3 cibles."""
+    """Calcule le plan optimal (et jusqu'à 2 alternatives diversifiées) pour 1 à 4 cibles."""
     night_bounds = compute_night_bounds(request.site, request.night_date, request.twilight_mode)
     moon = compute_moon_ephemeris(request.site, night_bounds)
     optics = compute_optics(request.rig)
