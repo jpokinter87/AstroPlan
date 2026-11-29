@@ -158,6 +158,16 @@ uv run astroplan
 Le navigateur s'ouvre sur **http://127.0.0.1:8765**. Pour arrêter : `Ctrl+C` dans le terminal.
 Les fois suivantes, il suffit de se placer dans le dossier `AstroPlan` et de relancer `uv run astroplan`.
 
+#### Raccourci sur le bureau (macOS)
+
+Pour lancer AstroPlan d'un double-clic, exécutez **une seule fois**, depuis le dossier `AstroPlan` :
+
+```bash
+bash scripts/creer_raccourci_macos.sh
+```
+
+Une icône **AstroPlan.command** apparaît sur le bureau. Double-cliquez dessus : le Terminal s'ouvre, lance AstroPlan puis le navigateur. Fermer cette fenêtre du Terminal arrête AstroPlan. Si AstroPlan tourne déjà, le raccourci ouvre simplement le navigateur. Si vous déplacez le dossier `AstroPlan`, relancez la commande ci-dessus.
+
 ### 4. Mettre à jour
 
 Cliquez sur **↻ MAJ** dans l'application, puis relancez `uv run astroplan`.
