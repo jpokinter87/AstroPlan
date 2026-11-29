@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.22.2** | 2026-11-29 | [ui] clarifier la lecture de l'horizon par direction sur la courbe d'altitude |
 | **0.22.1** | 2026-11-29 | [ui] placer Planifier la soirée dans l'en-tête des paramètres |
 | **0.22.0** | 2026-11-29 | [ui] blocs et sous-blocs dépliables avec mémorisation d'état |
 | **0.21.1** | 2026-11-29 | [scripts] éviter que la fermeture du terminal ne tue l'ouverture navigateur sous Linux |
