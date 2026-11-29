@@ -221,6 +221,27 @@ def test_csrf_and_dns_rebinding_protection(tmp_path: Path) -> None:
     assert r_csrf.status_code in (403, 415)
     assert not called
 
+    # Contournement (audit M3, round 3) : type MIME essentiel text/plain (sans pré-vol CORS)
+    # contenant la sous-chaîne « application/json » -> doit rester bloqué.
+    for ctype in (
+        "text/plain; charset=application/json",
+        "text/plain; boundary=application/json",
+        "application/jsonx",
+        "multipart/form-data; x=application/json",
+    ):
+        r_bypass = client.post(
+            "/api/system/update",
+            content=b"x",
+            headers={"content-type": ctype, "origin": "http://evil.example"},
+        )
+        assert r_bypass.status_code == 415, ctype
+    assert not called
+
+    # Variantes légitimes du type JSON (paramètres, casse, espaces) -> acceptées
+    for ctype in ("application/json; charset=utf-8", " Application/JSON "):
+        r_json = client.post("/api/sites", json={}, headers={"content-type": ctype})
+        assert r_json.status_code == 422, ctype  # passe la garde, rejeté par la validation
+
     # Appel légitime avec X-AstroPlan / JSON -> autorisé (200)
     r_ok = client.post(
         "/api/system/update",

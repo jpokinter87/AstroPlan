@@ -27,6 +27,16 @@ from astroplan.api.routes import (
 from astroplan.config import AppConfig
 
 
+def _is_json_content_type(request: Request) -> bool:
+    """Type MIME essentiel exactement `application/json` (paramètres ignorés).
+
+    Une recherche de sous-chaîne laisserait passer `text/plain; charset=application/json`,
+    type « simple » envoyé sans pré-vol CORS par n'importe quel site (audit M3).
+    """
+    essence = request.headers.get("content-type", "").split(";", 1)[0]
+    return essence.strip().lower() == "application/json"
+
+
 def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> FastAPI:
     cfg = config or AppConfig.from_env()
     container = AppContainer.build(cfg, seed_starter=seed_starter)
@@ -66,28 +76,28 @@ def create_app(config: AppConfig | None = None, seed_starter: bool = True) -> Fa
             return await call_next(request)
 
         # Protection CSRF : toute route mutante doit imposer un pré-vol CORS (JSON ou X-AstroPlan)
-        if request.method in ("POST", "PUT", "PATCH"):
-            ctype = request.headers.get("content-type", "").lower()
-            if "application/json" not in ctype and request.headers.get("x-astroplan") != "1":
-                return JSONResponse(
-                    status_code=415,
-                    content={
-                        "detail": (
-                            "Requête rejetée : Content-Type application/json ou X-AstroPlan requis."
-                        )
-                    },
-                )
+        if (
+            request.method in ("POST", "PUT", "PATCH")
+            and not _is_json_content_type(request)
+            and request.headers.get("x-astroplan") != "1"
+        ):
+            return JSONResponse(
+                status_code=415,
+                content={
+                    "detail": (
+                        "Requête rejetée : Content-Type application/json ou X-AstroPlan requis."
+                    )
+                },
+            )
 
         if path == "/api/system/client-logs":
             return await call_next(request)
 
         req_body: str | None = None
-        if request.method in ("POST", "PUT", "PATCH"):
-            ctype = request.headers.get("content-type", "")
-            if "application/json" in ctype:
-                raw = await request.body()
-                if raw:
-                    req_body = raw.decode("utf-8", errors="replace")
+        if request.method in ("POST", "PUT", "PATCH") and _is_json_content_type(request):
+            raw = await request.body()
+            if raw:
+                req_body = raw.decode("utf-8", errors="replace")
 
         t0 = time.perf_counter()
         try:
