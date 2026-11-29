@@ -47,5 +47,4 @@ if command -v uv >/dev/null 2>&1 && [ -f "$ROOT/uv.lock" ]; then
 fi
 
 ASTROPLAN_SKIP_BUMP=1 git commit --no-verify -m "chore(release): v${NEW_VER}" >/dev/null
-git tag -f "v${NEW_VER}" >/dev/null
-echo "[AstroPlan] Version incrémentée automatiquement -> v${NEW_VER} (tag v${NEW_VER} créé)"
+echo "[AstroPlan] Version incrémentée automatiquement -> v${NEW_VER} (le tag et la release GitHub seront créés par la CI au push)"

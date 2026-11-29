@@ -154,6 +154,7 @@ uv run astroplan --host 127.0.0.1 --port 8765 --data-dir ./data --no-browser
 ```
 
 > Toutes vos données (base SQLite `astroplan.db`, cache DSS/météo et journaux rotatifs) sont stockées localement dans `./data/`.
+> Note : AstroPlan est distribué sous forme de dépôt Git (`uv run astroplan` après `npm run build` dans `frontend/`), et non sous forme de wheel PyPI autonome (les fichiers statiques `frontend/dist` ne sont pas embarqués dans la wheel).
 
 ---
 
@@ -167,7 +168,7 @@ Si vous rencontrez un comportement inattendu, un cadrage bizarre ou une erreur p
 
 **Que contient cette archive ?**
 - `environment.json` : version d'AstroPlan, OS, Python, état du cache.
-- `state_snapshot.json` : vos sites/horizons et configurations matériel (pour reproduire exactement votre cadrage et vos calculs).
+- `state_snapshot.json` : vos sites (coordonnées GPS arrondies à 0,1° pour la confidentialité), horizons et configurations matériel (pour reproduire exactement votre cadrage et vos calculs).
 - `logs/backend.jsonl` & `logs/frontend.jsonl` : historique technique récent des requêtes, actions UI et erreurs éventuelles.
 - Aucun mot de passe ni aucun fichier personnel hors AstroPlan n'est inclus.
 
@@ -189,8 +190,8 @@ cd frontend && npm run dev
 
 ```bash
 uv sync --extra dev
-uv run --extra dev ruff format --check src tests
-uv run --extra dev ruff check src tests
+uv run --extra dev ruff format --check src tests scripts
+uv run --extra dev ruff check src tests scripts
 uv run --extra dev mypy src
 uv run --extra dev pytest
 cd frontend && npm run build && npm test
@@ -202,7 +203,7 @@ Le dépôt inclut un hook Git `.githooks/post-commit` (`git config core.hooksPat
 - `fix:` / `perf:` / `refactor:` → incrémente `PATCH` (`vX.Y.Z+1`)
 - `feat:` → incrémente `MINOR` (`vX.Y+1.0`)
 - `feat!:` ou `BREAKING CHANGE` → incrémente `MAJOR` (`vX+1.0.0`)
-- Mise à jour automatique de `pyproject.toml`, `frontend/package.json`, `CHANGELOG.md`, `uv.lock`, tag Git et publication de la release GitHub.
+- Mise à jour automatique de `pyproject.toml`, `frontend/package.json`, `CHANGELOG.md` et `uv.lock` en local ; le tag Git et la publication de la release GitHub sont créés par `.github/workflows/release.yml` au `git push`.
 
 ---
 
