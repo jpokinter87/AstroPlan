@@ -107,3 +107,16 @@ def test_polar_day_without_dark_night() -> None:
     assert s.dark_minutes == 0.0
     assert "dark" not in [seg.kind for seg in s.segments]
     assert "Aucune nuit noire" in s.headline_fr
+
+
+def test_partial_moon_up_all_night_headline_promises_no_moon_free_hours() -> None:
+    """Audit croisé m4 : Lune à 50 % levée toute la nuit → pas d'« heures sans Lune » promises."""
+    s = summarize_night(_night(), _moon(50.0, [30.0] * 11))
+    assert s.category is NightCategory.PARTIAL
+    assert s.moon_free_dark_minutes == 0.0
+    assert "sans Lune" not in s.headline_fr
+
+
+def test_mixed_nebulae_are_recommended_on_dark_nights() -> None:
+    """Audit croisé m4 : les nébuleuses mixtes (M42, M20…) figurent dans les types conseillés."""
+    assert ObjectType.MIX in summarize_night(_night(), _moon(3.0, [-20.0] * 11)).favored_types

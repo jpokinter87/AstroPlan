@@ -57,6 +57,9 @@ HEADLINES_FR = {
     ),
     NightCategory.MOONLIT: "Nuit lunaire : privilégier la bande étroite et les amas",
 }
+PARTIAL_MOON_ALL_NIGHT_HEADLINE_FR = (
+    "Lune partielle levée toute la nuit : privilégier la bande étroite et les amas"
+)
 
 
 class NightSegment(BaseModel):
@@ -182,13 +185,15 @@ def summarize_night(night_bounds: NightBounds, moon: MoonSummary) -> NightSummar
     if severity >= FAINT_TYPES_DISCOURAGED_MIN_SEVERITY:
         discouraged = sorted(BROADBAND_FAINT_TYPES)
     else:
-        favored = sorted(set(favored) | BROADBAND_FAINT_TYPES)
+        # Nébuleuses mixtes : la partie réflexion demande un ciel sans Lune forte
+        favored = sorted(set(favored) | BROADBAND_FAINT_TYPES | {ObjectType.MIX})
 
-    headline = (
-        "Aucune nuit noire à cette date (le Soleil ne descend pas assez bas)"
-        if dark_minutes <= 0.0
-        else HEADLINES_FR[category]
-    )
+    if dark_minutes <= 0.0:
+        headline = "Aucune nuit noire à cette date (le Soleil ne descend pas assez bas)"
+    elif category is NightCategory.PARTIAL and moon_free <= 0.0:
+        headline = PARTIAL_MOON_ALL_NIGHT_HEADLINE_FR
+    else:
+        headline = HEADLINES_FR[category]
     return NightSummary(
         category=category,
         headline_fr=headline,
