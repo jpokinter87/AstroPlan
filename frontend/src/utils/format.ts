@@ -174,8 +174,8 @@ export function normalizeMapClick(lat: number, lng: number): [number, number] {
 }
 
 /**
- * Filtre « Saison » : seules les cibles dont la saison est calculée (catalogue curé) sont
- * filtrées ; les autres, et toute la liste pendant le chargement, restent affichées.
+ * Filtre « Saison » : ne masque aucune cible pendant le chargement initial (ou si la saison
+ * d'une cible n'a pas pu être calculée).
  */
 export function matchesSeason(
   seasons: Record<string, TargetSeason> | null,

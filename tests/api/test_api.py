@@ -373,6 +373,11 @@ def test_season_route_and_memory_cache(tmp_path: Path) -> None:
     seasons = res.json()
     assert seasons["M42"]["best_month"] in {11, 12, 1}  # horizon du site d'exemple
     assert 7 not in seasons["M42"]["good_months"]
+    # Les cibles OpenNGC hors sélection curée (ex. NGC470, proche de NGC660) ont aussi leur saison.
+    assert "NGC660" in seasons
+    assert "NGC470" in seasons
+    assert seasons["NGC470"]["good_months"] == seasons["NGC660"]["good_months"]
+    assert seasons["NGC470"]["best_month"] == seasons["NGC660"]["best_month"]
 
     t0 = time.perf_counter()
     assert client.get("/api/catalog/season", params=params).json() == seasons

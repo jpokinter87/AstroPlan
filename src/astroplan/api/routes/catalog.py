@@ -185,7 +185,7 @@ def catalog_season(
     twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> dict[str, TargetSeason]:
-    """Mois favorables et mois idéal de chaque cible curée, depuis ce site."""
+    """Mois favorables et mois idéal de toutes les cibles du catalogue, depuis ce site."""
     site = c.sites.get(site_id)
     if site is None:
         raise HTTPException(status_code=404, detail="Site introuvable.")
@@ -202,7 +202,7 @@ def catalog_season(
     if key not in c.season_cache:
         if len(c.season_cache) >= 16:
             c.season_cache.clear()
-        c.season_cache[key] = compute_season(site, c.catalog.list_curated(), year, twilight_mode)
+        c.season_cache[key] = compute_season(site, c.catalog.list_all(), year, twilight_mode)
     return c.season_cache[key]
 
 

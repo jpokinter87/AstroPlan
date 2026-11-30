@@ -38,7 +38,7 @@ class AppContainer:
     updater: UpdateService
     diagnostics: DiagnosticsService
     geocoding: GeocodingService
-    # Saisons des cibles curées par (géométrie du site, année, crépuscule) : calcul ~1 s.
+    # Saisons des cibles du catalogue par (géométrie du site, année, crépuscule) : calcul ~1 s.
     season_cache: dict[tuple[str, int, str], dict[str, TargetSeason]] = field(default_factory=dict)
 
     @classmethod
