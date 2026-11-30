@@ -14,6 +14,10 @@ Les conventions détaillées du dépôt sont dans `CLAUDE.md` : elles s'applique
   fonctionnalité, installation, lanceurs, confidentialité…) impose de mettre à jour
   `docs/manuel-utilisation.md` et de régénérer `docs/manuel-utilisation.pdf` via
   `uv run --with fpdf2 python scripts/manuel_pdf.py`.
+- **Commit et push sur GitHub** : toujours committer **et pousser** (`git push origin main`)
+  dès que des changements sont apportés après l'accord de l'utilisateur (reconstruire
+  `frontend/dist` après le bump de version si le frontend a été modifié, afin que la release
+  GitHub et le bouton **MAJ** restent immédiatement disponibles).
 
 ## Audits croisés entre IA
 Le code de ce dépôt fait l'objet d'audits croisés : une IA audite le code écrit par une autre,

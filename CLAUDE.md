@@ -16,6 +16,7 @@
 - Désactivation ponctuelle : `ASTROPLAN_SKIP_BUMP=1 git commit ...`.
 - Bump manuel : `uv run python scripts/bump_version.py --level patch|minor|major --summary "..."`.
 - Sur GitHub, `.github/workflows/release.yml` crée automatiquement le tag et la **GitHub Release** dès qu'une nouvelle version est poussée sur `main`, et le bouton **`↻ MAJ`** d'AstroPlan propose aussitôt la mise à jour aux utilisateurs locaux.
+- **Publication systématique après accord** : dès que des changements validés par l'utilisateur sont finalisés et vérifiés, toujours **committer et pousser sur `origin main`** (`git push origin main`) afin que les mises à jour et releases GitHub soient immédiatement disponibles. Si le commit déclenche un bump de version, relancer `cd frontend && npm run build` pour que le bundle local embarque la nouvelle version.
 
 ## Documentation et manuel d'utilisation PDF
 
