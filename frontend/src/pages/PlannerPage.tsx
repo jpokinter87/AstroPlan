@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
-import { NightTimeline } from "../components/NightTimeline";
+import { NightTimeline, type SlotTimeRange } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { WeatherGrid } from "../components/WeatherGrid";
 import { WeekAheadList } from "../components/WeekAheadList";
@@ -197,26 +197,15 @@ export function PlannerPage({
   const displayedPlan: NightPlan | null =
     customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
 
-  const handleShiftSlot = async (idx: number, edge: "start" | "end", deltaMin: number) => {
+  const handleUpdateSlots = async (ranges: SlotTimeRange[]) => {
     if (!displayedPlan || !activeSiteId || !activeRigId) return;
-    const nextSpecs = displayedPlan.slots.map((sl, i) => {
-      let s = new Date(sl.start_utc).getTime();
-      let e = new Date(sl.end_utc).getTime();
-      if (i === idx) {
-        if (edge === "start") s += deltaMin * 60_000;
-        else e += deltaMin * 60_000;
-      }
-      if (e <= s + 15 * 60_000) {
-        if (edge === "start") s = e - 15 * 60_000;
-        else e = s + 15 * 60_000;
-      }
-      return {
-        target_id: sl.target.id,
-        start_utc: new Date(s).toISOString(),
-        end_utc: new Date(e).toISOString(),
-        camera_pa_deg: sl.framing.camera_pa_deg,
-      };
-    });
+    if (ranges.length !== displayedPlan.slots.length) return;
+    const nextSpecs = displayedPlan.slots.map((sl, i) => ({
+      target_id: sl.target.id,
+      start_utc: ranges[i].start_utc,
+      end_utc: ranges[i].end_utc,
+      camera_pa_deg: sl.framing.camera_pa_deg,
+    }));
     try {
       const evaluated = await api.evaluatePlan({
         site_id: activeSiteId,
@@ -762,7 +751,7 @@ export function PlannerPage({
             nightBounds={planResp.night_bounds}
             timezone={activeSite.timezone}
             slots={displayedPlan.slots}
-            onShiftSlot={(idx, edge, delta) => void handleShiftSlot(idx, edge, delta)}
+            onUpdateSlots={handleUpdateSlots}
           />
 
           <AltitudeChart

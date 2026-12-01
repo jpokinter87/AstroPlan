@@ -95,7 +95,7 @@
 - **Contrôle complet** :
   - Choisissez **1, 2, 3 ou 4 cibles**, la durée minimale par cible, le temps de transition entre cibles (**5 min** par défaut) et l'autorisation des mosaïques.
   - **Épinglez** une ou plusieurs cibles prioritaires pour les imposer au planning.
-  - Comparez **3 plans alternatifs** diversifiés et ajustez manuellement début/fin de chaque créneau par pas de `±15 min` avec réévaluation instantanée du score.
+  - Comparez **3 plans alternatifs** diversifiés et ajustez les créneaux directement à la souris en faisant glisser les séparateurs entre deux sessions (ou les bords externes) sur la frise, avec réévaluation instantanée du score.
 - **Graphique d'altitude interactif** :
   - Silhouette continue de **votre horizon réel** sur toute la nuit (y compris pendant les transitions), accompagnée des **plages d'azimut/cap** au-dessus de chaque créneau (`NE 56° → N 9°`, `NO 321° → NO 313°`…).
   - **Survol à la souris** : curseur vertical et infobulle en direct affichant l'heure locale, l'azimut/cap, la hauteur de la cible, la hauteur exacte de l'obstacle à cet azimut (avec la marge disponible) et la hauteur de la Lune.

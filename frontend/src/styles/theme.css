@@ -1111,3 +1111,146 @@ html[data-theme="day"] .modal-backdrop {
 .collapsible-body {
   gap: 0.75rem;
 }
+
+/* ═══ Frise temporelle interactive (NightTimeline) ═══ */
+.timeline-shell {
+  position: relative;
+  height: 46px;
+}
+
+.timeline-shell.is-dragging {
+  user-select: none;
+}
+
+.timeline-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--chart-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.timeline-slot {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  color: var(--accent-contrast);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.65rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.timeline-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  z-index: 4;
+  outline: none;
+}
+
+.timeline-handle-divider {
+  width: 18px;
+  cursor: col-resize;
+}
+
+.timeline-divider-grip {
+  position: relative;
+  width: 8px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.timeline-divider-grip::before,
+.timeline-divider-grip::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--text-muted);
+  opacity: 0.85;
+}
+
+.timeline-divider-grip::before {
+  left: 1.5px;
+}
+
+.timeline-divider-grip::after {
+  right: 1.5px;
+}
+
+.timeline-handle-divider:hover .timeline-divider-grip,
+.timeline-handle-divider:focus-visible .timeline-divider-grip,
+.timeline-handle-divider.active .timeline-divider-grip {
+  border-color: var(--accent);
+  background: var(--accent);
+  transform: scaleX(1.18);
+}
+
+.timeline-handle-divider:hover .timeline-divider-grip::before,
+.timeline-handle-divider:hover .timeline-divider-grip::after,
+.timeline-handle-divider:focus-visible .timeline-divider-grip::before,
+.timeline-handle-divider:focus-visible .timeline-divider-grip::after,
+.timeline-handle-divider.active .timeline-divider-grip::before,
+.timeline-handle-divider.active .timeline-divider-grip::after {
+  background: var(--accent-contrast);
+  opacity: 0.9;
+}
+
+.timeline-handle-edge {
+  width: 12px;
+  cursor: ew-resize;
+  z-index: 3;
+}
+
+.timeline-edge-bar {
+  width: 3px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--border-strong);
+  opacity: 0.45;
+  transition: opacity 0.12s ease, background 0.12s ease, transform 0.12s ease;
+}
+
+.timeline-handle-edge:hover .timeline-edge-bar,
+.timeline-handle-edge:focus-visible .timeline-edge-bar,
+.timeline-handle-edge.active .timeline-edge-bar {
+  opacity: 1;
+  background: var(--accent);
+  transform: scaleX(1.4);
+}
+
+.timeline-drag-pill {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 6;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}

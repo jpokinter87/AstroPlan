@@ -233,7 +233,7 @@ Pour aller plus loin :
 
 - **Imposer une cible** : tapez-la dans **Épingler une cible** (ex. M31) ; elle sera forcément
   dans le programme.
-- **Ajuster un créneau** : boutons **-15m / +15m** sur la frise ; le score est recalculé.
+- **Ajuster les créneaux à la souris** : saisissez la poignée de séparation entre deux sessions sur la frise et faites-la glisser vers la gauche ou la droite pour modifier simultanément les deux créneaux successifs (pas de 5 min, temps de transition conservé) ; vous pouvez aussi tirer le bord gauche ou droit de la frise. Le score est recalculé dès que vous relâchez la souris.
 - **La courbe d'altitude** : passez la souris dessus pour lire l'heure, la direction, la hauteur
   de la cible et celle de l'obstacle de votre horizon.
 - **Garder le programme** : **Sauvegarder** (il apparaît dans *Sessions sauvegardées*), ou
