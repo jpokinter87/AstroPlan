@@ -3,6 +3,7 @@ import { api } from "../api/client";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { HorizonEditor } from "../components/HorizonEditor";
 import { NumberInput } from "../components/NumberInput";
+import { PanoramaHorizonModal } from "../components/PanoramaHorizonModal";
 import { SiteMap } from "../components/SiteMap";
 import type { GeocodeResult, HorizonPoint, Site } from "../types/astro";
 import { SKY_CHOICES, SKY_LEVEL_LABELS, skyLevelForBortle } from "../utils/format";
@@ -33,6 +34,7 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState<GeocodeResult[] | null>(null);
+  const [showPanoModal, setShowPanoModal] = useState(false);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -480,6 +482,14 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
                     ))}
                 </select>
               )}
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => setShowPanoModal(true)}
+                title="Extraire automatiquement le masque d'horizon depuis une photo panoramique 360°"
+              >
+                Depuis photo 360°
+              </button>
               <label className="btn btn-sm" style={{ cursor: "pointer" }}>
                 Importer .hrz
                 <input
@@ -577,6 +587,16 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
           )}
         </div>
       </form>
+      {showPanoModal && (
+        <PanoramaHorizonModal
+          onClose={() => setShowPanoModal(false)}
+          onApply={(pts, summary) => {
+            setForm((prev) => ({ ...prev, horizon_points: pts }));
+            setMessage(summary);
+            setShowPanoModal(false);
+          }}
+        />
+      )}
     </div>
   );
 }

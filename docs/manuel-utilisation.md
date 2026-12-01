@@ -157,8 +157,19 @@ l'atmosphère. 20° est une bonne valeur de départ.
 C'est ce qui rend AstroPlan précis : il ne vous proposera que ce qui passe **au-dessus de vos
 arbres, toits et murs**.
 
-- **Cliquez** sur le graphique pour ajouter un obstacle (direction en bas, hauteur à gauche).
-- **Glissez** un point pour l'ajuster, **clic droit** pour le supprimer.
+- **Le plus rapide — Depuis une photo panoramique 360°** : cliquez sur **Depuis photo 360°** et
+  importez une photo panoramique prise de jour depuis l'emplacement de votre trépied :
+  - **Photo Sphère 360°×180°** (recommandé : Google Photo Sphere, caméra 360°) : l'échelle
+    verticale (`−90°` à `+90°`) est exacte et les métadonnées `XMP GPano` sont lues automatiquement ;
+    il suffit d'indiquer un repère cardinal (Nord, Sud, Est ou Ouest).
+  - **Panorama smartphone 360°** : placez la ligne d'horizon `0°` au niveau des yeux et choisissez
+    votre objectif (`1×` / `0,5×`) ou cliquez sur un seul sommet de hauteur connue.
+  - AstroPlan détecte automatiquement la limite ciel/obstacles (curseur de sensibilité, mode ciel
+    bleu ou couvert), permet de **retoucher la courbe directement à la souris sur la photo**, puis
+    génère un profil simplifié avec marge de sécurité (`+2°` par défaut). La photo est traitée
+    uniquement dans votre navigateur (jamais envoyée ni stockée).
+- **Manuel sur le graphique** : **cliquez** pour ajouter un obstacle, **glissez** un point pour
+  l'ajuster, **clic droit** pour le supprimer.
 - Vous avez déjà un horizon dans Stellarium, N.I.N.A. ou KStars ? Utilisez **Importer .hrz**.
 
 Astuce : debout à l'emplacement de votre trépied, repérez la hauteur des obstacles dans chaque
