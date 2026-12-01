@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.25.0** | 2026-12-01 | [sites] extraction automatique d'horizon depuis panorama 360° |
 | **0.24.0** | 2026-12-01 | [catalog] visionneuse Photo HD libre de droits (Wikimedia + Pan-STARRS/Legacy/DSS2) |
 | **0.23.0** | 2026-12-01 | [ui] ajustement des créneaux à la souris par glissement des séparateurs |
 | **0.22.3** | 2026-11-30 | [catalog] calculer la saison favorable pour tout le catalogue OpenNGC |
