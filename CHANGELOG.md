@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.23.0** | 2026-12-01 | [ui] ajustement des créneaux à la souris par glissement des séparateurs |
 | **0.22.3** | 2026-11-30 | [catalog] calculer la saison favorable pour tout le catalogue OpenNGC |
 | **0.22.2** | 2026-11-29 | [ui] clarifier la lecture de l'horizon par direction sur la courbe d'altitude |
 | **0.22.1** | 2026-11-29 | [ui] placer Planifier la soirée dans l'en-tête des paramètres |
