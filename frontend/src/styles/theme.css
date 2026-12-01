@@ -1254,3 +1254,48 @@ html[data-theme="day"] .modal-backdrop {
   z-index: 6;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
+
+/* ═══ Visionneuse Photo HD (TargetImageModal) ═══ */
+.hd-modal-box {
+  max-width: 1020px;
+}
+
+.hd-viewport {
+  position: relative;
+  width: 100%;
+  height: min(64vh, 640px);
+  background: #050608;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: none;
+}
+
+.hd-viewport.grabbable {
+  cursor: grab;
+}
+
+.hd-viewport.grabbing {
+  cursor: grabbing;
+}
+
+.hd-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: opacity 0.2s ease;
+  transform-origin: center center;
+}
+
+.hd-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}

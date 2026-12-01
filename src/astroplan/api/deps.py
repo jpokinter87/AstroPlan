@@ -12,6 +12,7 @@ from astroplan.domain.season import TargetSeason
 from astroplan.services.diagnostics import DiagnosticsService
 from astroplan.services.geocoding import GeocodingService
 from astroplan.services.sky_preview import SkyPreviewService
+from astroplan.services.target_image import TargetImageService
 from astroplan.services.updater import UpdateService
 from astroplan.services.weather import WeatherService
 from astroplan.storage.database import Database
@@ -34,6 +35,7 @@ class AppContainer:
     sessions: SessionRepository
     journal: JournalRepository
     sky_preview: SkyPreviewService
+    target_image: TargetImageService
     weather: WeatherService
     updater: UpdateService
     diagnostics: DiagnosticsService
@@ -56,6 +58,7 @@ class AppContainer:
             sessions=SessionRepository(db),
             journal=JournalRepository(db),
             sky_preview=SkyPreviewService(config.sky_cache_dir),
+            target_image=TargetImageService(config.sky_cache_dir),
             weather=WeatherService(config.weather_cache_dir),
             updater=UpdateService(),
             diagnostics=DiagnosticsService(config.logs_dir),

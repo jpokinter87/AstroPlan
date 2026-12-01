@@ -264,6 +264,11 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 - **Trajectoire** : courbe de hauteur pendant la nuit, avec les directions (E, SE, S…).
 - **Aperçu cadrage & mosaïque** : l'objet sur une vraie photo du ciel, avec le cadre de votre
   capteur. Molette pour zoomer, cliquer-glisser pour se déplacer.
+- **Photo HD** (également disponible sur chaque cible planifiée dans *Planifier*) : ouvre une
+  visionneuse plein écran combinant une photo libre de droits (Wikimedia Commons / NASA / ESA / ESO,
+  avec crédit et licence) et les relevés scientifiques haute résolution (**Pan-STARRS HD**,
+  **Legacy Survey HD**, **DSS2 couleur**), avec zoom roulette, cache hors ligne et lien vers
+  l'original HD ou Aladin Lite.
 - **☆ Épingler pour la nuit** : impose la cible dans le programme de l'onglet Planifier.
 - **+ Journal** : ajoute la cible à vos projets.
 

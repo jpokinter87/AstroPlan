@@ -5,6 +5,7 @@ import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline, type SlotTimeRange } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
+import { TargetImageModal } from "../components/TargetImageModal";
 import { WeatherGrid } from "../components/WeatherGrid";
 import { WeekAheadList } from "../components/WeekAheadList";
 import { NumberInput } from "../components/NumberInput";
@@ -88,6 +89,7 @@ export function PlannerPage({
   );
   const [sessions, setSessions] = useState<SavedSession[]>([]);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  const [hdTarget, setHdTarget] = useState<Target | null>(null);
 
   // Modal aperçu cadrage / mosaïque
   const [previewSlot, setPreviewSlot] = useState<PlannedSlot | null>(null);
@@ -802,13 +804,23 @@ export function PlannerPage({
                     </span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-primary"
-                  onClick={() => setPreviewSlot(slot)}
-                >
-                  Cadrage / Mosaïque
-                </button>
+                <div className="row" style={{ gap: "0.4rem" }}>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={() => setHdTarget(slot.target)}
+                    title="Ouvrir une photo haute résolution libre de droits ou un relevé du ciel HD"
+                  >
+                    Photo HD
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => setPreviewSlot(slot)}
+                  >
+                    Cadrage / Mosaïque
+                  </button>
+                </div>
               </div>
 
               <p style={{ margin: 0, fontSize: "0.9rem" }}>{slot.target.description_fr}</p>
@@ -954,6 +966,8 @@ export function PlannerPage({
           </div>
         </div>
       )}
+
+      {hdTarget && <TargetImageModal target={hdTarget} onClose={() => setHdTarget(null)} />}
     </div>
   );
 }

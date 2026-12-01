@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
@@ -30,6 +31,7 @@ from astroplan.domain.night_summary import NightSummary, summarize_night
 from astroplan.domain.optics import analyze_framing, compute_optics
 from astroplan.domain.requirements import TargetRequirements, estimate_requirements
 from astroplan.domain.season import TargetSeason, compute_season
+from astroplan.services.target_image import TargetReferenceImage
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -211,10 +213,11 @@ async def get_sky_preview(
     ra_deg: float = Query(ge=0.0, lt=360.0),
     dec_deg: float = Query(ge=-90.0, le=90.0),
     fov_deg: float = Query(gt=0.0, le=15.0),
-    size_px: int = Query(default=512, ge=128, le=1024),
+    size_px: int = Query(default=512, ge=128, le=1600),
+    survey: Literal["dss2", "panstarrs", "legacy"] = "dss2",
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> Response:
-    res = await c.sky_preview.fetch_cutout(ra_deg, dec_deg, fov_deg, size_px)
+    res = await c.sky_preview.fetch_cutout(ra_deg, dec_deg, fov_deg, size_px, survey=survey)
     if res.image_bytes is None:
         return Response(status_code=204, headers={"X-AstroPlan-Offline": "true"})
     return Response(
@@ -266,6 +269,38 @@ def get_target_requirements(
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     return estimate_requirements(target)
+
+
+@router.get("/{target_id}/reference-image", response_model=TargetReferenceImage)
+async def get_target_reference_image(
+    target_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> TargetReferenceImage:
+    target = c.catalog.get(target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+    return await c.target_image.get_reference_image(target)
+
+
+@router.get("/{target_id}/reference-image/file")
+async def get_target_reference_image_file(
+    target_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Response:
+    target = c.catalog.get(target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+    res = await c.target_image.fetch_image_file(target)
+    if res.image_bytes is None:
+        return Response(status_code=204, headers={"X-AstroPlan-Offline": "true"})
+    return Response(
+        content=res.image_bytes,
+        media_type=res.content_type,
+        headers={
+            "X-AstroPlan-Cache": "hit" if res.from_cache else "miss",
+            "Cache-Control": "public, max-age=86400",
+        },
+    )
 
 
 @router.get("/{target_id}/detail", response_model=TargetNightDetail)

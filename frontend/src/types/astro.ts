@@ -468,3 +468,23 @@ export interface GeocodeResult {
   elevation_m: number | null;
   timezone: string;
 }
+
+export type SkySurveyId = "dss2" | "panstarrs" | "legacy";
+
+export interface TargetReferenceImage {
+  target_id: string;
+  available: boolean;
+  image_url: string | null;
+  original_url: string | null;
+  page_url: string | null;
+  title: string | null;
+  author: string | null;
+  license: string | null;
+  license_url: string | null;
+  width: number | null;
+  height: number | null;
+  recommended_fov_deg: number;
+  recommended_survey: SkySurveyId;
+  aladin_url: string;
+  offline: boolean;
+}

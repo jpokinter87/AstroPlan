@@ -16,6 +16,7 @@ import type {
   Site,
   Target,
   TargetNightDetail,
+  TargetReferenceImage,
   TargetRequirements,
   TargetSeason,
   GeocodeResult,
@@ -176,6 +177,8 @@ export const api = {
     ),
   getTargetRequirements: (targetId: string) =>
     request<TargetRequirements>(`/api/catalog/${encodeURIComponent(targetId)}/requirements`),
+  getTargetReferenceImage: (targetId: string) =>
+    request<TargetReferenceImage>(`/api/catalog/${encodeURIComponent(targetId)}/reference-image`),
   previewFraming: (payload: {
     target_id: string;
     rig_id: string;

@@ -4,11 +4,13 @@ import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
+import { TargetImageModal } from "../components/TargetImageModal";
 import type {
   CatalogTonightResponse,
   ObjectType,
   RigWithOptics,
   Site,
+  Target,
   TargetNightDetail,
   TargetSeason,
   TwilightMode,
@@ -79,6 +81,7 @@ export function CatalogPage({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<TargetNightDetail | null>(null);
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
+  const [hdTarget, setHdTarget] = useState<Target | null>(null);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
   const year = Number(nightDate.slice(0, 4));
@@ -416,6 +419,14 @@ export function CatalogPage({
                   <div className="row">
                     <button
                       type="button"
+                      className="btn btn-sm"
+                      onClick={() => setHdTarget(detail.target)}
+                      title="Ouvrir une photo haute résolution libre de droits ou un relevé du ciel HD"
+                    >
+                      Photo HD
+                    </button>
+                    <button
+                      type="button"
                       className={`btn btn-sm ${pinnedTargetIds.includes(detail.target.id) ? "btn-primary" : ""}`}
                       onClick={() => onTogglePin(detail.target.id)}
                     >
@@ -602,6 +613,7 @@ export function CatalogPage({
           )}
         </div>
       </div>
+      {hdTarget && <TargetImageModal target={hdTarget} onClose={() => setHdTarget(null)} />}
     </div>
   );
 }

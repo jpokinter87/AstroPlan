@@ -12,6 +12,13 @@ import httpx
 
 HIPS2FITS_URL = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
 
+# Liste blanche stricte des relevés HiPS libres exposés (aucune URL arbitraire).
+SKY_SURVEYS: dict[str, str] = {
+    "dss2": "CDS/P/DSS2/color",
+    "panstarrs": "CDS/P/PanSTARRS/DR1/color-z-zg-g",
+    "legacy": "CDS/P/DESI-Legacy-Surveys/DR10/color",
+}
+
 
 @dataclass(frozen=True)
 class SkyPreviewResult:
@@ -22,16 +29,23 @@ class SkyPreviewResult:
 
 
 class SkyPreviewService:
-    """Télécharge et met en cache localement les vignettes DSS2 pour le cadrage / mosaïque."""
+    """Télécharge et met en cache localement les vignettes DSS2 / Pan-STARRS / Legacy."""
 
     def __init__(self, cache_dir: Path, timeout_sec: float = 5.0) -> None:
         self.cache_dir = cache_dir
         self.timeout_sec = timeout_sec
         self.cache_dir.mkdir(parents=True, exist_ok=True)
 
-    def _cache_path(self, ra_deg: float, dec_deg: float, fov_deg: float, size_px: int) -> Path:
-        # Quantification douce pour maximiser les hits de cache
-        key = f"dss2_{ra_deg:.3f}_{dec_deg:.3f}_{fov_deg:.3f}_{size_px}"
+    def _cache_path(
+        self,
+        ra_deg: float,
+        dec_deg: float,
+        fov_deg: float,
+        size_px: int,
+        survey: str = "dss2",
+    ) -> Path:
+        # Quantification douce pour maximiser les hits de cache (préfixe dss2_ préservé)
+        key = f"{survey}_{ra_deg:.3f}_{dec_deg:.3f}_{fov_deg:.3f}_{size_px}"
         digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
         return self.cache_dir / f"{digest}.jpg"
 
@@ -53,10 +67,13 @@ class SkyPreviewService:
         dec_deg: float,
         fov_deg: float,
         size_px: int = 512,
+        survey: str = "dss2",
     ) -> SkyPreviewResult:
+        survey_key = survey if survey in SKY_SURVEYS else "dss2"
+        hips_id = SKY_SURVEYS[survey_key]
         clamped_fov = max(0.08, min(15.0, fov_deg))
-        clamped_size = max(128, min(1024, size_px))
-        path = self._cache_path(ra_deg, dec_deg, clamped_fov, clamped_size)
+        clamped_size = max(128, min(1600, size_px))
+        path = self._cache_path(ra_deg, dec_deg, clamped_fov, clamped_size, survey_key)
 
         cached_bytes = await asyncio.to_thread(self._read_cached, path)
         if cached_bytes is not None:
@@ -68,7 +85,7 @@ class SkyPreviewService:
             )
 
         params = {
-            "hips": "CDS/P/DSS2/color",
+            "hips": hips_id,
             "ra": f"{ra_deg:.5f}",
             "dec": f"{dec_deg:.5f}",
             "fov": f"{clamped_fov:.4f}",
@@ -77,8 +94,9 @@ class SkyPreviewService:
             "projection": "TAN",
             "format": "jpg",
         }
+        timeout = max(self.timeout_sec, 12.0) if clamped_size > 1024 else self.timeout_sec
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
+            async with httpx.AsyncClient(timeout=timeout) as client:
                 resp = await client.get(HIPS2FITS_URL, params=params)
                 resp.raise_for_status()
                 ctype = resp.headers.get("content-type", "")

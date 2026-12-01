@@ -403,3 +403,32 @@ def test_catalog_items_expose_best_azimuth(tmp_path: Path) -> None:
     assert items
     for item in items:
         assert 0.0 <= item["best_azimuth_deg"] < 360.0
+
+
+def test_reference_image_and_hd_survey_routes(tmp_path: Path) -> None:
+    """Validation des routes d'image HD libre de droits et des relevés sky-preview."""
+    import httpx
+    import respx
+
+    from astroplan.services.target_image import WIKIPEDIA_API_URL
+
+    client = _make_client(tmp_path)
+    assert client.get("/api/catalog/INCONNU/reference-image").status_code == 404
+    assert (
+        client.get(
+            "/api/catalog/sky-preview",
+            params={"ra_deg": 25.0, "dec_deg": 13.0, "fov_deg": 0.5, "survey": "inconnu"},
+        ).status_code
+        == 422
+    )
+
+    with respx.mock:
+        respx.get(WIKIPEDIA_API_URL).mock(side_effect=httpx.ConnectError("offline"))
+        res = client.get("/api/catalog/NGC660/reference-image")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["target_id"] == "NGC660"
+        assert body["available"] is False
+        assert body["offline"] is True
+        assert body["recommended_survey"] == "panstarrs"
+        assert body["aladin_url"].startswith("https://aladin.cds.unistra.fr/")

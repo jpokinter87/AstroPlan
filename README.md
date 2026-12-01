@@ -84,6 +84,7 @@
   - **Zoom à la molette (`1×` à `8×`)**, déplacement au cliquer-glisser, double-clic pour réinitialiser.
   - **Bascule `Mosaïque R×C` / `Champ natif`** : désactivez instantanément la mosaïque proposée pour vérifier visuellement ce que donne le champ natif `1×1` de votre capteur.
   - **Rotation capteur (`PA`)** interactive (sur les rigs équipés d'un rotateur) et **tableau des coordonnées J2000** (`AD` / `Déc`) de chaque panneau de mosaïque.
+  - **Visionneuse Photo HD** (bouton **« Photo HD »** dans *Planifier* et *Catalogue*) : affiche en plein écran une **photo libre de droits** (Wikimedia Commons / NASA / ESA / ESO, avec crédit auteur et licence) et/ou un **relevé du ciel haute résolution** (**Pan-STARRS1**, **DESI Legacy Survey DR10**, **DSS2 couleur**) avec zoom interactif, cache disque hors ligne et lien vers l'original et Aladin Lite.
 
 </details>
 
@@ -276,7 +277,8 @@ Le dépôt inclut un hook Git `.githooks/post-commit` (`git config core.hooksPat
 Tous les calculs restent locaux. Les seuls appels réseau sont optionnels, et le repli hors ligne est propre :
 
 - **Météo** (Open-Meteo) : coordonnées du site, à 4 décimales.
-- **Aperçus du ciel réel** (CDS `hips2fits`) : coordonnées de la cible, jamais celles du site.
+- **Aperçus du ciel réel & relevés HD** (CDS `hips2fits` : DSS2, Pan-STARRS1, DESI Legacy Survey) : coordonnées de la cible, jamais celles du site ; mis en cache sur disque.
+- **Photos HD libres de droits** (Wikipédia / Wikimedia Commons) : uniquement l'identifiant de la cible lorsque vous cliquez sur « Photo HD » ; l'image et ses métadonnées (auteur, licence) sont mises en cache localement.
 - **Recherche de ville** (géocodage Open-Meteo, page Sites) : uniquement le texte saisi, et seulement quand vous cliquez sur « Chercher ».
 - **Carte** (tuiles OpenStreetMap, page Sites) : chargée uniquement quand vous ouvrez « Choisir sur la carte » ; aucune tuile n'est demandée sinon.
 - **« Ma position »** : géolocalisation du navigateur, lue localement et jamais transmise.
@@ -286,7 +288,8 @@ Tous les calculs restent locaux. Les seuls appels réseau sont optionnels, et le
 ## Crédits données astronomiques
 
 - **Catalogue DSO** : [OpenNGC](https://github.com/mattiaverga/OpenNGC) (CC-BY-SA-4.0) et catalogue DSO [Stellarium](https://github.com/Stellarium/stellarium) v3.23, enrichis d'une sélection curatée de 1 285 objets en français.
-- **Aperçus ciel réel** *(en ligne, optionnel)* : CDS Strasbourg — service `hips2fits` (DSS2 color).
+- **Aperçus ciel réel & relevés HD** *(en ligne, optionnel)* : CDS Strasbourg — service `hips2fits` (DSS2 color, Pan-STARRS1 DR1, DESI Legacy Surveys DR10).
+- **Photos HD libres de droits** *(en ligne, optionnel)* : [Wikimedia Commons](https://commons.wikimedia.org/) / Wikipédia (licences libres CC-BY, CC-BY-SA et domaine public NASA/ESA/ESO, crédit affiché sous chaque photo).
 - **Météo nocturne** *(en ligne, optionnel)* : [Open-Meteo](https://open-meteo.com/).
 - **Recherche de ville** *(en ligne, optionnel)* : [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) (données GeoNames).
 - **Carte** *(en ligne, optionnel)* : [Leaflet](https://leafletjs.com/) et tuiles © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright).
