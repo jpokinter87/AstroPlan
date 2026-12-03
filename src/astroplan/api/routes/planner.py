@@ -29,6 +29,30 @@ from astroplan.storage.repositories import SavedSession
 router = APIRouter(prefix="/planner", tags=["planner"])
 
 
+class FreeTargetSpec(BaseModel):
+    """Cible donnée par son AD/Déc J2000, absente ou non du catalogue (intégration DriftApp).
+
+    Un nom connu du catalogue reprend sa fiche ; sinon une cible ad hoc est créée, son
+    identifiant étant ce nom.
+    """
+
+    name: str = Field(min_length=1, max_length=80)
+    ra_deg: float = Field(ge=0.0, lt=360.0)
+    dec_deg: float = Field(ge=-90.0, le=90.0)
+    object_type: ObjectType = ObjectType.MIX
+    major_axis_arcmin: float = Field(default=10.0, gt=0.0)
+
+    def to_target(self) -> Target:
+        return Target(
+            id=self.name.strip(),
+            ra_deg=self.ra_deg,
+            dec_deg=self.dec_deg,
+            major_axis_arcmin=self.major_axis_arcmin,
+            minor_axis_arcmin=self.major_axis_arcmin,
+            object_type=self.object_type,
+        )
+
+
 class ApiPlanRequest(BaseModel):
     site_id: str
     rig_id: str
@@ -39,6 +63,7 @@ class ApiPlanRequest(BaseModel):
     transition_minutes: int = Field(default=5, ge=0, le=60)
     allow_mosaics: bool = True
     pinned_target_ids: list[str] = Field(default_factory=list)
+    pinned_free_targets: list[FreeTargetSpec] = Field(default_factory=list, max_length=4)
     object_types: list[ObjectType] | None = None
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
@@ -93,6 +118,10 @@ def generate_plan(
             raise HTTPException(status_code=400, detail=f"Cible épinglée inconnue : {raw_pin}")
         targets_map[found.id] = found
         resolved_pins.append(found.id)
+    for free in req.pinned_free_targets:
+        target = c.catalog.get(free.name) or free.to_target()
+        targets_map[target.id] = target
+        resolved_pins.append(target.id)
 
     plan_req = PlanRequest(
         site=site,

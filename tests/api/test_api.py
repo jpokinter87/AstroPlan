@@ -432,3 +432,81 @@ def test_reference_image_and_hd_survey_routes(tmp_path: Path) -> None:
         assert body["offline"] is True
         assert body["recommended_survey"] == "panstarrs"
         assert body["aladin_url"].startswith("https://aladin.cds.unistra.fr/")
+
+
+# --- Cibles libres (AD/Déc) épinglées : intégration DriftApp, 03/12/2026 -------------
+
+_MWP1 = {"name": "PN MWP 1", "ra_deg": 319.283, "dec_deg": 46.717, "object_type": "PN"}
+
+
+def _plan_body(client: TestClient, **extra: object) -> dict[str, object]:
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    return {"site_id": site_id, "rig_id": rig_id, "night_date": "2026-12-03", **extra}
+
+
+def test_plan_api_free_target_alone(tmp_path: Path) -> None:
+    """Une cible absente du catalogue, donnée par son AD/Déc, est planifiée."""
+    client = _make_client(tmp_path)
+    res = client.post(
+        "/api/planner/plan",
+        json=_plan_body(client, target_count=1, pinned_free_targets=[_MWP1]),
+    )
+    assert res.status_code == 200, res.text
+    data = res.json()
+    slot = data["plans"][0]["slots"][0]
+    assert slot["target"]["id"] == "PN MWP 1"
+    assert slot["target"]["ra_deg"] == 319.283
+    assert slot["target"]["object_type"] == "PN"
+    assert "PN MWP 1" in data["curves_by_target"]
+
+
+def test_plan_api_free_target_with_filler(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    data = client.post(
+        "/api/planner/plan",
+        json=_plan_body(client, target_count=2, pinned_free_targets=[_MWP1]),
+    ).json()
+    ids = [s["target"]["id"] for s in data["plans"][0]["slots"]]
+    assert "PN MWP 1" in ids
+    assert len(ids) == 2
+
+
+def test_plan_api_free_target_known_to_catalog_uses_catalog(tmp_path: Path) -> None:
+    """Un nom que le catalogue connaît reprend la fiche du catalogue (nom, taille, type)."""
+    client = _make_client(tmp_path)
+    m31 = {"name": "M31", "ra_deg": 10.68, "dec_deg": 41.27}
+    data = client.post(
+        "/api/planner/plan",
+        json=_plan_body(client, target_count=1, pinned_free_targets=[m31]),
+    ).json()
+    target = data["plans"][0]["slots"][0]["target"]
+    assert target["id"] == client.get("/api/catalog/M31").json()["id"]
+    assert target["major_axis_arcmin"] > 100
+
+
+def test_plan_api_free_target_invalid_coordinates(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    bad = {"name": "X", "ra_deg": 400.0, "dec_deg": 10.0}
+    res = client.post("/api/planner/plan", json=_plan_body(client, pinned_free_targets=[bad]))
+    assert res.status_code == 422
+
+
+def test_saved_session_with_free_target_round_trip(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1, pinned_free_targets=[_MWP1])
+    plan = client.post("/api/planner/plan", json=body).json()["plans"][0]
+    saved = client.post(
+        "/api/planner/sessions",
+        json={
+            "name": "DriftApp — PN MWP 1 — 03/12",
+            "night_date": "2026-12-03",
+            "site_id": body["site_id"],
+            "rig_id": body["rig_id"],
+            "target_count": 1,
+            "plan": plan,
+        },
+    )
+    assert saved.status_code == 201, saved.text
+    listed = client.get("/api/planner/sessions").json()
+    assert listed[0]["plan"]["slots"][0]["target"]["id"] == "PN MWP 1"
