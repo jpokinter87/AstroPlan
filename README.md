@@ -255,6 +255,26 @@ uv run --extra dev pytest
 cd frontend && npm run build && npm test
 ```
 
+### API d'intégration : cibles libres par AD/Déc (DriftApp)
+
+`POST /api/planner/plan` accepte, en plus de `pinned_target_ids`, jusqu'à 4 cibles
+**hors catalogue** données par leurs coordonnées J2000 :
+
+```json
+"pinned_free_targets": [
+  {"name": "PN MWP 1", "ra_deg": 319.283, "dec_deg": 46.717,
+   "object_type": "PN", "major_axis_arcmin": 10.0}
+]
+```
+
+- `object_type` (défaut `MIX`) et `major_axis_arcmin` (défaut 10′, au plus 720′) sont facultatifs.
+- Un nom connu du catalogue reprend sa fiche **si** elle se trouve à moins de max(1°, grand axe)
+  des coordonnées données ; un simple alias d'un objet éloigné reste une cible libre, et
+  l'identifiant exact d'une fiche éloignée est refusé (`400`), comme deux cibles libres
+  différentes portant le même nom.
+- Pour réajuster un tel plan, `POST /api/planner/evaluate` accepte les mêmes cibles dans
+  `free_targets`.
+
 ### Manuel d'utilisation en PDF
 
 Après toute modification de `docs/manuel-utilisation.md`, régénérez la version PDF :
