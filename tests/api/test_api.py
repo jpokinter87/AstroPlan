@@ -551,3 +551,34 @@ def test_plan_api_free_target_catalog_id_far_away_is_rejected(tmp_path: Path) ->
     res = client.post("/api/planner/plan", json=_plan_body(client, pinned_free_targets=[fake_m31]))
     assert res.status_code == 400
     assert "M31" in res.json()["detail"]
+
+
+def test_plan_api_duplicate_pin_does_not_evict_another_pin(tmp_path: Path) -> None:
+    """M3 : M31 épinglée deux fois ne chasse pas la seconde cible épinglée."""
+    client = _make_client(tmp_path)
+    m31 = {"name": "M31", "ra_deg": 10.68, "dec_deg": 41.27}
+    data = client.post(
+        "/api/planner/plan",
+        json=_plan_body(
+            client,
+            target_count=2,
+            pinned_target_ids=["M31"],
+            pinned_free_targets=[m31, _MWP1],
+        ),
+    ).json()
+    ids = [s["target"]["id"] for s in data["plans"][0]["slots"]]
+    assert sorted(ids) == ["M31", "PN MWP 1"]
+    assert not any("Plus de cibles épinglées" in w for w in data["warnings_fr"])
+
+
+def test_plan_api_two_free_targets_same_name_rejected(tmp_path: Path) -> None:
+    """M3 : deux cibles libres de même nom à des positions différentes → 400."""
+    client = _make_client(tmp_path)
+    a1 = {"name": "Cible A", "ra_deg": 10.68, "dec_deg": 41.27}
+    a2 = {"name": " Cible A ", "ra_deg": 83.82, "dec_deg": -5.39}
+    res = client.post(
+        "/api/planner/plan",
+        json=_plan_body(client, target_count=2, pinned_free_targets=[a1, a2]),
+    )
+    assert res.status_code == 400
+    assert "Cible A" in res.json()["detail"]

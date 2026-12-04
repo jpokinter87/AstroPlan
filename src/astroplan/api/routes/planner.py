@@ -89,6 +89,19 @@ def _resolve_free_target(c: AppContainer, free: FreeTargetSpec) -> Target:
     return own
 
 
+def _resolve_free_targets(c: AppContainer, frees: list[FreeTargetSpec]) -> dict[str, Target]:
+    """Cibles libres par identifiant ; deux cibles différentes de même nom sont refusées."""
+    resolved: dict[str, Target] = {}
+    for free in frees:
+        target = _resolve_free_target(c, free)
+        if resolved.setdefault(target.id, target) != target:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Deux cibles libres différentes portent le nom « {target.id} ».",
+            )
+    return resolved
+
+
 class ApiPlanRequest(BaseModel):
     site_id: str
     rig_id: str
@@ -154,10 +167,11 @@ def generate_plan(
             raise HTTPException(status_code=400, detail=f"Cible épinglée inconnue : {raw_pin}")
         targets_map[found.id] = found
         resolved_pins.append(found.id)
-    for free in req.pinned_free_targets:
-        target = _resolve_free_target(c, free)
+    for target in _resolve_free_targets(c, req.pinned_free_targets).values():
         targets_map[target.id] = target
         resolved_pins.append(target.id)
+    # Une cible épinglée deux fois ne doit pas évincer les suivantes (audit v0.26.0 M3)
+    resolved_pins = list(dict.fromkeys(resolved_pins))
 
     plan_req = PlanRequest(
         site=site,
