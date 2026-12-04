@@ -4,47 +4,65 @@
   "auditeur": "Gemini (Antigravity)",
   "sha_audite": "f15e4c3",
   "commit_fonctionnel": "653c0d5",
-  "round": 1,
+  "round": 2,
   "constats": {
     "M1": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "01b2a92"
     },
     "M2": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "3b82c7c"
     },
     "M3": {
       "gravite": "majeur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "e0b3709"
     },
     "m1": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "ca0aa23"
     },
     "m2": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "8225f26"
     },
     "m3": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "cd12dcc"
     },
     "I1": {
       "gravite": "info",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "110d6b1"
     },
     "I2": {
       "gravite": "info",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert"
+      "statut": "corrige",
+      "reponse": "ACCEPTÉ",
+      "commit": "2c95b39"
     }
-  }
+  },
+  "sha_reponse": "2c95b39",
+  "preuves_reponse": "docs/audits/2026-12-04-preuves-reponse-claude/rejeu_v026_free_targets.py"
 }

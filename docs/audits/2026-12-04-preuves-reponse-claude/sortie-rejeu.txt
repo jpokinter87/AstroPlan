@@ -1,0 +1,10 @@
+[M1a] major_axis_arcmin=10000 -> 422 less_than_equal
+[M1b] major_axis_arcmin=1e309 -> 422 finite_number
+[M2] 'C 1' -> id='C 1' RA=319.283 type='PN'
+[M2'] 'M31' loin de M31 -> 400 La cible libre « M31 » porte le nom d'un objet du catalogue situé à 166.4° des coordonnées fournies : la renommer.
+[M2''] 'M31' à sa position -> fiche catalogue id='M31' grand axe=178.0
+[M3a] doublon M31 + PN MWP 1 -> ids=['PN MWP 1', 'M31'] warnings=[]
+[M3b] 'Cible A' / ' Cible A ' -> 400 Deux cibles libres différentes portent le nom « Cible A ».
+[m1] /evaluate PN MWP 1 décalé de 15 min (free_targets) -> 200
+[m2] name='   ' -> 422 string_too_short
+[m3] PDF=200 CSV=200 target_id="'=CMD|'/C calc'!A0 <x>&"
