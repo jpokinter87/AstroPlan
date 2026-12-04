@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import date
 
 from fastapi import APIRouter, Depends, HTTPException, Response
@@ -52,6 +53,40 @@ class FreeTargetSpec(BaseModel):
             minor_axis_arcmin=self.major_axis_arcmin,
             object_type=self.object_type,
         )
+
+
+def _separation_deg(ra1: float, dec1: float, ra2: float, dec2: float) -> float:
+    """Séparation angulaire (formule de haversine), en degrés."""
+    p1, p2 = math.radians(dec1), math.radians(dec2)
+    h = (
+        math.sin((p2 - p1) / 2) ** 2
+        + math.cos(p1) * math.cos(p2) * math.sin(math.radians(ra2 - ra1) / 2) ** 2
+    )
+    return math.degrees(2 * math.asin(min(1.0, math.sqrt(h))))
+
+
+def _resolve_free_target(c: AppContainer, free: FreeTargetSpec) -> Target:
+    """Fiche du catalogue si le nom la désigne et qu'elle est bien aux coordonnées données.
+
+    Un nom qui n'est qu'un alias d'un objet éloigné (« C 1 » = NGC188) reste une cible libre ;
+    l'identifiant exact d'une fiche éloignée est ambigu et refusé (audit v0.26.0 M2).
+    """
+    own = free.to_target()
+    found = c.catalog.get(own.id)
+    if found is None:
+        return own
+    sep = _separation_deg(own.ra_deg, own.dec_deg, found.ra_deg, found.dec_deg)
+    if sep <= max(1.0, found.major_axis_arcmin / 60.0):
+        return found
+    if found.id == own.id:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"La cible libre « {own.id} » porte le nom d'un objet du catalogue situé à "
+                f"{sep:.1f}° des coordonnées fournies : la renommer."
+            ),
+        )
+    return own
 
 
 class ApiPlanRequest(BaseModel):
@@ -120,7 +155,7 @@ def generate_plan(
         targets_map[found.id] = found
         resolved_pins.append(found.id)
     for free in req.pinned_free_targets:
-        target = c.catalog.get(free.name) or free.to_target()
+        target = _resolve_free_target(c, free)
         targets_map[target.id] = target
         resolved_pins.append(target.id)
 

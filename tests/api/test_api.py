@@ -528,3 +528,26 @@ def test_plan_api_free_target_oversized_is_rejected(tmp_path: Path) -> None:
         "/api/planner/plan", content=raw, headers={"Content-Type": "application/json"}
     )
     assert res.status_code == 422
+
+
+def test_plan_api_free_target_homonym_far_away_keeps_given_coordinates(tmp_path: Path) -> None:
+    """M2 : « C 1 » (alias de NGC188) donné à 40° de NGC188 reste la cible demandée."""
+    client = _make_client(tmp_path)
+    c1 = {"name": "C 1", "ra_deg": 319.283, "dec_deg": 46.717, "object_type": "PN"}
+    res = client.post(
+        "/api/planner/plan", json=_plan_body(client, target_count=1, pinned_free_targets=[c1])
+    )
+    assert res.status_code == 200, res.text
+    target = res.json()["plans"][0]["slots"][0]["target"]
+    assert target["id"] == "C 1"
+    assert target["ra_deg"] == 319.283
+    assert target["object_type"] == "PN"
+
+
+def test_plan_api_free_target_catalog_id_far_away_is_rejected(tmp_path: Path) -> None:
+    """M2 : l'identifiant exact d'une fiche du catalogue, loin de celle-ci, est ambigu → 400."""
+    client = _make_client(tmp_path)
+    fake_m31 = {"name": "M31", "ra_deg": 200.0, "dec_deg": -30.0}
+    res = client.post("/api/planner/plan", json=_plan_body(client, pinned_free_targets=[fake_m31]))
+    assert res.status_code == 400
+    assert "M31" in res.json()["detail"]
