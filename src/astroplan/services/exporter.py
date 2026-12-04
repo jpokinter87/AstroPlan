@@ -105,6 +105,14 @@ def export_session_json(
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
+_CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _csv_safe(text: str) -> str:
+    """Neutralise un texte libre qu'un tableur lirait comme formule (audit v0.26.0 m3)."""
+    return f"'{text}" if text.startswith(_CSV_FORMULA_PREFIXES) else text
+
+
 def export_session_csv(
     site: Site,
     plan: NightPlan,
@@ -144,9 +152,9 @@ def export_session_csv(
             writer.writerow(
                 [
                     idx,
-                    slot.target.id,
+                    _csv_safe(slot.target.id),
                     "P1",
-                    slot.target.common_name_fr,
+                    _csv_safe(slot.target.common_name_fr),
                     slot.target.object_type.value,
                     f"{slot.target.ra_deg:.5f}",
                     f"{slot.target.dec_deg:.5f}",
@@ -170,9 +178,9 @@ def export_session_csv(
                 writer.writerow(
                     [
                         idx,
-                        slot.target.id,
+                        _csv_safe(slot.target.id),
                         panel.label,
-                        slot.target.common_name_fr,
+                        _csv_safe(slot.target.common_name_fr),
                         slot.target.object_type.value,
                         f"{panel.ra_deg:.5f}",
                         f"{panel.dec_deg:.5f}",

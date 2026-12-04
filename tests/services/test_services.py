@@ -17,12 +17,14 @@ from astroplan.domain.astronomy import compute_night_bounds
 from astroplan.domain.models import (
     FilterCode,
     NightBounds,
+    ObjectType,
     Rig,
     SensorType,
     Site,
+    Target,
     TwilightMode,
 )
-from astroplan.domain.planner import PlanRequest, plan_night
+from astroplan.domain.planner import PlanRequest, PlanResponse, plan_night
 from astroplan.services.exporter import (
     export_session_csv,
     export_session_json,
@@ -477,3 +479,43 @@ def test_pdf_font_is_bundled_and_covers_greek_and_arrows() -> None:
         assert str(FONTS_DIR) in face.filename
         for char in "Hα → ° ■":
             assert ord(char) in face.charToGlyph, (name, char)
+
+
+def _free_target_plan(target_id: str) -> tuple[Site, Rig, PlanResponse]:
+    """Plan d'une cible libre (sans constellation ni nom commun), comme via pinned_free_targets."""
+    site = Site(
+        id="s1", name="Jardin", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
+    )
+    rig = Rig(
+        id="r1",
+        name="RedCat",
+        focal_length_mm=250.0,
+        aperture_mm=51.0,
+        sensor_width_mm=11.31,
+        sensor_height_mm=11.31,
+        pixel_size_um=3.76,
+        sensor_type=SensorType.OSC,
+    )
+    free = Target(
+        id=target_id,
+        ra_deg=319.283,
+        dec_deg=46.717,
+        major_axis_arcmin=10.0,
+        minor_axis_arcmin=10.0,
+        object_type=ObjectType.PN,
+    )
+    resp = plan_night(
+        PlanRequest(
+            site=site, rig=rig, night_date=date(2026, 12, 3), pinned_target_ids=[target_id]
+        ),
+        [free],
+    )
+    assert resp.plans
+    return site, rig, resp
+
+
+def test_csv_export_neutralizes_formula_in_free_target_name() -> None:
+    """Audit v0.26.0 m3 : un nom libre commençant par = n'est pas une formule de tableur."""
+    site, _rig, resp = _free_target_plan("=SUM(A1:A2)")
+    rows = list(csv.DictReader(io.StringIO(export_session_csv(site, resp.plans[0]))))
+    assert rows[0]["target_id"] == "'=SUM(A1:A2)"
