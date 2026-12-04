@@ -1,0 +1,50 @@
+{
+  "rapport": "docs/audits/2026-12-04-audit-astroplan-claude-par-gemini.md",
+  "auteur": "Claude Opus 5.5",
+  "auditeur": "Gemini (Antigravity)",
+  "sha_audite": "f15e4c3",
+  "commit_fonctionnel": "653c0d5",
+  "round": 1,
+  "constats": {
+    "M1": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "M2": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "M3": {
+      "gravite": "majeur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "m1": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "m2": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "m3": {
+      "gravite": "mineur",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "I1": {
+      "gravite": "info",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    },
+    "I2": {
+      "gravite": "info",
+      "confiance": "CONFIRMÉ",
+      "statut": "ouvert"
+    }
+  }
+}
