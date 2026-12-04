@@ -582,3 +582,31 @@ def test_plan_api_two_free_targets_same_name_rejected(tmp_path: Path) -> None:
     )
     assert res.status_code == 400
     assert "Cible A" in res.json()["detail"]
+
+
+def test_evaluate_api_accepts_free_target(tmp_path: Path) -> None:
+    """m1 : un plan contenant une cible libre peut être réévalué (créneau décalé de 15 min)."""
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1, pinned_free_targets=[_MWP1])
+    slot = client.post("/api/planner/plan", json=body).json()["plans"][0]["slots"][0]
+    start = datetime.fromisoformat(slot["start_utc"]) + timedelta(minutes=15)
+    res = client.post(
+        "/api/planner/evaluate",
+        json={
+            "site_id": body["site_id"],
+            "rig_id": body["rig_id"],
+            "night_date": body["night_date"],
+            "slots": [
+                {
+                    "target_id": "PN MWP 1",
+                    "start_utc": start.isoformat(),
+                    "end_utc": slot["end_utc"],
+                }
+            ],
+            "free_targets": [_MWP1],
+        },
+    )
+    assert res.status_code == 200, res.text
+    target = res.json()["plan"]["slots"][0]["target"]
+    assert target["id"] == "PN MWP 1"
+    assert target["ra_deg"] == 319.283

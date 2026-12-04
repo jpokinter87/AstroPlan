@@ -139,6 +139,8 @@ class ApiEvaluateRequest(BaseModel):
     transition_minutes: int = Field(default=5, ge=0, le=60)
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     slots: list[CustomSlotSpec]
+    # Cibles libres du plan à réévaluer, résolues comme dans /plan (audit v0.26.0 m1)
+    free_targets: list[FreeTargetSpec] = Field(default_factory=list, max_length=4)
 
 
 class ApiEvaluateResponse(BaseModel):
@@ -222,10 +224,11 @@ def evaluate_plan(
     if rig is None:
         raise HTTPException(status_code=404, detail="Rig introuvable.")
 
+    free_by_id = _resolve_free_targets(c, req.free_targets)
     targets_by_id: dict[str, Target] = {}
     normalized_specs: list[CustomSlotSpec] = []
     for spec in req.slots:
-        found = c.catalog.get(spec.target_id)
+        found = free_by_id.get(spec.target_id.strip()) or c.catalog.get(spec.target_id)
         if found is None:
             raise HTTPException(status_code=404, detail=f"Cible inconnue : {spec.target_id}")
         targets_by_id[found.id] = found
