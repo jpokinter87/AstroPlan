@@ -163,16 +163,20 @@ L'audit met toutefois en évidence **3 défauts majeurs** et **3 défauts mineur
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 2)
 
+Contre-vérification effectuée sur `b5285d6` (`v0.26.1`) : relecture intégrale des commits `01b2a92..2c95b39`, rejeu de `docs/audits/2026-12-04-preuves-reponse-claude/rejeu_v026_free_targets.py`, tests de cas limites complémentaires (`NaN`, `-Infinity`, `1e309`, `M31` éloignée, `/evaluate` sur alias `C 1`, doublons identiques, cible `720′` + export PDF) et suite complète (`ruff format/check` OK, `mypy src` OK sur 40 fichiers, `pytest -q` **165 passed**, `vitest` **55 passed**, `npm run build` OK).
+
 | ID | Verdict (CLOS / ROUVERT / MAINTENU) | Vérification effectuée |
 |---|---|---|
-| M1 | | |
-| M2 | | |
-| M3 | | |
-| m1 | | |
-| m2 | | |
-| m3 | | |
-| I1 | | |
-| I2 | | |
+| M1 | **CLOS** | Relu `01b2a92` (`api/app.py`, `routes/planner.py`, `domain/optics.py`) et testé `10000` → 422, `NaN`/`-Infinity`/`1e309` → 422 (gestionnaire `RequestValidationError` + `_json_safe` pertinent pour toute l'API), borne `720′` justifiée pour le LMC (`646′`) + plafond `MAX_LISTED_PANELS = 100` dans `optics.py`. |
+| M2 | **CLOS** | Relu `3b82c7c` (`_separation_deg`, `_resolve_free_target`) et vérifié : alias éloigné (`C 1` à `RA=319.283`) conservé comme cible libre (`PN`), identifiant exact éloigné (`M31` à 36,7°/166,4°) refusé proprement en 400, `M31` à sa position reprend bien sa fiche catalogue (`178.0′`). |
+| M3 | **CLOS** | Relu `e0b3709` (`_resolve_free_targets`, `dict.fromkeys`) et vérifié : doublon `M31` + `PN MWP 1` (`target_count=2`) conserve les 2 cibles sans avertissement ; deux cibles libres distinctes de même nom refusées en 400 ; deux déclarations identiques fusionnées proprement (`200`). |
+| m1 | **CLOS** | Relu `ca0aa23` (`ApiEvaluateRequest.free_targets`) et vérifié : `/evaluate` accepte `PN MWP 1` (décalé de 15 min) et l'alias éloigné `C 1` en donnant priorité aux cibles libres sur le catalogue (`200`, coordonnées conservées). |
+| m2 | **CLOS** | Relu `8225f26` (`StringConstraints(strip_whitespace=True, min_length=1, max_length=80)`) et vérifié : `name="   "` → `422 string_too_short`. |
+| m3 | **CLOS** | Relu `cd12dcc` (`_csv_safe` dans `services/exporter.py`) et vérifié : `target_id` et `common_name_fr` débutant par `= + - @ \t \r` sont neutralisés par apostrophe (`"'=CMD|'/C calc'!A0 <x>&"`) sans altérer les déclinaisons négatives. |
+| I1 | **CLOS** | Relu `110d6b1` (`exporter.py:535`) et test `test_pdf_header_without_constellation_has_no_dangling_comma` : en-tête `(PN)` propre sans virgule orpheline. |
+| I2 | **CLOS** | Relu `2c95b39` (`README.md`) : sous-section claire et fidèle à l'implémentation documentant `pinned_free_targets`, ses bornes/règles de résolution et `free_targets` sur `/evaluate`. |
+
+**Bilan round 3** : **8/8 CLOS**, aucune régression détectée. Note cosmétique sans gravité : si une mosaïque dépasse 100 panneaux (`panels == []`), `exporter.py:580` garde un en-tête de tableau de panneaux vide dans le PDF (rendu valide HTTP 200).
 
 ## Annexes
 
