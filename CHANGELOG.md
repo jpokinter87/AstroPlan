@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.27.0** | 2026-12-04 | [planner] trajet hors créneau en pointillé sur le graphique de hauteur |
 | **0.26.1** | 2026-12-04 | Correctifs de l'audit croisé Gemini v0.26.0 (M1–M3, m1–m3, I1) : cibles libres bornées et dédoublonnées, homonymes éloignés du catalogue, /evaluate avec cibles libres, 422 sur valeur infinie, CSV sans formule, PDF sans virgule orpheline |
 | **0.26.0** | 2026-12-03 | [planner] cibles libres par AD/Déc épinglées dans le plan de nuit |
 | **0.25.0** | 2026-12-01 | [sites] extraction automatique d'horizon depuis panorama 360° |
