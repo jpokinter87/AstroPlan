@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import time
 import traceback
 from collections.abc import Awaitable, Callable, Sequence
 
 from fastapi import APIRouter, FastAPI, Request, Response
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -37,6 +40,17 @@ def _is_json_content_type(request: Request) -> bool:
     return essence.strip().lower() == "application/json"
 
 
+def _json_safe(value: object) -> object:
+    """Remplace inf/NaN, que JSON ne sait pas écrire, par leur forme textuelle."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_json_safe(v) for v in value]
+    return value
+
+
 LOOPBACK_HOSTS = ["127.0.0.1", "localhost"]
 
 
@@ -54,6 +68,14 @@ def create_app(
         description="Planificateur local de sessions d'astrophotographie en ciel profond.",
     )
     app.state.container = container
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        # Le gestionnaire par défaut renvoie l'entrée rejetée : 1e309 (inf) le faisait échouer
+        # en 500 au lieu de 422 (audit v0.26.0 M1).
+        return JSONResponse(
+            status_code=422, content={"detail": _json_safe(jsonable_encoder(exc.errors()))}
+        )
 
     app.add_middleware(
         TrustedHostMiddleware,

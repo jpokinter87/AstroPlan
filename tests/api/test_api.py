@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -510,3 +511,20 @@ def test_saved_session_with_free_target_round_trip(tmp_path: Path) -> None:
     assert saved.status_code == 201, saved.text
     listed = client.get("/api/planner/sessions").json()
     assert listed[0]["plan"]["slots"][0]["target"]["id"] == "PN MWP 1"
+
+
+# --- Audit croisé v0.26.0 (Gemini), round 2 : correctifs des constats ---------------
+
+
+def test_plan_api_free_target_oversized_is_rejected(tmp_path: Path) -> None:
+    """M1 : taille absurde (arcsec pris pour des arcmin) ou infinie → 422, pas 19 600 panneaux."""
+    client = _make_client(tmp_path)
+    huge = {**_MWP1, "major_axis_arcmin": 10000.0}
+    res = client.post("/api/planner/plan", json=_plan_body(client, pinned_free_targets=[huge]))
+    assert res.status_code == 422
+    body = _plan_body(client, pinned_free_targets=[{"name": "X", "ra_deg": 10, "dec_deg": 10}])
+    raw = json.dumps(body).replace('"dec_deg": 10}', '"dec_deg": 10, "major_axis_arcmin": 1e309}')
+    res = client.post(
+        "/api/planner/plan", content=raw, headers={"Content-Type": "application/json"}
+    )
+    assert res.status_code == 422

@@ -203,3 +203,19 @@ def test_seestar_s30_pro_fits_m31_single_frame() -> None:
     assert f_s30.status in (FramingStatus.OPTIMAL, FramingStatus.TIGHT)
     assert f_s50.total_panels > 1
     assert f_s50.status == FramingStatus.MOSAIC_REQUIRED
+
+
+def test_framing_huge_mosaic_does_not_list_every_panel() -> None:
+    """Audit v0.26.0 M1 : une mosaïque démesurée ne matérialise pas ses milliers de panneaux."""
+    lmc = Target(
+        id="LMC",
+        ra_deg=80.9,
+        dec_deg=-69.8,
+        major_axis_arcmin=646.0,
+        minor_axis_arcmin=550.0,
+        object_type=ObjectType.G,
+    )
+    framing = analyze_framing(lmc, _newton200_asi2600())
+    assert framing.status == FramingStatus.MOSAIC_TOO_LARGE
+    assert framing.total_panels > 100
+    assert framing.panels == []

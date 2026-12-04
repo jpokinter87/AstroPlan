@@ -14,6 +14,8 @@ from astroplan.domain.models import (
 )
 
 RAD_TO_ARCSEC = 206264.80624709636
+# Au-delà, les panneaux d'une mosaïque (de toute façon trop grande) ne sont pas listés
+MAX_LISTED_PANELS = 100
 
 
 def compute_optics(rig: Rig) -> OpticsSummary:
@@ -211,14 +213,18 @@ def analyze_framing(
         status = FramingStatus.OPTIMAL
         note = "Cadrage optimal en 1 seul panneau."
 
-    panels = _build_mosaic_panels(
-        target=target,
-        rows=rows,
-        cols=cols,
-        fov_w_deg=fov_w,
-        fov_h_deg=fov_h,
-        overlap_frac=overlap_frac,
-        camera_pa_deg=chosen_pa,
+    panels = (
+        _build_mosaic_panels(
+            target=target,
+            rows=rows,
+            cols=cols,
+            fov_w_deg=fov_w,
+            fov_h_deg=fov_h,
+            overlap_frac=overlap_frac,
+            camera_pa_deg=chosen_pa,
+        )
+        if total_panels <= MAX_LISTED_PANELS
+        else []
     )
     minutes_per_panel = round(slot_minutes / total_panels, 1) if slot_minutes is not None else None
 

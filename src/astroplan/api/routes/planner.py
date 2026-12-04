@@ -37,10 +37,11 @@ class FreeTargetSpec(BaseModel):
     """
 
     name: str = Field(min_length=1, max_length=80)
-    ra_deg: float = Field(ge=0.0, lt=360.0)
-    dec_deg: float = Field(ge=-90.0, le=90.0)
+    ra_deg: float = Field(ge=0.0, lt=360.0, allow_inf_nan=False)
+    dec_deg: float = Field(ge=-90.0, le=90.0, allow_inf_nan=False)
     object_type: ObjectType = ObjectType.MIX
-    major_axis_arcmin: float = Field(default=10.0, gt=0.0)
+    # 720′ = 12° : au-delà du plus grand objet du catalogue (LMC, 646′) ; borne les mosaïques
+    major_axis_arcmin: float = Field(default=10.0, gt=0.0, le=720.0, allow_inf_nan=False)
 
     def to_target(self) -> Target:
         return Target(
