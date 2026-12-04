@@ -532,13 +532,8 @@ def export_session_pdf(
         title_txt = f"{idx}. {t.id}"
         if t.common_name_fr:
             title_txt += f" — {t.common_name_fr}"
-        story.append(
-            Paragraph(
-                f"<b>{xml_escape(title_txt)}</b> "
-                f"({t.object_type.value}, {xml_escape(t.constellation)})",
-                body_style,
-            )
-        )
+        kind = ", ".join(v for v in (t.object_type.value, t.constellation) if v)
+        story.append(Paragraph(f"<b>{xml_escape(title_txt)}</b> ({xml_escape(kind)})", body_style))
         if t.description_fr:
             story.append(Paragraph(xml_escape(t.description_fr), body_style))
 

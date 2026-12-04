@@ -519,3 +519,23 @@ def test_csv_export_neutralizes_formula_in_free_target_name() -> None:
     site, _rig, resp = _free_target_plan("=SUM(A1:A2)")
     rows = list(csv.DictReader(io.StringIO(export_session_csv(site, resp.plans[0]))))
     assert rows[0]["target_id"] == "'=SUM(A1:A2)"
+
+
+def test_pdf_header_without_constellation_has_no_dangling_comma(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Audit v0.26.0 I1 : pas de « (PN, ) » pour une cible libre sans constellation."""
+    import astroplan.services.exporter as exporter
+
+    texts: list[str] = []
+    real_paragraph = exporter.Paragraph
+
+    def spy(text: str, *args: object, **kwargs: object) -> object:
+        texts.append(text)
+        return real_paragraph(text, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(exporter, "Paragraph", spy)
+    site, rig, resp = _free_target_plan("PN MWP 1")
+    export_session_pdf(site, rig, resp.optics, resp.night_bounds, resp.moon, resp.plans[0])
+    header = next(t for t in texts if "PN MWP 1" in t)
+    assert header.endswith("(PN)")
