@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildHorizonSegments,
+  sessionRuns,
   summarizeUnseenHorizon,
   type HorizonSample,
 } from "./AltitudeChart";
@@ -84,5 +85,36 @@ describe("summarizeUnseenHorizon", () => {
       ],
     };
     expect(summarizeUnseenHorizon(site, 60)).toBeNull();
+  });
+});
+
+describe("sessionRuns", () => {
+  const times = [0, 10, 20, 30, 40];
+  const alts = [10, 20, 30, 40, 50];
+
+  it("isole la portion du créneau avec des bornes interpolées", () => {
+    expect(sessionRuns(times, alts, [[15, 25]])).toEqual([
+      [
+        [15, 25],
+        [20, 30],
+        [25, 35],
+      ],
+    ]);
+  });
+
+  it("produit un tronçon par créneau de la même cible", () => {
+    const runs = sessionRuns(times, alts, [
+      [0, 10],
+      [30, 40],
+    ]);
+    expect(runs).toHaveLength(2);
+    expect(runs[1]).toEqual([
+      [30, 40],
+      [40, 50],
+    ]);
+  });
+
+  it("ignore les points sous l'horizon", () => {
+    expect(sessionRuns(times, [-5, -1, 30, 40, 50], [[0, 20]])).toEqual([[[20, 30]]]);
   });
 });

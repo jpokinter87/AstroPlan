@@ -180,6 +180,42 @@ export function summarizeUnseenHorizon(
   return { maxAltDeg: Math.round(maxAlt), sectorLabel };
 }
 
+/**
+ * Tronçons [ms, altitude] d'une courbe compris dans les créneaux de la cible,
+ * bornes interpolées pour que le trait épais commence et finisse pile au créneau.
+ */
+export function sessionRuns(
+  times: number[],
+  alts: number[],
+  windows: Array<[number, number]>,
+): Array<Array<[number, number]>> {
+  const altAt = (ms: number): number | null => {
+    for (let i = 0; i < times.length - 1; i++) {
+      if (ms >= times[i] && ms <= times[i + 1]) {
+        const span = times[i + 1] - times[i] || 1;
+        return alts[i] + ((ms - times[i]) / span) * (alts[i + 1] - alts[i]);
+      }
+    }
+    return null;
+  };
+  return windows
+    .map(([s, e]) => {
+      const pts: Array<[number, number]> = [];
+      const push = (ms: number, a: number | null) => {
+        if (a !== null && a >= 0 && (pts.length === 0 || pts[pts.length - 1][0] !== ms)) {
+          pts.push([ms, a]);
+        }
+      };
+      push(s, altAt(s));
+      times.forEach((t, i) => {
+        if (t > s && t < e) push(t, alts[i]);
+      });
+      push(e, altAt(e));
+      return pts;
+    })
+    .filter((run) => run.length > 0);
+}
+
 function nearestSampleIndex(times: string[], targetMs: number): number {
   let bestIdx = 0;
   let bestDiff = Infinity;
@@ -542,11 +578,48 @@ export function AltitudeChart({
             .filter((p): p is string => p !== null)
             .join(" ");
 
+          // Créneaux de cette cible : trait épais pendant la session, pointillé fin hors session
+          const windows = orderedSlots
+            .filter((sl) => sl.target.id === c.id)
+            .map((sl): [number, number] => [
+              new Date(sl.start_utc).getTime(),
+              new Date(sl.end_utc).getTime(),
+            ]);
+          const runs = windows.length
+            ? sessionRuns(
+                v.sample_times_utc.map((t) => new Date(t).getTime()),
+                v.sample_times_utc.map((_, i) => v.sample_altitudes_deg[i] ?? -10),
+                windows,
+              )
+            : [];
+
           return (
             <g key={c.id}>
-              {pts && (
+              {pts && windows.length === 0 && (
                 <polyline points={pts} fill="none" stroke={col} strokeWidth={2.3} />
               )}
+              {pts && windows.length > 0 && (
+                <polyline
+                  points={pts}
+                  fill="none"
+                  stroke={col}
+                  strokeWidth={1.2}
+                  strokeDasharray="3 3"
+                  opacity={0.75}
+                />
+              )}
+              {runs.map((run, k) => (
+                <polyline
+                  key={k}
+                  points={run
+                    .map(([ms, a]) => `${xOf(new Date(ms).toISOString()).toFixed(1)},${yOf(a).toFixed(1)}`)
+                    .join(" ")}
+                  fill="none"
+                  stroke={col}
+                  strokeWidth={3}
+                  strokeLinecap="round"
+                />
+              ))}
               {v.transit_utc && v.transit_altitude_deg !== null && v.transit_altitude_deg > 0 && (
                 <g
                   transform={`translate(${xOf(v.transit_utc)}, ${yOf(v.transit_altitude_deg)})`}
@@ -674,6 +747,18 @@ export function AltitudeChart({
             <span>{c.label}</span>
           </span>
         ))}
+        {orderedSlots.length > 0 && (
+          <span className="row muted" style={{ gap: "0.35rem" }}>
+            <span
+              style={{
+                width: 12,
+                borderTop: "1.5px dashed var(--text-muted)",
+                display: "inline-block",
+              }}
+            />
+            Hors créneau
+          </span>
+        )}
         <span className="row muted" style={{ gap: "0.35rem" }}>
           <span
             style={{
