@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import math
 from datetime import date
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Response
-from pydantic import AwareDatetime, BaseModel, Field, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
 
 from astroplan.api.deps import AppContainer, get_container
 from astroplan.domain.astronomy import compute_night_bounds, compute_targets_visibility
@@ -37,7 +38,8 @@ class FreeTargetSpec(BaseModel):
     identifiant étant ce nom.
     """
 
-    name: str = Field(min_length=1, max_length=80)
+    # Espaces retirés avant le contrôle de longueur : un nom blanc est refusé (audit v0.26.0 m2)
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
     ra_deg: float = Field(ge=0.0, lt=360.0, allow_inf_nan=False)
     dec_deg: float = Field(ge=-90.0, le=90.0, allow_inf_nan=False)
     object_type: ObjectType = ObjectType.MIX
@@ -46,7 +48,7 @@ class FreeTargetSpec(BaseModel):
 
     def to_target(self) -> Target:
         return Target(
-            id=self.name.strip(),
+            id=self.name,
             ra_deg=self.ra_deg,
             dec_deg=self.dec_deg,
             major_axis_arcmin=self.major_axis_arcmin,

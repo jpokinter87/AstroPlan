@@ -610,3 +610,11 @@ def test_evaluate_api_accepts_free_target(tmp_path: Path) -> None:
     target = res.json()["plan"]["slots"][0]["target"]
     assert target["id"] == "PN MWP 1"
     assert target["ra_deg"] == 319.283
+
+
+def test_plan_api_free_target_blank_name_rejected(tmp_path: Path) -> None:
+    """m2 : un nom fait uniquement d'espaces → 422."""
+    client = _make_client(tmp_path)
+    blank = {"name": "   ", "ra_deg": 319.283, "dec_deg": 46.717}
+    res = client.post("/api/planner/plan", json=_plan_body(client, pinned_free_targets=[blank]))
+    assert res.status_code == 422
