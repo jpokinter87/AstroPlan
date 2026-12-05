@@ -23,6 +23,7 @@ import type {
   WeatherForecast,
 } from "../types/astro";
 import {
+  asiairAngleDeg,
   formatCardinal,
   formatDecDms,
   formatDuration,
@@ -881,7 +882,7 @@ export function PlannerPage({
                     {FRAMING_STATUS_LABELS[slot.framing.status]}
                   </div>
                   <div className="muted mono">
-                    Grille {slot.framing.rows}×{slot.framing.cols} (PA {slot.framing.camera_pa_deg.toFixed(0)}°)
+                    Grille {slot.framing.rows}×{slot.framing.cols} (angle ASIAIR {asiairAngleDeg(slot.framing.camera_pa_deg).toFixed(0)}°)
                     {slot.framing.total_panels > 1 && slot.framing.minutes_per_panel
                       ? ` · ~${Math.round(slot.framing.minutes_per_panel)} min/pan.`
                       : ""}

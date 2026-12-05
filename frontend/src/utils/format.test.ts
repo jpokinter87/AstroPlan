@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TargetRequirements } from "../types/astro";
 import {
+  asiairAngleDeg,
   azimuthSector,
   isFrontendAheadOfServer,
   fitsSky,
@@ -10,6 +11,7 @@ import {
   matchesMosaicFilter,
   matchesSeason,
   normalizeMapClick,
+  paFromAsiairDeg,
   parseNumberInput,
   seasonSentence,
   sectorCrossings,
@@ -189,5 +191,21 @@ describe("normalizeMapClick (audit croisé m7)", () => {
     expect(normalizeMapClick(95.2, 10)).toEqual([90, 10]);
     expect(normalizeMapClick(-97, 190.123456)).toEqual([-90, -169.8765]);
     expect(normalizeMapClick(45.123456, -4.5)).toEqual([45.1235, -4.5]);
+  });
+});
+
+describe("angle ASIAIR", () => {
+  it("vaut le PA du haut du capteur − 90°, modulo 180°", () => {
+    // NGC 3432 cadrée par Serge : AstroPlan 125°, ASIAIR 35° (05/12/2026)
+    expect(asiairAngleDeg(125)).toBe(35);
+    expect(asiairAngleDeg(0)).toBe(90);
+    expect(asiairAngleDeg(90)).toBe(0);
+    expect(asiairAngleDeg(179)).toBe(89);
+  });
+
+  it("se convertit en PA dans l'autre sens", () => {
+    for (const pa of [0, 5, 35, 90, 125, 175]) {
+      expect(paFromAsiairDeg(asiairAngleDeg(pa))).toBe(pa);
+    }
   });
 });

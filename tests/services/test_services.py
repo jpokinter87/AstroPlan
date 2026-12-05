@@ -251,6 +251,10 @@ def test_exports_json_csv_pdf_with_mosaic() -> None:
     # M31 est en mosaïque multi-panneaux donc plus de 2 lignes CSV attendues
     assert len(rows) > 2
     assert any(r["target_id"] == "M31" and r["panel"] == "P2" for r in rows)
+    # Angle lu sur l'ASIAIR = angle du haut du capteur − 90° (modulo 180°)
+    for r in rows:
+        expected = (float(r["camera_pa_deg"]) - 90.0) % 180.0
+        assert float(r["asiair_angle_deg"]) == pytest.approx(expected, abs=0.05)
 
     pdf_bytes = export_session_pdf(site, rig, resp.optics, resp.night_bounds, resp.moon, plan)
     assert pdf_bytes.startswith(b"%PDF-")

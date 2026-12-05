@@ -296,6 +296,9 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
   Nord–Sud) ou un angle précis au curseur. AstroPlan retient ce choix pour cette cible avec ce
   matériel : il est repris dans *Planifier*, les sessions sauvegardées et les exports. Depuis
   *Planifier*, fermer l'aperçu met à jour le plan affiché (plan « Ajusté »).
+  L'angle est donné **comme l'affiche l'ASIAIR** après résolution astrométrique (Paysage = 90°,
+  Portrait = 0°). L'ASIAIR comptant de 0 à 360°, il peut aussi afficher cet angle + 180° : c'est
+  le même cadrage.
 - **Photo HD** (également disponible sur chaque cible planifiée dans *Planifier*) : ouvre une
   visionneuse plein écran combinant une photo libre de droits (Wikimedia Commons / NASA / ESA / ESO,
   avec crédit et licence) et les relevés scientifiques haute résolution (**Pan-STARRS HD**,

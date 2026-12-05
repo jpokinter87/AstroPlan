@@ -31,6 +31,7 @@ from astroplan.domain.models import (
     Rig,
     Site,
 )
+from astroplan.domain.optics import asiair_angle_deg
 from astroplan.services.weather import WeatherForecast
 
 # DejaVu Sans embarquée (licence dans LICENSE-DejaVu.txt) : même rendu sur Linux, macOS et
@@ -132,6 +133,7 @@ def export_session_csv(
             "ra_hms",
             "dec_dms",
             "camera_pa_deg",
+            "asiair_angle_deg",
             "start_local",
             "end_local",
             "start_utc",
@@ -161,6 +163,7 @@ def export_session_csv(
                     format_ra_hms(slot.target.ra_deg),
                     format_dec_dms(slot.target.dec_deg),
                     f"{slot.framing.camera_pa_deg:.1f}",
+                    f"{asiair_angle_deg(slot.framing.camera_pa_deg):.1f}",
                     _fmt_local_hm(slot.start_utc, site.timezone),
                     _fmt_local_hm(slot.end_utc, site.timezone),
                     slot.start_utc.isoformat(),
@@ -187,6 +190,7 @@ def export_session_csv(
                         format_ra_hms(panel.ra_deg),
                         format_dec_dms(panel.dec_deg),
                         f"{slot.framing.camera_pa_deg:.1f}",
+                        f"{asiair_angle_deg(slot.framing.camera_pa_deg):.1f}",
                         _fmt_local_hm(slot.start_utc, site.timezone),
                         _fmt_local_hm(slot.end_utc, site.timezone),
                         slot.start_utc.isoformat(),
@@ -555,7 +559,7 @@ def export_session_pdf(
             [
                 "Cadrage / Mosaïque",
                 f"{slot.framing.rows}×{slot.framing.cols} ({slot.framing.total_panels} pan., "
-                f"PA {slot.framing.camera_pa_deg:.0f}°)",
+                f"angle ASIAIR {asiair_angle_deg(slot.framing.camera_pa_deg):.0f}°)",
                 "Filtres conseillés",
                 slot.filters.strategy_name,
             ],

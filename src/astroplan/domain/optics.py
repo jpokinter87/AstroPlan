@@ -36,6 +36,15 @@ def compute_optics(rig: Rig) -> OpticsSummary:
     )
 
 
+def asiair_angle_deg(camera_pa_deg: float) -> float:
+    """Angle affiché par l'ASIAIR pour ce cadrage : PA du haut du capteur − 90°, modulo 180°.
+
+    Relevé terrain (NGC 3432, 05/12/2026) : AstroPlan 125°, ASIAIR 35° pour le même cadrage.
+    L'ASIAIR compte sur 0–360° : il peut afficher cette valeur + 180° (même cadrage).
+    """
+    return (camera_pa_deg - 90.0) % 180.0
+
+
 def _projected_ellipse_spans(
     major_deg: float,
     minor_deg: float,

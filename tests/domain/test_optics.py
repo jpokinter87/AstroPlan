@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 
 from astroplan.domain.models import FramingStatus, ObjectType, Rig, SensorType, Target
-from astroplan.domain.optics import analyze_framing, compute_optics
+from astroplan.domain.optics import analyze_framing, asiair_angle_deg, compute_optics
 
 
 def _redcat51_asi533() -> Rig:
@@ -219,3 +219,17 @@ def test_framing_huge_mosaic_does_not_list_every_panel() -> None:
     assert framing.status == FramingStatus.MOSAIC_TOO_LARGE
     assert framing.total_panels > 100
     assert framing.panels == []
+
+
+@pytest.mark.parametrize(
+    ("camera_pa", "asiair"),
+    [
+        (125.0, 35.0),  # NGC 3432 cadrée par Serge : AstroPlan 125°, ASIAIR 35° (05/12/2026)
+        (0.0, 90.0),
+        (90.0, 0.0),
+        (45.0, 135.0),
+        (179.0, 89.0),
+    ],
+)
+def test_asiair_angle_is_camera_pa_minus_90_modulo_180(camera_pa: float, asiair: float) -> None:
+    assert asiair_angle_deg(camera_pa) == pytest.approx(asiair)

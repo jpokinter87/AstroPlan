@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import type { FramingAnalysis, OpticsSummary, Target } from "../types/astro";
-import { FRAMING_STATUS_LABELS, formatDecDms, formatRaHms } from "../utils/format";
+import {
+  FRAMING_STATUS_LABELS,
+  asiairAngleDeg,
+  formatDecDms,
+  formatRaHms,
+  paFromAsiairDeg,
+} from "../utils/format";
 
 interface MosaicPreviewProps {
   target: Target;
@@ -467,7 +473,7 @@ export function MosaicPreview({
                 type="button"
                 className={`btn btn-sm ${savedPa === landscapePa ? "btn-primary" : ""}`}
                 onClick={() => applyOrientation(landscapePa)}
-                title={`Grand côté du capteur orienté Est–Ouest (PA ${landscapePa}°)`}
+                title={`Grand côté du capteur orienté Est–Ouest (angle ASIAIR ${asiairAngleDeg(landscapePa)}°)`}
               >
                 Paysage
               </button>
@@ -475,24 +481,27 @@ export function MosaicPreview({
                 type="button"
                 className={`btn btn-sm ${savedPa === portraitPa ? "btn-primary" : ""}`}
                 onClick={() => applyOrientation(portraitPa)}
-                title={`Grand côté du capteur orienté Nord–Sud (PA ${portraitPa}°)`}
+                title={`Grand côté du capteur orienté Nord–Sud (angle ASIAIR ${asiairAngleDeg(portraitPa)}°)`}
               >
                 Portrait
               </button>
             </div>
           </div>
-          <label className="field">
+          <label
+            className="field"
+            title={`Angle lu sur l'ASIAIR après résolution : ${asiairAngleDeg(paDeg)}° ou ${asiairAngleDeg(paDeg) + 180}° (même cadrage)`}
+          >
             <div className="row" style={{ justifyContent: "space-between" }}>
-              <span>Angle du capteur (PA)</span>
-              <span className="mono">{paDeg}°</span>
+              <span>Angle du capteur (ASIAIR)</span>
+              <span className="mono">{asiairAngleDeg(paDeg)}°</span>
             </div>
             <input
               type="range"
               min={0}
               max={179}
               step={5}
-              value={paDeg}
-              onChange={(e) => applyOrientation(Number(e.target.value), 400)}
+              value={asiairAngleDeg(paDeg)}
+              onChange={(e) => applyOrientation(paFromAsiairDeg(Number(e.target.value)), 400)}
             />
           </label>
           <div className="muted" style={{ fontSize: "0.78rem" }}>

@@ -84,7 +84,7 @@
   - Fond de ciel réel téléchargé via CDS `hips2fits` et **mis en cache sur disque** (repli schématique propre en mode hors-ligne).
   - **Zoom à la molette (`1×` à `8×`)**, déplacement au cliquer-glisser, double-clic pour réinitialiser.
   - **Bascule `Mosaïque R×C` / `Champ natif`** : désactivez instantanément la mosaïque proposée pour vérifier visuellement ce que donne le champ natif `1×1` de votre capteur.
-  - **Orientation du capteur par cible** (rigs perso et DWARFLAB Draco / Draco SHO) : boutons **`Auto` / `Paysage` / `Portrait`** et curseur d'angle (`PA`). Le choix est **mémorisé pour le couple rig + cible** et repris dans le catalogue, le plan (automatique ou ajusté), les sessions sauvegardées et les exports ; `Auto` revient à l'angle optimal calculé.
+  - **Orientation du capteur par cible** (rigs perso et DWARFLAB Draco / Draco SHO) : boutons **`Auto` / `Paysage` / `Portrait`** et curseur d'angle, exprimé **comme l'affiche l'ASIAIR** (angle du haut du capteur − 90°, à 180° près). Le choix est **mémorisé pour le couple rig + cible** et repris dans le catalogue, le plan (automatique ou ajusté), les sessions sauvegardées et les exports ; `Auto` revient à l'angle optimal calculé.
   - **Tableau des coordonnées J2000** (`AD` / `Déc`) de chaque panneau de mosaïque.
   - **Visionneuse Photo HD** (bouton **« Photo HD »** dans *Planifier* et *Catalogue*) : affiche en plein écran une **photo libre de droits** (Wikimedia Commons / NASA / ESA / ESO, avec crédit auteur et licence) et/ou un **relevé du ciel haute résolution** (**Pan-STARRS1**, **DESI Legacy Survey DR10**, **DSS2 couleur**) avec zoom interactif, cache disque hors ligne et lien vers l'original et Aladin Lite.
 

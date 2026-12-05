@@ -246,3 +246,17 @@ export function skyLevelForBortle(bortle: number): SkyLevel {
   if (bortle <= 7) return "SUBURBAN";
   return "CITY";
 }
+
+/**
+ * Angle affiché par l'ASIAIR pour un cadrage : PA du haut du capteur − 90°, modulo 180°
+ * (relevé terrain NGC 3432, 05/12/2026 : AstroPlan 125°, ASIAIR 35°).
+ * L'ASIAIR compte sur 0–360° : il peut afficher cette valeur + 180° (même cadrage).
+ */
+export function asiairAngleDeg(cameraPaDeg: number): number {
+  return (((cameraPaDeg - 90) % 180) + 180) % 180;
+}
+
+/** Inverse de asiairAngleDeg : PA du haut du capteur (0–179°) pour un angle ASIAIR. */
+export function paFromAsiairDeg(asiairDeg: number): number {
+  return (((asiairDeg + 90) % 180) + 180) % 180;
+}
