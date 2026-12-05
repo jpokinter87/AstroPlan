@@ -5,7 +5,8 @@ Usage (depuis la racine du dépôt) :
 
 fpdf2 n'est pas une dépendance d'AstroPlan : `--with fpdf2` le fournit le temps de la commande.
 Le Markdown pris en charge est celui du manuel : titres `##`/`###`, paragraphes, listes
-(à puces ou numérotées, imbriquées), tableaux, blocs de code, citations `>`, gras et liens.
+(à puces ou numérotées, imbriquées), tableaux, blocs de code, citations `>`, gras, liens et
+images seules sur leur ligne `![légende](chemin)` (captures : scripts/captures_manuel.py).
 """
 
 from __future__ import annotations
@@ -17,11 +18,13 @@ from pathlib import Path
 from typing import Any
 
 from fpdf import FPDF
+from PIL import Image  # dépendance de fpdf2
 
 ROOT = Path(__file__).resolve().parent.parent
 BUNDLED_FONTS = ROOT / "src" / "astroplan" / "assets" / "fonts"
 SYSTEM_MONO = Path("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf")
 TEXT_W = 170.0  # A4 portrait moins les marges
+FIGURE_MAX_H = 115.0  # hauteur maximale d'une capture (mm)
 
 
 def inline(text: str, keep_bold: bool = True) -> str:
@@ -136,6 +139,27 @@ class ManualPDF(FPDF):
         self.multi_cell(TEXT_W - 8, 5, "\n".join(f" {ln}" for ln in lines), border=1, fill=True)
         self.ln(2)
 
+    def figure(self, path: Path, caption: str) -> None:
+        """Capture centrée, à la largeur du texte (réduite si trop haute), légende dessous."""
+        with Image.open(path) as img:
+            px_w, px_h = img.size
+        w = TEXT_W
+        h = w * px_h / px_w
+        if h > FIGURE_MAX_H:
+            w, h = w * FIGURE_MAX_H / h, FIGURE_MAX_H
+        if self.get_y() + h + 12 > self.h - 20:
+            self.add_page()
+        self.ln(2)
+        x = self.l_margin + (TEXT_W - w) / 2
+        self.image(str(path), x=x, y=self.get_y(), w=w, h=h)
+        self.set_draw_color(180, 180, 180)
+        self.rect(x, self.get_y(), w, h)
+        self.set_y(self.get_y() + h + 1.5)
+        self.set_font("DejaVu", "", 8)
+        self.set_text_color(110, 110, 110)
+        self.multi_cell(0, 4.2, caption, align="C")
+        self.ln(3)
+
     # Les cellules de tableau sont alignées à gauche (fpdf2 justifie par défaut).
     def multi_cell(self, *args: Any, **kwargs: Any) -> Any:
         if self._in_table:
@@ -189,7 +213,7 @@ def split_row(line: str) -> list[str]:
     return [inline(c.strip(), keep_bold=False) for c in cells]
 
 
-def render(markdown: str, pdf: ManualPDF) -> None:
+def render(markdown: str, pdf: ManualPDF, base_dir: Path) -> None:
     lines = markdown.splitlines()
     pdf.title_page()
     pdf.add_page()
@@ -224,6 +248,10 @@ def render(markdown: str, pdf: ManualPDF) -> None:
                 pdf.add_page()
             first_section = False
             pdf.h1(inline(stripped[3:], keep_bold=False))
+            i += 1
+        elif m := re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", stripped):
+            flush()
+            pdf.figure(base_dir / m.group(2), inline(m.group(1), keep_bold=False))
             i += 1
         elif stripped.startswith("### "):
             flush()
@@ -275,7 +303,7 @@ def main() -> None:
         "version"
     ]
     pdf = ManualPDF(version)
-    render(args.src.read_text(encoding="utf-8"), pdf)
+    render(args.src.read_text(encoding="utf-8"), pdf, args.src.parent)
     pdf.output(str(args.out))
     print(f"{args.out.relative_to(ROOT)} : {pdf.page_no()} pages (v{version})")
 

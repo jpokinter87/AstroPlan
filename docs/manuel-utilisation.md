@@ -129,6 +129,8 @@ En haut de la page :
 - **↓ Logs** : télécharge un fichier de diagnostic à joindre si vous signalez un problème.
 - **↻ MAJ** : met AstroPlan à jour quand une nouvelle version est disponible.
 
+![L'écran d'AstroPlan : les onglets en haut, les thèmes et les boutons ↓ Logs et ↻ MAJ à droite](images/manuel/ecran-general.png)
+
 Au premier lancement, AstroPlan crée un site d'exemple (« Mon jardin ») et un matériel d'exemple
 (une lunette de 80 mm). Vous pouvez tester tout de suite avec eux, puis les remplacer par les
 vôtres.
@@ -136,6 +138,8 @@ vôtres.
 ## 4. Étape 1 : déclarer votre site d'observation
 
 Onglet **Sites & Horizons**, bouton **+ Nouveau**.
+
+![Sites & Horizons : coordonnées, recherche de ville, carte et qualité du ciel](images/manuel/site-configuration.png)
 
 ### Où êtes-vous ?
 
@@ -189,6 +193,8 @@ arbres, toits et murs**.
   l'ajuster, **clic droit** pour le supprimer.
 - Vous avez déjà un horizon dans Stellarium, N.I.N.A. ou KStars ? Utilisez **Importer .hrz**.
 
+![Le masque d'horizon : chaque point est un obstacle ; la ligne pointillée est l'altitude minimale utile](images/manuel/site-horizon.png)
+
 Astuce : debout à l'emplacement de votre trépied, repérez la hauteur des obstacles dans chaque
 direction (N, NE, E…). Un poing tendu à bout de bras couvre environ 10°.
 
@@ -205,6 +211,8 @@ Onglet **Matériel**, bouton **+ Nouveau** (ou modifiez le matériel d'exemple).
 3. Cochez vos **filtres possédés** : AstroPlan s'en sert pour ses conseils.
 4. **Enregistrer**.
 
+![Matériel : préréglages rapides, paramètres optiques et filtres possédés](images/manuel/materiel.png)
+
 AstroPlan affiche alors votre **champ de vision** et votre **échantillonnage**. Vous pouvez
 enregistrer plusieurs configurations et passer de l'une à l'autre depuis n'importe quel onglet.
 
@@ -214,6 +222,8 @@ Onglet **Planifier**. Cliquez sur le bloc dépliable **Météo & conditions noct
 défaut pour alléger l'écran, avec un résumé nuages / fenêtre dégagée / Lune toujours visible) : il
 regroupe trois sous-blocs eux aussi repliables individuellement (votre choix ouvert/replié est
 mémorisé automatiquement sur chaque bloc de l'application) :
+
+![Météo & conditions nocturnes déplié : 7 nuits, bandeau de la Lune et météo heure par heure](images/manuel/meteo-conditions.png)
 
 ### Les 7 prochaines nuits
 
@@ -252,10 +262,14 @@ Toujours dans **Planifier** :
    - **Planifier sur la fenêtre dégagée** : limite le programme aux heures sans nuages prévues.
 4. Cliquez sur **Planifier la soirée**.
 
+![Paramètres de la soirée : date, site, matériel, nombre d'objets et options](images/manuel/parametres-soiree.png)
+
 AstroPlan propose un **Plan optimal** et des **alternatives** : comparez-les avec les boutons
 au-dessus du programme. Pour chaque créneau, vous voyez l'heure de début et de fin, la hauteur
 de la cible, les **filtres conseillés**, le cadrage et les alertes (retournement au méridien,
 Lune proche…).
+
+![Le programme de la nuit : frise des créneaux (poignées à glisser) et courbes d'altitude](images/manuel/programme-nuit.png)
 
 Pour aller plus loin :
 
@@ -281,6 +295,8 @@ les plus utiles pour débuter :
 | **Type d'objet** | galaxies, nébuleuses, amas… |
 
 Le badge **☾ Lune** signale une cible gênée par la Lune ce soir.
+
+![Le Catalogue : filtres, liste des cibles et fiche de la cible sélectionnée](images/manuel/catalogue.png)
 
 Cliquez sur une cible pour ouvrir sa **fiche** :
 
@@ -308,6 +324,8 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 - **☆ Épingler pour la nuit** : impose la cible dans le programme de l'onglet Planifier.
 - **+ Journal** : ajoute la cible à vos projets.
 
+![Aperçu cadrage & mosaïque, avec l'orientation du capteur](images/manuel/cadrage-orientation.png)
+
 ## 9. Suivre ses projets dans le Journal
 
 Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le compte :
@@ -318,6 +336,8 @@ Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le c
    poses retenues et durée de chaque pose).
 3. La barre de progression montre où vous en êtes. Passez le projet en **Terminé** une fois
    l'objectif atteint.
+
+![Un projet suivi dans le Journal : cumul, progression et séances enregistrées](images/manuel/journal.png)
 
 Le planificateur tient compte du journal : il favorise les projets *En cours* et peut masquer
 les *Terminés*.
@@ -333,6 +353,8 @@ les *Terminés*.
   ouvrez sur la tablette l'adresse de l'ordinateur suivie de `:8765` (ex.
   `http://192.168.1.20:8765`). À n'utiliser que sur un réseau de confiance (pas de mot de
   passe).
+
+![Le thème Nuit : tout en rouge pour préserver la vision nocturne](images/manuel/theme-nuit.png)
 
 ## 11. En cas de problème
 
