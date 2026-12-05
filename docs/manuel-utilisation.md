@@ -101,6 +101,10 @@ mises à jour n'y touchent pas.
 > affiche « Redémarrage d'AstroPlan nécessaire ». C'est normal : arrêtez (`Ctrl+C`), relancez
 > `uv run astroplan`, puis rechargez la page.
 
+> **AstroPlan installé en service** (par exemple à demeure sur le Raspberry Pi d'un
+> observatoire, avec la variable `ASTROPLAN_RESTART_AFTER_UPDATE=1`) : rien à relancer. Après
+> **↻ MAJ**, AstroPlan redémarre tout seul et la page se recharge d'elle-même.
+
 ## 3. Découvrir l'écran
 
 En haut de la page :

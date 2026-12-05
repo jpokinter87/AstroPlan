@@ -196,6 +196,19 @@ export function App() {
     try {
       const res = await api.applyUpdate();
       setUpdateResult(res);
+      if (res.auto_restart) {
+        // Lancé en service : AstroPlan redémarre seul ; on recharge dès que la nouvelle
+        // version répond (au plus ~2 min, sinon on laisse le message affiché).
+        for (let i = 0; i < 60; i += 1) {
+          await new Promise((r) => setTimeout(r, 2000));
+          const h = await api.getHealth().catch(() => null);
+          if (h?.version === res.new_version) {
+            window.location.reload();
+            return;
+          }
+        }
+        return;
+      }
       setVersionInfo(await api.getVersion(true));
     } catch (err) {
       setUpdateError(err instanceof Error ? err.message : "Échec de la mise à jour.");

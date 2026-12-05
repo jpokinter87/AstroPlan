@@ -195,6 +195,14 @@ Double-cliquez sur l'icône **AstroPlan** : le terminal s'ouvre, lance AstroPlan
 Cliquez sur **↻ MAJ** dans l'application, puis **arrêtez AstroPlan (`Ctrl+C`) et relancez `uv run astroplan`** : tant que le serveur n'est pas relancé, l'interface affiche « Redémarrage d'AstroPlan nécessaire ».
 Vos données (sites, matériel, journal) restent dans `AstroPlan/data/` et ne sont pas touchées.
 
+#### AstroPlan installé en service (démarrage automatique)
+
+Sur une machine qui tourne en permanence (par exemple le Raspberry Pi d'un observatoire),
+AstroPlan peut être lancé par un service (systemd avec `Restart=always`). Définir alors
+`ASTROPLAN_RESTART_AFTER_UPDATE=1` dans l'environnement du service : après **↻ MAJ**,
+AstroPlan s'arrête proprement, le service le relance dans la nouvelle version et la page se
+recharge toute seule. Sans cette variable, rien ne change (relance manuelle).
+
 ### Options de lancement utiles
 
 ```bash

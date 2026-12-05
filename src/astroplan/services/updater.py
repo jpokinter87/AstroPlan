@@ -44,6 +44,7 @@ class UpdateApplyResult(BaseModel):
     new_version: str
     steps: list[str] = Field(default_factory=list)
     restart_required: bool = False
+    auto_restart: bool = False
     message_fr: str
 
 

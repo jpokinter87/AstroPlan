@@ -451,6 +451,7 @@ export interface UpdateApplyResult {
   new_version: string;
   steps: string[];
   restart_required: boolean;
+  auto_restart: boolean;
   message_fr: string;
 }
 

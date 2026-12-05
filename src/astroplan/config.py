@@ -17,6 +17,9 @@ class AppConfig:
     weather_cache_dir: Path
     logs_dir: Path
     frontend_dist_dir: Path
+    # Lancé par un service (systemd, Restart=always) : s'arrêter après une mise à jour
+    # réussie pour que le service relance la nouvelle version.
+    restart_after_update: bool = False
 
     @classmethod
     def from_env(cls, data_dir: Path | None = None) -> AppConfig:
@@ -30,6 +33,7 @@ class AppConfig:
             weather_cache_dir=base / "cache" / "weather",
             logs_dir=base / "logs",
             frontend_dist_dir=project_root / "frontend" / "dist",
+            restart_after_update=os.environ.get("ASTROPLAN_RESTART_AFTER_UPDATE") == "1",
         )
 
     def ensure_dirs(self) -> None:

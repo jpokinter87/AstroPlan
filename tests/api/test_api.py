@@ -618,3 +618,50 @@ def test_plan_api_free_target_blank_name_rejected(tmp_path: Path) -> None:
     blank = {"name": "   ", "ra_deg": 319.283, "dec_deg": 46.717}
     res = client.post("/api/planner/plan", json=_plan_body(client, pinned_free_targets=[blank]))
     assert res.status_code == 422
+
+
+def _update_client(tmp_path: Path, monkeypatch, restart: str | None, success: bool = True):
+    """AstroPlan avec une mise à jour simulée ; os.kill intercepté."""
+    import os
+    import signal
+
+    from astroplan.api.routes import system
+    from astroplan.services.updater import UpdateApplyResult
+
+    if restart is None:
+        monkeypatch.delenv("ASTROPLAN_RESTART_AFTER_UPDATE", raising=False)
+    else:
+        monkeypatch.setenv("ASTROPLAN_RESTART_AFTER_UPDATE", restart)
+    kills: list[tuple[int, int]] = []
+    monkeypatch.setattr(system.os, "kill", lambda pid, sig: kills.append((pid, sig)))
+    monkeypatch.setattr(system, "RESTART_DELAY_S", 0.0)
+    app = create_app(AppConfig.from_env(data_dir=tmp_path / "data"), seed_starter=False)
+    app.state.container.updater.apply_update = lambda: UpdateApplyResult(
+        success=success, old_version="0.27.0", new_version="0.28.0", message_fr="ok"
+    )
+    return TestClient(app), kills, (os.getpid(), signal.SIGTERM)
+
+
+def _post_update(client: TestClient):
+    return client.post(
+        "/api/system/update", headers={"content-type": "application/json", "X-AstroPlan": "1"}
+    )
+
+
+def test_update_restarts_itself_when_run_as_a_service(tmp_path: Path, monkeypatch) -> None:
+    """Sous systemd (Pi de l'observatoire), AstroPlan s'arrête après la mise à jour :
+    le service le relance aussitôt dans la nouvelle version."""
+    client, kills, attendu = _update_client(tmp_path, monkeypatch, restart="1")
+    res = _post_update(client)
+    assert res.status_code == 200
+    assert res.json()["auto_restart"] is True
+    assert "redémarre" in res.json()["message_fr"]
+    assert kills == [attendu]  # après l'envoi de la réponse
+
+
+def test_update_does_not_restart_without_service(tmp_path: Path, monkeypatch) -> None:
+    client, kills, _ = _update_client(tmp_path, monkeypatch, restart=None)
+    res = _post_update(client)
+    assert res.status_code == 200
+    assert res.json()["auto_restart"] is False
+    assert kills == []
