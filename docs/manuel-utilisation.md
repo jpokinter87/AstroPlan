@@ -85,6 +85,18 @@ tourne déjà, le raccourci ouvre simplement le navigateur.
 > sur l'icône puis **Autoriser le lancement** si le système vous le demande. Si vous déplacez le
 > dossier `AstroPlan`, relancez simplement le script ci-dessus.
 
+**AstroPlan installé sur un Raspberry Pi** (il tourne en permanence, par exemple installé avec
+DriftApp) :
+
+- **Sur le bureau du Pi** : tapez une fois `bash ~/AstroPlan/scripts/creer_raccourci_linux.sh`.
+  Comme AstroPlan tourne déjà, le raccourci ouvre directement le navigateur.
+- **Sur un Mac du réseau** : dans le Terminal, depuis le dossier `AstroPlan` du Mac, tapez une fois
+  la commande suivie de l'adresse du Pi, par exemple
+  `bash scripts/creer_raccourci_macos.sh 192.168.1.71`. Une icône **AstroPlan** apparaît sur le
+  Bureau : un double-clic ouvre AstroPlan du Pi dans le navigateur, sans fenêtre de Terminal.
+  Variante sans script (macOS 14 Sonoma ou plus) : ouvrez `http://192.168.1.71:8765` dans Safari,
+  puis menu **Fichier → Ajouter au Dock**.
+
 ## 2. Lancer, arrêter, mettre à jour
 
 | Je veux… | Je fais… |

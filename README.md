@@ -191,6 +191,11 @@ Pour lancer AstroPlan d'un double-clic, exécutez **une seule fois**, depuis le 
 
 Double-cliquez sur l'icône **AstroPlan** : le terminal s'ouvre, lance AstroPlan puis le navigateur. Fermer cette fenêtre de terminal arrête AstroPlan. Si AstroPlan tourne déjà, le raccourci ouvre simplement le navigateur. Si vous déplacez le dossier `AstroPlan`, relancez la commande ci-dessus.
 
+**AstroPlan installé sur un Raspberry Pi** (service permanent, par ex. via DriftApp) :
+
+- **Sur le bureau du Pi** : `bash ~/AstroPlan/scripts/creer_raccourci_linux.sh`. Le service tournant déjà, le raccourci ouvre directement le navigateur.
+- **Sur un Mac du réseau** : depuis le dossier `AstroPlan` du Mac, `bash scripts/creer_raccourci_macos.sh <adresse du Pi>` (ex. `192.168.1.71`) crée `AstroPlan.webloc` sur le Bureau, avec l'icône : un double-clic ouvre AstroPlan du Pi dans le navigateur. Variante sans script (macOS 14 ou plus) : ouvrir `http://<adresse du Pi>:8765` dans Safari, puis **Fichier → Ajouter au Dock**.
+
 ### 4. Mettre à jour
 
 Cliquez sur **↻ MAJ** dans l'application, puis **arrêtez AstroPlan (`Ctrl+C`) et relancez `uv run astroplan`** : tant que le serveur n'est pas relancé, l'interface affiche « Redémarrage d'AstroPlan nécessaire ».
