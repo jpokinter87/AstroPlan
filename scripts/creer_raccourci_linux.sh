@@ -39,12 +39,21 @@ URL="http://127.0.0.1:8765"
 
 if curl -s -o /dev/null --max-time 2 "\${URL}/api/health"; then
   echo "AstroPlan tourne déjà : ouverture du navigateur."
-  if command -v gio >/dev/null 2>&1; then
+  # Fenêtre à part : un Firefox déjà ouvert (ex. kiosque DriftApp du Pi) recevrait sinon
+  # l'adresse dans un onglet invisible.
+  CHROMIUM="\$(command -v chromium || command -v chromium-browser || true)"
+  FIREFOX="\$(command -v firefox || command -v firefox-esr || true)"
+  if [ -n "\${CHROMIUM}" ]; then
+    setsid -f "\${CHROMIUM}" --app="\${URL}" >/dev/null 2>&1
+  elif [ -n "\${FIREFOX}" ]; then
+    mkdir -p "\${HOME}/.local/share/astroplan/firefox"
+    setsid -f "\${FIREFOX}" --new-instance --profile "\${HOME}/.local/share/astroplan/firefox" "\${URL}" >/dev/null 2>&1
+  elif command -v gio >/dev/null 2>&1; then
     gio open "\${URL}" >/dev/null 2>&1 || setsid -f xdg-open "\${URL}" >/dev/null 2>&1
   else
     setsid -f xdg-open "\${URL}" >/dev/null 2>&1
-    sleep 1
   fi
+  sleep 1
   exit 0
 fi
 

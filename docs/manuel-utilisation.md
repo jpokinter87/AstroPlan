@@ -89,7 +89,8 @@ tourne déjà, le raccourci ouvre simplement le navigateur.
 DriftApp) :
 
 - **Sur le bureau du Pi** : tapez une fois `bash ~/AstroPlan/scripts/creer_raccourci_linux.sh`.
-  Comme AstroPlan tourne déjà, le raccourci ouvre directement le navigateur.
+  Comme AstroPlan tourne déjà, le raccourci ouvre AstroPlan dans sa propre fenêtre, à côté du
+  tableau de bord DriftApp en plein écran.
 - **Sur un Mac du réseau** : dans le Terminal, depuis le dossier `AstroPlan` du Mac, tapez une fois
   la commande suivie de l'adresse du Pi, par exemple
   `bash scripts/creer_raccourci_macos.sh 192.168.1.71`. Une icône **AstroPlan** apparaît sur le
