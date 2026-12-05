@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.30.0** | 2026-12-05 | [raccourcis] raccourci Mac vers un AstroPlan distant (Pi) et icône pour le Dock |
 | **0.29.0** | 2026-12-05 | [framing] orientation du capteur choisie et mémorisée par cible |
 | **0.28.0** | 2026-12-05 | [system] redémarrage automatique après mise à jour quand AstroPlan tourne en service |
 | **0.27.0** | 2026-12-04 | [planner] trajet hors créneau en pointillé sur le graphique de hauteur |
