@@ -312,6 +312,43 @@ class RigRepository:
                 _ensure_one_default(conn, "rigs")
             return cur.rowcount > 0
 
+    def get_camera_pa(self, rig_id: str, target_id: str) -> float | None:
+        """Angle du capteur mémorisé pour une cible avec ce rig (None = Auto)."""
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT camera_pa_deg FROM framing_orientations WHERE rig_id = ? AND target_id = ?",
+                (rig_id, target_id),
+            ).fetchone()
+            return float(row["camera_pa_deg"]) if row else None
+
+    def camera_pa_map(self, rig_id: str) -> dict[str, float]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT target_id, camera_pa_deg FROM framing_orientations WHERE rig_id = ?",
+                (rig_id,),
+            ).fetchall()
+            return {r["target_id"]: float(r["camera_pa_deg"]) for r in rows}
+
+    def set_camera_pa(self, rig_id: str, target_id: str, camera_pa_deg: float) -> None:
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO framing_orientations (rig_id, target_id, camera_pa_deg, updated_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT (rig_id, target_id) DO UPDATE SET
+                    camera_pa_deg = excluded.camera_pa_deg, updated_at = excluded.updated_at
+                """,
+                (rig_id, target_id, camera_pa_deg, _now_iso()),
+            )
+
+    def clear_camera_pa(self, rig_id: str, target_id: str) -> bool:
+        with self.db.connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM framing_orientations WHERE rig_id = ? AND target_id = ?",
+                (rig_id, target_id),
+            )
+            return cur.rowcount > 0
+
 
 class SessionRepository:
     def __init__(self, db: Database) -> None:

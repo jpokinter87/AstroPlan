@@ -305,3 +305,23 @@ def test_custom_plan_evaluation_in_polar_day_scores_nothing() -> None:
     assert custom.total_score == 0.0
     assert custom.coverage_pct == 0.0
     assert any("Jour polaire" in w for w in custom.warnings_fr)
+
+
+def test_plan_uses_saved_camera_pa_per_target() -> None:
+    """Un angle de capteur mémorisé pour une cible remplace le choix automatique."""
+    curated = get_default_catalog().list_curated()
+    resp = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 12, 15),
+            target_count=1,
+            min_slot_minutes=90,
+            pinned_target_ids=["M42"],
+            camera_pa_by_target={"M42": 55.0},
+        ),
+        curated,
+    )
+    slot = resp.plans[0].slots[0]
+    assert slot.target.id == "M42"
+    assert slot.framing.camera_pa_deg == 55.0

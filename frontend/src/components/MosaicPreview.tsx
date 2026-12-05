@@ -10,6 +10,8 @@ interface MosaicPreviewProps {
   initialFraming: FramingAnalysis;
   allowCameraRotation?: boolean;
   slotMinutes?: number | null;
+  /** Appelé dès que l'utilisateur change l'orientation (null = Auto). */
+  onOrientationChange?: (paDeg: number | null) => void;
 }
 
 const MIN_ZOOM = 1;
@@ -22,6 +24,7 @@ export function MosaicPreview({
   initialFraming,
   allowCameraRotation = true,
   slotMinutes = null,
+  onOrientationChange,
 }: MosaicPreviewProps) {
   const [framing, setFraming] = useState<FramingAnalysis>(initialFraming);
   const [paDeg, setPaDeg] = useState<number>(Math.round(initialFraming.camera_pa_deg));
@@ -35,6 +38,9 @@ export function MosaicPreview({
   const dragOriginRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const paReqIdRef = useRef(0);
+  // Angle mémorisé pour ce rig + cible : null = Auto, undefined = en cours de lecture
+  const [savedPa, setSavedPa] = useState<number | null | undefined>(undefined);
+  const pendingSaveRef = useRef<{ timer: number; run: () => void } | null>(null);
 
   useEffect(() => {
     paReqIdRef.current += 1;
@@ -45,6 +51,25 @@ export function MosaicPreview({
     setZoom(1);
     setPan({ x: 0, y: 0 });
   }, [target.id, rigId, initialFraming]);
+
+  useEffect(() => {
+    setSavedPa(undefined);
+    if (allowCameraRotation) {
+      api
+        .getOrientation(rigId, target.id)
+        .then((r) => setSavedPa(r.camera_pa_deg))
+        .catch(() => setSavedPa(null));
+    }
+    // Un enregistrement différé encore en attente part avant de changer de cible ou de fermer
+    return () => {
+      const pending = pendingSaveRef.current;
+      if (pending) {
+        window.clearTimeout(pending.timer);
+        pendingSaveRef.current = null;
+        pending.run();
+      }
+    };
+  }, [target.id, rigId, allowCameraRotation]);
 
   // Listener natif non-passif pour empêcher le scroll de page pendant le zoom roulette
   useEffect(() => {
@@ -110,9 +135,9 @@ export function MosaicPreview({
     dragOriginRef.current = null;
   };
 
-  const handlePaChange = async (nextPa: number) => {
+  const handlePaChange = async (nextPa: number | null) => {
     const reqId = ++paReqIdRef.current;
-    setPaDeg(nextPa);
+    if (nextPa !== null) setPaDeg(nextPa);
     try {
       const updated = await api.previewFraming({
         target_id: target.id,
@@ -122,9 +147,34 @@ export function MosaicPreview({
       });
       if (reqId !== paReqIdRef.current) return;
       setFraming(updated);
+      setPaDeg(Math.round(updated.camera_pa_deg));
     } catch {
       // conserve le dernier cadrage valide
     }
+  };
+
+  // Paysage = grand côté du capteur Est–Ouest ; Portrait = grand côté Nord–Sud
+  const landscapePa = optics.fov_width_deg >= optics.fov_height_deg ? 0 : 90;
+  const portraitPa = 90 - landscapePa;
+
+  // Choix d'orientation : aperçu immédiat, mémorisation (différée pour le curseur)
+  const applyOrientation = (nextPa: number | null, saveDelayMs = 0) => {
+    void handlePaChange(nextPa);
+    setSavedPa(nextPa);
+    onOrientationChange?.(nextPa);
+    const pending = pendingSaveRef.current;
+    if (pending) window.clearTimeout(pending.timer);
+    const run = () => {
+      pendingSaveRef.current = null;
+      const op =
+        nextPa === null
+          ? api.clearOrientation(rigId, target.id)
+          : api.saveOrientation(rigId, target.id, nextPa);
+      op.catch(() => {
+        // l'aperçu reste juste ; l'angle sera simplement recalculé au prochain affichage
+      });
+    };
+    pendingSaveRef.current = { timer: window.setTimeout(run, saveDelayMs), run };
   };
 
   // Champ de la vignette DSS : englobe la mosaïque complète + l'objet avec 45 % de marge
@@ -396,22 +446,63 @@ export function MosaicPreview({
         réinitialiser
       </div>
 
-      {/* Contrôle interactif d'angle de rotation PA (masqué si le rig ne permet pas la rotation) */}
+      {/* Orientation du capteur mémorisée par rig + cible (masquée si le rig ne tourne pas) */}
       {allowCameraRotation ? (
-        <label className="field">
-          <div className="row" style={{ justifyContent: "space-between" }}>
-            <span>Angle de rotation capteur (PA)</span>
-            <span className="mono">{paDeg}°</span>
+        <div className="col" style={{ gap: "0.35rem" }}>
+          <div
+            className="row"
+            style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.4rem" }}
+          >
+            <span>Orientation du capteur</span>
+            <div className="row" style={{ gap: "0.2rem" }}>
+              <button
+                type="button"
+                className={`btn btn-sm ${savedPa === null ? "btn-primary" : ""}`}
+                onClick={() => applyOrientation(null)}
+                title="Angle optimal calculé automatiquement pour cette cible"
+              >
+                Auto
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${savedPa === landscapePa ? "btn-primary" : ""}`}
+                onClick={() => applyOrientation(landscapePa)}
+                title={`Grand côté du capteur orienté Est–Ouest (PA ${landscapePa}°)`}
+              >
+                Paysage
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${savedPa === portraitPa ? "btn-primary" : ""}`}
+                onClick={() => applyOrientation(portraitPa)}
+                title={`Grand côté du capteur orienté Nord–Sud (PA ${portraitPa}°)`}
+              >
+                Portrait
+              </button>
+            </div>
           </div>
-          <input
-            type="range"
-            min={0}
-            max={179}
-            step={5}
-            value={paDeg}
-            onChange={(e) => void handlePaChange(Number(e.target.value))}
-          />
-        </label>
+          <label className="field">
+            <div className="row" style={{ justifyContent: "space-between" }}>
+              <span>Angle du capteur (PA)</span>
+              <span className="mono">{paDeg}°</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={179}
+              step={5}
+              value={paDeg}
+              onChange={(e) => applyOrientation(Number(e.target.value), 400)}
+            />
+          </label>
+          <div className="muted" style={{ fontSize: "0.78rem" }}>
+            {savedPa === null
+              ? "Auto : angle optimal calculé pour cette cible."
+              : savedPa !== undefined
+                ? `Angle mémorisé pour ${target.id} avec ce rig (repris dans le plan et les exports).`
+                : "\u00a0"}
+          </div>
+        </div>
       ) : (
         <div className="muted mono" style={{ fontSize: "0.78rem" }}>
           Cadrage fixe (0° — ce rig ne dispose pas de rotation du capteur).

@@ -297,3 +297,31 @@ def test_schema_user_version_and_corrupted_session_tolerance(tmp_path: Path) -> 
     listed = sessions.list_all()
     assert [s.id for s in listed] == [valid.id]
     assert sessions.get("legacy01") is None
+
+
+def test_rig_camera_pa_per_target_saved_cleared_and_cascaded(tmp_path: Path) -> None:
+    repo = RigRepository(Database(tmp_path / "test.db"))
+    rig = repo.create(
+        Rig(
+            name="Draco",
+            focal_length_mm=340.0,
+            aperture_mm=90.0,
+            sensor_width_mm=9.83,
+            sensor_height_mm=7.37,
+            pixel_size_um=2.4,
+        )
+    )
+    assert repo.get_camera_pa(rig.id, "M31") is None
+
+    repo.set_camera_pa(rig.id, "M31", 35.0)
+    repo.set_camera_pa(rig.id, "M31", 40.0)  # remplace l'angle précédent
+    repo.set_camera_pa(rig.id, "M42", 90.0)
+    assert repo.get_camera_pa(rig.id, "M31") == 40.0
+    assert repo.camera_pa_map(rig.id) == {"M31": 40.0, "M42": 90.0}
+
+    assert repo.clear_camera_pa(rig.id, "M31") is True
+    assert repo.get_camera_pa(rig.id, "M31") is None
+
+    # La suppression du rig efface ses orientations mémorisées
+    repo.delete(rig.id)
+    assert repo.camera_pa_map(rig.id) == {}

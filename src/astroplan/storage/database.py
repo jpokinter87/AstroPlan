@@ -42,6 +42,16 @@ CREATE TABLE IF NOT EXISTS rigs (
     created_at TEXT NOT NULL
 );
 
+-- Orientation du capteur choisie pour une cible avec un rig donné (absente = Auto)
+CREATE TABLE IF NOT EXISTS framing_orientations (
+    rig_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    camera_pa_deg REAL NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (rig_id, target_id),
+    FOREIGN KEY (rig_id) REFERENCES rigs(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS saved_sessions (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,

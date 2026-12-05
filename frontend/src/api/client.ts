@@ -189,6 +189,21 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  // Orientation du capteur mémorisée par rig + cible (null = Auto)
+  getOrientation: (rigId: string, targetId: string) =>
+    request<{ camera_pa_deg: number | null }>(
+      `/api/rigs/${encodeURIComponent(rigId)}/orientations/${encodeURIComponent(targetId)}`,
+    ),
+  saveOrientation: (rigId: string, targetId: string, cameraPaDeg: number) =>
+    request<{ camera_pa_deg: number }>(
+      `/api/rigs/${encodeURIComponent(rigId)}/orientations/${encodeURIComponent(targetId)}`,
+      { method: "PUT", body: JSON.stringify({ camera_pa_deg: cameraPaDeg }) },
+    ),
+  clearOrientation: (rigId: string, targetId: string) =>
+    request<void>(
+      `/api/rigs/${encodeURIComponent(rigId)}/orientations/${encodeURIComponent(targetId)}`,
+      { method: "DELETE" },
+    ),
 
   // Planner
   generatePlan: (payload: {

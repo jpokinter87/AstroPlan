@@ -130,13 +130,19 @@ def catalog_tonight(
         site, targets, night_bounds, step_minutes=10, include_samples=False
     )
     statuses = c.journal.status_map()
+    saved_pas = c.rigs.camera_pa_map(rig.id)
 
     items: list[CatalogTonightItem] = []
     for t in targets:
         vis = vis_map[t.id]
         if visible_only and vis.total_visible_minutes < min_visible_minutes:
             continue
-        framing = analyze_framing(t, rig, slot_minutes=vis.total_visible_minutes or None)
+        framing = analyze_framing(
+            t,
+            rig,
+            slot_minutes=vis.total_visible_minutes or None,
+            custom_pa_deg=saved_pas.get(t.id),
+        )
         filters = recommend_filters(
             target_type=t.object_type,
             sensor_type=rig.sensor_type,
@@ -327,6 +333,8 @@ def get_target_night_detail(
     moon = compute_moon_ephemeris(site, night_bounds)
     optics = compute_optics(rig)
     vis = compute_targets_visibility(site, [target], night_bounds, step_minutes=5)[target.id]
+    if custom_pa_deg is None:
+        custom_pa_deg = c.rigs.get_camera_pa(rig.id, target.id)
     framing = analyze_framing(
         target,
         rig,

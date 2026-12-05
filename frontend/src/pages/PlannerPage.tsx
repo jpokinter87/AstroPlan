@@ -93,6 +93,8 @@ export function PlannerPage({
 
   // Modal aperçu cadrage / mosaïque
   const [previewSlot, setPreviewSlot] = useState<PlannedSlot | null>(null);
+  // Orientation changée dans l'aperçu ouvert : appliquée au plan affiché à la fermeture
+  const paOverrideRef = useRef<{ targetId: string; pa: number | null } | null>(null);
   const planReqIdRef = useRef(0);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
@@ -158,6 +160,7 @@ export function PlannerPage({
     setSaveMsg(null);
     setCustomPlan(null);
     setPreviewSlot(null);
+    paOverrideRef.current = null;
     const planWindow = useClearWindow ? clearWindow : null;
     try {
       const res = await api.generatePlan({
@@ -199,15 +202,15 @@ export function PlannerPage({
   const displayedPlan: NightPlan | null =
     customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
 
-  const handleUpdateSlots = async (ranges: SlotTimeRange[]) => {
-    if (!displayedPlan || !activeSiteId || !activeRigId) return;
-    if (ranges.length !== displayedPlan.slots.length) return;
-    const nextSpecs = displayedPlan.slots.map((sl, i) => ({
-      target_id: sl.target.id,
-      start_utc: ranges[i].start_utc,
-      end_utc: ranges[i].end_utc,
-      camera_pa_deg: sl.framing.camera_pa_deg,
-    }));
+  const reevaluateSlots = async (
+    nextSpecs: Array<{
+      target_id: string;
+      start_utc: string;
+      end_utc: string;
+      camera_pa_deg: number | null;
+    }>,
+  ) => {
+    if (!activeSiteId || !activeRigId) return;
     try {
       const evaluated = await api.evaluatePlan({
         site_id: activeSiteId,
@@ -222,6 +225,34 @@ export function PlannerPage({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible de réévaluer le créneau.");
     }
+  };
+
+  const handleUpdateSlots = async (ranges: SlotTimeRange[]) => {
+    if (!displayedPlan) return;
+    if (ranges.length !== displayedPlan.slots.length) return;
+    await reevaluateSlots(
+      displayedPlan.slots.map((sl, i) => ({
+        target_id: sl.target.id,
+        start_utc: ranges[i].start_utc,
+        end_utc: ranges[i].end_utc,
+        camera_pa_deg: sl.framing.camera_pa_deg,
+      })),
+    );
+  };
+
+  const closePreview = () => {
+    const override = paOverrideRef.current;
+    paOverrideRef.current = null;
+    setPreviewSlot(null);
+    if (!override || !displayedPlan) return;
+    void reevaluateSlots(
+      displayedPlan.slots.map((sl) => ({
+        target_id: sl.target.id,
+        start_utc: sl.start_utc,
+        end_utc: sl.end_utc,
+        camera_pa_deg: sl.target.id === override.targetId ? override.pa : sl.framing.camera_pa_deg,
+      })),
+    );
   };
 
   const handleSaveSession = async () => {
@@ -943,7 +974,7 @@ export function PlannerPage({
 
       {/* Modal aperçu cadrage / mosaïque */}
       {previewSlot && planResp && (
-        <div className="modal-backdrop" onClick={() => setPreviewSlot(null)}>
+        <div className="modal-backdrop" onClick={closePreview}>
           <div className="modal-box col" onClick={(e) => e.stopPropagation()}>
             <div className="card-header">
               <h3 className="card-title">
@@ -951,7 +982,7 @@ export function PlannerPage({
                 {previewSlot.target.common_name_fr ? `(${previewSlot.target.common_name_fr})` : ""}
                 {activeRigEntry ? ` · ${activeRigEntry.rig.name}` : ""}
               </h3>
-              <button type="button" className="btn btn-sm" onClick={() => setPreviewSlot(null)}>
+              <button type="button" className="btn btn-sm" onClick={closePreview}>
                 Fermer
               </button>
             </div>
@@ -962,6 +993,9 @@ export function PlannerPage({
               initialFraming={previewSlot.framing}
               allowCameraRotation={activeRigEntry?.rig.allow_camera_rotation ?? true}
               slotMinutes={previewSlot.duration_minutes}
+              onOrientationChange={(pa) => {
+                paOverrideRef.current = { targetId: previewSlot.target.id, pa };
+              }}
             />
           </div>
         </div>

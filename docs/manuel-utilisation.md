@@ -279,6 +279,11 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 - **Trajectoire** : courbe de hauteur pendant la nuit, avec les directions (E, SE, S…).
 - **Aperçu cadrage & mosaïque** : l'objet sur une vraie photo du ciel, avec le cadre de votre
   capteur. Molette pour zoomer, cliquer-glisser pour se déplacer.
+- **Orientation du capteur** (rigs perso et DWARFLAB Draco, quand la rotation est possible) :
+  **Auto** (angle optimal calculé), **Paysage** (grand côté Est–Ouest), **Portrait** (grand côté
+  Nord–Sud) ou un angle précis au curseur. AstroPlan retient ce choix pour cette cible avec ce
+  matériel : il est repris dans *Planifier*, les sessions sauvegardées et les exports. Depuis
+  *Planifier*, fermer l'aperçu met à jour le plan affiché (plan « Ajusté »).
 - **Photo HD** (également disponible sur chaque cible planifiée dans *Planifier*) : ouvre une
   visionneuse plein écran combinant une photo libre de droits (Wikimedia Commons / NASA / ESA / ESO,
   avec crédit et licence) et les relevés scientifiques haute résolution (**Pan-STARRS HD**,

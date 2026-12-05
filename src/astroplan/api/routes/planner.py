@@ -192,6 +192,7 @@ def generate_plan(
         meridian_flip_margin_min=req.meridian_flip_margin_min,
         window_start_utc=req.window_start_utc,
         window_end_utc=req.window_end_utc,
+        camera_pa_by_target=c.rigs.camera_pa_map(rig.id),
     )
     resp = plan_night(plan_req, list(targets_map.values()), project_statuses=c.journal.status_map())
 

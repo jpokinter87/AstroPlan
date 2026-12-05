@@ -65,6 +65,8 @@ class PlanRequest(BaseModel):
     # Fenêtre optionnelle (ex. fenêtre dégagée météo) à laquelle restreindre la planification
     window_start_utc: datetime | None = None
     window_end_utc: datetime | None = None
+    # Angle du capteur mémorisé par cible (rigs rotatifs) ; cible absente = choix automatique
+    camera_pa_by_target: dict[str, float] = Field(default_factory=dict)
 
 
 class CustomSlotSpec(BaseModel):
@@ -743,7 +745,9 @@ def _build_candidates(
                 )
             continue
 
-        framing = analyze_framing(t, request.rig)
+        framing = analyze_framing(
+            t, request.rig, custom_pa_deg=request.camera_pa_by_target.get(t.id)
+        )
         if not is_pinned:
             if not request.allow_mosaics and framing.total_panels > 1:
                 continue
@@ -862,7 +866,17 @@ def plan_night(
             break
 
         slots = [
-            _build_planned_slot(c, s, e, m_alt, mx_alt, request, night_bounds, moon)
+            _build_planned_slot(
+                c,
+                s,
+                e,
+                m_alt,
+                mx_alt,
+                request,
+                night_bounds,
+                moon,
+                custom_pa_deg=request.camera_pa_by_target.get(c.target.id),
+            )
             for c, s, e, m_alt, mx_alt in chosen
         ]
         used_min = sum(sl.duration_minutes for sl in slots)

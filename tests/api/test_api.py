@@ -665,3 +665,40 @@ def test_update_does_not_restart_without_service(tmp_path: Path, monkeypatch) ->
     assert res.status_code == 200
     assert res.json()["auto_restart"] is False
     assert kills == []
+
+
+def test_camera_orientation_saved_per_rig_and_target(tmp_path: Path) -> None:
+    """L'orientation choisie dans l'aperçu est mémorisée puis reprise par le plan et le détail."""
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1, pinned_target_ids=["M42"])
+    rig_id = body["rig_id"]
+    url = f"/api/rigs/{rig_id}/orientations/M42"
+
+    assert client.get(url).json() == {"camera_pa_deg": None}
+    assert client.put(url, json={"camera_pa_deg": 55.0}).status_code == 200
+    assert client.get(url).json() == {"camera_pa_deg": 55.0}
+    assert client.put(url, json={"camera_pa_deg": 180.0}).status_code == 422
+
+    plan = client.post("/api/planner/plan", json=body).json()
+    assert plan["plans"][0]["slots"][0]["framing"]["camera_pa_deg"] == 55.0
+
+    detail = client.get(
+        "/api/catalog/M42/detail",
+        params={"site_id": body["site_id"], "rig_id": rig_id, "night_date": "2026-12-03"},
+    ).json()
+    assert detail["framing"]["camera_pa_deg"] == 55.0
+
+    assert client.delete(url).status_code == 204
+    assert client.get(url).json() == {"camera_pa_deg": None}
+
+
+def test_camera_orientation_refused_for_fixed_rig(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    rig = client.get("/api/rigs").json()[0]["rig"]
+    client.put(f"/api/rigs/{rig['id']}", json={**rig, "allow_camera_rotation": False})
+    res = client.put(f"/api/rigs/{rig['id']}/orientations/M42", json={"camera_pa_deg": 30.0})
+    assert res.status_code == 400
+    assert (
+        client.put("/api/rigs/inconnu/orientations/M42", json={"camera_pa_deg": 30.0}).status_code
+        == 404
+    )
