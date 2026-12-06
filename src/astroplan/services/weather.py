@@ -26,6 +26,19 @@ OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 CLEAR_SKY_MAX_CLOUD_PCT = 30.0
 CLEAR_WINDOW_MIN_MINUTES = 60.0
 
+# Modèles comparés pour l'indicateur de fiabilité (identifiants Open-Meteo, libellés FR)
+WEATHER_MODELS: list[tuple[str, str]] = [
+    ("meteofrance_seamless", "Météo-France"),
+    ("ecmwf_ifs025", "ECMWF"),
+    ("icon_seamless", "ICON (DWD)"),
+    ("gfs_seamless", "GFS"),
+    ("ukmo_seamless", "UKMO"),
+]
+MODELS_PARAM = ",".join(model_id for model_id, _ in WEATHER_MODELS)
+# Écart (points de couverture moyenne) entre le modèle le plus et le moins nuageux
+MODELS_AGREE_MAX_SPREAD = 20.0
+MODELS_PARTIAL_MAX_SPREAD = 45.0
+
 
 class WeatherHour(BaseModel):
     time_local: str
@@ -45,6 +58,18 @@ class WeatherHour(BaseModel):
     rain_probability_pct: float | None = None
 
 
+class ModelCloud(BaseModel):
+    model_id: str
+    label_fr: str
+    mean_cloud_cover_pct: float
+
+
+class ModelSpread(BaseModel):
+    models: list[ModelCloud]
+    spread_pct: float
+    agreement_fr: str
+
+
 class WeatherForecast(BaseModel):
     available: bool
     from_cache: bool = False
@@ -56,6 +81,81 @@ class WeatherForecast(BaseModel):
     hours: list[WeatherHour] = Field(default_factory=list)
     clear_window_start_utc: datetime | None = None
     clear_window_end_utc: datetime | None = None
+    # Accord entre modèles météo (vide si la comparaison est indisponible)
+    models: list[ModelCloud] = Field(default_factory=list)
+    models_spread_pct: float | None = None
+    agreement_fr: str | None = None
+
+
+def _night_hours(
+    payload: dict[str, Any], night_bounds: NightBounds, timezone: str = "UTC"
+) -> list[tuple[int, str, datetime]]:
+    """(index, heure locale, heure UTC) des heures Open-Meteo qui recoupent la nuit utile."""
+    hourly = payload.get("hourly")
+    if not isinstance(hourly, dict):
+        return []
+    # Open-Meteo étiquette toute la série avec un décalage fixe (`utc_offset_seconds`),
+    # sans suivre l'heure d'été : le fuseau nommé ne sert qu'en l'absence de ce champ.
+    offset = payload.get("utc_offset_seconds")
+    tz_info: tzinfo
+    if isinstance(offset, int) and not isinstance(offset, bool):
+        tz_info = dt_timezone(timedelta(seconds=offset))
+    else:
+        tz_name = str(payload.get("timezone") or timezone or "UTC")
+        try:
+            tz_info = ZoneInfo(tz_name)
+        except (ZoneInfoNotFoundError, ValueError):
+            tz_info = ZoneInfo("UTC")
+    one_hour = timedelta(hours=1)
+
+    result: list[tuple[int, str, datetime]] = []
+    for i, t_str in enumerate(hourly.get("time") or []):
+        try:
+            dt = datetime.fromisoformat(t_str)
+        except ValueError:
+            continue
+        dt_utc = (
+            dt.astimezone(UTC)
+            if dt.tzinfo is not None
+            else dt.replace(tzinfo=tz_info).astimezone(UTC)
+        )
+        # L'heure h couvre [h, h + 1 h[ : on garde celles qui recoupent la nuit utile
+        if dt_utc + one_hour > night_bounds.night_start_utc and dt_utc < night_bounds.night_end_utc:
+            result.append((i, t_str, dt_utc))
+    return result
+
+
+def summarize_models(
+    payload: dict[str, Any], night_bounds: NightBounds, timezone: str = "UTC"
+) -> ModelSpread | None:
+    """Couverture nuageuse moyenne de la nuit par modèle et niveau d'accord (≥ 2 modèles)."""
+    hourly = payload.get("hourly")
+    if not isinstance(hourly, dict):
+        return None
+    indices = [i for i, _, _ in _night_hours(payload, night_bounds, timezone)]
+    models: list[ModelCloud] = []
+    for model_id, label in WEATHER_MODELS:
+        series = hourly.get(f"cloud_cover_{model_id}") or []
+        values = [float(series[i]) for i in indices if i < len(series) and series[i] is not None]
+        if values:
+            models.append(
+                ModelCloud(
+                    model_id=model_id,
+                    label_fr=label,
+                    mean_cloud_cover_pct=round(sum(values) / len(values), 1),
+                )
+            )
+    if len(models) < 2:
+        return None
+    means = [m.mean_cloud_cover_pct for m in models]
+    spread = round(max(means) - min(means), 1)
+    if spread <= MODELS_AGREE_MAX_SPREAD:
+        agreement = "Modèles d'accord"
+    elif spread <= MODELS_PARTIAL_MAX_SPREAD:
+        agreement = "Modèles partiellement d'accord"
+    else:
+        agreement = "Prévision incertaine : les modèles divergent"
+    return ModelSpread(models=models, spread_pct=spread, agreement_fr=agreement)
 
 
 def find_clear_window(
@@ -151,7 +251,7 @@ class WeatherService:
         os.replace(tmp_path, cache_path)
 
     async def _fetch_payload(
-        self, site: Site, start: date, end: date, cache_path: Path
+        self, site: Site, start: date, end: date, cache_path: Path, models: str | None = None
     ) -> tuple[dict[str, Any] | None, bool]:
         """Prévisions horaires brutes [start, end] (cache disque TTL, sinon Open-Meteo).
 
@@ -166,7 +266,12 @@ class WeatherService:
             "start_date": start.isoformat(),
             "end_date": end.isoformat(),
             "timezone": site.timezone or "UTC",
-            "hourly": ",".join(
+        }
+        if models:
+            params["models"] = models
+            params["hourly"] = "cloud_cover"
+        else:
+            params["hourly"] = ",".join(
                 [
                     "cloud_cover",
                     "cloud_cover_low",
@@ -180,8 +285,7 @@ class WeatherService:
                     "visibility",
                     "precipitation_probability",
                 ]
-            ),
-        }
+            )
         try:
             async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
                 resp = await client.get(OPEN_METEO_URL, params=params)
@@ -225,18 +329,37 @@ class WeatherService:
         cache_path = self._cache_path(
             site.latitude_deg, site.longitude_deg, night_bounds.night_date, site.timezone
         )
-        raw_payload, from_cache = await self._fetch_payload(
-            site,
-            night_bounds.night_date,
-            night_bounds.night_date + timedelta(days=1),
-            cache_path,
+        end = night_bounds.night_date + timedelta(days=1)
+        (raw_payload, from_cache), (models_payload, _) = await asyncio.gather(
+            self._fetch_payload(site, night_bounds.night_date, end, cache_path),
+            self._fetch_payload(
+                site,
+                night_bounds.night_date,
+                end,
+                cache_path.with_name(cache_path.stem + "_models.json"),
+                models=MODELS_PARAM,
+            ),
         )
         if raw_payload is None:
             return WeatherForecast(
                 available=False,
                 message_fr="Météo indisponible (hors-ligne ou service Open-Meteo injoignable).",
             )
-        return self.parse_hourly(raw_payload, night_bounds, from_cache, timezone=site.timezone)
+        forecast = self.parse_hourly(raw_payload, night_bounds, from_cache, timezone=site.timezone)
+        spread = (
+            summarize_models(models_payload, night_bounds, site.timezone)
+            if models_payload is not None and forecast.available
+            else None
+        )
+        if spread is None:
+            return forecast
+        return forecast.model_copy(
+            update={
+                "models": spread.models,
+                "models_spread_pct": spread.spread_pct,
+                "agreement_fr": spread.agreement_fr,
+            }
+        )
 
     def parse_hourly(
         self,
@@ -258,7 +381,6 @@ class WeatherService:
                 message_fr="Données météo horaires incomplètes.",
             )
 
-        times: list[str] = hourly["time"]
         clouds = hourly.get("cloud_cover", [])
         c_low = hourly.get("cloud_cover_low", [])
         c_mid = hourly.get("cloud_cover_mid", [])
@@ -274,38 +396,8 @@ class WeatherService:
         def value(series: list[Any], i: int) -> float | None:
             return float(series[i]) if i < len(series) and series[i] is not None else None
 
-        # Open-Meteo étiquette toute la série avec un décalage fixe (`utc_offset_seconds`),
-        # sans suivre l'heure d'été : le fuseau nommé ne sert qu'en l'absence de ce champ.
-        offset = payload.get("utc_offset_seconds")
-        tz_info: tzinfo
-        if isinstance(offset, int) and not isinstance(offset, bool):
-            tz_info = dt_timezone(timedelta(seconds=offset))
-        else:
-            tz_name = str(payload.get("timezone") or timezone or "UTC")
-            try:
-                tz_info = ZoneInfo(tz_name)
-            except (ZoneInfoNotFoundError, ValueError):
-                tz_info = ZoneInfo("UTC")
-        one_hour = timedelta(hours=1)
-
         hours: list[WeatherHour] = []
-        for i, t_str in enumerate(times):
-            try:
-                dt = datetime.fromisoformat(t_str)
-            except ValueError:
-                continue
-            dt_utc = (
-                dt.astimezone(UTC)
-                if dt.tzinfo is not None
-                else dt.replace(tzinfo=tz_info).astimezone(UTC)
-            )
-            # L'heure h couvre [h, h + 1 h[ : on garde celles qui recoupent la nuit utile
-            if not (
-                dt_utc + one_hour > night_bounds.night_start_utc
-                and dt_utc < night_bounds.night_end_utc
-            ):
-                continue
-
+        for i, t_str, dt_utc in _night_hours(payload, night_bounds, timezone):
             cc = float(clouds[i]) if i < len(clouds) and clouds[i] is not None else None
             temp = float(temps[i]) if i < len(temps) and temps[i] is not None else None
             dew = float(dews[i]) if i < len(dews) and dews[i] is not None else None

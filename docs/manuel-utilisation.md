@@ -261,6 +261,20 @@ Une grille colorée (vert = favorable, rouge = défavorable) : nuages bas, moyen
 température, écart au point de rosée (risque de **buée** s'il est faible), visibilité, rafales
 de vent, risque de pluie. AstroPlan indique la **fenêtre la plus dégagée** de la nuit.
 
+### La prévision est-elle fiable ?
+
+Sous **Météo nocturne**, AstroPlan compare la couverture nuageuse de la nuit selon cinq modèles
+météo (Météo-France, ECMWF, ICON, GFS, UKMO) :
+
+- **Modèles d'accord** (vert) : la prévision est solide.
+- **Modèles partiellement d'accord** (orange) : restez prudent.
+- **Prévision incertaine : les modèles divergent** (rouge) : certains annoncent un ciel dégagé,
+  d'autres un ciel couvert. C'est fréquent en hiver avec les nuages bas. Le détail par modèle
+  s'affiche juste dessous ; regardez le ciel avant de sortir le matériel.
+
+C'est aussi pourquoi deux applis météo astro peuvent annoncer des nuits très différentes : elles
+ne s'appuient pas sur le même modèle.
+
 ## 7. Étape 4 : préparer la soirée
 
 Toujours dans **Planifier** :

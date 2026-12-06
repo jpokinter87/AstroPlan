@@ -105,7 +105,7 @@
   - **Survol à la souris** : curseur vertical et infobulle en direct affichant l'heure locale, l'azimut/cap, la hauteur de la cible, la hauteur exacte de l'obstacle à cet azimut (avec la marge disponible) et la hauteur de la Lune.
 - **Les 7 prochaines nuits** : pour chaque nuit, couverture nuageuse moyenne, illumination de la Lune et heures de nuit noire sans Lune ; la meilleure nuit est mise en avant et un clic la sélectionne.
 - **Synthèse lunaire** : bandeau « nuit noire / Lune partielle / nuit lunaire », frise de la nuit (crépuscule, nuit noire, Lune levée), verdict par famille de filtres et types d'objets conseillés ou déconseillés.
-- **Météo nocturne heure par heure (optionnelle, mise en cache)** : nuages bas, moyens, hauts et total, température, écart au point de rosée, visibilité, rafales, risque de pluie, **alerte buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo), et **fenêtre la plus dégagée** de la nuit. Option **« Planifier sur la fenêtre dégagée »** (décochée par défaut) pour limiter le plan à cette fenêtre.
+- **Météo nocturne heure par heure (optionnelle, mise en cache)** : nuages bas, moyens, hauts et total, température, écart au point de rosée, visibilité, rafales, risque de pluie, **alerte buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo), et **fenêtre la plus dégagée** de la nuit. **Indicateur de fiabilité** : la couverture nuageuse de la nuit est comparée entre 5 modèles (Météo-France, ECMWF, ICON, GFS, UKMO) ; un écart fort affiche « Prévision incertaine : les modèles divergent » avec le détail par modèle. Option **« Planifier sur la fenêtre dégagée »** (décochée par défaut) pour limiter le plan à cette fenêtre.
 - **Sauvegarde locale** : enregistrez vos soirées planifiées dans la base SQLite locale.
 
 </details>

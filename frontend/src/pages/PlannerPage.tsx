@@ -637,6 +637,28 @@ export function PlannerPage({
                     <span className="badge badge-warning">Risque buée</span>
                   )}
                 </div>
+                {weather.agreement_fr && weather.models_spread_pct !== null && (
+                  <div className="col" style={{ marginTop: "0.3rem", gap: "0.15rem" }}>
+                    <span
+                      className={`badge ${
+                        weather.models_spread_pct <= 20
+                          ? "badge-success"
+                          : weather.models_spread_pct <= 45
+                            ? "badge-warning"
+                            : "badge-danger"
+                      }`}
+                      style={{ alignSelf: "flex-start" }}
+                      title="Couverture nuageuse moyenne de la nuit selon plusieurs modèles météo. Un fort écart signale une prévision peu fiable (souvent des nuages bas en hiver) : vérifiez le ciel avant de sortir le matériel."
+                    >
+                      {weather.agreement_fr}
+                    </span>
+                    <span className="muted mono" style={{ fontSize: "0.74rem" }}>
+                      {weather.models
+                        .map((m) => `${m.label_fr} ${m.mean_cloud_cover_pct.toFixed(0)} %`)
+                        .join(" · ")}
+                    </span>
+                  </div>
+                )}
               </>
             ) : (
               <div className="muted" style={{ marginTop: "0.25rem" }}>

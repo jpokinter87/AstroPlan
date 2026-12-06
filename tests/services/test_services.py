@@ -34,10 +34,12 @@ from astroplan.services.exporter import (
 )
 from astroplan.services.sky_preview import HIPS2FITS_URL, SkyPreviewService
 from astroplan.services.weather import (
+    MODELS_PARAM,
     OPEN_METEO_URL,
     WeatherHour,
     WeatherService,
     find_clear_window,
+    summarize_models,
 )
 
 
@@ -101,6 +103,10 @@ async def test_weather_open_meteo_dew_risk_and_offline(tmp_path: Path) -> None:
     }
 
     with respx.mock:
+        # Requête séparée de comparaison des modèles (indicateur de fiabilité)
+        respx.get(OPEN_METEO_URL, params__contains={"models": MODELS_PARAM}).mock(
+            return_value=httpx.Response(200, json={"hourly": {"time": []}})
+        )
         route = respx.get(OPEN_METEO_URL).mock(
             return_value=httpx.Response(200, json=sample_payload)
         )
@@ -543,3 +549,87 @@ def test_pdf_header_without_constellation_has_no_dangling_comma(
     export_session_pdf(site, rig, resp.optics, resp.night_bounds, resp.moon, resp.plans[0])
     header = next(t for t in texts if "PN MWP 1" in t)
     assert header.endswith("(PN)")
+
+
+def _models_payload(day: str, per_model: dict[str, list[float | None]]) -> dict[str, object]:
+    hourly: dict[str, object] = {"time": [f"{day}T22:00", f"{day}T23:00"]}
+    for model, values in per_model.items():
+        hourly[f"cloud_cover_{model}"] = values
+    return {"utc_offset_seconds": 3600, "hourly": hourly}
+
+
+def _winter_bounds() -> NightBounds:
+    site = Site(
+        id="v", name="Vauréal", latitude_deg=49.03, longitude_deg=2.03, timezone="Europe/Paris"
+    )
+    return compute_night_bounds(site, date(2026, 12, 6))
+
+
+def test_summarize_models_flags_diverging_forecasts() -> None:
+    """Nuit du 6/12/2026 : ICON couvert, Météo-France/ECMWF/GFS dégagés → prévision incertaine."""
+    payload = _models_payload(
+        "2026-12-06",
+        {
+            "meteofrance_seamless": [12, 23],
+            "ecmwf_ifs025": [1, 2],
+            "icon_seamless": [97, 87],
+            "gfs_seamless": [0, 0],
+            "ukmo_seamless": [None, None],  # modèle sans données : ignoré
+        },
+    )
+    spread = summarize_models(payload, _winter_bounds())
+    assert spread is not None
+    assert [m.label_fr for m in spread.models] == ["Météo-France", "ECMWF", "ICON (DWD)", "GFS"]
+    assert spread.models[2].mean_cloud_cover_pct == pytest.approx(92.0)
+    assert spread.spread_pct == pytest.approx(92.0)
+    assert spread.agreement_fr == "Prévision incertaine : les modèles divergent"
+
+
+def test_summarize_models_agreement_levels() -> None:
+    bounds = _winter_bounds()
+    close = summarize_models(
+        _models_payload("2026-12-06", {"icon_seamless": [10, 20], "gfs_seamless": [20, 30]}),
+        bounds,
+    )
+    assert close is not None and close.agreement_fr == "Modèles d'accord"
+    mid = summarize_models(
+        _models_payload("2026-12-06", {"icon_seamless": [10, 10], "gfs_seamless": [50, 50]}),
+        bounds,
+    )
+    assert mid is not None and mid.agreement_fr == "Modèles partiellement d'accord"
+    single = summarize_models(_models_payload("2026-12-06", {"icon_seamless": [10, 20]}), bounds)
+    assert single is None
+
+
+@pytest.mark.asyncio
+async def test_night_weather_includes_model_spread_and_survives_its_failure(
+    tmp_path: Path,
+) -> None:
+    site = Site(
+        id="s1", name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
+    )
+    today = date.today()
+    bounds = compute_night_bounds(site, today)
+    d0 = today.isoformat()
+    main = {"hourly": {"time": [f"{d0}T22:00", f"{d0}T23:00"], "cloud_cover": [90, 100]}}
+    models = _models_payload(d0, {"icon_seamless": [90, 100], "ecmwf_ifs025": [0, 10]})
+
+    svc = WeatherService(cache_dir=tmp_path / "w1")
+    with respx.mock:
+        respx.get(OPEN_METEO_URL, params__contains={"models": MODELS_PARAM}).mock(
+            return_value=httpx.Response(200, json=models)
+        )
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=main))
+        fc = await svc.get_night_weather(site, bounds)
+    assert fc.agreement_fr == "Prévision incertaine : les modèles divergent"
+    assert {m.model_id for m in fc.models} == {"icon_seamless", "ecmwf_ifs025"}
+
+    svc2 = WeatherService(cache_dir=tmp_path / "w2")
+    with respx.mock:
+        respx.get(OPEN_METEO_URL, params__contains={"models": MODELS_PARAM}).mock(
+            side_effect=httpx.ConnectError("down")
+        )
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=main))
+        fc2 = await svc2.get_night_weather(site, bounds)
+    assert fc2.available is True
+    assert fc2.models == [] and fc2.agreement_fr is None

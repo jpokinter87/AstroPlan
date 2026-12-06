@@ -386,6 +386,16 @@ export interface WeatherForecast {
   hours: WeatherHour[];
   clear_window_start_utc: string | null;
   clear_window_end_utc: string | null;
+  /** Couverture nuageuse moyenne de la nuit selon chaque modèle météo comparé. */
+  models: ModelCloud[];
+  models_spread_pct: number | null;
+  agreement_fr: string | null;
+}
+
+export interface ModelCloud {
+  model_id: string;
+  label_fr: string;
+  mean_cloud_cover_pct: number;
 }
 
 export interface WeekNight {
