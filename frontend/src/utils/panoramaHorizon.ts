@@ -15,7 +15,13 @@ export interface GpanoMetadata {
 
 export interface VerticalCalibration {
   horizonYFrac: number;
+  /** Échelle linéaire (Photo Sphère, panorama XMP partiel) : degrés couverts par la hauteur d'image. */
   verticalFovDeg: number;
+  /**
+   * Panorama smartphone cylindrique : focale du cylindre en fraction de la hauteur d'image.
+   * Si présent, la hauteur suit `alt = atan(Δy / focale)` au lieu de l'échelle linéaire.
+   */
+  cylinderFocalFrac?: number;
 }
 
 export interface SkyDetectionOptions {
@@ -23,12 +29,6 @@ export interface SkyDetectionOptions {
   sensitivity: number; // 0..100 (50 par défaut)
   mode: SkyDetectionMode;
 }
-
-export const SMARTPHONE_VFOV_PRESETS = {
-  wide1x: { label: "Smartphone 1× portrait (~70°)", vfovDeg: 70 },
-  ultra05x: { label: "Ultra grand-angle 0,5× (~100°)", vfovDeg: 100 },
-  landscape: { label: "Smartphone paysage (~45°)", vfovDeg: 45 },
-} as const;
 
 function parseXmpNumber(xmp: string, tag: string): number | null {
   const attrRe = new RegExp(`GPano:${tag}\\s*=\\s*"([^"]+)"`, "i");
@@ -95,9 +95,21 @@ export function detectProjectionMode(
   return ratio >= 1.85 && ratio <= 2.15 ? "equirectangular" : "cylindrical";
 }
 
-/** Déduit la calibration verticale initiale depuis le mode et les métadonnées XMP. */
+/**
+ * Focale (en fraction de la hauteur d'image) d'un panorama cylindrique dont la largeur
+ * `width` couvre exactement 360° : la focale vaut `width / 2π` pixels.
+ */
+export function cylinderFocalFracFor360(width: number, height: number): number {
+  return width / (2 * Math.PI) / Math.max(1, height);
+}
+
+/**
+ * Déduit la calibration verticale initiale depuis le mode et les métadonnées XMP.
+ * `width` × `height` : dimensions de l'image dont la largeur couvre 360°.
+ */
 export function initialVerticalCalibration(
   mode: ProjectionMode,
+  width: number,
   height: number,
   xmp: GpanoMetadata | null,
 ): VerticalCalibration {
@@ -116,7 +128,22 @@ export function initialVerticalCalibration(
       return { horizonYFrac, verticalFovDeg: Number(vfov.toFixed(1)) };
     }
   }
-  return { horizonYFrac: 0.55, verticalFovDeg: SMARTPHONE_VFOV_PRESETS.wide1x.vfovDeg };
+  return {
+    horizonYFrac: 0.55,
+    verticalFovDeg: 0,
+    cylinderFocalFrac: cylinderFocalFracFor360(width, height),
+  };
+}
+
+/** Focale du cylindre (fraction de hauteur) déduite d'un repère de hauteur connue au-dessus de l'horizon. */
+export function calibrateCylinderFocalFromReference(
+  horizonYFrac: number,
+  refYFrac: number,
+  refAltitudeDeg: number,
+): number | null {
+  const dy = horizonYFrac - refYFrac;
+  if (dy <= 0.01 || refAltitudeDeg <= 0 || refAltitudeDeg >= 90) return null;
+  return dy / Math.tan((refAltitudeDeg * Math.PI) / 180);
 }
 
 /** Calcule le champ vertical (°) à partir d'un seul repère de hauteur connue au-dessus de l'horizon. */
@@ -132,10 +159,16 @@ export function calibrateVerticalFovFromReference(
 }
 
 export function yFracToAltitudeDeg(yFrac: number, cal: VerticalCalibration): number {
+  if (cal.cylinderFocalFrac) {
+    return (Math.atan((cal.horizonYFrac - yFrac) / cal.cylinderFocalFrac) * 180) / Math.PI;
+  }
   return (cal.horizonYFrac - yFrac) * cal.verticalFovDeg;
 }
 
 export function altitudeDegToYFrac(altDeg: number, cal: VerticalCalibration): number {
+  if (cal.cylinderFocalFrac) {
+    return cal.horizonYFrac - Math.tan((altDeg * Math.PI) / 180) * cal.cylinderFocalFrac;
+  }
   if (cal.verticalFovDeg <= 0) return cal.horizonYFrac;
   return cal.horizonYFrac - altDeg / cal.verticalFovDeg;
 }
@@ -161,6 +194,46 @@ export function azimuthForXFrac(xFrac: number, northXFrac: number): number {
 /** Fraction horizontale (0..1) dans la photo correspondant à un azimut donné. */
 export function xFracForAzimuth(azimuthDeg: number, northXFrac: number): number {
   return (((northXFrac + azimuthDeg / 360) % 1) + 1) % 1;
+}
+
+/**
+ * Détecte un panorama smartphone qui « boucle » au-delà de 360° (même décor au début et à la fin).
+ * Cherche la période `P` (px correspondant à 360°) telle que les colonnes `x` et `x + P` se
+ * ressemblent sur toute la bande de recouvrement. Retourne `P / width`, ou `null` si aucun
+ * recouvrement convaincant n'est trouvé.
+ */
+export function detectPanoramaOverlap(
+  rgba: Uint8ClampedArray,
+  width: number,
+  height: number,
+): number | null {
+  if (width < 40 || height < 4) return null;
+  const gray = new Float32Array(width * height);
+  for (let i = 0; i < width * height; i++) {
+    gray[i] = 0.299 * rgba[i * 4] + 0.587 * rgba[i * 4 + 1] + 0.114 * rgba[i * 4 + 2];
+  }
+  const rowStep = Math.max(1, Math.floor(height / 120));
+  const minOverlap = Math.max(4, Math.round(width * 0.02));
+  const scores: Array<{ p: number; score: number }> = [];
+  for (let p = Math.round(width * 0.5); p <= width - minOverlap; p++) {
+    let sum = 0;
+    let count = 0;
+    for (let y = 0; y < height; y += rowStep) {
+      const row = y * width;
+      for (let x = 0; x < width - p; x++) {
+        sum += Math.abs(gray[row + x] - gray[row + x + p]);
+        count++;
+      }
+    }
+    scores.push({ p, score: sum / count });
+  }
+  if (scores.length === 0) return null;
+  const sorted = scores.map((s) => s.score).sort((a, b) => a - b);
+  const median = sorted[Math.floor(sorted.length / 2)];
+  const best = scores.reduce((a, b) => (b.score < a.score ? b : a));
+  // Image sans texture, ou meilleur décalage pas nettement meilleur que la moyenne : pas de boucle
+  if (median < 4 || best.score > median * 0.6) return null;
+  return best.p / width;
 }
 
 /**

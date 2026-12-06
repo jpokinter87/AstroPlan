@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent,
 import type { HorizonPoint } from "../types/astro";
 import { formatCardinal } from "../utils/format";
 import {
-  SMARTPHONE_VFOV_PRESETS,
   altitudeDegToYFrac,
   azimuthForXFrac,
   buildHorizonPointsFromProfile,
+  calibrateCylinderFocalFromReference,
   calibrateVerticalFovFromReference,
+  cylinderFocalFracFor360,
   computeNorthXFracFromLandmark,
+  detectPanoramaOverlap,
   detectProjectionMode,
   detectSkyHorizon,
   initialVerticalCalibration,
@@ -21,7 +23,7 @@ import {
   type VerticalCalibration,
 } from "../utils/panoramaHorizon";
 
-type InteractionTool = "retouch" | "landmark" | "horizon" | "refHeight";
+type InteractionTool = "retouch" | "landmark" | "horizon" | "refHeight" | "trim";
 
 const WORK_WIDTH = 720;
 const CARDINAL_TICKS: Array<[number, string]> = [
@@ -35,15 +37,43 @@ const CARDINAL_TICKS: Array<[number, string]> = [
   [315, "NO"],
 ];
 
-interface LoadedPanorama {
+interface PanoramaSource {
   fileName: string;
   previewUrl: string;
+  img: HTMLImageElement;
   naturalWidth: number;
   naturalHeight: number;
+  xmp: GpanoMetadata | null;
+}
+
+/** Portion horizontale de la photo (fractions 0..1) qui couvre exactement 360°. */
+interface Trim {
+  left: number;
+  right: number;
+}
+
+const NO_TRIM: Trim = { left: 0, right: 1 };
+
+interface LoadedPanorama extends PanoramaSource {
   workWidth: number;
   workHeight: number;
   rgba: Uint8ClampedArray;
-  xmp: GpanoMetadata | null;
+}
+
+/** Rééchantillonne la portion `trim` de la photo en image de travail (largeur WORK_WIDTH). */
+function buildWorkView(source: PanoramaSource, trim: Trim): LoadedPanorama {
+  const sx = trim.left * source.naturalWidth;
+  const sw = Math.max(1, (trim.right - trim.left) * source.naturalWidth);
+  const workW = WORK_WIDTH;
+  const workH = Math.max(80, Math.min(540, Math.round((workW * source.naturalHeight) / sw)));
+  const canvas = document.createElement("canvas");
+  canvas.width = workW;
+  canvas.height = workH;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("Contexte canvas 2D indisponible dans ce navigateur.");
+  ctx.drawImage(source.img, sx, 0, sw, source.naturalHeight, 0, 0, workW, workH);
+  const rgba = ctx.getImageData(0, 0, workW, workH).data;
+  return { ...source, workWidth: workW, workHeight: workH, rgba };
 }
 
 interface PanoramaHorizonModalProps {
@@ -52,7 +82,10 @@ interface PanoramaHorizonModalProps {
 }
 
 export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalProps) {
-  const [pano, setPano] = useState<LoadedPanorama | null>(null);
+  const [source, setSource] = useState<PanoramaSource | null>(null);
+  const [trim, setTrim] = useState<Trim>(NO_TRIM);
+  const [autoTrim, setAutoTrim] = useState<Trim | null>(null);
+  const pano = useMemo(() => (source ? buildWorkView(source, trim) : null), [source, trim]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dragOverFile, setDragOverFile] = useState(false);
 
@@ -82,14 +115,15 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
     active: false,
     lastCol: null,
   });
+  const trimDragRef = useRef<keyof Trim | null>(null);
 
   // Libérer l'objectURL à la fermeture / remplacement
   useEffect(() => {
-    const url = pano?.previewUrl;
+    const url = source?.previewUrl;
     return () => {
       if (url) URL.revokeObjectURL(url);
     };
-  }, [pano?.previewUrl]);
+  }, [source?.previewUrl]);
 
   // Fermeture par Échap
   useEffect(() => {
@@ -144,46 +178,45 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
         el.src = previewUrl;
       });
 
-      const workW = WORK_WIDTH;
-      const aspect = img.naturalHeight / Math.max(1, img.naturalWidth);
-      const workH = Math.max(80, Math.min(540, Math.round(workW * aspect)));
-
-      const canvas = document.createElement("canvas");
-      canvas.width = workW;
-      canvas.height = workH;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (!ctx) {
-        URL.revokeObjectURL(previewUrl);
-        throw new Error("Contexte canvas 2D indisponible dans ce navigateur.");
-      }
-      ctx.drawImage(img, 0, 0, workW, workH);
-      const imageData = ctx.getImageData(0, 0, workW, workH);
+      const nextSource: PanoramaSource = {
+        fileName: file.name,
+        previewUrl,
+        img,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+        xmp,
+      };
+      const fullView = buildWorkView(nextSource, NO_TRIM);
 
       const detectedMode = detectProjectionMode(img.naturalWidth, img.naturalHeight, xmp);
-      const initCal = initialVerticalCalibration(detectedMode, img.naturalHeight, xmp);
+      const initCal = initialVerticalCalibration(
+        detectedMode,
+        fullView.workWidth,
+        fullView.workHeight,
+        xmp,
+      );
       const initNorth =
         xmp?.poseHeadingDeg !== null && xmp?.poseHeadingDeg !== undefined
           ? northXFracFromPoseHeading(xmp.poseHeadingDeg)
           : 0;
 
-      const loaded: LoadedPanorama = {
-        fileName: file.name,
-        previewUrl,
-        naturalWidth: img.naturalWidth,
-        naturalHeight: img.naturalHeight,
-        workWidth: workW,
-        workHeight: workH,
-        rgba: imageData.data,
-        xmp,
-      };
+      // Panorama smartphone qui boucle au-delà de 360° : on garde le milieu de la zone dupliquée
+      const periodFrac =
+        detectedMode === "cylindrical"
+          ? detectPanoramaOverlap(fullView.rgba, fullView.workWidth, fullView.workHeight)
+          : null;
+      const detectedTrim =
+        periodFrac !== null ? { left: (1 - periodFrac) / 2, right: (1 + periodFrac) / 2 } : null;
 
-      setPano(loaded);
+      setSource(nextSource);
+      setTrim(detectedTrim ?? NO_TRIM);
+      setAutoTrim(detectedTrim);
       setMode(detectedMode);
       setCalibration(initCal);
       setNorthXFrac(initNorth);
       setRefMarker(null);
       setTool("retouch");
-      runDetection(loaded, initCal.horizonYFrac, sensitivity, skyMode);
+      setManualEdited(false);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : "Erreur lors du chargement de la photo.");
     }
@@ -205,13 +238,34 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
   const handleChangeMode = (nextMode: ProjectionMode) => {
     setMode(nextMode);
     if (!pano) return;
-    const nextCal = initialVerticalCalibration(nextMode, pano.naturalHeight, pano.xmp);
+    const nextCal = initialVerticalCalibration(
+      nextMode,
+      pano.workWidth,
+      pano.workHeight,
+      pano.xmp,
+    );
     setCalibration(nextCal);
     setRefMarker(null);
     if (nextMode === "equirectangular" && (tool === "horizon" || tool === "refHeight")) {
       setTool("retouch");
     }
     setManualEdited(false);
+  };
+
+  // Un recadrage change la correspondance colonnes/azimuts : retouches et repère hauteur à refaire
+  const changeTrim = (next: Trim) => {
+    setTrim(next);
+    setRefMarker(null);
+    setManualEdited(false);
+  };
+
+  const moveTrimEdge = (edge: keyof Trim, xFrac: number) => {
+    const minSpan = 0.5;
+    const next =
+      edge === "left"
+        ? { ...trim, left: Math.max(0, Math.min(trim.right - minSpan, xFrac)) }
+        : { ...trim, right: Math.min(1, Math.max(trim.left + minSpan, xFrac)) };
+    changeTrim(next);
   };
 
   const getPointerFracs = (e: PointerEvent<SVGSVGElement>) => {
@@ -257,6 +311,13 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
 
+    if (tool === "trim") {
+      const edge: keyof Trim =
+        Math.abs(pos.xFrac - trim.left) <= Math.abs(pos.xFrac - trim.right) ? "left" : "right";
+      trimDragRef.current = edge;
+      moveTrimEdge(edge, pos.xFrac);
+      return;
+    }
     if (tool === "landmark") {
       setNorthXFrac(computeNorthXFracFromLandmark(pos.xFrac, landmarkAzDeg));
       return;
@@ -268,6 +329,18 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
       return;
     }
     if (tool === "refHeight" && mode === "cylindrical") {
+      if (calibration.cylinderFocalFrac) {
+        const nextFocal = calibrateCylinderFocalFromReference(
+          calibration.horizonYFrac,
+          pos.yFrac,
+          refHeightDeg,
+        );
+        if (nextFocal !== null) {
+          setCalibration((prev) => ({ ...prev, cylinderFocalFrac: nextFocal }));
+          setRefMarker(pos);
+        }
+        return;
+      }
       const nextVfov = calibrateVerticalFovFromReference(
         calibration.horizonYFrac,
         pos.yFrac,
@@ -288,6 +361,10 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
   const handleSvgPointerMove = (e: PointerEvent<SVGSVGElement>) => {
     const pos = getPointerFracs(e);
     setHoverPos(pos);
+    if (pos && tool === "trim" && trimDragRef.current) {
+      moveTrimEdge(trimDragRef.current, pos.xFrac);
+      return;
+    }
     if (!pos || !paintingRef.current.active) return;
     if (tool === "retouch") {
       const col = paintColumn(pos.xFrac, pos.yFrac, paintingRef.current.lastCol);
@@ -305,17 +382,37 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     paintingRef.current = { active: false, lastCol: null };
+    trimDragRef.current = null;
   };
+
+  // Panorama cylindrique : la largeur (recadrée) couvre 360°, ce qui fixe l'échelle verticale,
+  // sauf si l'utilisateur l'a calibrée sur un point de hauteur connue.
+  const cal = useMemo<VerticalCalibration>(
+    () =>
+      calibration.cylinderFocalFrac && !refMarker && pano
+        ? {
+            ...calibration,
+            cylinderFocalFrac: cylinderFocalFracFor360(pano.workWidth, pano.workHeight),
+          }
+        : calibration,
+    [calibration, refMarker, pano],
+  );
+  const topAltDeg = yFracToAltitudeDeg(0, cal);
+  const vfovDeg = topAltDeg - yFracToAltitudeDeg(1, cal);
+  // Colonnes où l'obstacle touche le bord haut : sa hauteur réelle dépasse le cadre
+  const clippedDeg = pano
+    ? Math.round((yFracs.filter((y) => y * pano.workHeight < 1).length * 360) / pano.workWidth)
+    : 0;
 
   const generatedPoints = useMemo(
     () =>
       buildHorizonPointsFromProfile(yFracs, {
         northXFrac,
-        calibration,
+        calibration: cal,
         safetyMarginDeg,
         simplifyEpsilonDeg,
       }),
-    [yFracs, northXFrac, calibration, safetyMarginDeg, simplifyEpsilonDeg],
+    [yFracs, northXFrac, cal, safetyMarginDeg, simplifyEpsilonDeg],
   );
 
   const stats = useMemo(() => {
@@ -429,6 +526,14 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
                 >
                   Caler un repère cardinal
                 </button>
+                <button
+                  type="button"
+                  className={tool === "trim" ? "active" : ""}
+                  onClick={() => setTool("trim")}
+                  title="Rogner les bords quand le panorama fait plus d'un tour (même décor au début et à la fin)"
+                >
+                  Recadrer 360°
+                </button>
                 {mode === "cylindrical" && (
                   <>
                     <button
@@ -507,6 +612,38 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
               </div>
             )}
 
+            {autoTrim && tool !== "trim" && trim.left === autoTrim.left && trim.right === autoTrim.right && (
+              <div className="row pano-tool-bar">
+                <span className="muted">
+                  Panorama de plus de 360° détecté : {Math.round((1 - (trim.right - trim.left)) * 100)} % de
+                  la largeur (décor en double) retirés automatiquement.
+                </span>
+                <button type="button" className="btn btn-sm" onClick={() => setTool("trim")}>
+                  Vérifier / ajuster
+                </button>
+              </div>
+            )}
+
+            {tool === "trim" && (
+              <div className="row pano-tool-bar">
+                <span className="muted">
+                  Faites glisser les bords sur la photo : la partie claire doit couvrir exactement un tour,
+                  sans décor en double.
+                </span>
+                {autoTrim && (
+                  <button type="button" className="btn btn-sm" onClick={() => changeTrim(autoTrim)}>
+                    Recadrage auto
+                  </button>
+                )}
+                <button type="button" className="btn btn-sm" onClick={() => changeTrim(NO_TRIM)}>
+                  Photo entière
+                </button>
+                <span className="badge mono">
+                  {Math.round((1 - (trim.right - trim.left)) * 100)} % retirés
+                </span>
+              </div>
+            )}
+
             {tool === "refHeight" && mode === "cylindrical" && (
               <div className="row pano-tool-bar">
                 <span className="muted">
@@ -525,139 +662,203 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
                 <span>°</span>
                 {refMarker && (
                   <span className="badge badge-success mono">
-                    Calibré : champ vertical {calibration.verticalFovDeg.toFixed(0)}°
+                    Calibré : champ vertical {vfovDeg.toFixed(0)}°
                   </span>
                 )}
               </div>
             )}
 
             {/* Canevas panoramique interactif */}
-            <div className="pano-canvas-wrap">
-              <img
-                src={pano.previewUrl}
-                alt={pano.fileName}
-                draggable={false}
-                className="pano-bg-img"
-              />
-              <svg
-                ref={svgRef}
-                viewBox={`0 0 ${svgW} ${svgH}`}
-                preserveAspectRatio="none"
-                className={`pano-overlay tool-${tool}`}
-                onPointerDown={handleSvgPointerDown}
-                onPointerMove={handleSvgPointerMove}
-                onPointerUp={handleSvgPointerUp}
-                onPointerCancel={handleSvgPointerUp}
-                onPointerLeave={() => setHoverPos(null)}
-              >
-                {/* Zone masquée détectée */}
-                {overlayPaths && (
-                  <path d={overlayPaths.fill} fill="rgba(10, 12, 16, 0.48)" />
-                )}
-
-                {/* Repères d'altitude (+30°, +60°, et ligne d'horizon 0°) */}
-                {[0, 30, 60].map((alt) => {
-                  const yFrac = altitudeDegToYFrac(alt, calibration);
-                  if (yFrac < 0.02 || yFrac > 0.98) return null;
-                  const y = yFrac * svgH;
-                  return (
-                    <g key={alt}>
-                      <line
-                        x1={0}
-                        y1={y}
-                        x2={svgW}
-                        y2={y}
-                        stroke={alt === 0 ? "#f59e0b" : "rgba(255,255,255,0.35)"}
-                        strokeWidth={alt === 0 ? 1.8 : 0.9}
-                        strokeDasharray={alt === 0 ? "6 4" : "3 4"}
-                      />
-                      <text
-                        x={6}
-                        y={Math.max(12, y - 4)}
-                        fill={alt === 0 ? "#fbbf24" : "rgba(255,255,255,0.8)"}
-                        fontSize={10.5}
-                        fontWeight={700}
-                        className="mono"
-                      >
-                        {alt === 0 ? "0° (horizon)" : `+${alt}°`}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Repères cardinaux (N, NE, E, SE, S, SO, O, NO) */}
-                {CARDINAL_TICKS.map(([az, label]) => {
-                  const x = xFracForAzimuth(az, northXFrac) * svgW;
-                  const isMain = az % 90 === 0;
-                  return (
-                    <g key={az}>
-                      <line
-                        x1={x}
-                        y1={0}
-                        x2={x}
-                        y2={svgH}
-                        stroke={az === 0 ? "#38bdf8" : "rgba(255,255,255,0.28)"}
-                        strokeWidth={az === 0 ? 1.8 : isMain ? 1.1 : 0.7}
-                        strokeDasharray={az === 0 ? undefined : "3 4"}
-                      />
-                      <rect
-                        x={Math.max(2, Math.min(svgW - 26, x - 12))}
-                        y={4}
-                        width={24}
-                        height={16}
-                        rx={4}
-                        fill={az === 0 ? "rgba(14, 116, 144, 0.9)" : "rgba(15, 23, 42, 0.72)"}
-                      />
-                      <text
-                        x={Math.max(14, Math.min(svgW - 14, x))}
-                        y={15}
-                        textAnchor="middle"
-                        fill="#fff"
-                        fontSize={10}
-                        fontWeight={700}
-                        className="mono"
-                      >
-                        {label}
-                      </text>
-                    </g>
-                  );
-                })}
-
-                {/* Courbe d'horizon détectée / retouchée */}
-                {overlayPaths && (
-                  <polyline
-                    points={overlayPaths.line}
-                    fill="none"
-                    stroke="#4ade80"
-                    strokeWidth={2.2}
+            {tool === "trim" ? (
+              <div className="pano-canvas-wrap">
+                <img
+                  src={pano.previewUrl}
+                  alt={pano.fileName}
+                  draggable={false}
+                  className="pano-bg-img"
+                />
+                <svg
+                  ref={svgRef}
+                  viewBox="0 0 1000 100"
+                  preserveAspectRatio="none"
+                  className="pano-overlay tool-trim"
+                  onPointerDown={handleSvgPointerDown}
+                  onPointerMove={handleSvgPointerMove}
+                  onPointerUp={handleSvgPointerUp}
+                  onPointerCancel={handleSvgPointerUp}
+                >
+                  <rect x={0} y={0} width={trim.left * 1000} height={100} fill="rgba(5, 6, 8, 0.72)" />
+                  <rect
+                    x={trim.right * 1000}
+                    y={0}
+                    width={(1 - trim.right) * 1000}
+                    height={100}
+                    fill="rgba(5, 6, 8, 0.72)"
                   />
-                )}
-
-                {/* Marqueur du point de référence hauteur connue */}
-                {refMarker && mode === "cylindrical" && (
-                  <g>
-                    <circle
-                      cx={refMarker.xFrac * svgW}
-                      cy={refMarker.yFrac * svgH}
-                      r={5}
-                      fill="#f59e0b"
-                      stroke="#fff"
-                      strokeWidth={1.5}
+                  {[trim.left, trim.right].map((f, i) => (
+                    <line
+                      key={i}
+                      x1={f * 1000}
+                      y1={0}
+                      x2={f * 1000}
+                      y2={100}
+                      stroke="#f59e0b"
+                      strokeWidth={3}
+                      vectorEffect="non-scaling-stroke"
                     />
-                  </g>
-                )}
-              </svg>
+                  ))}
+                </svg>
+              </div>
+            ) : (
+              <div
+                className="pano-canvas-wrap"
+                style={{ aspectRatio: `${(trim.right - trim.left) * pano.naturalWidth} / ${pano.naturalHeight}` }}
+              >
+                <img
+                  src={pano.previewUrl}
+                  alt={pano.fileName}
+                  draggable={false}
+                  className="pano-bg-img"
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    height: "100%",
+                    maxHeight: "none",
+                    width: `${100 / (trim.right - trim.left)}%`,
+                    left: `${(-100 * trim.left) / (trim.right - trim.left)}%`,
+                  }}
+                />
+                <svg
+                  ref={svgRef}
+                  viewBox={`0 0 ${svgW} ${svgH}`}
+                  preserveAspectRatio="none"
+                  className={`pano-overlay tool-${tool}`}
+                  onPointerDown={handleSvgPointerDown}
+                  onPointerMove={handleSvgPointerMove}
+                  onPointerUp={handleSvgPointerUp}
+                  onPointerCancel={handleSvgPointerUp}
+                  onPointerLeave={() => setHoverPos(null)}
+                >
+                  {/* Zone masquée détectée */}
+                  {overlayPaths && (
+                    <path d={overlayPaths.fill} fill="rgba(10, 12, 16, 0.48)" />
+                  )}
 
-              {hoverPos && (
-                <div className="pano-readout mono">
-                  {(() => {
-                    const az = azimuthForXFrac(hoverPos.xFrac, northXFrac);
-                    const alt = yFracToAltitudeDeg(hoverPos.yFrac, calibration);
-                    return `Azimut : ${formatCardinal(az)} ${Math.round(az)}° · Hauteur : ${alt >= 0 ? "+" : ""}${alt.toFixed(0)}°`;
-                  })()}
-                </div>
-              )}
-            </div>
+                  {/* Repères d'altitude (+30°, +60°, et ligne d'horizon 0°) */}
+                  {[0, 30, 60].map((alt) => {
+                    const yFrac = altitudeDegToYFrac(alt, cal);
+                    if (yFrac < 0.02 || yFrac > 0.98) return null;
+                    const y = yFrac * svgH;
+                    return (
+                      <g key={alt}>
+                        <line
+                          x1={0}
+                          y1={y}
+                          x2={svgW}
+                          y2={y}
+                          stroke={alt === 0 ? "#f59e0b" : "rgba(255,255,255,0.35)"}
+                          strokeWidth={alt === 0 ? 1.8 : 0.9}
+                          strokeDasharray={alt === 0 ? "6 4" : "3 4"}
+                        />
+                        <text
+                          x={6}
+                          y={Math.max(12, y - 4)}
+                          fill={alt === 0 ? "#fbbf24" : "rgba(255,255,255,0.8)"}
+                          fontSize={10.5}
+                          fontWeight={700}
+                          className="mono"
+                        >
+                          {alt === 0 ? "0° (horizon)" : `+${alt}°`}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  {/* Repères cardinaux (N, NE, E, SE, S, SO, O, NO) */}
+                  {CARDINAL_TICKS.map(([az, label]) => {
+                    const x = xFracForAzimuth(az, northXFrac) * svgW;
+                    const isMain = az % 90 === 0;
+                    return (
+                      <g key={az}>
+                        <line
+                          x1={x}
+                          y1={0}
+                          x2={x}
+                          y2={svgH}
+                          stroke={az === 0 ? "#38bdf8" : "rgba(255,255,255,0.28)"}
+                          strokeWidth={az === 0 ? 1.8 : isMain ? 1.1 : 0.7}
+                          strokeDasharray={az === 0 ? undefined : "3 4"}
+                        />
+                        <rect
+                          x={Math.max(2, Math.min(svgW - 26, x - 12))}
+                          y={4}
+                          width={24}
+                          height={16}
+                          rx={4}
+                          fill={az === 0 ? "rgba(14, 116, 144, 0.9)" : "rgba(15, 23, 42, 0.72)"}
+                        />
+                        <text
+                          x={Math.max(14, Math.min(svgW - 14, x))}
+                          y={15}
+                          textAnchor="middle"
+                          fill="#fff"
+                          fontSize={10}
+                          fontWeight={700}
+                          className="mono"
+                        >
+                          {label}
+                        </text>
+                      </g>
+                    );
+                  })}
+
+                  {/* Courbe d'horizon détectée / retouchée */}
+                  {overlayPaths && (
+                    <polyline
+                      points={overlayPaths.line}
+                      fill="none"
+                      stroke="#4ade80"
+                      strokeWidth={2.2}
+                    />
+                  )}
+
+                  {/* Marqueur du point de référence hauteur connue */}
+                  {refMarker && mode === "cylindrical" && (
+                    <g>
+                      <circle
+                        cx={refMarker.xFrac * svgW}
+                        cy={refMarker.yFrac * svgH}
+                        r={5}
+                        fill="#f59e0b"
+                        stroke="#fff"
+                        strokeWidth={1.5}
+                      />
+                    </g>
+                  )}
+                </svg>
+
+                {hoverPos && (
+                  <div className="pano-readout mono">
+                    {(() => {
+                      const az = azimuthForXFrac(hoverPos.xFrac, northXFrac);
+                      const alt = yFracToAltitudeDeg(hoverPos.yFrac, cal);
+                      return `Azimut : ${formatCardinal(az)} ${Math.round(az)}° · Hauteur : ${alt >= 0 ? "+" : ""}${alt.toFixed(0)}°`;
+                    })()}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tool !== "trim" && clippedDeg >= 2 && (
+              <div className="row pano-tool-bar">
+                <span>
+                  ⚠ Sur environ {clippedDeg}° d'azimut, les obstacles touchent le haut de la photo
+                  (+{topAltDeg.toFixed(0)}°) : leur hauteur réelle est plus grande que celle du profil.
+                  Rehaussez ces secteurs dans le masque d'occultation après application (mesure au
+                  clinomètre ou à l'appli boussole/inclinomètre du téléphone).
+                </span>
+              </div>
+            )}
 
             {/* Panneau de réglages */}
             <div className="grid-3" style={{ gap: "0.7rem" }}>
@@ -694,35 +895,15 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
                 </label>
                 {mode === "cylindrical" && (
                   <>
-                    <label className="field">
-                      Objectif / champ vertical ({calibration.verticalFovDeg.toFixed(0)}°)
-                      <select
-                        value={
-                          Object.entries(SMARTPHONE_VFOV_PRESETS).find(
-                            ([, p]) => Math.abs(p.vfovDeg - calibration.verticalFovDeg) < 0.5,
-                          )?.[0] ?? "custom"
-                        }
-                        onChange={(e) => {
-                          const key = e.target.value as keyof typeof SMARTPHONE_VFOV_PRESETS | "custom";
-                          if (key !== "custom") {
-                            setCalibration((prev) => ({
-                              ...prev,
-                              verticalFovDeg: SMARTPHONE_VFOV_PRESETS[key].vfovDeg,
-                            }));
-                            setRefMarker(null);
-                          }
-                        }}
-                      >
-                        {Object.entries(SMARTPHONE_VFOV_PRESETS).map(([k, p]) => (
-                          <option key={k} value={k}>
-                            {p.label}
-                          </option>
-                        ))}
-                        <option value="custom">
-                          Calibré ({calibration.verticalFovDeg.toFixed(0)}°)
-                        </option>
-                      </select>
-                    </label>
+                    <div className="muted" style={{ fontSize: "0.78rem" }}>
+                      Champ vertical {vfovDeg.toFixed(0)}° · haut de la photo +{topAltDeg.toFixed(0)}°
+                      <br />
+                      {refMarker
+                        ? "Calibré sur le point de hauteur connue."
+                        : calibration.cylinderFocalFrac
+                          ? "Déduit du tour complet (360°) : aucun réglage d'objectif nécessaire."
+                          : "Lu dans les métadonnées XMP."}
+                    </div>
                     <label className="field">
                       Ligne horizon 0° ({Math.round(calibration.horizonYFrac * 100)} %)
                       <input

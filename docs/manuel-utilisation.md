@@ -183,8 +183,18 @@ arbres, toits et murs**.
   - **Photo Sphère 360°×180°** (recommandé : Google Photo Sphere, caméra 360°) : l'échelle
     verticale (`−90°` à `+90°`) est exacte et les métadonnées `XMP GPano` sont lues automatiquement ;
     il suffit d'indiquer un repère cardinal (Nord, Sud, Est ou Ouest).
-  - **Panorama smartphone 360°** : placez la ligne d'horizon `0°` au niveau des yeux et choisissez
-    votre objectif (`1×` / `0,5×`) ou cliquez sur un seul sommet de hauteur connue.
+  - **Panorama smartphone 360°** : placez la ligne d'horizon `0°` au niveau du téléphone (un
+    repère lointain à cette hauteur doit tomber dessus). L'échelle verticale est **calculée
+    automatiquement** à partir du tour complet, quel que soit l'objectif ; vous pouvez l'affiner
+    en cliquant sur un sommet de hauteur connue.
+  - **Panorama qui fait plus d'un tour** (même décor au début et à la fin) : AstroPlan le
+    **recadre automatiquement à 360°** et l'annonce. Vérifiez ou ajustez avec l'outil
+    **Recadrer 360°** (faites glisser les deux bords) ; **Photo entière** annule le recadrage.
+    Recadrez avant de caler le Nord.
+  - Si un obstacle (grand arbre…) **dépasse le haut de la photo**, un avertissement l'indique :
+    sa hauteur réelle est supérieure au profil, rehaussez ce secteur à la main dans le masque.
+  - Le Nord n'est pas enregistré dans les panoramas smartphone : calez-le avec **Caler un
+    repère cardinal** (astuce : commencez le panorama face au Nord).
   - AstroPlan détecte automatiquement la limite ciel/obstacles (curseur de sensibilité, mode ciel
     bleu ou couvert), permet de **retoucher la courbe directement à la souris sur la photo**, puis
     génère un profil simplifié avec marge de sécurité (`+2°` par défaut). La photo est traitée

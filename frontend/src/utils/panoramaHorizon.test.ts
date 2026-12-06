@@ -3,8 +3,10 @@ import {
   altitudeDegToYFrac,
   azimuthForXFrac,
   buildHorizonPointsFromProfile,
+  calibrateCylinderFocalFromReference,
   calibrateVerticalFovFromReference,
   computeNorthXFracFromLandmark,
+  detectPanoramaOverlap,
   detectProjectionMode,
   detectSkyHorizon,
   initialVerticalCalibration,
@@ -42,7 +44,7 @@ describe("parseGpanoXmp & projection detection", () => {
   });
 
   it("déduit l'échelle verticale XMP d'un panorama smartphone partiel", () => {
-    const cal = initialVerticalCalibration("cylindrical", 1000, {
+    const cal = initialVerticalCalibration("cylindrical", 6000, 1000, {
       poseHeadingDeg: null,
       fullPanoWidth: 6000,
       fullPanoHeight: 3000,
@@ -53,6 +55,27 @@ describe("parseGpanoXmp & projection detection", () => {
     });
     expect(cal.verticalFovDeg).toBeCloseTo(60, 1);
     expect(cal.horizonYFrac).toBeCloseTo(0.5, 2);
+  });
+});
+
+describe("panorama smartphone cylindrique (échelle déduite du tour complet)", () => {
+  it("place les hauteurs selon la loi tangente de la projection cylindrique", () => {
+    // 360° sur 360 px => focale du cylindre = 360 / 2π ≈ 57,3 px
+    const cal = initialVerticalCalibration("cylindrical", 360, 200, null);
+    expect(cal.cylinderFocalFrac).toBeCloseTo(360 / (2 * Math.PI) / 200, 6);
+    const y45 = cal.horizonYFrac - 360 / (2 * Math.PI) / 200; // tan 45° = 1
+    expect(yFracToAltitudeDeg(y45, cal)).toBeCloseTo(45, 4);
+    expect(altitudeDegToYFrac(45, cal)).toBeCloseTo(y45, 6);
+    expect(yFracToAltitudeDeg(cal.horizonYFrac, cal)).toBeCloseTo(0, 6);
+  });
+
+  it("recalibre la focale du cylindre à partir d'un point de hauteur connue", () => {
+    // Horizon à 0.5, sommet à 45° cliqué à y = 0.1 => focale = 0.4 hauteur d'image
+    const f = calibrateCylinderFocalFromReference(0.5, 0.1, 45);
+    expect(f).toBeCloseTo(0.4, 6);
+    const cal = { horizonYFrac: 0.5, verticalFovDeg: 0, cylinderFocalFrac: f! };
+    expect(yFracToAltitudeDeg(0.1, cal)).toBeCloseTo(45, 4);
+    expect(calibrateCylinderFocalFromReference(0.5, 0.6, 45)).toBeNull();
   });
 });
 
@@ -167,5 +190,54 @@ describe("detectSkyHorizon & buildHorizonPointsFromProfile", () => {
       { azimuth_deg: 0, altitude_deg: 20 },
       { azimuth_deg: 99, altitude_deg: 20 },
     ]);
+  });
+});
+
+describe("detectPanoramaOverlap", () => {
+  // Pseudo-aléatoire déterministe pour des textures reproductibles
+  const rand = (seed: number) => {
+    let s = seed;
+    return () => {
+      s = (s * 1103515245 + 12345) % 2147483648;
+      return s / 2147483648;
+    };
+  };
+  const texture = (W: number, H: number, colorAt: (x: number, y: number) => number) => {
+    const rgba = new Uint8ClampedArray(W * H * 4);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const v = colorAt(x, y);
+        const idx = (y * W + x) * 4;
+        rgba[idx] = v;
+        rgba[idx + 1] = v;
+        rgba[idx + 2] = v;
+        rgba[idx + 3] = 255;
+      }
+    }
+    return rgba;
+  };
+
+  it("retrouve la période d'un panorama qui boucle au-delà de 360°", () => {
+    const W = 400;
+    const H = 60;
+    const P = 340; // 360° = 340 px : les 60 dernières colonnes répètent les 60 premières
+    const r = rand(7);
+    const base = Array.from({ length: P * H }, () => Math.round(r() * 255));
+    const rgba = texture(W, H, (x, y) => base[y * P + (x % P)]);
+    const frac = detectPanoramaOverlap(rgba, W, H);
+    expect(frac).not.toBeNull();
+    expect(Math.abs((frac as number) * W - P)).toBeLessThanOrEqual(1);
+  });
+
+  it("ne recadre pas un panorama sans recouvrement", () => {
+    const W = 400;
+    const H = 60;
+    const r = rand(11);
+    const base = Array.from({ length: W * H }, () => Math.round(r() * 255));
+    expect(detectPanoramaOverlap(texture(W, H, (x, y) => base[y * W + x]), W, H)).toBeNull();
+  });
+
+  it("ne recadre pas une image uniforme", () => {
+    expect(detectPanoramaOverlap(texture(400, 60, () => 128), 400, 60)).toBeNull();
   });
 });

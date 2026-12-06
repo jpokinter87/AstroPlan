@@ -1383,6 +1383,10 @@ html[data-theme="day"] .modal-backdrop {
   cursor: crosshair;
 }
 
+.pano-overlay.tool-trim {
+  cursor: ew-resize;
+}
+
 .pano-overlay.tool-horizon {
   cursor: ns-resize;
 }
