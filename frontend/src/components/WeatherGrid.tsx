@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { WeatherForecast, WeatherHour } from "../types/astro";
 import { formatLocalTime } from "../utils/format";
 import { weatherLevel, type WeatherMetric } from "../utils/weather";
@@ -6,6 +7,8 @@ interface WeatherGridProps {
   weather: WeatherForecast;
   timeZone: string;
   embedded?: boolean;
+  /** Contenu affiché à droite de la grille (ex. accord entre modèles météo). */
+  aside?: ReactNode;
 }
 
 interface Row {
@@ -27,7 +30,7 @@ const ROWS: Row[] = [
 ];
 
 /** Grille météo horaire de la nuit (couches nuageuses, rosée, visibilité, rafales, pluie). */
-export function WeatherGrid({ weather, timeZone, embedded = false }: WeatherGridProps) {
+export function WeatherGrid({ weather, timeZone, embedded = false, aside }: WeatherGridProps) {
   const hasWindow = weather.clear_window_start_utc && weather.clear_window_end_utc;
   const content = (
     <>
@@ -44,35 +47,38 @@ export function WeatherGrid({ weather, timeZone, embedded = false }: WeatherGrid
           </span>
         )}
       </div>
-      <div style={{ overflowX: "auto" }}>
-        <table className="weather-grid mono">
-          <thead>
-            <tr>
-              <th />
-              {weather.hours.map((h) => (
-                <th key={h.time_utc ?? h.time_local}>
-                  {h.time_utc ? formatLocalTime(h.time_utc, timeZone).slice(0, 2) : h.time_local.slice(11, 13)}h
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {ROWS.map((row) => (
-              <tr key={row.label}>
-                <th scope="row">{row.label}</th>
-                {weather.hours.map((h) => {
-                  const v = row.value(h);
-                  const level = row.metric ? weatherLevel(row.metric, v) : "na";
-                  return (
-                    <td key={h.time_utc ?? h.time_local} className={`wx-${level}`}>
-                      {v === null ? "—" : Math.round(v)}
-                    </td>
-                  );
-                })}
+      <div className="row" style={{ alignItems: "flex-start", gap: "1.2rem", flexWrap: "wrap" }}>
+        <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+          <table className="weather-grid mono">
+            <thead>
+              <tr>
+                <th />
+                {weather.hours.map((h) => (
+                  <th key={h.time_utc ?? h.time_local}>
+                    {h.time_utc ? formatLocalTime(h.time_utc, timeZone).slice(0, 2) : h.time_local.slice(11, 13)}h
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {ROWS.map((row) => (
+                <tr key={row.label}>
+                  <th scope="row">{row.label}</th>
+                  {weather.hours.map((h) => {
+                    const v = row.value(h);
+                    const level = row.metric ? weatherLevel(row.metric, v) : "na";
+                    return (
+                      <td key={h.time_utc ?? h.time_local} className={`wx-${level}`}>
+                        {v === null ? "—" : Math.round(v)}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {aside}
       </div>
     </>
   );

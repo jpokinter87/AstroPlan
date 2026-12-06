@@ -263,14 +263,17 @@ de vent, risque de pluie. AstroPlan indique la **fenêtre la plus dégagée** de
 
 ### La prévision est-elle fiable ?
 
-Sous **Météo nocturne**, AstroPlan compare la couverture nuageuse de la nuit selon cinq modèles
-météo (Météo-France, ECMWF, ICON, GFS, UKMO) :
+AstroPlan compare la couverture nuageuse de la nuit selon cinq modèles météo (Météo-France,
+ECMWF, ICON, GFS, UKMO). Un badge l'indique dans l'encadré **Météo nocturne** et dans le résumé
+du bloc **Météo & conditions nocturnes** :
 
-- **Modèles d'accord** (vert) : la prévision est solide.
-- **Modèles partiellement d'accord** (orange) : restez prudent.
-- **Prévision incertaine : les modèles divergent** (rouge) : certains annoncent un ciel dégagé,
-  d'autres un ciel couvert. C'est fréquent en hiver avec les nuages bas. Le détail par modèle
-  s'affiche juste dessous ; regardez le ciel avant de sortir le matériel.
+- **Prévision fiable** (vert) : les modèles sont d'accord.
+- **Prévision à confirmer** (orange) : ils le sont en partie, restez prudent.
+- **Prévision incertaine** (rouge) : certains annoncent un ciel dégagé, d'autres un ciel couvert.
+  C'est fréquent en hiver avec les nuages bas : regardez le ciel avant de sortir le matériel.
+
+Le détail (couverture moyenne de la nuit selon chaque modèle) s'affiche à droite de la grille
+heure par heure.
 
 C'est aussi pourquoi deux applis météo astro peuvent annoncer des nuits très différentes : elles
 ne s'appuient pas sur le même modèle.

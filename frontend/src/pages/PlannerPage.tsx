@@ -636,29 +636,8 @@ export function PlannerPage({
                   {weather.dew_risk_any && (
                     <span className="badge badge-warning">Risque buée</span>
                   )}
+                  <ModelAgreement weather={weather} badgeOnly />
                 </div>
-                {weather.agreement_fr && weather.models_spread_pct !== null && (
-                  <div className="col" style={{ marginTop: "0.3rem", gap: "0.15rem" }}>
-                    <span
-                      className={`badge ${
-                        weather.models_spread_pct <= 20
-                          ? "badge-success"
-                          : weather.models_spread_pct <= 45
-                            ? "badge-warning"
-                            : "badge-danger"
-                      }`}
-                      style={{ alignSelf: "flex-start" }}
-                      title="Couverture nuageuse moyenne de la nuit selon plusieurs modèles météo. Un fort écart signale une prévision peu fiable (souvent des nuages bas en hiver) : vérifiez le ciel avant de sortir le matériel."
-                    >
-                      {weather.agreement_fr}
-                    </span>
-                    <span className="muted mono" style={{ fontSize: "0.74rem" }}>
-                      {weather.models
-                        .map((m) => `${m.label_fr} ${m.mean_cloud_cover_pct.toFixed(0)} %`)
-                        .join(" · ")}
-                    </span>
-                  </div>
-                )}
               </>
             ) : (
               <div className="muted" style={{ marginTop: "0.25rem" }}>
@@ -683,6 +662,7 @@ export function PlannerPage({
               ) : (
                 <span>Météo indisponible</span>
               )}
+              {weather?.available && <ModelAgreement weather={weather} badgeOnly />}
               {clearWindow && (
                 <span className="badge badge-success mono">
                   Fenêtre {formatLocalTime(clearWindow.start, activeSite.timezone)} →{" "}
@@ -735,7 +715,12 @@ export function PlannerPage({
                 )
               }
             >
-              <WeatherGrid weather={weather} timeZone={activeSite.timezone} embedded={true} />
+              <WeatherGrid
+                weather={weather}
+                timeZone={activeSite.timezone}
+                embedded={true}
+                aside={<ModelAgreement weather={weather} />}
+              />
             </CollapsibleSection>
           )}
         </CollapsibleSection>
@@ -1025,6 +1010,44 @@ export function PlannerPage({
       )}
 
       {hdTarget && <TargetImageModal target={hdTarget} onClose={() => setHdTarget(null)} />}
+    </div>
+  );
+}
+
+/**
+ * Accord entre modèles météo : en `badgeOnly`, badge court (encadré et résumé) ; sinon badge
+ * complet et couverture moyenne de chaque modèle, une ligne par modèle (à droite de la grille).
+ */
+function ModelAgreement({ weather, badgeOnly = false }: { weather: WeatherForecast; badgeOnly?: boolean }) {
+  if (!weather.agreement_fr || weather.models_spread_pct === null) return null;
+  const spread = weather.models_spread_pct;
+  const [level, shortLabel] =
+    spread <= 20
+      ? ["badge-success", "Prévision fiable"]
+      : spread <= 45
+        ? ["badge-warning", "Prévision à confirmer"]
+        : ["badge-danger", "Prévision incertaine"];
+  const badge = (
+    <span
+      className={`badge ${level}`}
+      style={{ alignSelf: "flex-start", whiteSpace: "nowrap" }}
+      title="Couverture nuageuse moyenne de la nuit selon plusieurs modèles météo. Un fort écart signale une prévision peu fiable (souvent des nuages bas en hiver) : vérifiez le ciel avant de sortir le matériel."
+    >
+      {badgeOnly ? shortLabel : weather.agreement_fr}
+    </span>
+  );
+  if (badgeOnly) return badge;
+  return (
+    <div className="col" style={{ gap: "0.3rem" }}>
+      {badge}
+      <div className="muted" style={{ fontSize: "0.76rem" }}>
+        Couverture moyenne de la nuit, par modèle :
+      </div>
+      {weather.models.map((m) => (
+        <div key={m.model_id} className="mono" style={{ fontSize: "0.8rem" }}>
+          {m.label_fr} : {m.mean_cloud_cover_pct.toFixed(0)} %
+        </div>
+      ))}
     </div>
   );
 }
