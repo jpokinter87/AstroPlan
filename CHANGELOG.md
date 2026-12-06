@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.33.1** | 2026-12-06 | [meteo] indicateur de fiabilité dans le panneau météo, badge court ailleurs |
 | **0.33.0** | 2026-12-06 | [meteo] indicateur de fiabilité par accord entre modèles météo |
 | **0.32.0** | 2026-12-06 | [catalogue] chercher et épingler les objets hors sélection |
 | **0.31.1** | 2026-12-06 | [horizon] conseiller d'importer la photo originale du panorama |
