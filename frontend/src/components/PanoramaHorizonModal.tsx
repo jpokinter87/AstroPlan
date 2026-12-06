@@ -469,7 +469,12 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
               <strong>Format idéal — Photo Sphère 360°×180°</strong> : avec une appli Photo Sphère (Google Street View / GCam / caméra 360°), l'échelle verticale (`−90°` à `+90°`) est exacte au degré près — il suffit d'indiquer où est le Nord.
             </li>
             <li>
-              <strong>Alternative — Panorama smartphone 360°</strong> : faites un tour complet bien à l'horizontale en mode Panorama (1× ou ultra grand-angle 0,5×). Vous placerez ensuite la ligne d'horizon `0°` et choisirez votre objectif (ou 1 point mesuré au clinomètre).
+              <strong>Alternative — Panorama smartphone 360°</strong> : faites un tour complet bien à l'horizontale en mode Panorama (1× ou ultra grand-angle 0,5×). Vous placerez ensuite la ligne d'horizon `0°` ; l'échelle verticale est calculée automatiquement (affinable par 1 point mesuré au clinomètre).
+            </li>
+            <li>
+              <strong>Photo originale</strong> : importez le fichier sorti de l'appareil (câble, Google Photos en
+              « qualité d'origine », partage de fichier). WhatsApp, Messenger ou un e-mail « réduit »
+              recompressent l'image et effacent ses métadonnées (projection, échelle, orientation).
             </li>
             <li>
               <strong>Météo de prise de vue</strong> : un ciel bleu dégagé ou uniformément couvert offre le contraste le plus propre pour la détection automatique ; tout défaut local (mur blanc, nuage) se corrige en un coup de souris.
@@ -494,6 +499,9 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
             </p>
             <p className="muted" style={{ margin: "0.25rem 0 0.85rem" }}>
               JPEG, PNG ou WebP · Photo Sphère 360°×180° (métadonnées XMP GPano lues automatiquement) ou Panorama smartphone
+              <br />
+              Utilisez la photo originale, pas une copie passée par WhatsApp ou une messagerie : elles
+              recompressent l'image et effacent ses métadonnées.
             </p>
             <label className="btn btn-primary" style={{ cursor: "pointer" }}>
               Choisir une photo 360°

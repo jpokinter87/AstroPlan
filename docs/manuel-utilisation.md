@@ -179,7 +179,10 @@ C'est ce qui rend AstroPlan précis : il ne vous proposera que ce qui passe **au
 arbres, toits et murs**.
 
 - **Le plus rapide — Depuis une photo panoramique 360°** : cliquez sur **Depuis photo 360°** et
-  importez une photo panoramique prise de jour depuis l'emplacement de votre trépied :
+  importez une photo panoramique prise de jour depuis l'emplacement de votre trépied.
+  **Importez la photo originale** sortie de l'appareil (câble USB, Google Photos en qualité
+  d'origine, partage de fichier) : une photo transmise par WhatsApp, Messenger ou un e-mail
+  « réduit » est recompressée et perd ses métadonnées (projection, échelle, orientation).
   - **Photo Sphère 360°×180°** (recommandé : Google Photo Sphere, caméra 360°) : l'échelle
     verticale (`−90°` à `+90°`) est exacte et les métadonnées `XMP GPano` sont lues automatiquement ;
     il suffit d'indiquer un repère cardinal (Nord, Sud, Est ou Ouest).
