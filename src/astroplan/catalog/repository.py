@@ -62,35 +62,50 @@ def _fallback_description_fr(target: Target) -> str:
     return f"{' '.join(parts)} ({', '.join(details)})."
 
 
-class CatalogRepository:
-    """Catalogue en mémoire indexé (cibles curatées prioritaires + OpenNGC complet)."""
+def _search_entry(t: Target) -> tuple[Target, str, set[str]]:
+    codes = {_normalize_code(t.id), *(_normalize_code(a) for a in t.catalog_ids)}
+    haystack = " ".join(
+        [
+            _normalize_text(t.id),
+            _normalize_text(t.common_name_fr),
+            _normalize_text(t.constellation),
+            *(_normalize_text(a) for a in t.catalog_ids),
+        ]
+    )
+    return t, haystack, codes
 
-    def __init__(self, targets: Sequence[Target]) -> None:
+
+class CatalogRepository:
+    """Catalogue en mémoire indexé (cibles curatées prioritaires + OpenNGC complet).
+
+    Les cibles `extended` (catalogue étendu Stellarium) ne servent qu'à la recherche texte
+    et à la résolution par identifiant : elles restent hors de `list_all()` / `list_curated()`.
+    """
+
+    def __init__(self, targets: Sequence[Target], extended: Sequence[Target] = ()) -> None:
         self._targets: list[Target] = list(targets)
         self._curated: list[Target] = [t for t in self._targets if t.curated_rank is not None]
         self._by_id: dict[str, Target] = {}
         self._by_alias: dict[str, Target] = {}
         self._search_index: list[tuple[Target, str, set[str]]] = []
+        self._extended_index: list[tuple[Target, str, set[str]]] = []
 
         for t in self._targets:
             self._by_id[t.id.upper()] = t
-            codes: set[str] = {_normalize_code(t.id)}
-            for alias in t.catalog_ids:
-                code = _normalize_code(alias)
-                codes.add(code)
+            entry = _search_entry(t)
+            for code in entry[2]:
                 if code not in self._by_alias or t.curated_rank is not None:
                     self._by_alias[code] = t
             self._by_alias[_normalize_code(t.id)] = t
+            self._search_index.append(entry)
 
-            haystack = " ".join(
-                [
-                    _normalize_text(t.id),
-                    _normalize_text(t.common_name_fr),
-                    _normalize_text(t.constellation),
-                    *(_normalize_text(a) for a in t.catalog_ids),
-                ]
-            )
-            self._search_index.append((t, haystack, codes))
+        # Le catalogue principal reste prioritaire sur un identifiant ou un alias partagé
+        for t in extended:
+            self._by_id.setdefault(t.id.upper(), t)
+            entry = _search_entry(t)
+            for code in entry[2]:
+                self._by_alias.setdefault(code, t)
+            self._extended_index.append(entry)
 
     @classmethod
     def load_bundled(cls, data_dir: Path | None = None) -> CatalogRepository:
@@ -134,7 +149,14 @@ class CatalogRepository:
                     update={"description_fr": _fallback_description_fr(target)}
                 )
             targets.append(target)
-        return cls(targets)
+        extended_path = base / "stellarium_extended.json.gz"
+        extended: list[Target] = []
+        if extended_path.exists():
+            with gzip.open(extended_path, "rt", encoding="utf-8") as fh:
+                extended = [
+                    Target.model_validate({**raw, "extended": True}) for raw in json.load(fh)
+                ]
+        return cls(targets, extended)
 
     def __len__(self) -> int:
         return len(self._targets)
@@ -164,32 +186,36 @@ class CatalogRepository:
         type_set = set(object_types) if object_types else None
         const_norm = _normalize_text(constellation) if constellation else None
 
-        exact_matches: list[Target] = []
-        prefix_matches: list[Target] = []
-        other_matches: list[Target] = []
+        def matches(index: list[tuple[Target, str, set[str]]]) -> list[Target]:
+            exact_matches: list[Target] = []
+            prefix_matches: list[Target] = []
+            other_matches: list[Target] = []
+            for target, haystack, codes in index:
+                if curated_only and target.curated_rank is None:
+                    continue
+                if type_set is not None and target.object_type not in type_set:
+                    continue
+                if const_norm and _normalize_text(target.constellation) != const_norm:
+                    continue
 
-        for target, haystack, codes in self._search_index:
-            if curated_only and target.curated_rank is None:
-                continue
-            if type_set is not None and target.object_type not in type_set:
-                continue
-            if const_norm and _normalize_text(target.constellation) != const_norm:
-                continue
+                if not q_norm:
+                    other_matches.append(target)
+                    continue
 
-            if not q_norm:
-                other_matches.append(target)
-                continue
+                if q_code in codes:
+                    exact_matches.append(target)
+                elif any(c.startswith(q_code) for c in codes) or _normalize_text(
+                    target.common_name_fr
+                ).startswith(q_norm):
+                    prefix_matches.append(target)
+                elif q_norm in haystack:
+                    other_matches.append(target)
+            return [*exact_matches, *prefix_matches, *other_matches]
 
-            if q_code in codes:
-                exact_matches.append(target)
-            elif any(c.startswith(q_code) for c in codes) or _normalize_text(
-                target.common_name_fr
-            ).startswith(q_norm):
-                prefix_matches.append(target)
-            elif q_norm in haystack:
-                other_matches.append(target)
-
-        ordered = [*exact_matches, *prefix_matches, *other_matches]
+        ordered = matches(self._search_index)
+        # Catalogue étendu : seulement sur une recherche texte, après le catalogue principal
+        if q_norm and not curated_only and len(ordered) < limit:
+            ordered += matches(self._extended_index)
         return ordered[:limit]
 
 

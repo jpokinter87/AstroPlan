@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 
 from astroplan.catalog.repository import CatalogRepository, get_default_catalog
-from astroplan.domain.models import ObjectType
+from astroplan.domain.models import ObjectType, Target
 
 
 def test_catalog_loads_quickly_and_is_valid() -> None:
@@ -84,3 +84,46 @@ def test_catalog_search_accent_and_type_filter() -> None:
     assert len(emission) >= 15
     assert all(t.object_type == ObjectType.HII for t in emission)
     assert all(t.curated_rank is not None for t in emission)
+
+
+def _target(tid: str, **kw: object) -> Target:
+    base: dict[str, object] = {
+        "id": tid,
+        "catalog_ids": [tid],
+        "ra_deg": 10.0,
+        "dec_deg": 20.0,
+        "major_axis_arcmin": 5.0,
+        "minor_axis_arcmin": 5.0,
+        "object_type": ObjectType.DN,
+    }
+    base.update(kw)
+    return Target.model_validate(base)
+
+
+def test_extended_targets_are_searchable_but_never_suggested() -> None:
+    main = _target("B33", curated_rank=1)
+    small = _target("LDN1221", extended=True, constellation="Cep")
+    repo = CatalogRepository([main], extended=[small])
+
+    assert repo.get("LDN 1221") == small
+    assert repo.search("LDN 1221") == [small]
+    assert small not in repo.search("")
+    assert repo.search("LDN 1221", curated_only=True) == []
+    assert small not in repo.list_all()
+    assert len(repo) == 1
+
+
+def test_main_catalog_wins_over_extended_on_same_alias() -> None:
+    main = _target("SH2-155", catalog_ids=["SH2-155", "LBN534"], curated_rank=1)
+    dup = _target("LBN534", extended=True)
+    repo = CatalogRepository([main], extended=[dup])
+
+    assert repo.get("LBN 534") == main
+    assert repo.search("LBN534")[0] == main
+
+
+def test_bundled_extended_catalog_has_ldn1221() -> None:
+    target = get_default_catalog().get("LDN 1221")
+    assert target is not None
+    assert target.extended
+    assert target.constellation == "Cep"

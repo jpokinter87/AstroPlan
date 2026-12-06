@@ -309,6 +309,13 @@ les plus utiles pour débuter :
 
 Le badge **☾ Lune** signale une cible gênée par la Lune ce soir.
 
+**Vous ne trouvez pas un objet ?** Tapez son identifiant dans la recherche (ex. `LDN 1221`,
+`RCW 49`, `Ru 147`, `PN G 118.8-74.7`). En plus de sa sélection, AstroPlan connaît près de
+7 000 objets des catalogues de nébuleuses et d'amas de Stellarium (Lynds, Barnard, Sharpless,
+RCW, Collinder, Trumpler, planétaires…). Ils portent le badge **Hors sélection** : ils
+n'apparaissent que par la recherche et ne sont jamais proposés automatiquement.
+**Épinglez-les** pour qu'ils entrent dans le programme de la nuit.
+
 ![Le Catalogue : filtres, liste des cibles et fiche de la cible sélectionnée](images/manuel/catalogue.png)
 
 Cliquez sur une cible pour ouvrir sa **fiche** :

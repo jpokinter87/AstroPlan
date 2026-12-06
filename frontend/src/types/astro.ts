@@ -140,6 +140,8 @@ export interface Target {
   description_fr: string;
   difficulty: "facile" | "intermediaire" | "difficile";
   curated_rank: number | null;
+  /** Objet du catalogue étendu Stellarium : trouvable et épinglable, jamais suggéré. */
+  extended?: boolean;
   min_sky: SkyLevel | null;
   integration_hours: [number, number] | null;
 }

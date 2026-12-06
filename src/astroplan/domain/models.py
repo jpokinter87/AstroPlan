@@ -180,6 +180,9 @@ class Target(BaseModel):
     description_fr: str = ""
     difficulty: Difficulty = Difficulty.MEDIUM
     curated_rank: int | None = None
+    # Objet du catalogue étendu Stellarium : trouvable par la recherche et épinglable,
+    # jamais proposé automatiquement (suggestions, plan, saisons).
+    extended: bool = False
     # Surcharges optionnelles du catalogue curé (sinon estimées, cf. domain/requirements.py).
     min_sky: SkyLevel | None = None
     integration_hours: tuple[float, float] | None = None

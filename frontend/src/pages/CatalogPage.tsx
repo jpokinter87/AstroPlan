@@ -37,6 +37,11 @@ import {
   seasonSentence,
 } from "../utils/format";
 
+
+const EXTENDED_HINT =
+  "Objet du catalogue complet de Stellarium, hors de la sélection AstroPlan : il n'apparaît " +
+  "que par la recherche et n'est jamais proposé automatiquement. Épinglez-le pour le planifier.";
+
 interface CatalogPageProps {
   sites: Site[];
   rigs: RigWithOptics[];
@@ -368,6 +373,11 @@ export function CatalogPage({
                       ☾ Lune
                     </span>
                   )}
+                  {item.target.extended && (
+                    <span className="badge" style={{ whiteSpace: "nowrap" }} title={EXTENDED_HINT}>
+                      Hors sélection
+                    </span>
+                  )}
                   {isPinned && <span className="badge badge-accent">Épinglée</span>}
                 </div>
               </button>
@@ -408,6 +418,11 @@ export function CatalogPage({
                         <span className="badge mono">Mag {detail.target.magnitude.toFixed(1)}</span>
                       )}
                       <span className="badge">Difficulté : {detail.target.difficulty}</span>
+                      {detail.target.extended && (
+                        <span className="badge badge-warning" title={EXTENDED_HINT}>
+                          Hors sélection : épinglez-la pour la planifier
+                        </span>
+                      )}
                       {detail.project_status && (
                         <span className="badge badge-success">
                           Journal : {PROJECT_STATUS_LABELS[detail.project_status]} (

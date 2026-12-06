@@ -702,3 +702,22 @@ def test_camera_orientation_refused_for_fixed_rig(tmp_path: Path) -> None:
         client.put("/api/rigs/inconnu/orientations/M42", json={"camera_pa_deg": 30.0}).status_code
         == 404
     )
+
+
+def test_extended_target_searchable_and_pinnable(tmp_path: Path) -> None:
+    """LDN 1221 (hors sélection) : trouvée par la recherche, absente des suggestions, épinglable."""
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1, pinned_target_ids=["LDN1221"])
+    params = {"site_id": body["site_id"], "rig_id": body["rig_id"], "night_date": "2026-12-03"}
+
+    found = client.get("/api/catalog/search", params={"q": "LDN 1221"}).json()
+    assert found[0]["id"] == "LDN1221"
+    assert found[0]["extended"] is True
+
+    tonight = client.get("/api/catalog/tonight", params={**params, "q": "LDN1221"}).json()
+    assert [i["target"]["id"] for i in tonight["items"]] == ["LDN1221"]
+    suggested = client.get("/api/catalog/tonight", params=params).json()
+    assert "LDN1221" not in {i["target"]["id"] for i in suggested["items"]}
+
+    plan = client.post("/api/planner/plan", json=body).json()
+    assert plan["plans"][0]["slots"][0]["target"]["id"] == "LDN1221"
