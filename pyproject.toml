@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "astroplan"
-version = "0.30.2"
+version = "0.31.0"
 description = "Planificateur local de sessions d'astrophotographie en ciel profond"
 readme = "README.md"
 requires-python = ">=3.12"

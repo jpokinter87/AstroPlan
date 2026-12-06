@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.31.0** | 2026-12-06 | [horizon] recadrage 360° et échelle verticale exacte des panoramas smartphone |
 | **0.30.2** | 2026-12-05 | [raccourcis] sur le Pi, AstroPlan s'ouvre dans sa propre fenêtre |
 | **0.30.1** | 2026-12-05 | [framing] angle du capteur affiché comme l'ASIAIR |
 | **0.30.0** | 2026-12-05 | [raccourcis] raccourci Mac vers un AstroPlan distant (Pi) et icône pour le Dock |
