@@ -204,7 +204,12 @@ arbres, toits et murs**.
     uniquement dans votre navigateur (jamais envoyée ni stockée).
 - **Manuel sur le graphique** : **cliquez** pour ajouter un obstacle, **glissez** un point pour
   l'ajuster, **clic droit** pour le supprimer.
-- Vous avez déjà un horizon dans Stellarium, N.I.N.A. ou KStars ? Utilisez **Importer .hrz**.
+- **Importer un fichier** avec **Importer horizon** :
+  - un fichier `.hrz` venu de Stellarium, N.I.N.A. ou KStars ;
+  - un relevé noté dans un tableur, enregistré en `.xlsx` (Excel, LibreOffice) ou en `.csv`. Les
+    azimuts et les hauteurs (en degrés) peuvent être en lignes (une ligne « Azimut », une ligne
+    « Hauteur ») ou en colonnes (un point par ligne), avec ou sans titres. Les cases vides sont
+    ignorées ; dans un `.csv`, la virgule décimale (`12,5`) est acceptée.
 
 ![Le masque d'horizon : chaque point est un obstacle ; la ligne pointillée est l'altitude minimale utile](images/manuel/site-horizon.png)
 

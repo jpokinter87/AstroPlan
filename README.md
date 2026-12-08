@@ -27,7 +27,7 @@
 | Domaine | Ce que fait AstroPlan |
 | :--- | :--- |
 | **100 % hors-ligne** | Tous les calculs astronomiques (`Astropy`) et le catalogue (**1 285 cibles curatées en français** + **3 887 objets OpenNGC**, soit **5 172 objets**) fonctionnent sans connexion Internet. |
-| **Horizon réel de votre site** | Dessinez votre horizon d'obstacles à la souris ou importez un fichier `.hrz` (Stellarium / N.I.N.A. / KStars) : AstroPlan ne propose que ce qui passe réellement au-dessus de vos murs et arbres. |
+| **Horizon réel de votre site** | Dessinez votre horizon d'obstacles à la souris ou importez un fichier `.hrz` (Stellarium / N.I.N.A. / KStars) ou un relevé en tableur (`.csv`, `.xlsx`) : AstroPlan ne propose que ce qui passe réellement au-dessus de vos murs et arbres. |
 | **Matériel & smartscopes** | Lunettes, Newtons, SCT, caméras/APN **et** smartscopes (**Seestar S50 / S50 Pro / S30 / S30 Pro, Dwarf 3, DWARFLAB Draco / Draco SHO, Vespera II**) avec calcul FOV, échantillonnage et mosaïques. |
 | **Est-ce que je sors ce soir ?** | Vue des **7 prochaines nuits** (nuages, Lune, heures sans Lune, meilleure nuit), **météo heure par heure** avec la **fenêtre la plus dégagée**, et **synthèse lunaire** de la nuit (frise nuit noire / Lune levée, filtres adaptés, types d'objets conseillés). |
 | **Planning de nuit (1 à 4 cibles)** | Génère automatiquement le meilleur enchaînement de la soirée (avec 3 alternatives), tient compte de la Lune, de votre horizon, de vos filtres et permet d'ajuster manuellement chaque créneau. |
@@ -50,6 +50,7 @@
 - **Éditeur SVG interactif** : cliquez sur le profil `0°–360°` pour ajouter un obstacle, glissez un point pour l'ajuster, clic droit pour le supprimer, ou éditez les couples `(azimut, hauteur)` au degré près dans le tableau.
 - **Extraction automatique depuis un panorama 360°** *(bouton « Depuis photo 360° »)* : importez une **Photo Sphère 360°×180°** (lecture automatique des métadonnées XMP `GPano`) ou un **panorama 360° smartphone** (projection cylindrique : l'échelle verticale est déduite du tour complet, sans réglage d'objectif ; recalage possible sur 1 point de hauteur connue ; **recadrage automatique à 360°** quand le panorama boucle au-delà d'un tour, ajustable à la main ; alerte si des obstacles dépassent le haut de la photo), importez de préférence la **photo originale** (une copie passée par WhatsApp ou une messagerie est recompressée et perd ses métadonnées), calez le Nord (ou S/E/O) en un clic, ajustez la détection automatique ciel/obstacles (ou retouchez directement à la souris sur la photo) et générez un profil simplifié avec marge de sécurité — traitement **100 % local dans le navigateur**, aucune photo envoyée ni stockée.
 - **Import / Export `.hrz`** : compatible directement avec les fichiers d'horizon de **Stellarium**, **N.I.N.A.** et **KStars**.
+- **Import d'un relevé en tableur** (`.csv`, `.xlsx`) : azimuts et hauteurs en lignes ou en colonnes, avec ou sans titres, virgule décimale acceptée.
 - **Visibilité multi-intervalles réelle** : une cible qui passe derrière un immeuble ou un arbre puis réapparaît est découpée en plusieurs plages horaires réelles, jamais surestimée.
 
 </details>

@@ -112,11 +112,17 @@ export const api = {
   setDefaultSite: (id: string) =>
     request<Site>(`/api/sites/${id}/set-default`, { method: "POST" }),
   deleteSite: (id: string) => request<void>(`/api/sites/${id}`, { method: "DELETE" }),
-  parseHrz: (content: string) =>
-    request<{ points: HorizonPoint[] }>("/api/sites/parse-hrz", {
+  parseHorizonFile: async (file: File) => {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return request<{ points: HorizonPoint[] }>("/api/sites/parse-horizon", {
       method: "POST",
-      body: JSON.stringify({ content }),
-    }),
+      body: JSON.stringify({ filename: file.name, content_base64: btoa(binary) }),
+    });
+  },
   exportHrz: (siteId: string) =>
     downloadFile(`/api/sites/${siteId}/export-hrz`, `horizon_${siteId}.hrz`),
 

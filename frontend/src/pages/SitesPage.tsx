@@ -141,17 +141,16 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
     }
   };
 
-  const handleImportHrz = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportHorizon = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setError(null);
     try {
-      const text = await file.text();
-      const res = await api.parseHrz(text);
+      const res = await api.parseHorizonFile(file);
       setForm((prev) => ({ ...prev, horizon_points: res.points }));
       setMessage(`${res.points.length} points importés depuis ${file.name}. Pense à enregistrer.`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Fichier .hrz invalide.");
+      setError(err instanceof Error ? err.message : "Fichier d'horizon invalide.");
     } finally {
       e.target.value = "";
     }
@@ -490,13 +489,17 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
               >
                 Depuis photo 360°
               </button>
-              <label className="btn btn-sm" style={{ cursor: "pointer" }}>
-                Importer .hrz
+              <label
+                className="btn btn-sm"
+                style={{ cursor: "pointer" }}
+                title="Fichier .hrz (Stellarium, N.I.N.A., KStars) ou relevé en tableur .csv / .xlsx : azimuts et hauteurs, en lignes ou en colonnes"
+              >
+                Importer horizon
                 <input
                   type="file"
-                  accept=".hrz,.txt"
+                  accept=".hrz,.txt,.csv,.xlsx"
                   style={{ display: "none" }}
-                  onChange={(e) => void handleImportHrz(e)}
+                  onChange={(e) => void handleImportHorizon(e)}
                 />
               </label>
               {selectedId !== "new" && (

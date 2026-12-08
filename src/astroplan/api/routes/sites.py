@@ -1,23 +1,27 @@
-"""Routes REST pour les sites d'observation et l'import/export d'horizon .hrz."""
+"""Routes REST pour les sites d'observation et l'import/export d'horizon."""
 
 from __future__ import annotations
+
+import base64
+import binascii
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 
 from astroplan.api.deps import AppContainer, get_container
-from astroplan.domain.horizon import parse_hrz, serialize_hrz
+from astroplan.domain.horizon import parse_horizon_file, serialize_hrz
 from astroplan.domain.models import HorizonPoint, Site
 from astroplan.services.geocoding import GeocodeResult
 
 router = APIRouter(prefix="/sites", tags=["sites"])
 
 
-class ParseHrzRequest(BaseModel):
-    content: str
+class ParseHorizonRequest(BaseModel):
+    filename: str
+    content_base64: str
 
 
-class ParseHrzResponse(BaseModel):
+class ParseHorizonResponse(BaseModel):
     points: list[HorizonPoint]
 
 
@@ -88,13 +92,15 @@ def delete_site(site_id: str, c: AppContainer = Depends(get_container)) -> Respo
     return Response(status_code=204)
 
 
-@router.post("/parse-hrz", response_model=ParseHrzResponse)
-def parse_hrz_endpoint(payload: ParseHrzRequest) -> ParseHrzResponse:
+@router.post("/parse-horizon", response_model=ParseHorizonResponse)
+def parse_horizon_endpoint(payload: ParseHorizonRequest) -> ParseHorizonResponse:
+    """Lit un fichier d'horizon .hrz, .txt, .csv ou .xlsx envoyé en base64."""
     try:
-        pts = parse_hrz(payload.content)
-    except ValueError as exc:
+        data = base64.b64decode(payload.content_base64, validate=True)
+        pts = parse_horizon_file(payload.filename, data)
+    except (ValueError, binascii.Error) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    return ParseHrzResponse(points=pts)
+    return ParseHorizonResponse(points=pts)
 
 
 @router.get("/{site_id}/export-hrz")

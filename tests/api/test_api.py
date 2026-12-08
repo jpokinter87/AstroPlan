@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from fastapi.testclient import TestClient
 
@@ -30,12 +32,20 @@ def test_full_api_workflow(tmp_path: Path) -> None:
     site_id = sites[0]["id"]
     rig_id = rigs[0]["rig"]["id"]
 
-    # Parse & Export .hrz
-    hrz_res = client.post(
-        "/api/sites/parse-hrz", json={"content": "# test\n0 15\n180 25\n270 10\n"}
-    )
+    # Import d'horizon (.hrz, .csv) & Export .hrz
+    def parse_horizon(filename: str, content: bytes) -> Any:
+        return client.post(
+            "/api/sites/parse-horizon",
+            json={"filename": filename, "content_base64": base64.b64encode(content).decode()},
+        )
+
+    hrz_res = parse_horizon("h.hrz", b"# test\n0 15\n180 25\n270 10\n")
     assert hrz_res.status_code == 200
     assert len(hrz_res.json()["points"]) == 3
+    csv_res = parse_horizon("h.csv", "Azimut;0;90;180\nHauteur;12,5;20;7\n".encode("cp1252"))
+    assert csv_res.status_code == 200
+    assert csv_res.json()["points"][0] == {"azimuth_deg": 0.0, "altitude_deg": 12.5}
+    assert parse_horizon("h.xls", b"").status_code == 400
 
     exp_hrz = client.get(f"/api/sites/{site_id}/export-hrz")
     assert exp_hrz.status_code == 200

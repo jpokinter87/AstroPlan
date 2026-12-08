@@ -1,8 +1,11 @@
-"""Gestion du profil d'horizon : interpolation circulaire et import/export .hrz."""
+"""Gestion du profil d'horizon : interpolation circulaire, import .hrz/.csv/.xlsx, export .hrz."""
 
 from __future__ import annotations
 
+import csv
 from collections.abc import Sequence
+from io import BytesIO
+from pathlib import PurePath
 
 import numpy as np
 from numpy.typing import NDArray
@@ -86,19 +89,129 @@ def parse_hrz(text: str) -> list[HorizonPoint]:
             raise ValueError(
                 f"Ligne {line_no} non numérique dans le fichier .hrz : {raw_line!r}"
             ) from exc
-
-        if not (0.0 <= az <= 360.0):
-            raise ValueError(f"Ligne {line_no} : azimut hors bornes [0, 360] ({az})")
-        if not (-10.0 <= alt <= 90.0):
-            raise ValueError(f"Ligne {line_no} : altitude hors bornes [-10, 90] ({alt})")
-
-        norm_az = 0.0 if abs(az - 360.0) < 1e-9 else az
-        clamped_alt = max(0.0, alt)
-        points.append(HorizonPoint(azimuth_deg=norm_az, altitude_deg=clamped_alt))
+        points.append(_checked_point(az, alt, f"Ligne {line_no}"))
 
     if not points:
         raise ValueError("Le fichier .hrz ne contient aucun point d'horizon valide.")
     return normalize_horizon(points)
+
+
+def _checked_point(az: float, alt: float, where: str) -> HorizonPoint:
+    """Valide les bornes d'un point (azimut 0–360, hauteur −10–90) ; négatif ramené à 0."""
+    if not (0.0 <= az <= 360.0):
+        raise ValueError(f"{where} : azimut hors bornes [0, 360] ({az})")
+    if not (-10.0 <= alt <= 90.0):
+        raise ValueError(f"{where} : altitude hors bornes [-10, 90] ({alt})")
+    norm_az = 0.0 if abs(az - 360.0) < 1e-9 else az
+    return HorizonPoint(azimuth_deg=norm_az, altitude_deg=max(0.0, alt))
+
+
+def _cell_number(value: object) -> float | None:
+    """Valeur numérique d'une cellule de tableur (virgule décimale acceptée), sinon None."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.strip().replace(",", "."))
+        except ValueError:
+            return None
+    return None
+
+
+def _is_altitude_label(label: str) -> bool:
+    low = label.strip().lower()
+    return any(word in low for word in ("haut", "alt", "élév", "elev"))
+
+
+def parse_horizon_table(rows: Sequence[Sequence[object]]) -> list[HorizonPoint]:
+    """Extrait un profil d'horizon d'un tableau (lignes de cellules d'un CSV ou d'un classeur).
+
+    Deux dispositions sont reconnues, cellules et lignes vides ignorées :
+    - en lignes : une ligne d'azimuts et une ligne de hauteurs, libellés facultatifs en tête ;
+    - en colonnes : une ligne par point (azimut, hauteur), en-tête facultatif.
+    Un libellé « hauteur / altitude / élévation » placé en premier inverse l'ordre.
+    """
+    labels: list[str] = []  # textes de la dernière ligne sans nombre (en-tête de colonnes)
+    numeric: list[tuple[str, list[float]]] = []  # (libellé de la ligne, nombres)
+    for row in rows:
+        texts = [c for c in row if isinstance(c, str) and c.strip() and _cell_number(c) is None]
+        numbers = [n for n in (_cell_number(c) for c in row) if n is not None]
+        if numbers:
+            numeric.append((texts[0] if texts else "", numbers))
+        elif texts and not numeric:
+            labels = texts
+
+    pairs: list[tuple[float, float]]
+    if len(numeric) == 2 and max(len(numeric[0][1]), len(numeric[1][1])) >= 3:
+        (first_label, first), (_, second) = numeric
+        if len(first) != len(second):
+            raise ValueError(
+                "Les lignes d'azimuts et de hauteurs n'ont pas le même nombre de valeurs "
+                f"({len(first)} et {len(second)})."
+            )
+        swap = _is_altitude_label(first_label)
+        pairs = list(zip(first, second, strict=True))
+    else:
+        if any(len(numbers) < 2 for _, numbers in numeric):
+            raise ValueError("Chaque ligne doit contenir un azimut et une hauteur.")
+        swap = bool(labels) and _is_altitude_label(labels[0])
+        pairs = [(numbers[0], numbers[1]) for _, numbers in numeric]
+
+    if swap:
+        pairs = [(b, a) for a, b in pairs]
+    points = [_checked_point(az, alt, f"Point {i}") for i, (az, alt) in enumerate(pairs, start=1)]
+    if not points:
+        raise ValueError("Le fichier ne contient aucun point d'horizon valide.")
+    return normalize_horizon(points)
+
+
+def parse_horizon_csv(text: str) -> list[HorizonPoint]:
+    """Parse un CSV d'horizon (séparateur `;`, tabulation ou `,` ; lignes `#` ignorées)."""
+    lines = [line for line in text.splitlines() if not line.lstrip().startswith("#")]
+    sample = "\n".join(lines)
+    delimiter = ";" if ";" in sample else "\t" if "\t" in sample else ","
+    return parse_horizon_table(list(csv.reader(lines, delimiter=delimiter)))
+
+
+def parse_horizon_xlsx(data: bytes) -> list[HorizonPoint]:
+    """Parse la feuille active d'un classeur .xlsx (valeurs calculées des formules)."""
+    from openpyxl import load_workbook
+
+    try:
+        workbook = load_workbook(BytesIO(data), read_only=True, data_only=True)
+    except Exception as exc:  # zip invalide, XML corrompu… : fichier fourni par l'utilisateur
+        raise ValueError("Classeur .xlsx illisible.") from exc
+    try:
+        sheet = workbook.active
+        if sheet is None:
+            raise ValueError("Le classeur .xlsx ne contient aucune feuille.")
+        return parse_horizon_table(list(sheet.iter_rows(values_only=True)))
+    finally:
+        workbook.close()
+
+
+def _decode_text(data: bytes) -> str:
+    """Texte UTF-8 (BOM toléré), sinon Windows-1252 (CSV enregistrés par Excel)."""
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
+
+
+def parse_horizon_file(filename: str, data: bytes) -> list[HorizonPoint]:
+    """Parse un fichier d'horizon selon son extension : .hrz/.txt, .csv ou .xlsx."""
+    ext = PurePath(filename).suffix.lower()
+    if ext in (".hrz", ".txt"):
+        return parse_hrz(_decode_text(data))
+    if ext == ".csv":
+        return parse_horizon_csv(_decode_text(data))
+    if ext == ".xlsx":
+        return parse_horizon_xlsx(data)
+    raise ValueError(
+        f"Format {ext or 'sans extension'} non pris en charge : utilise .hrz, .txt, .csv ou .xlsx."
+    )
 
 
 def serialize_hrz(points: Sequence[HorizonPoint], header: str | None = None) -> str:
