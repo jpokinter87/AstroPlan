@@ -151,6 +151,12 @@ def capture(base: str) -> None:
         tab(page, "Catalogue")
         page.set_viewport_size({"width": 1400, "height": 1000})
         page.wait_for_timeout(1500)
+        # Miniatures des premières lignes (Internet, dossier de données vierge)
+        page.wait_for_function(
+            """() => [...document.querySelectorAll('.list-item .target-thumb img')]
+                .slice(0, 6).every((img) => img.complete && img.naturalWidth > 0)""",
+            timeout=60_000,
+        )
         shot(page, "catalogue")
         apercu = card(page, "Aperçu cadrage")
         page.wait_for_timeout(3000)  # image du ciel (Internet)
