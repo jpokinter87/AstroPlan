@@ -19,6 +19,7 @@ import time
 import urllib.request
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 from playwright.sync_api import Locator, Page, sync_playwright
 
@@ -81,10 +82,12 @@ def card(page: Page, title: str) -> Locator:
     )
 
 
-def shot(target: Page | Locator, name: str) -> None:
-    path = OUT / f"{name}.png"
+def shot(target: Page | Locator, name: str, ext: str = "png") -> None:
+    """Capture en PNG, ou en JPEG (`ext="jpg"`, qualité 85) : bien plus léger pour le ciel."""
+    path = OUT / f"{name}.{ext}"
+    options: dict[str, Any] = {"type": "jpeg", "quality": 85} if ext == "jpg" else {}
     if isinstance(target, Page):
-        target.screenshot(path=path)
+        target.screenshot(path=path, **options)
     else:
         # Fenêtre assez haute pour que le bloc tienne sans défiler : sinon la barre
         # d'en-tête collante recouvre son haut.
@@ -93,7 +96,7 @@ def shot(target: Page | Locator, name: str) -> None:
         assert size is not None
         page.set_viewport_size({"width": size["width"], "height": 2400})
         page.wait_for_timeout(500)
-        target.screenshot(path=path)
+        target.screenshot(path=path, **options)
         page.set_viewport_size(size)
     print(f"  {path.relative_to(ROOT)}")
 
@@ -212,7 +215,7 @@ def capture(base: str) -> None:
             timeout=60_000,
         )
         page.wait_for_timeout(500)
-        shot(page.locator(".hd-modal-box"), "photo-hd-cadres")
+        shot(page.locator(".hd-modal-box"), "photo-hd-cadres", ext="jpg")
         page.keyboard.press("Escape")
 
         # 9. Journal

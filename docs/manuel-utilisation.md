@@ -388,7 +388,7 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 
 ![Aperçu cadrage & mosaïque, avec l'orientation du capteur](images/manuel/cadrage-orientation.png)
 
-![La Photo HD avec les cadres de trois rigs superposés au relevé Pan-STARRS (M51)](images/manuel/photo-hd-cadres.png)
+![La Photo HD avec les cadres de trois rigs superposés au relevé Pan-STARRS (M51)](images/manuel/photo-hd-cadres.jpg)
 
 ## 9. Suivre ses projets dans le Journal
 
