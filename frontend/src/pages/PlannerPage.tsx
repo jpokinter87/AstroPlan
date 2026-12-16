@@ -826,7 +826,7 @@ export function PlannerPage({
               <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
                 <div className="card-header" style={{ marginBottom: 0, flex: 1, minWidth: 0 }}>
                   <div>
-                    <div className="row">
+                    <div className="row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
                       <span className="badge badge-accent mono">#{idx + 1}</span>
                       <strong style={{ fontSize: "1.1rem" }}>
                         {slot.target.id}
