@@ -146,6 +146,15 @@ def capture(base: str) -> None:
             page.locator("section.collapsible", has_text="Programme de la nuit").first,
             "programme-nuit",
         )
+        page.wait_for_function(
+            """() => [...document.querySelectorAll('.target-thumb img')]
+                .every((img) => img.complete && img.naturalWidth > 0)""",
+            timeout=60_000,
+        )
+        shot(
+            page.locator("section.collapsible", has_text="Détails des cibles planifiées").first,
+            "fiches-cibles",
+        )
 
         # 8. Catalogue
         tab(page, "Catalogue")

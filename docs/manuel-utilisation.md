@@ -306,6 +306,12 @@ Lune proche…).
 
 ![Le programme de la nuit : frise des créneaux (poignées à glisser) et courbes d'altitude](images/manuel/programme-nuit.png)
 
+Sous le programme, **Détails des cibles planifiées** présente une fiche par objet : créneau,
+score, position, cadrage et filtres conseillés. La **miniature** en haut à droite montre l'objet ;
+cliquez dessus (ou sur **Photo HD**) pour l'agrandir.
+
+![Les fiches des cibles planifiées, avec la miniature de chaque objet](images/manuel/fiches-cibles.png)
+
 Pour aller plus loin :
 
 - **Imposer une cible** : tapez-la dans **Épingler une cible** (ex. M31) ; elle sera forcément
