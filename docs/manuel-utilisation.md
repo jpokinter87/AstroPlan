@@ -375,6 +375,14 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
   avec crédit et licence) et les relevés scientifiques haute résolution (**Pan-STARRS HD**,
   **Legacy Survey HD**, **DSS2 couleur**), avec zoom roulette, cache hors ligne et lien vers
   l'original HD ou Aladin Lite.
+  La liste **Cadres des rigs**, en haut de la visionneuse, superpose au relevé le **champ exact
+  d'une pose** d'un ou de plusieurs de vos rigs (cochez-en autant que vous voulez, ou aucun) :
+  chaque rig a sa couleur et son nom écrit en petit le long du bord du cadre, suivi de
+  « mosaïque 2×2 » quand une seule pose ne suffit pas. Le cadre reprend l'orientation du rig pour
+  cette cible (celle choisie dans l'aperçu de cadrage, ou 0° pour un smartscope sans rotateur
+  utilisé en mode équatorial). Les cadres ne s'affichent que sur les relevés (nord en haut, champ
+  connu) : sur la photo libre, dont l'échelle et l'orientation sont inconnues, cocher un rig
+  passe sur le relevé. Votre choix de rigs est retenu d'une ouverture à l'autre.
 - **☆ Épingler pour la nuit** : impose la cible dans le programme de l'onglet Planifier.
 - **+ Journal** : ajoute la cible à vos projets.
 

@@ -1291,6 +1291,71 @@ html[data-theme="day"] .modal-backdrop {
   transform-origin: center center;
 }
 
+/* Relevé carré + cadres des rigs, zoomés ensemble */
+.hd-stage {
+  position: relative;
+  width: min(100%, 64vh, 640px);
+  aspect-ratio: 1 / 1;
+  transform-origin: center center;
+}
+
+.hd-stage-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hd-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hd-overlay-legend {
+  font-family: var(--font-mono, monospace);
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.85);
+  stroke-width: 3px;
+}
+
+.rig-overlay-picker {
+  position: relative;
+}
+
+.rig-overlay-picker > summary {
+  list-style: none;
+}
+
+.rig-overlay-picker.dimmed > summary {
+  opacity: 0.6;
+}
+
+.rig-overlay-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  font-size: 0.82rem;
+}
+
+.rig-overlay-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  flex: none;
+}
+
 .hd-loading {
   position: absolute;
   inset: 0;

@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../api/client";
-import type { SkySurveyId, Target, TargetReferenceImage } from "../types/astro";
+import type {
+  FramingAnalysis,
+  RigWithOptics,
+  SkySurveyId,
+  Target,
+  TargetReferenceImage,
+} from "../types/astro";
 import { formatDecDms, formatRaHms } from "../utils/format";
 
 export type ImageSourceTab = "wikimedia" | SkySurveyId;
@@ -40,6 +46,45 @@ export function buildSurveyImageUrl(
   return `/api/catalog/sky-preview?${params.toString()}`;
 }
 
+// Couleurs des cadres de rigs, contrastées sur le fond noir des relevés
+const RIG_FRAME_COLORS = ["#4fc3f7", "#ffb74d", "#81c784", "#f06292", "#ce93d8", "#fff176"];
+const OVERLAY_STORAGE_KEY = "astroplan.hdOverlayRigs";
+const MAX_SURVEY_FOV_DEG = 15;
+
+export function rigFrameColor(index: number): string {
+  return RIG_FRAME_COLORS[index % RIG_FRAME_COLORS.length];
+}
+
+/** Champ du relevé : le recommandé, élargi pour contenir la diagonale du plus grand cadre. */
+export function overlayFovDeg(
+  recommendedDeg: number,
+  frames: Array<{ width_deg: number; height_deg: number }>,
+): number {
+  const needed = Math.max(0, ...frames.map((f) => 1.1 * Math.hypot(f.width_deg, f.height_deg)));
+  return Math.min(MAX_SURVEY_FOV_DEG, Math.max(recommendedDeg, needed));
+}
+
+export function frameLegend(rigName: string, framing: Pick<FramingAnalysis, "rows" | "cols">): string {
+  return framing.rows * framing.cols > 1
+    ? `${rigName} · mosaïque ${framing.rows}×${framing.cols}`
+    : rigName;
+}
+
+/** Un cadre tourné de 180° est identique : angle ramené dans ]−90°, 90°] (légende à l'endroit). */
+export function readableFramePaDeg(paDeg: number): number {
+  const pa = ((paDeg % 180) + 180) % 180;
+  return pa > 90 ? pa - 180 : pa;
+}
+
+export function parseStoredRigIds(raw: string | null): string[] {
+  try {
+    const parsed: unknown = JSON.parse(raw ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 interface TargetImageModalProps {
   target: Target;
   onClose: () => void;
@@ -60,6 +105,48 @@ export function TargetImageModal({ target, onClose }: TargetImageModalProps) {
   const [dragging, setDragging] = useState(false);
   const dragOriginRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
+
+  // Cadres des rigs superposés (relevés uniquement)
+  const [rigs, setRigs] = useState<RigWithOptics[]>([]);
+  const [selectedRigIds, setSelectedRigIds] = useState<string[]>(() =>
+    parseStoredRigIds(window.localStorage.getItem(OVERLAY_STORAGE_KEY)),
+  );
+  const [framings, setFramings] = useState<Record<string, FramingAnalysis>>({});
+
+  useEffect(() => {
+    api
+      .listRigs()
+      .then(setRigs)
+      .catch(() => setRigs([]));
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem(OVERLAY_STORAGE_KEY, JSON.stringify(selectedRigIds));
+  }, [selectedRigIds]);
+
+  // Orientation reprise du couple rig + cible : mémorisée, sinon Auto (0° si rig sans rotation)
+  useEffect(() => {
+    let cancelled = false;
+    setFramings({});
+    for (const entry of rigs.filter((r) => selectedRigIds.includes(r.rig.id))) {
+      const rigId = entry.rig.id;
+      const savedPa = entry.rig.allow_camera_rotation
+        ? api
+            .getOrientation(rigId, target.id)
+            .then((r) => r.camera_pa_deg)
+            .catch(() => null)
+        : Promise.resolve(null);
+      savedPa
+        .then((pa) => api.previewFraming({ target_id: target.id, rig_id: rigId, custom_pa_deg: pa }))
+        .then((framing) => {
+          if (!cancelled) setFramings((prev) => ({ ...prev, [rigId]: framing }));
+        })
+        .catch(() => undefined);
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [target.id, rigs, selectedRigIds]);
 
   useEffect(() => {
     let cancelled = false;
@@ -185,12 +272,46 @@ export function TargetImageModal({ target, onClose }: TargetImageModalProps) {
     dragOriginRef.current = null;
   };
 
-  const fovDeg = meta?.recommended_fov_deg ?? 0.5;
+  const toggleRig = (rigId: string) => {
+    setSelectedRigIds((prev) =>
+      prev.includes(rigId) ? prev.filter((id) => id !== rigId) : [...prev, rigId],
+    );
+    // Les cadres ne sont exacts que sur un relevé (nord en haut, champ connu)
+    if (source === "wikimedia" && meta) selectSource(meta.recommended_survey);
+  };
+
+  const isSurvey = source !== "wikimedia";
+  const frames = rigs.flatMap((entry, index) => {
+    const framing = framings[entry.rig.id];
+    if (!selectedRigIds.includes(entry.rig.id) || !framing) return [];
+    return [
+      {
+        id: entry.rig.id,
+        color: rigFrameColor(index),
+        legend: frameLegend(entry.rig.name, framing),
+        width_deg: entry.optics.fov_width_deg,
+        height_deg: entry.optics.fov_height_deg,
+        pa_deg: readableFramePaDeg(framing.camera_pa_deg),
+      },
+    ];
+  });
+  // Arrondi identique à l'URL du relevé, pour que les cadres tombent juste
+  const fovDeg = Number(overlayFovDeg(meta?.recommended_fov_deg ?? 0.5, frames).toFixed(3));
   const activeUrl =
     source === "wikimedia"
       ? meta?.image_url ?? null
       : buildSurveyImageUrl(target, fovDeg, source, 1280);
   const panstarrsUnavailable = target.dec_deg <= -30;
+
+  // Un champ élargi recharge l'image du relevé (avant tout `load`, même depuis le cache)
+  useLayoutEffect(() => {
+    setImgLoading(true);
+    setImgError(false);
+  }, [activeUrl]);
+
+  const imageTransform = `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`;
+  const SVG_SIZE = 1000;
+  const pxPerDeg = SVG_SIZE / fovDeg;
 
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
@@ -260,6 +381,44 @@ export function TargetImageModal({ target, onClose }: TargetImageModalProps) {
             </button>
           </div>
 
+          {rigs.length > 0 && (
+            <details className={`rig-overlay-picker${isSurvey ? "" : " dimmed"}`}>
+              <summary
+                className="btn btn-sm"
+                title={
+                  isSurvey
+                    ? "Superposer le champ exact d'une pose de vos rigs"
+                    : "Échelle et orientation inconnues sur la photo libre — passez sur un relevé"
+                }
+              >
+                Cadres des rigs{selectedRigIds.length > 0 ? ` (${frames.length})` : ""} ▾
+              </summary>
+              <div className="rig-overlay-menu">
+                {!isSurvey && (
+                  <div className="muted" style={{ fontSize: "0.75rem" }}>
+                    Échelle et orientation inconnues sur la photo libre — cocher un rig passe sur un
+                    relevé.
+                  </div>
+                )}
+                {rigs.map((entry, index) => (
+                  <label
+                    key={entry.rig.id}
+                    className="row"
+                    style={{ gap: "0.4rem", flexWrap: "nowrap", whiteSpace: "nowrap" }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedRigIds.includes(entry.rig.id)}
+                      onChange={() => toggleRig(entry.rig.id)}
+                    />
+                    <span className="rig-overlay-swatch" style={{ background: rigFrameColor(index) }} />
+                    <span>{entry.rig.name}</span>
+                  </label>
+                ))}
+              </div>
+            </details>
+          )}
+
           <div className="row" style={{ gap: "0.3rem" }}>
             <button
               type="button"
@@ -320,22 +479,71 @@ export function TargetImageModal({ target, onClose }: TargetImageModalProps) {
           ) : (
             <>
               {imgLoading && <div className="hd-loading muted">Chargement de l'image HD…</div>}
-              <img
-                key={activeUrl}
-                src={activeUrl}
-                alt={`${target.id}${target.common_name_fr ? ` — ${target.common_name_fr}` : ""}`}
-                draggable={false}
-                className="hd-image"
-                style={{
-                  transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`,
-                  opacity: imgLoading ? 0.25 : 1,
-                }}
-                onLoad={() => setImgLoading(false)}
-                onError={() => {
-                  setImgLoading(false);
-                  setImgError(true);
-                }}
-              />
+              {(() => {
+                const img = (
+                  <img
+                    key={activeUrl}
+                    src={activeUrl}
+                    alt={`${target.id}${target.common_name_fr ? ` — ${target.common_name_fr}` : ""}`}
+                    draggable={false}
+                    className={isSurvey ? "hd-image hd-stage-image" : "hd-image"}
+                    style={{
+                      transform: isSurvey ? undefined : imageTransform,
+                      opacity: imgLoading ? 0.25 : 1,
+                    }}
+                    onLoad={() => setImgLoading(false)}
+                    onError={() => {
+                      setImgLoading(false);
+                      setImgError(true);
+                    }}
+                  />
+                );
+                if (!isSurvey) return img;
+                // Relevé carré nord en haut : cadres en degrés → unités du SVG, sous le même zoom
+                return (
+                  <div className="hd-stage" style={{ transform: imageTransform }}>
+                    {img}
+                    {frames.length > 0 && !imgLoading && (
+                      <svg
+                        className="hd-overlay"
+                        viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
+                        aria-label="Cadres des rigs"
+                      >
+                        {frames.map((f) => {
+                          const w = f.width_deg * pxPerDeg;
+                          const h = f.height_deg * pxPerDeg;
+                          return (
+                            <g
+                              key={f.id}
+                              transform={`translate(${SVG_SIZE / 2}, ${SVG_SIZE / 2}) rotate(${-f.pa_deg})`}
+                            >
+                              <rect
+                                x={-w / 2}
+                                y={-h / 2}
+                                width={w}
+                                height={h}
+                                fill="none"
+                                stroke={f.color}
+                                strokeWidth={1.6}
+                                vectorEffect="non-scaling-stroke"
+                              />
+                              <text
+                                x={-w / 2 + 6}
+                                y={-h / 2 + 16}
+                                fill={f.color}
+                                fontSize={14}
+                                className="hd-overlay-legend"
+                              >
+                                {f.legend}
+                              </text>
+                            </g>
+                          );
+                        })}
+                      </svg>
+                    )}
+                  </div>
+                );
+              })()}
             </>
           )}
         </div>
