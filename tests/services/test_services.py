@@ -11,6 +11,7 @@ from pathlib import Path
 import httpx
 import pytest
 import respx
+from PIL import Image
 
 from astroplan.catalog.repository import get_default_catalog
 from astroplan.domain.astronomy import compute_night_bounds
@@ -43,26 +44,34 @@ from astroplan.services.weather import (
 )
 
 
+def _png(color: tuple[int, int, int, int], size: int = 8) -> bytes:
+    """PNG RGBA uni, tel que renvoyé par hips2fits (alpha 0 = hors couverture)."""
+    buf = io.BytesIO()
+    Image.new("RGBA", (size, size), color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _png_response(color: tuple[int, int, int, int]) -> httpx.Response:
+    return httpx.Response(200, content=_png(color), headers={"content-type": "image/png"})
+
+
 @pytest.mark.asyncio
 async def test_sky_preview_cache_and_offline_fallback(tmp_path: Path) -> None:
     svc = SkyPreviewService(cache_dir=tmp_path / "sky")
-    fake_jpg = b"\xff\xd8\xff\xe0FAKE_JPEG_DATA"
 
     with respx.mock:
-        route = respx.get(HIPS2FITS_URL).mock(
-            return_value=httpx.Response(
-                200, content=fake_jpg, headers={"content-type": "image/jpeg"}
-            )
-        )
+        route = respx.get(HIPS2FITS_URL).mock(return_value=_png_response((40, 60, 80, 255)))
         first = await svc.fetch_cutout(10.6847, 41.2687, 3.0, 512)
-        assert first.image_bytes == fake_jpg
+        assert first.image_bytes is not None
+        assert first.image_bytes.startswith(b"\xff\xd8")  # JPEG
         assert first.from_cache is False
         assert first.offline_fallback is False
         assert route.call_count == 1
+        assert "format=png" in str(route.calls[0].request.url)
 
         # Deuxième appel : doit venir du cache disque sans requête réseau
         second = await svc.fetch_cutout(10.6847, 41.2687, 3.0, 512)
-        assert second.image_bytes == fake_jpg
+        assert second.image_bytes == first.image_bytes
         assert second.from_cache is True
         assert route.call_count == 1
 
@@ -72,6 +81,39 @@ async def test_sky_preview_cache_and_offline_fallback(tmp_path: Path) -> None:
         offline = await svc.fetch_cutout(83.82, -5.39, 2.0, 512)
         assert offline.image_bytes is None
         assert offline.offline_fallback is True
+
+
+@pytest.mark.asyncio
+async def test_sky_preview_out_of_coverage_is_black_not_white(tmp_path: Path) -> None:
+    """Zone hors relevé (ex. Legacy DR10 sur le plan galactique) : pixels transparents
+    rendus en noir, jamais en blanc ; champ entièrement vide = pas d'image."""
+    svc = SkyPreviewService(cache_dir=tmp_path / "sky")
+
+    # Couverture partielle : la partie transparente devient noire
+    partial = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    partial.paste((200, 200, 200, 255), (0, 0, 4, 8))
+    buf = io.BytesIO()
+    partial.save(buf, format="PNG")
+    with respx.mock:
+        respx.get(HIPS2FITS_URL).mock(
+            return_value=httpx.Response(
+                200, content=buf.getvalue(), headers={"content-type": "image/png"}
+            )
+        )
+        res = await svc.fetch_cutout(339.27, 34.42, 0.5, 512, survey="legacy")
+    assert res.image_bytes is not None
+    out = Image.open(io.BytesIO(res.image_bytes)).convert("RGB")
+    assert max(out.getpixel((7, 4))) < 20  # zone vide : noire
+    assert min(out.getpixel((0, 4))) > 150  # zone couverte : conservée
+
+    # Aucune couverture : aucune image (le front propose DSS2), rien en cache
+    with respx.mock:
+        route = respx.get(HIPS2FITS_URL).mock(return_value=_png_response((0, 0, 0, 0)))
+        empty = await svc.fetch_cutout(84.85, 37.03, 2.66, 512, survey="legacy")
+        assert empty.image_bytes is None
+        assert empty.offline_fallback is False
+        await svc.fetch_cutout(84.85, 37.03, 2.66, 512, survey="legacy")
+        assert route.call_count == 2
 
 
 @pytest.mark.asyncio

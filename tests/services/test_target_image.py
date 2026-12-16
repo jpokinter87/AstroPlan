@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
 
 import httpx
 import pytest
 import respx
+from PIL import Image
 
 from astroplan.domain.models import ObjectType, Target
 from astroplan.services.sky_preview import HIPS2FITS_URL, SkyPreviewService
@@ -202,16 +204,18 @@ async def test_target_image_rejects_svg_and_handles_offline(tmp_path: Path) -> N
 @pytest.mark.asyncio
 async def test_sky_preview_supports_hd_surveys_and_cache(tmp_path: Path) -> None:
     svc = SkyPreviewService(tmp_path)
+    png = io.BytesIO()
+    Image.new("RGBA", (8, 8), (20, 20, 20, 255)).save(png, format="PNG")
     with respx.mock(assert_all_called=True) as mock:
         route = mock.get(HIPS2FITS_URL).mock(
             return_value=httpx.Response(
                 200,
-                content=b"\xff\xd8\xffpanstarrs",
-                headers={"content-type": "image/jpeg"},
+                content=png.getvalue(),
+                headers={"content-type": "image/png"},
             )
         )
         r1 = await svc.fetch_cutout(25.76, 13.645, 0.3, size_px=1200, survey="panstarrs")
-        assert r1.image_bytes == b"\xff\xd8\xffpanstarrs"
+        assert r1.image_bytes is not None and r1.image_bytes.startswith(b"\xff\xd8")
         assert r1.from_cache is False
         assert "PanSTARRS" in str(route.calls[0].request.url)
 

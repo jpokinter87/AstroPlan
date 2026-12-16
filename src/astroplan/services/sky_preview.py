@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import io
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
+from PIL import Image
 
 HIPS2FITS_URL = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
 
@@ -45,7 +47,8 @@ class SkyPreviewService:
         survey: str = "dss2",
     ) -> Path:
         # Quantification douce pour maximiser les hits de cache (préfixe dss2_ préservé)
-        key = f"{survey}_{ra_deg:.3f}_{dec_deg:.3f}_{fov_deg:.3f}_{size_px}"
+        # Préfixe v2 : invalide les anciens JPEG aux zones hors couverture rendues en blanc
+        key = f"v2_{survey}_{ra_deg:.3f}_{dec_deg:.3f}_{fov_deg:.3f}_{size_px}"
         digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
         return self.cache_dir / f"{digest}.jpg"
 
@@ -54,6 +57,22 @@ class SkyPreviewService:
         if path.is_file() and path.stat().st_size > 0:
             return path.read_bytes()
         return None
+
+    @staticmethod
+    def _png_to_jpeg_on_black(png_bytes: bytes) -> bytes | None:
+        """Aplatit le PNG hips2fits sur fond noir (le JPEG direct rend le vide en blanc).
+
+        Renvoie None si le champ est entièrement hors couverture du relevé.
+        """
+        with Image.open(io.BytesIO(png_bytes)) as img:
+            rgba = img.convert("RGBA")
+        if rgba.getchannel("A").getextrema()[1] == 0:
+            return None
+        flat = Image.new("RGB", rgba.size, (0, 0, 0))
+        flat.paste(rgba, mask=rgba.getchannel("A"))
+        out = io.BytesIO()
+        flat.save(out, format="JPEG", quality=90)
+        return out.getvalue()
 
     @staticmethod
     def _write_atomic(path: Path, data: bytes) -> None:
@@ -92,7 +111,7 @@ class SkyPreviewService:
             "width": str(clamped_size),
             "height": str(clamped_size),
             "projection": "TAN",
-            "format": "jpg",
+            "format": "png",
         }
         timeout = max(self.timeout_sec, 12.0) if clamped_size > 1024 else self.timeout_sec
         try:
@@ -107,9 +126,17 @@ class SkyPreviewService:
                         from_cache=False,
                         offline_fallback=True,
                     )
-                await asyncio.to_thread(self._write_atomic, path, resp.content)
+                jpeg = await asyncio.to_thread(self._png_to_jpeg_on_black, resp.content)
+                if jpeg is None:
+                    return SkyPreviewResult(
+                        image_bytes=None,
+                        content_type="image/jpeg",
+                        from_cache=False,
+                        offline_fallback=False,
+                    )
+                await asyncio.to_thread(self._write_atomic, path, jpeg)
                 return SkyPreviewResult(
-                    image_bytes=resp.content,
+                    image_bytes=jpeg,
                     content_type="image/jpeg",
                     from_cache=False,
                     offline_fallback=False,

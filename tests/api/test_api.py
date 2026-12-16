@@ -447,8 +447,11 @@ def test_reference_image_and_hd_survey_routes(tmp_path: Path) -> None:
 
 def test_thumbnail_route_falls_back_to_sky_survey(tmp_path: Path) -> None:
     """Sans photo Wikimedia, la miniature est la vignette du relevé recommandé."""
+    import io
+
     import httpx
     import respx
+    from PIL import Image
 
     from astroplan.services.sky_preview import HIPS2FITS_URL
     from astroplan.services.target_image import WIKIPEDIA_API_URL
@@ -458,14 +461,16 @@ def test_thumbnail_route_falls_back_to_sky_survey(tmp_path: Path) -> None:
 
     with respx.mock:
         respx.get(WIKIPEDIA_API_URL).mock(side_effect=httpx.ConnectError("offline"))
+        png = io.BytesIO()
+        Image.new("RGBA", (8, 8), (30, 30, 30, 255)).save(png, format="PNG")
         hips = respx.get(HIPS2FITS_URL).mock(
             return_value=httpx.Response(
-                200, content=b"\xff\xd8survey", headers={"content-type": "image/jpeg"}
+                200, content=png.getvalue(), headers={"content-type": "image/png"}
             )
         )
         res = client.get("/api/catalog/NGC660/thumbnail")
         assert res.status_code == 200
-        assert res.content == b"\xff\xd8survey"
+        assert res.content.startswith(b"\xff\xd8")
         assert res.headers["X-AstroPlan-Thumb-Source"] == "survey"
         assert "PanSTARRS" in str(hips.calls[0].request.url)
 
