@@ -171,6 +171,50 @@ def capture(base: str) -> None:
         page.wait_for_timeout(3000)  # image du ciel (Internet)
         shot(apercu, "cadrage-orientation")
 
+        # Photo HD avec les cadres de trois rigs (deux smartscopes ajoutés pour l'exemple)
+        for rig in (
+            {
+                "name": "Seestar S50",
+                "category": "smart_telescope",
+                "focal_length_mm": 250,
+                "aperture_mm": 50,
+                "sensor_width_mm": 3.13,
+                "sensor_height_mm": 5.57,
+                "pixel_size_um": 2.9,
+                "allow_camera_rotation": False,
+            },
+            {
+                "name": "DWARFLAB Draco",
+                "category": "smart_telescope",
+                "focal_length_mm": 340,
+                "aperture_mm": 90,
+                "sensor_width_mm": 9.83,
+                "sensor_height_mm": 7.37,
+                "pixel_size_um": 2.4,
+                "allow_camera_rotation": True,
+            },
+        ):
+            api(base, "/api/rigs", rig)
+        page.get_by_placeholder("Ex: M31", exact=False).fill("M51")
+        page.wait_for_timeout(2000)
+        page.locator(".list-item .target-thumb").first.click()
+        picker = page.locator(".rig-overlay-picker summary")
+        picker.click()
+        for label in page.locator(".rig-overlay-menu label").all():
+            label.click()
+        picker.click()
+        page.wait_for_function(
+            """() => {
+                const img = document.querySelector('.hd-stage-image');
+                return img && img.complete && img.naturalWidth > 0
+                    && document.querySelectorAll('.hd-overlay rect').length === 3;
+            }""",
+            timeout=60_000,
+        )
+        page.wait_for_timeout(500)
+        shot(page.locator(".hd-modal-box"), "photo-hd-cadres")
+        page.keyboard.press("Escape")
+
         # 9. Journal
         tab(page, "Journal")
         page.set_viewport_size({"width": 1400, "height": 560})
