@@ -192,14 +192,14 @@ export function PlannerPage({
     }
   };
 
-  // Recalcule automatiquement le plan dès que site, matériel, date ou crépuscule change ;
-  // avec la fenêtre dégagée, on attend la météo de la nouvelle nuit.
+  // Recalcule automatiquement le plan dès que site, matériel, date, crépuscule ou nombre
+  // d'objets change ; avec la fenêtre dégagée, on attend la météo de la nouvelle nuit.
   const planGateOpen = !useClearWindow || weatherReady;
   useEffect(() => {
     if (activeSiteId && activeRigId && planGateOpen) {
       void runPlan();
     }
-  }, [activeSiteId, activeRigId, nightDate, twilightMode, planGateOpen]);
+  }, [activeSiteId, activeRigId, nightDate, twilightMode, targetCount, planGateOpen]);
 
   const displayedPlan: NightPlan | null =
     customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
