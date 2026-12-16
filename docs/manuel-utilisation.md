@@ -288,8 +288,8 @@ ne s'appuient pas sur le même modèle.
 Toujours dans **Planifier** :
 
 1. Vérifiez la **date**, le **site** et le **matériel**.
-2. Choisissez le **nombre d'objets** sur la nuit (1 à 4). Pour débuter, 1 ou 2 objets : plus de
-   temps de pose par objet, de meilleures images.
+2. Choisissez le **nombre d'objets** sur la nuit (1 à 4) : le programme se recalcule aussitôt.
+   Pour débuter, 1 ou 2 objets : plus de temps de pose par objet, de meilleures images.
 3. Options utiles :
    - **Crépuscule** : *Astronomique* pour une vraie nuit noire (conseillé).
    - **Min / objet** : durée minimale consacrée à chaque objet.
