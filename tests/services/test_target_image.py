@@ -15,6 +15,7 @@ from astroplan.services.target_image import (
     WIKIPEDIA_API_URL,
     TargetImageService,
     build_wiki_candidates,
+    build_wikimedia_thumb_url,
     is_allowed_wikimedia_url,
     recommended_fov_deg,
     recommended_survey,
@@ -217,3 +218,94 @@ async def test_sky_preview_supports_hd_surveys_and_cache(tmp_path: Path) -> None
         r2 = await svc.fetch_cutout(25.76, 13.645, 0.3, size_px=1200, survey="panstarrs")
         assert r2.from_cache is True
         assert route.call_count == 1
+
+
+def test_build_wikimedia_thumb_url_follows_commons_scheme() -> None:
+    orig = "https://upload.wikimedia.org/wikipedia/commons/9/9d/NGC660.jpg"
+    assert (
+        build_wikimedia_thumb_url(orig, 250)
+        == "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/NGC660.jpg/250px-NGC660.jpg"
+    )
+    # Commons ajoute des paramètres de suivi à l'URL d'origine
+    assert build_wikimedia_thumb_url(orig + "?utm_source=commons.wikimedia.org", 250) == (
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/NGC660.jpg/250px-NGC660.jpg"
+    )
+    assert build_wikimedia_thumb_url("https://evil.example.com/a/ab/x.jpg", 250) is None
+    assert build_wikimedia_thumb_url(None, 250) is None
+
+
+def _mock_wikimedia_found(mock: respx.MockRouter, orig: str, width: int = 3844) -> None:
+    mock.get(WIKIPEDIA_API_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={"query": {"pages": {"1": {"title": "NGC 660", "pageimage": "NGC660.jpg"}}}},
+        )
+    )
+    mock.get(COMMONS_API_URL).mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "query": {
+                    "pages": {
+                        "2": {
+                            "imageinfo": [
+                                {
+                                    "url": orig,
+                                    "thumburl": orig,
+                                    "width": width,
+                                    "mime": "image/jpeg",
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+        )
+    )
+
+
+@pytest.mark.asyncio
+async def test_fetch_thumbnail_downloads_small_wikimedia_image_and_caches(tmp_path: Path) -> None:
+    svc = TargetImageService(tmp_path)
+    target = _sample_target("NGC660")
+    orig = "https://upload.wikimedia.org/wikipedia/commons/9/9d/NGC660.jpg"
+    small = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/NGC660.jpg/250px-NGC660.jpg"
+    with respx.mock(assert_all_called=True) as mock:
+        _mock_wikimedia_found(mock, orig)
+        thumb_route = mock.get(small).mock(
+            return_value=httpx.Response(
+                200, content=b"\xff\xd8small", headers={"content-type": "image/jpeg"}
+            )
+        )
+        t1 = await svc.fetch_thumbnail(target)
+        assert t1.image_bytes == b"\xff\xd8small"
+        assert t1.from_cache is False
+
+        t2 = await svc.fetch_thumbnail(target)
+        assert t2.image_bytes == b"\xff\xd8small"
+        assert t2.from_cache is True
+        assert thumb_route.call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_fetch_thumbnail_uses_original_when_already_small(tmp_path: Path) -> None:
+    svc = TargetImageService(tmp_path)
+    orig = "https://upload.wikimedia.org/wikipedia/commons/9/9d/NGC660.jpg"
+    with respx.mock(assert_all_called=True) as mock:
+        _mock_wikimedia_found(mock, orig, width=200)
+        mock.get(orig).mock(
+            return_value=httpx.Response(
+                200, content=b"\xff\xd8tiny", headers={"content-type": "image/jpeg"}
+            )
+        )
+        res = await svc.fetch_thumbnail(_sample_target("NGC660"))
+        assert res.image_bytes == b"\xff\xd8tiny"
+
+
+@pytest.mark.asyncio
+async def test_fetch_thumbnail_returns_none_without_wikimedia_photo(tmp_path: Path) -> None:
+    svc = TargetImageService(tmp_path)
+    with respx.mock:
+        respx.get(WIKIPEDIA_API_URL).mock(side_effect=httpx.ConnectError("offline"))
+        res = await svc.fetch_thumbnail(_sample_target("NGC999"))
+        assert res.image_bytes is None

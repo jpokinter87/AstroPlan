@@ -340,6 +340,11 @@ n'apparaissent que par la recherche et ne sont jamais proposés automatiquement.
 
 ![Le Catalogue : filtres, liste des cibles et fiche de la cible sélectionnée](images/manuel/catalogue.png)
 
+Chaque ligne de la liste montre une **miniature** de l'objet : sa photo libre de droits
+(Wikimedia Commons) quand elle existe, sinon un extrait du relevé du ciel. Cliquez sur la
+miniature pour l'agrandir (visionneuse **Photo HD**), sur le reste de la ligne pour choisir la cible.
+Les miniatures sont gardées sur le disque : elles restent visibles sans Internet une fois affichées.
+
 Cliquez sur une cible pour ouvrir sa **fiche** :
 
 - **Ce qu'il faut** : ciel minimum (Ville → Ciel noir), compatible ou non avec votre site, et
@@ -358,7 +363,8 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
   L'angle est donné **comme l'affiche l'ASIAIR** après résolution astrométrique (Paysage = 90°,
   Portrait = 0°). L'ASIAIR comptant de 0 à 360°, il peut aussi afficher cet angle + 180° : c'est
   le même cadrage.
-- **Photo HD** (également disponible sur chaque cible planifiée dans *Planifier*) : ouvre une
+- **Photo HD** (également disponible sur chaque cible planifiée dans *Planifier*, où sa miniature
+  s'affiche en haut à droite de la fiche ; un clic sur la miniature ouvre aussi la visionneuse) : ouvre une
   visionneuse plein écran combinant une photo libre de droits (Wikimedia Commons / NASA / ESA / ESO,
   avec crédit et licence) et les relevés scientifiques haute résolution (**Pan-STARRS HD**,
   **Legacy Survey HD**, **DSS2 couleur**), avec zoom roulette, cache hors ligne et lien vers

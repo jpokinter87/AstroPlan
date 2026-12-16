@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { TargetImageModal } from "../components/TargetImageModal";
+import { TargetThumbnail } from "../components/TargetThumbnail";
 import type {
   CatalogTonightResponse,
   ObjectType,
@@ -324,7 +325,7 @@ export function CatalogPage({
         <NightSummaryBanner summary={data.night_summary} timeZone={activeSite.timezone} />
       )}
 
-      <div className="split-layout">
+      <div className="split-layout" style={{ "--split-left": "400px" } as CSSProperties}>
         <div className="card col" style={{ maxHeight: "75vh", overflowY: "auto" }}>
           <div className="card-header" style={{ marginBottom: "0.3rem" }}>
             <h2 className="card-title">
@@ -346,7 +347,12 @@ export function CatalogPage({
                 className={`list-item ${selectedId === item.target.id ? "active" : ""}`}
                 onClick={() => setSelectedId(item.target.id)}
               >
-                <div style={{ minWidth: 0 }}>
+                <TargetThumbnail
+                  targetId={item.target.id}
+                  size={56}
+                  onOpen={() => setHdTarget(item.target)}
+                />
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <div className="row" style={{ gap: "0.4rem" }}>
                     <strong>{item.target.id}</strong>
                     <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

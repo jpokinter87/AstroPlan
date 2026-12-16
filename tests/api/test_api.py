@@ -445,6 +445,36 @@ def test_reference_image_and_hd_survey_routes(tmp_path: Path) -> None:
         assert body["aladin_url"].startswith("https://aladin.cds.unistra.fr/")
 
 
+def test_thumbnail_route_falls_back_to_sky_survey(tmp_path: Path) -> None:
+    """Sans photo Wikimedia, la miniature est la vignette du relevé recommandé."""
+    import httpx
+    import respx
+
+    from astroplan.services.sky_preview import HIPS2FITS_URL
+    from astroplan.services.target_image import WIKIPEDIA_API_URL
+
+    client = _make_client(tmp_path)
+    assert client.get("/api/catalog/INCONNU/thumbnail").status_code == 404
+
+    with respx.mock:
+        respx.get(WIKIPEDIA_API_URL).mock(side_effect=httpx.ConnectError("offline"))
+        hips = respx.get(HIPS2FITS_URL).mock(
+            return_value=httpx.Response(
+                200, content=b"\xff\xd8survey", headers={"content-type": "image/jpeg"}
+            )
+        )
+        res = client.get("/api/catalog/NGC660/thumbnail")
+        assert res.status_code == 200
+        assert res.content == b"\xff\xd8survey"
+        assert res.headers["X-AstroPlan-Thumb-Source"] == "survey"
+        assert "PanSTARRS" in str(hips.calls[0].request.url)
+
+    with respx.mock:
+        respx.get(WIKIPEDIA_API_URL).mock(side_effect=httpx.ConnectError("offline"))
+        respx.get(HIPS2FITS_URL).mock(side_effect=httpx.ConnectError("offline"))
+        assert client.get("/api/catalog/M45/thumbnail").status_code == 204
+
+
 # --- Cibles libres (AD/Déc) épinglées : intégration DriftApp, 03/12/2026 -------------
 
 _MWP1 = {"name": "PN MWP 1", "ra_deg": 319.283, "dec_deg": 46.717, "object_type": "PN"}

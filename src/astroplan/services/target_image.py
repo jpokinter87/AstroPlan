@@ -33,6 +33,11 @@ REJECTED_NAME_PARTS = ("constellation", "locator", "location_map", "finder", "ch
 CACHE_TTL_FOUND_SEC = 30 * 86400
 CACHE_TTL_MISSING_SEC = 7 * 86400
 MAX_IMAGE_BYTES = 20 * 1024 * 1024  # 20 Mo max pour éviter toute surcharge mémoire
+# Largeur standard Wikimedia (les tailles non standard sont refusées par les serveurs de vignettes)
+THUMB_WIDTH_PX = 250
+_COMMONS_ORIGINAL_RE = re.compile(
+    r"^(https://upload\.wikimedia\.org/wikipedia/[^/]+/)([0-9a-f]/[0-9a-f]{2}/)([^/]+)$"
+)
 
 SurveyId = Literal["dss2", "panstarrs", "legacy"]
 
@@ -80,6 +85,18 @@ def is_allowed_wikimedia_url(url: str | None) -> bool:
         return False
     parsed = urlparse(url)
     return parsed.scheme == "https" and (parsed.hostname or "").lower() in ALLOWED_IMAGE_HOSTS
+
+
+def build_wikimedia_thumb_url(original_url: str | None, width_px: int) -> str | None:
+    """URL de la vignette Wikimedia d'une image (schéma …/thumb/a/ab/F.jpg/250px-F.jpg)."""
+    if not original_url:
+        return None
+    # Sans la requête (Commons y ajoute des paramètres de suivi utm_*)
+    m = _COMMONS_ORIGINAL_RE.match(original_url.split("?", 1)[0])
+    if m is None:
+        return None
+    base, hashdir, filename = m.groups()
+    return f"{base}thumb/{hashdir}{filename}/{width_px}px-{filename}"
 
 
 def build_wiki_candidates(target: Target) -> list[str]:
@@ -154,6 +171,10 @@ class TargetImageService:
     def _image_path(self, target_id: str, ext: str = "jpg") -> Path:
         digest = hashlib.sha256(target_id.strip().upper().encode("utf-8")).hexdigest()[:20]
         return self.cache_dir / f"{digest}.{ext}"
+
+    def _thumb_path(self, target_id: str) -> Path:
+        digest = hashlib.sha256(target_id.strip().upper().encode("utf-8")).hexdigest()[:20]
+        return self.cache_dir / f"{digest}.thumb"
 
     @staticmethod
     def _read_json(path: Path) -> dict[str, object] | None:
@@ -390,3 +411,46 @@ class TargetImageService:
                 )
         except httpx.HTTPError:
             return CachedImageFile(image_bytes=None, content_type=mime, from_cache=False)
+
+    async def fetch_thumbnail(self, target: Target) -> CachedImageFile:
+        """Télécharge (ou lit en cache disque) la petite vignette Wikimedia de la cible.
+
+        Renvoie ``image_bytes=None`` si la cible n'a pas de photo Wikimedia ou si le réseau
+        est indisponible : l'appelant se replie alors sur un relevé du ciel.
+        """
+        none = CachedImageFile(image_bytes=None, content_type="image/jpeg", from_cache=False)
+        thumb_path = self._thumb_path(target.id)
+        if thumb_path.is_file() and thumb_path.stat().st_size > 0:
+            data = await asyncio.to_thread(thumb_path.read_bytes)
+            # Le type MIME est retrouvé par le navigateur (JPEG/PNG/WebP reniflés).
+            return CachedImageFile(image_bytes=data, content_type="image/jpeg", from_cache=True)
+
+        await self.get_reference_image(target)
+        meta = await asyncio.to_thread(self._read_json, self._meta_path(target.id))
+        if not meta or not meta.get("found"):
+            return none
+        orig = meta.get("original_url")
+        orig_url = orig if isinstance(orig, str) and is_allowed_wikimedia_url(orig) else None
+        width = meta.get("width")
+        if isinstance(width, int) and width <= THUMB_WIDTH_PX:
+            url = orig_url
+        else:
+            url = build_wikimedia_thumb_url(orig_url, THUMB_WIDTH_PX)
+        if url is None:
+            return none
+
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.timeout_sec,
+                headers={"User-Agent": USER_AGENT},
+                follow_redirects=False,
+            ) as client:
+                resp = await client.get(url)
+                resp.raise_for_status()
+        except httpx.HTTPError:
+            return none
+        ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
+        if not resp.content or ctype not in ALLOWED_MIMES or len(resp.content) > MAX_IMAGE_BYTES:
+            return none
+        await asyncio.to_thread(self._write_atomic, thumb_path, resp.content)
+        return CachedImageFile(image_bytes=resp.content, content_type=ctype, from_cache=False)

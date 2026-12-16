@@ -31,9 +31,16 @@ from astroplan.domain.night_summary import NightSummary, summarize_night
 from astroplan.domain.optics import analyze_framing, compute_optics
 from astroplan.domain.requirements import TargetRequirements, estimate_requirements
 from astroplan.domain.season import TargetSeason, compute_season
-from astroplan.services.target_image import TargetReferenceImage
+from astroplan.services.target_image import (
+    TargetReferenceImage,
+    recommended_fov_deg,
+    recommended_survey,
+)
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
+
+# Taille des vignettes de relevé pour les miniatures (2× la taille affichée, écrans HiDPI)
+THUMB_SURVEY_SIZE_PX = 192
 
 
 class TargetNightDetail(BaseModel):
@@ -362,4 +369,36 @@ def get_target_night_detail(
         requirements=estimate_requirements(target),
         project_status=proj[0] if proj else None,
         logged_hours=proj[1] if proj else 0.0,
+    )
+
+
+@router.get("/{target_id}/thumbnail")
+async def get_target_thumbnail(
+    target_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Response:
+    """Miniature : photo Wikimedia réduite si elle existe, sinon vignette du relevé recommandé."""
+    target = c.catalog.get(target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+    res = await c.target_image.fetch_thumbnail(target)
+    source = "wikimedia"
+    image_bytes, content_type = res.image_bytes, res.content_type
+    if image_bytes is None:
+        fov = recommended_fov_deg(target)
+        survey = await c.sky_preview.fetch_cutout(
+            target.ra_deg,
+            target.dec_deg,
+            fov,
+            THUMB_SURVEY_SIZE_PX,
+            survey=recommended_survey(target, fov),
+        )
+        source = "survey"
+        image_bytes, content_type = survey.image_bytes, survey.content_type
+    if image_bytes is None:
+        return Response(status_code=204, headers={"X-AstroPlan-Offline": "true"})
+    return Response(
+        content=image_bytes,
+        media_type=content_type,
+        headers={"X-AstroPlan-Thumb-Source": source, "Cache-Control": "public, max-age=86400"},
     )

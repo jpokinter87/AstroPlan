@@ -88,6 +88,7 @@
   - **Bascule `Mosaïque R×C` / `Champ natif`** : désactivez instantanément la mosaïque proposée pour vérifier visuellement ce que donne le champ natif `1×1` de votre capteur.
   - **Orientation du capteur par cible** (rigs perso et DWARFLAB Draco / Draco SHO) : boutons **`Auto` / `Paysage` / `Portrait`** et curseur d'angle, exprimé **comme l'affiche l'ASIAIR** (angle du haut du capteur − 90°, à 180° près). Le choix est **mémorisé pour le couple rig + cible** et repris dans le catalogue, le plan (automatique ou ajusté), les sessions sauvegardées et les exports ; `Auto` revient à l'angle optimal calculé.
   - **Tableau des coordonnées J2000** (`AD` / `Déc`) de chaque panneau de mosaïque.
+  - **Miniatures des objets** (*Planifier* : coin supérieur droit de chaque cible planifiée ; *Catalogue* : à gauche de chaque ligne) : petite photo Wikimedia de l'objet si elle existe, sinon vignette du relevé du ciel recommandé (Pan-STARRS1 ou DSS2) ; mises en cache sur disque, un clic ouvre la visionneuse Photo HD.
   - **Visionneuse Photo HD** (bouton **« Photo HD »** dans *Planifier* et *Catalogue*) : affiche en plein écran une **photo libre de droits** (Wikimedia Commons / NASA / ESA / ESO, avec crédit auteur et licence) et/ou un **relevé du ciel haute résolution** (**Pan-STARRS1**, **DESI Legacy Survey DR10**, **DSS2 couleur**) avec zoom interactif, cache disque hors ligne et lien vers l'original et Aladin Lite.
 
 </details>
@@ -315,7 +316,7 @@ Tous les calculs restent locaux. Les seuls appels réseau sont optionnels, et le
 
 - **Météo** (Open-Meteo) : coordonnées du site, à 4 décimales.
 - **Aperçus du ciel réel & relevés HD** (CDS `hips2fits` : DSS2, Pan-STARRS1, DESI Legacy Survey) : coordonnées de la cible, jamais celles du site ; mis en cache sur disque.
-- **Photos HD libres de droits** (Wikipédia / Wikimedia Commons) : uniquement l'identifiant de la cible lorsque vous cliquez sur « Photo HD » ; l'image et ses métadonnées (auteur, licence) sont mises en cache localement.
+- **Photos libres de droits** (Wikipédia / Wikimedia Commons) : uniquement l'identifiant de la cible, à l'affichage de sa miniature (*Planifier*, *Catalogue*) ou au clic sur « Photo HD » ; l'image et ses métadonnées (auteur, licence) sont mises en cache localement, et une cible déjà affichée n'est plus redemandée.
 - **Recherche de ville** (géocodage Open-Meteo, page Sites) : uniquement le texte saisi, et seulement quand vous cliquez sur « Chercher ».
 - **Carte** (tuiles OpenStreetMap, page Sites) : chargée uniquement quand vous ouvrez « Choisir sur la carte » ; aucune tuile n'est demandée sinon.
 - **« Ma position »** : géolocalisation du navigateur, lue localement et jamais transmise.

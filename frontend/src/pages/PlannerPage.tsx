@@ -6,6 +6,7 @@ import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline, type SlotTimeRange } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { TargetImageModal } from "../components/TargetImageModal";
+import { TargetThumbnail } from "../components/TargetThumbnail";
 import { WeatherGrid } from "../components/WeatherGrid";
 import { WeekAheadList } from "../components/WeekAheadList";
 import { NumberInput } from "../components/NumberInput";
@@ -822,44 +823,51 @@ export function PlannerPage({
           <div className={displayedPlan.slots.length === 1 ? "col" : "grid-2"}>
           {displayedPlan.slots.map((slot, idx) => (
             <div key={`${slot.target.id}-${idx}`} className="card col">
-              <div className="card-header" style={{ marginBottom: 0 }}>
-                <div>
-                  <div className="row">
-                    <span className="badge badge-accent mono">#{idx + 1}</span>
-                    <strong style={{ fontSize: "1.1rem" }}>
-                      {slot.target.id}
-                      {slot.target.common_name_fr ? ` — ${slot.target.common_name_fr}` : ""}
-                    </strong>
+              <div className="row" style={{ alignItems: "flex-start", flexWrap: "nowrap" }}>
+                <div className="card-header" style={{ marginBottom: 0, flex: 1, minWidth: 0 }}>
+                  <div>
+                    <div className="row">
+                      <span className="badge badge-accent mono">#{idx + 1}</span>
+                      <strong style={{ fontSize: "1.1rem" }}>
+                        {slot.target.id}
+                        {slot.target.common_name_fr ? ` — ${slot.target.common_name_fr}` : ""}
+                      </strong>
+                    </div>
+                    <div className="row" style={{ marginTop: "0.3rem" }}>
+                      <span className="badge">{OBJECT_TYPE_LABELS[slot.target.object_type]}</span>
+                      <span className="badge mono">
+                        {formatLocalTime(slot.start_utc, activeSite.timezone)} →{" "}
+                        {formatLocalTime(slot.end_utc, activeSite.timezone)} (
+                        {formatDuration(slot.duration_minutes)})
+                      </span>
+                      <span className="badge badge-success mono">
+                        Score {slot.score.total.toFixed(0)}/100
+                      </span>
+                    </div>
                   </div>
-                  <div className="row" style={{ marginTop: "0.3rem" }}>
-                    <span className="badge">{OBJECT_TYPE_LABELS[slot.target.object_type]}</span>
-                    <span className="badge mono">
-                      {formatLocalTime(slot.start_utc, activeSite.timezone)} →{" "}
-                      {formatLocalTime(slot.end_utc, activeSite.timezone)} (
-                      {formatDuration(slot.duration_minutes)})
-                    </span>
-                    <span className="badge badge-success mono">
-                      Score {slot.score.total.toFixed(0)}/100
-                    </span>
+                  <div className="row" style={{ gap: "0.4rem" }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => setHdTarget(slot.target)}
+                      title="Ouvrir une photo haute résolution libre de droits ou un relevé du ciel HD"
+                    >
+                      Photo HD
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      onClick={() => setPreviewSlot(slot)}
+                    >
+                      Cadrage / Mosaïque
+                    </button>
                   </div>
                 </div>
-                <div className="row" style={{ gap: "0.4rem" }}>
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    onClick={() => setHdTarget(slot.target)}
-                    title="Ouvrir une photo haute résolution libre de droits ou un relevé du ciel HD"
-                  >
-                    Photo HD
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-primary"
-                    onClick={() => setPreviewSlot(slot)}
-                  >
-                    Cadrage / Mosaïque
-                  </button>
-                </div>
+                <TargetThumbnail
+                  targetId={slot.target.id}
+                  size={96}
+                  onOpen={() => setHdTarget(slot.target)}
+                />
               </div>
 
               <p style={{ margin: 0, fontSize: "0.9rem" }}>{slot.target.description_fr}</p>

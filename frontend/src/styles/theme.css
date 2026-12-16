@@ -493,7 +493,7 @@ body {
 
 .split-layout {
   display: grid;
-  grid-template-columns: 350px minmax(0, 1fr);
+  grid-template-columns: var(--split-left, 350px) minmax(0, 1fr);
   gap: 1.1rem;
   align-items: start;
 }
@@ -1402,4 +1402,25 @@ html[data-theme="day"] .modal-backdrop {
   color: #fff;
   font-size: 0.74rem;
   pointer-events: none;
+}
+
+.target-thumb {
+  flex: none;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  cursor: zoom-in;
+}
+
+.target-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.target-thumb:hover {
+  border-color: var(--accent);
 }
