@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.35.1** | 2026-12-16 | [planifier] le badge de rang reste sur la ligne du titre de la fiche |
 | **0.35.0** | 2026-12-16 | [catalogue] miniature de chaque objet dans Planifier et Catalogue |
 | **0.34.0** | 2026-12-08 | [sites] importer un relevé d'horizon en .csv ou .xlsx |
 | **0.33.1** | 2026-12-06 | [meteo] indicateur de fiabilité dans le panneau météo, badge court ailleurs |
