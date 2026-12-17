@@ -106,10 +106,11 @@ Livrable : note de résultats dans `docs/superpowers/specs/` (aucun code d'essai
    Android.
 3. README (section Android : installation d'un APK, sources inconnues, confidentialité),
    manuel + PDF.
-4. Trancher les questions ouvertes de la spec (MAJ, journaux, sessions).
+4. Vérification de mise à jour au lancement (dernière Release GitHub → proposition de
+   télécharger l'APK) et « Partager les journaux » (équivalent `↓ Logs`).
 5. Message d'annonce pour Serge (skill message-user).
 
 ## Version 2 (après retours terrain)
 
 Météo heure par heure + 7 nuits avec cache consultable hors ligne ; cadrage/mosaïque DSS2 ;
-horizon depuis photo 360° adapté au tactile.
+horizon depuis photo 360° adapté au tactile ; sessions sauvegardées.

@@ -39,7 +39,10 @@ le calcul, avec une interface repensée pour le petit écran : l'affichage PC es
 | Horizon depuis photo 360° | | ✅ | |
 | Journal d'observations | | | ✅ |
 | Exports PDF / JSON / CSV d'une soirée | | | ✅ |
-| Carte OpenStreetMap des sites, `↻ MAJ`, `↓ Logs` | | | ✅ (voir questions ouvertes) |
+| Vérification de mise à jour au lancement (`↻ MAJ`) | ✅ | | |
+| Partager les journaux (`↓ Logs`) | ✅ | | |
+| Sessions sauvegardées | | ✅ | |
+| Carte OpenStreetMap des sites | | | ✅ |
 
 ## Architecture
 
@@ -153,9 +156,9 @@ nocturne.
 - Une configuration exportée du PC s'importe sur le téléphone et inversement, sans perte.
 - L'APK signé est attaché automatiquement à chaque GitHub Release `vX.Y.Z`.
 
-## Questions ouvertes (à trancher avant le lot concerné)
+## Décisions complémentaires (17/12/2026)
 
-1. **Mises à jour de l'APK** : simple lien vers la Release, ou vérification de la dernière
-   version au lancement avec proposition de téléchargement (équivalent du `↻ MAJ`) ?
-2. **Diagnostic pour les testeurs** : garder un « Partager les journaux » (équivalent `↓ Logs`) ?
-3. **Sessions sauvegardées** : garder « Enregistrer cette soirée » sur le téléphone ?
+1. **Mises à jour de l'APK** : vérification de la dernière Release GitHub **au lancement**
+   (si réseau), avec proposition de téléchargement de l'APK (équivalent du `↻ MAJ`).
+2. **Diagnostic** : équivalent de `↓ Logs` (« Partager les journaux » via la feuille de partage).
+3. **Sessions sauvegardées** : pas en V1, prévues en **V2**.
