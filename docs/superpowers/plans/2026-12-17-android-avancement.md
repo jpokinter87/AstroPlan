@@ -54,7 +54,7 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - L'import ajoute sans dédoublonner (comme sur PC) : un rig déjà créé à la main peut apparaître
   deux fois.
 
-## Lot 5, livraison A — codée (en test sur le téléphone)
+## Lot 5, livraison A — fait (v0.42.0, validée sur le téléphone)
 
 - Plan validé par l'utilisateur : livraison A (liste, filtres, fiche, épinglage), puis B
   (miniatures par le transport du moteur + Photo HD au doigt). Liste **non virtualisée**
