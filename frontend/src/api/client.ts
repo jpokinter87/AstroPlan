@@ -133,6 +133,8 @@ export const api = {
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
     return downloadFile("/api/system/export-config", `astroplan-config-${stamp}.json`);
   },
+  /** Le même contenu qu'`exportConfig`, sans téléchargement (le téléphone le partage lui-même). */
+  getConfigBundle: () => request<unknown>("/api/system/export-config"),
   importConfig: (fileText: string, dryRun: boolean) =>
     request<ImportReport>(`/api/system/import-config?dry_run=${dryRun}`, {
       method: "POST",

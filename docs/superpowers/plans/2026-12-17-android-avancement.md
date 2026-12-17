@@ -11,7 +11,7 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 | 1 — Échange de configuration | **Livré** (v0.37.0, poussé) |
 | 2 — Socle mobile | **Livré et validé** (v0.38.0) : téléphone en mode avion « Moteur prêt en 4.7 s, sans réseau » ; CI verte |
 | 3 — Coquille | **Livré et validé** (v0.39.0, polices v0.39.1) : 4 thèmes, feuilles, bouton retour, aucune barre système en Nuit, vérifiés sur le téléphone |
-| 4 — Sites, matériel, configuration | **En cours** : livraison A (sites + horizon) validée sur le téléphone ; livraison B (matériel + configuration) à faire |
+| 4 — Sites, matériel, configuration | **Livré et validé** (v0.40.0 sites + horizon, puis matériel + configuration) : GPS, horizon au doigt, rig S50, partage et import de la config du PC vérifiés sur le téléphone |
 
 ## Lot 3 — fait
 
@@ -41,10 +41,22 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - openpyxl chargé à la demande (`onDemand` du manifeste) au premier import d'horizon.
 - Vérifié sur le téléphone : GPS, recherche de ville avec réseau, horizon au doigt, import.
 
+## Lot 4, livraison B — fait
+
+- Préréglages partagés avec le PC : `frontend/src/utils/rigPresets.ts` (testé), utilisé par
+  `RigsPage.tsx` (qui exporte `EMPTY_RIG`).
+- `mobile/src/pages/settings/` : `RigsScreen` (liste, défaut), `RigEditor` (préréglages smartscope
+  ou lunette + caméra, filtres en puces, champ calculé par `api.previewOptics`), `ConfigScreen`
+  (export JSON écrit en cache par `@capacitor/filesystem` puis feuille `@capacitor/share` ; import
+  avec aperçu `describeImportReport` et confirmation).
+- Après un import, la barre haute bascule sur le site et le matériel par défaut
+  (`loadData(true)` dans `App.tsx`), choix de l'utilisateur.
+- L'import ajoute sans dédoublonner (comme sur PC) : un rig déjà créé à la main peut apparaître
+  deux fois.
+
 ## Prochaine étape
 
-Lot 4, livraison B : Matériel (`RigsScreen`, préréglages, filtres, champ calculé) et
-Configuration (export JSON par `@capacitor/filesystem` + `@capacitor/share`, import avec aperçu).
+Lot 5 : Cibles (voir le plan) ; proposer le plan du lot avant de coder.
 
 ## Outillage (installé dans le dossier personnel)
 

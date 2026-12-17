@@ -2,6 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "../api/client";
 import { NumberInput } from "../components/NumberInput";
 import type { FilterCode, PresetsResponse, Rig, RigWithOptics } from "../types/astro";
+import {
+  applyCameraPreset as applyCamera,
+  applySmartPreset as applySmart,
+  applyTelescopePreset as applyTelescope,
+  NEW_RIG_NAME,
+} from "../utils/rigPresets";
 
 interface RigsPageProps {
   rigs: RigWithOptics[];
@@ -11,7 +17,7 @@ interface RigsPageProps {
   onRefresh: (selectRigId?: string) => Promise<void>;
 }
 
-const EMPTY_RIG: Rig = {
+export const EMPTY_RIG: Rig = {
   id: "",
   name: "",
   category: "refractor",
@@ -69,7 +75,7 @@ export function RigsPage({
     setMessage(null);
     setError(null);
     setSelectedId(id);
-    if (id === "new") setForm({ ...EMPTY_RIG, name: "Nouveau rig" });
+    if (id === "new") setForm({ ...EMPTY_RIG, name: NEW_RIG_NAME });
     else {
       const found = rigs.find((r) => r.rig.id === id);
       if (found) {
@@ -81,48 +87,17 @@ export function RigsPage({
 
   const applyTelescopePreset = (id: string) => {
     const p = presets?.telescopes.find((t) => t.id === id);
-    if (!p) return;
-    setForm((prev) => ({
-      ...prev,
-      category: p.category,
-      focal_length_mm: p.focal_length_mm,
-      aperture_mm: p.aperture_mm,
-      reducer_factor: p.reducer_factor,
-      name: prev.name === "Nouveau rig" ? `${p.name}` : prev.name,
-    }));
+    if (p) setForm((prev) => applyTelescope(prev, p));
   };
 
   const applyCameraPreset = (id: string) => {
     const p = presets?.cameras.find((c) => c.id === id);
-    if (!p) return;
-    setForm((prev) => ({
-      ...prev,
-      camera_name: p.name,
-      sensor_width_mm: p.sensor_width_mm,
-      sensor_height_mm: p.sensor_height_mm,
-      pixel_size_um: p.pixel_size_um,
-      sensor_type: p.sensor_type,
-    }));
+    if (p) setForm((prev) => applyCamera(prev, p));
   };
 
   const applySmartPreset = (id: string) => {
     const p = presets?.smart_telescopes.find((s) => s.id === id);
-    if (!p) return;
-    setForm((prev) => ({
-      ...prev,
-      name: p.name,
-      category: "smart_telescope",
-      focal_length_mm: p.focal_length_mm,
-      aperture_mm: p.aperture_mm,
-      reducer_factor: 1.0,
-      camera_name: p.camera_name,
-      sensor_width_mm: p.sensor_width_mm,
-      sensor_height_mm: p.sensor_height_mm,
-      pixel_size_um: p.pixel_size_um,
-      sensor_type: p.sensor_type,
-      allow_camera_rotation: p.allow_camera_rotation,
-      owned_filters: p.owned_filters,
-    }));
+    if (p) setForm((prev) => applySmart(prev, p));
   };
 
   const toggleFilter = (code: FilterCode) => {
@@ -170,7 +145,7 @@ export function RigsPage({
       await api.deleteRig(selectedId);
       await onRefresh();
       setSelectedId("new");
-      setForm({ ...EMPTY_RIG, name: "Nouveau rig" });
+      setForm({ ...EMPTY_RIG, name: NEW_RIG_NAME });
       setMessage("Rig supprimé.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de suppression.");

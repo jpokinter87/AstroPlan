@@ -36,6 +36,21 @@ def _horizon_xlsx() -> str:
     return base64.b64encode(out.getvalue()).decode()
 
 
+async def _reimport_export(app: Any) -> Any:
+    """Le fichier partagé par le téléphone, relu en aperçu : rien ne doit changer."""
+    exported = await asgi_request(app, "GET", "/api/system/export-config", {}, b"")
+    assert exported.status == 200, exported.body[:300]
+    resp = await asgi_request(
+        app,
+        "POST",
+        "/api/system/import-config?dry_run=true",
+        {"content-type": "application/json"},
+        exported.body,
+    )
+    assert resp.status == 200, resp.body[:300]
+    return json.loads(resp.body)
+
+
 async def run(app: Any) -> dict[str, Any]:
     site = await _json(
         app,
@@ -68,6 +83,9 @@ async def run(app: Any) -> dict[str, Any]:
             "/api/sites/parse-horizon",
             {"filename": "releve.xlsx", "content_base64": _horizon_xlsx()},
         ),
+        "presets": await _json(app, "GET", "/api/rigs/presets"),
+        "optics": await _json(app, "POST", "/api/rigs/optics-preview", rig),
+        "config_roundtrip": await _reimport_export(app),
     }
     # Les identifiants sont tirés au hasard à chaque installation.
     text = json.dumps(result).replace(site["id"], "<site>").replace(rig["id"], "<rig>")

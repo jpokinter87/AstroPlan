@@ -416,3 +416,76 @@ button {
 .m-table .m-input {
   width: 100%;
 }
+
+/* Matériel : champ calculé, puces (catégorie, filtres), segmenté à deux choix. */
+.m-optics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.m-optics span {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.m-optics small {
+  font-weight: 400;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.m-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.m-chips button {
+  min-height: var(--touch);
+  padding: 0 0.8rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.m-chips button[aria-pressed="true"],
+.m-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.m-segmented-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.m-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* Configuration : aperçu de l'import avant confirmation. */
+.m-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+.m-preview p,
+.m-preview ul {
+  margin: 0;
+}
+
+.m-preview ul {
+  padding-left: 1.2rem;
+}

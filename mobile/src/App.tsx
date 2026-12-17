@@ -72,16 +72,17 @@ export function App() {
   const [settingsView, setSettingsView] = useState<SettingsView>(SETTINGS_HOME);
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
 
-  const loadData = useCallback(async (): Promise<void> => {
+  /** `useDefaults` : revenir au site et au matériel par défaut (après un import de configuration). */
+  const loadData = useCallback(async (useDefaults = false): Promise<void> => {
     try {
       const [s, r] = await Promise.all([api.listSites(), api.listRigs()]);
       setSites(s);
       setRigs(r);
-      setSelection((cur) => pickSelection(s, r, cur));
+      setSelection((cur) => pickSelection(s, r, useDefaults ? {} : cur));
     } catch (err) {
       reportProblem({
         message: `Sites et matériel non chargés : ${String(err)}`,
-        retry: () => void loadData(),
+        retry: () => void loadData(useDefaults),
       });
     }
   }, []);
