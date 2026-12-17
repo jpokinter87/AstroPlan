@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.38.1** | 2026-12-17 | [release] synchroniser aussi la version de mobile/package.json |
 | **0.38.0** | 2026-12-17 | [mobile] socle de l'application Android (moteur Pyodide embarqué) |
 | **0.37.0** | 2026-12-17 | [sites] exporter et importer la configuration (sites, matériel, orientations) |
 | **0.36.2** | 2026-12-16 | [planifier] relancer le plan au clic sur le nombre d'objets |
