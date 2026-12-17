@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.44.0** | 2026-12-17 | [mobile] Ce soir — programme de la nuit |
 | **0.43.0** | 2026-12-17 | [mobile] Cibles — miniatures et photo HD |
 | **0.42.0** | 2026-12-17 | [mobile] Cibles — liste, filtres et fiche |
 | **0.41.0** | 2026-12-17 | [mobile] Réglages — matériel et configuration |
