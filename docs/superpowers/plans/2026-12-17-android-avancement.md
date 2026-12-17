@@ -118,10 +118,22 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - `release.yml` : job `android` (après création de la Release) → `astroplan-X.Y.Z.apk` attaché.
 - Passage debug → signé : désinstallation obligatoire une fois (exporter la config avant).
 
+## Lot 7, livraison B — mise à jour et journaux (v0.48.0)
+
+- `shell/update.ts` (testé) : dernière Release GitHub (API publique, sans jeton) lue après le
+  démarrage ; annoncée si plus récente **et** porteuse d'un `.apk` (la Release existe quelques
+  minutes avant son APK). Hors ligne : rien. `UpdateBanner` (Télécharger · Plus tard, pour la
+  session) ; lien aussi en bas de Réglages. Le lien ouvre le navigateur Android, qui télécharge.
+- Réglages → Assistance → « Partager les journaux… » : `/api/system/logs/export` du moteur
+  (même archive que `↓ Logs`, vérifiée dans Pyodide), confiée à la feuille de partage.
+  `settings/shareFile.ts` partagé avec l'export de configuration.
+- `installGlobalErrorHandlers()` du PC posé au démarrage : erreurs JS dans `frontend.jsonl`.
+- APK d'essai : `~/Téléchargements/astroplan-0.47.0-essai-maj.apk` (code B en 0.47.0, pour voir
+  la bannière proposer la Release v0.48.0 et l'installer par-dessus).
+
 ## Prochaine étape
 
-Lot 7 B : vérification de mise à jour au lancement + « Partager les journaux » ; puis C (README,
-manuel + PDF, message pour Serge).
+Lot 7 C : README (section Android), manuel + PDF, message pour Serge.
 
 ## Outillage (installé dans le dossier personnel)
 

@@ -5,6 +5,7 @@ import { App as NativeApp } from "@capacitor/app";
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { api } from "@shared/api/client";
 import { setTransport } from "@shared/api/transport";
+import { installGlobalErrorHandlers } from "@shared/utils/logger";
 import { NightRedFilter } from "@shared/components/NightRedFilter";
 import type { RigWithOptics, Site, Target } from "@shared/types/astro";
 import { todayIsoDate } from "@shared/utils/format";
@@ -40,6 +41,8 @@ import { ProblemBanner } from "./shell/ProblemBanner";
 import { reportProblem } from "./shell/problems";
 import { TabBar } from "./shell/TabBar";
 import { TopBar, type SheetId } from "./shell/TopBar";
+import { checkForUpdate, type AvailableUpdate } from "./shell/update";
+import { UpdateBanner } from "./shell/UpdateBanner";
 
 // Un seul moteur par ouverture de l'application, démarré avant le premier rendu.
 const progress = new EventTarget();
@@ -47,6 +50,8 @@ const engine = startEngine((step, ms) =>
   progress.dispatchEvent(new CustomEvent("step", { detail: { step, ms } })),
 );
 setTransport(engine.transport);
+// Erreurs de l'interface consignées par le moteur (frontend.jsonl), comme sur PC.
+installGlobalErrorHandlers();
 
 const native = Capacitor.isNativePlatform();
 
@@ -85,6 +90,8 @@ export function App() {
   const [photoTarget, setPhotoTarget] = useState<Target | null>(null);
   // Épinglées pour la nuit (en mémoire, comme sur le PC), reprises par « Ce soir ».
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
+  const [update, setUpdate] = useState<AvailableUpdate | null>(null);
+  const [updateLater, setUpdateLater] = useState(false);
   // Position dans la liste (ou le programme) de chaque onglet, rétablie au retour de la fiche.
   const contentRef = useRef<HTMLElement>(null);
   const listScroll = useRef<Partial<Record<TabId, number>>>({});
@@ -112,7 +119,10 @@ export function App() {
     progress.addEventListener("step", onStep);
     engine.ready
       .then(() => loadData())
-      .then(() => setBoot({ phase: "ready" }))
+      .then(() => {
+        setBoot({ phase: "ready" });
+        void checkForUpdate(__APP_VERSION__).then(setUpdate);
+      })
       .catch((err: unknown) => setBoot({ phase: "failed", message: String(err) }));
     return () => progress.removeEventListener("step", onStep);
   }, [loadData]);
@@ -215,6 +225,9 @@ export function App() {
         onOpen={setSheet}
         onNightChange={setNightDate}
       />
+      {update && !updateLater && (
+        <UpdateBanner update={update} onLater={() => setUpdateLater(true)} />
+      )}
       <ProblemBanner />
       <main className="m-content" ref={contentRef}>
         {targetShown && openTargetId !== null && activeSite && (
@@ -268,6 +281,7 @@ export function App() {
             sites={sites}
             rigs={rigs}
             reload={loadData}
+            update={update}
           />
         )}
       </main>

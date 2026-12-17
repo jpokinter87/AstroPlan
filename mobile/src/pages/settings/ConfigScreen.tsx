@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
-import { Share } from "@capacitor/share";
 import { api } from "@shared/api/client";
 import type { ImportReport } from "@shared/types/astro";
 import { describeImportReport } from "@shared/utils/configExchange";
+import { shareFile } from "./shareFile";
 import { SubHeader } from "./SubHeader";
 
 type Note = { kind: "ok" | "error"; text: string } | null;
@@ -29,23 +28,15 @@ export function ConfigScreen(props: { reload: (useDefaults: boolean) => Promise<
     }
   };
 
-  // Le téléchargement par lien ne fonctionne pas dans la WebView : le fichier est écrit dans le
-  // cache de l'application puis confié à la feuille de partage Android.
   const exportConfig = () =>
     run(async () => {
       const bundle = await api.getConfigBundle();
       const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-      const { uri } = await Filesystem.writeFile({
+      await shareFile({
         path: `astroplan-config-${stamp}.json`,
+        title: "Configuration AstroPlan",
         data: JSON.stringify(bundle, null, 2),
-        directory: Directory.Cache,
-        encoding: Encoding.UTF8,
       });
-      try {
-        await Share.share({ title: "Configuration AstroPlan", files: [uri] });
-      } catch (err) {
-        if (!/cancel/i.test(errorText(err, ""))) throw err; // partage annulé : rien à signaler
-      }
     }, "Export impossible.");
 
   const chooseFile = (file: File) =>

@@ -225,6 +225,26 @@ button {
   border-bottom: 1px solid var(--danger);
 }
 
+.m-update {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent-soft);
+  color: var(--text);
+  border-bottom: 1px solid var(--accent);
+}
+
+.m-update span {
+  flex: 1;
+}
+
+.m-update a.m-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 .m-splash {
   padding: calc(var(--safe-top) + 1.5rem) 1.5rem;
 }
