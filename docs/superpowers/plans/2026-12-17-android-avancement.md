@@ -96,9 +96,19 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
   cumulables sur le téléphone (options de « Ce soir », filtres de Cibles), `TypeMultiSelect`
   sur PC (Planifier, Catalogue), `toggleObjectType` partagé dans `utils/format.ts`.
 
+## Lot 6, livraison B — fait (v0.46.0, validée sur le téléphone)
+
+- `mobile/src/pages/chart/TouchAltitudeChart.tsx` : courbe d'altitude au doigt (toucher ou
+  glisser, défilement vertical conservé), encart sous la courbe (heure, cible, cap, hauteur,
+  obstacle et marge, Lune) ; utilisée dans « Ce soir » et la fiche (remplace l'`AltitudeChart` PC).
+  Calculs purs testés dans `chart/altitude.ts` ; réutilise les fonctions exportées d'`AltitudeChart`.
+- « Ce soir » : `NightTimeline` du PC (CSS `.m-timeline`, poignées 44 px) ; au relâchement,
+  `api.evaluatePlan` donne le plan « Ajusté · score » (ignoré si un nouveau calcul est lancé).
+- Limite connue : losange toujours « Méridien » (pas « Culmination » pour un télescope intelligent).
+
 ## Prochaine étape
 
-Lot 6, livraison B : courbe d'altitude tactile, frise à poignées ≥ 44 px, `evaluatePlan`.
+Lot 7 : Publication (voir le plan).
 
 ## Outillage (installé dans le dossier personnel)
 
