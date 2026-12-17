@@ -26,7 +26,7 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
   retour (`decideBack`, arrière-plan = `minimizeApp`). `windowBackground` Android `#1a1612`.
 - Bump de version : `mobile/package.json` désormais synchronisé (script + hook).
 - Vérifié : `tsc`, vitest mobile 15 + PC 79, build, captures Chromium des 4 thèmes et des
-  feuilles. APK : `~/Téléchargements/astroplan-0.38.0-lot3-debug.apk`.
+  feuilles. APK : `~/Téléchargements/astroplan-0.39.0-debug.apk`.
 
 ## Lot 3 — reste à faire
 
