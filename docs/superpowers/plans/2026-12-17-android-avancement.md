@@ -92,7 +92,9 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - `App.tsx` : fiche affichée dans l'onglet d'où elle a été ouverte (`targetTab`), programme
   gardé monté sous la fiche ; `decideBack` ferme la fiche dans les deux onglets.
 - Plan de 4 cibles : 1,4 s (Chromium), validé sur le téléphone, mode avion compris.
-- Retour utilisateur : le type de cible n'est pas cumulable (ni sur PC) — à traiter.
+- Retour utilisateur : type de cible non cumulable (ni sur PC) → corrigé en v0.45.0 : puces
+  cumulables sur le téléphone (options de « Ce soir », filtres de Cibles), `TypeMultiSelect`
+  sur PC (Planifier, Catalogue), `toggleObjectType` partagé dans `utils/format.ts`.
 
 ## Prochaine étape
 
