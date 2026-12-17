@@ -131,9 +131,17 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - APK d'essai : `~/Téléchargements/astroplan-0.47.0-essai-maj.apk` (code B en 0.47.0, pour voir
   la bannière proposer la Release v0.48.0 et l'installer par-dessus).
 
+## Lot 7, livraison C — documentation (v0.48.0)
+
+- B validée sur le téléphone (bannière → téléchargement → installation par-dessus, journaux).
+- README : section « Application Android » (installation par APK, sources inconnues, mise à
+  jour, journaux) + puce Confidentialité ; manuel : section 11 (suivantes renumérotées) +
+  ligne « refuse d'installer la mise à jour » ; PDF régénéré (18 pages).
+- Message d'annonce pour Serge (skill message-user).
+
 ## Prochaine étape
 
-Lot 7 C : README (section Android), manuel + PDF, message pour Serge.
+Lot 7 terminé après l'envoi du message à Serge. Ensuite : version 2 (après retours terrain).
 
 ## Outillage (installé dans le dossier personnel)
 

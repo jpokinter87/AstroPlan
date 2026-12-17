@@ -6,7 +6,7 @@ AstroPlan vous aide à répondre à deux questions avant une séance d'astrophot
 2. **Quoi photographier, dans quel ordre et avec quels réglages ?** (cibles visibles au-dessus
    de *votre* horizon, adaptées à *votre* matériel et à *votre* ciel)
 
-Tout fonctionne sur votre ordinateur : pas de compte, pas d'abonnement, et les calculs se font
+Tout fonctionne sur votre ordinateur (et sur votre téléphone Android) : pas de compte, pas d'abonnement, et les calculs se font
 même sans Internet. Ce manuel vous guide pas à pas, de l'installation à votre première soirée.
 
 > Ce manuel existe aussi en [version PDF imprimable](manuel-utilisation.pdf).
@@ -25,8 +25,9 @@ même sans Internet. Ce manuel vous guide pas à pas, de l'installation à votre
 8. [Choisir ses cibles dans le Catalogue](#8-choisir-ses-cibles-dans-le-catalogue)
 9. [Suivre ses projets dans le Journal](#9-suivre-ses-projets-dans-le-journal)
 10. [Sur le terrain](#10-sur-le-terrain)
-11. [En cas de problème](#11-en-cas-de-problème)
-12. [Petit lexique](#12-petit-lexique)
+11. [AstroPlan sur le téléphone (Android)](#11-astroplan-sur-le-téléphone-android)
+12. [En cas de problème](#12-en-cas-de-problème)
+13. [Petit lexique](#13-petit-lexique)
 
 ---
 
@@ -433,7 +434,59 @@ les *Terminés*.
 
 ![Le thème Nuit : tout en rouge pour préserver la vision nocturne](images/manuel/theme-nuit.png)
 
-## 11. En cas de problème
+## 11. AstroPlan sur le téléphone (Android)
+
+AstroPlan existe aussi en application pour téléphone Android (version 8 ou plus récente).
+Elle fait ses calculs **dans le téléphone** : pas besoin du PC, ni d'Internet sur le terrain.
+
+### L'installer
+
+L'application ne se trouve pas sur le Play Store. On l'installe depuis la page du projet :
+
+1. Sur le téléphone, ouvrez **github.com/jpokinter87/AstroPlan/releases/latest** et touchez
+   le fichier **`astroplan-…apk`** : il se télécharge.
+2. Ouvrez le fichier téléchargé. La première fois, Android demande d'**autoriser le
+   navigateur à installer des applications** : acceptez, revenez en arrière, puis touchez
+   **Installer**. Si Android prévient qu'il ne connaît pas l'application, choisissez
+   **Installer quand même**.
+3. Ouvrez AstroPlan : le moteur démarre en quelques secondes. Un site et un matériel
+   d'exemple sont prêts pour essayer.
+
+### Retrouver ses sites et son matériel du PC
+
+1. Sur le PC, page **Sites**, **Exporter…** (voir « Recopier sa configuration sur un autre
+   appareil »).
+2. Envoyez-vous le fichier (mail, messagerie).
+3. Sur le téléphone, **Réglages → Configuration → Importer**, choisissez le fichier et
+   confirmez.
+
+### Les trois onglets
+
+| Onglet | Ce qu'on y fait |
+|---|---|
+| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. |
+| **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer). |
+| **Réglages** | Sites (position GPS, horizon dessiné au doigt ou importé), matériel, échange de configuration, thème. |
+
+En haut de l'écran, touchez le site, le matériel ou la date pour en changer. Le bouton
+retour d'Android ferme la fiche ou la fenêtre ouverte.
+
+La météo, les 7 nuits, l'aperçu du ciel, le Journal et les exports restent pour l'instant
+sur le PC.
+
+### Mettre à jour
+
+Quand une nouvelle version sort, une bannière la propose à l'ouverture de l'application
+(téléphone connecté à Internet) : touchez **Télécharger**, puis installez le fichier. Vos
+sites et votre matériel sont conservés.
+
+### Signaler un problème
+
+**Réglages → Assistance → Partager les journaux…**, puis envoyez le fichier avec deux ou
+trois lignes d'explication. Comme sur le PC, vos coordonnées y sont arrondies et les villes
+cherchées masquées.
+
+## 12. En cas de problème
 
 | Ce que je vois | Ce que je fais |
 |---|---|
@@ -441,12 +494,13 @@ les *Terminés*.
 | « Météo indisponible » | Pas d'Internet ou service météo injoignable : tout le reste fonctionne. |
 | Aucune cible proposée | Vérifiez la date, l'altitude minimale utile et votre horizon (des obstacles trop hauts masquent tout). Aux hautes latitudes en été, la nuit noire est courte ou absente : AstroPlan bascule alors seul sur un crépuscule moins strict et l'indique par un avertissement. |
 | La page ne répond plus | Vérifiez que le terminal d'AstroPlan est toujours ouvert, puis rechargez la page. |
+| Le téléphone refuse d'installer la mise à jour | Vous aviez une version d'essai (avant 0.47.0) : exportez la configuration, désinstallez AstroPlan, installez la nouvelle version, puis réimportez. |
 | Une erreur ou un résultat bizarre | Cliquez sur **↓ Logs** et envoyez le fichier `.zip` avec deux ou trois lignes d'explication. Vos coordonnées y sont arrondies (à environ 11 km près) et aucun mot de passe n'y figure. |
 
 Pour signaler un problème ou proposer une idée :
 [github.com/jpokinter87/AstroPlan/issues](https://github.com/jpokinter87/AstroPlan/issues).
 
-## 12. Petit lexique
+## 13. Petit lexique
 
 | Terme | Signification |
 |---|---|

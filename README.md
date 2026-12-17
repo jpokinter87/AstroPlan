@@ -15,10 +15,11 @@
 1. [Niveau 1 — L'essentiel en un coup d'œil](#niveau-1--lessentiel-en-un-coup-dœil)
 2. [Niveau 2 — Guide détaillé des fonctionnalités](#niveau-2--guide-détaillé-des-fonctionnalités)
 3. [Installation & démarrage rapide](#installation--démarrage-rapide)
-4. [Guide des testeurs : remonter un bug (`↓ Logs`)](#guide-des-testeurs--remonter-un-bug--logs)
-5. [Développement, tests & versionning](#développement-tests--versionning)
-6. [Confidentialité et accès réseau](#confidentialité-et-accès-réseau)
-7. [Crédits données astronomiques](#crédits-données-astronomiques)
+4. [Application Android](#application-android)
+5. [Guide des testeurs : remonter un bug (`↓ Logs`)](#guide-des-testeurs--remonter-un-bug--logs)
+6. [Développement, tests & versionning](#développement-tests--versionning)
+7. [Confidentialité et accès réseau](#confidentialité-et-accès-réseau)
+8. [Crédits données astronomiques](#crédits-données-astronomiques)
 
 ---
 
@@ -51,7 +52,7 @@
 - **Extraction automatique depuis un panorama 360°** *(bouton « Depuis photo 360° »)* : importez une **Photo Sphère 360°×180°** (lecture automatique des métadonnées XMP `GPano`) ou un **panorama 360° smartphone** (projection cylindrique : l'échelle verticale est déduite du tour complet, sans réglage d'objectif ; recalage possible sur 1 point de hauteur connue ; **recadrage automatique à 360°** quand le panorama boucle au-delà d'un tour, ajustable à la main ; alerte si des obstacles dépassent le haut de la photo), importez de préférence la **photo originale** (une copie passée par WhatsApp ou une messagerie est recompressée et perd ses métadonnées), calez le Nord (ou S/E/O) en un clic, ajustez la détection automatique ciel/obstacles (ou retouchez directement à la souris sur la photo) et générez un profil simplifié avec marge de sécurité — traitement **100 % local dans le navigateur**, aucune photo envoyée ni stockée.
 - **Import / Export `.hrz`** : compatible directement avec les fichiers d'horizon de **Stellarium**, **N.I.N.A.** et **KStars**.
 - **Import d'un relevé en tableur** (`.csv`, `.xlsx`) : azimuts et hauteurs en lignes ou en colonnes, avec ou sans titres, virgule décimale acceptée.
-- **Échanger la configuration** *(page Sites, « Exporter… » / « Importer… »)* : un fichier `astroplan-config-AAAAMMJJ.json` emporte vos sites (horizons compris), votre matériel, les orientations du capteur mémorisées et vos choix par défaut vers un autre AstroPlan (autre PC, futur téléphone). L'import affiche d'abord ce qui sera ajouté ou modifié et demande confirmation ; il fusionne par identifiant et **ne supprime rien**.
+- **Échanger la configuration** *(page Sites, « Exporter… » / « Importer… »)* : un fichier `astroplan-config-AAAAMMJJ.json` emporte vos sites (horizons compris), votre matériel, les orientations du capteur mémorisées et vos choix par défaut vers un autre AstroPlan (autre PC, téléphone Android). L'import affiche d'abord ce qui sera ajouté ou modifié et demande confirmation ; il fusionne par identifiant et **ne supprime rien**.
 - **Visibilité multi-intervalles réelle** : une cible qui passe derrière un immeuble ou un arbre puis réapparaît est découpée en plusieurs plages horaires réelles, jamais surestimée.
 
 </details>
@@ -234,6 +235,54 @@ uv run astroplan --host 0.0.0.0 --allowed-host 192.168.1.20 --allowed-host monpc
 
 ---
 
+## Application Android
+
+AstroPlan existe aussi en application Android, **autonome** : le même moteur de calcul tourne
+sur le téléphone, sans PC ni Internet sur le terrain.
+
+| Onglet | Ce qu'on y trouve |
+| :--- | :--- |
+| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées. |
+| **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, direction…), fiche et photo plein écran. |
+| **Réglages** | Sites (GPS, horizon au doigt ou importé), matériel, échange de configuration avec le PC, thème, journaux. |
+
+Pas encore sur le téléphone : météo et 7 nuits, aperçu du ciel et mosaïque, journal, exports.
+
+### Installer l'application
+
+Android 8 ou plus récent. L'application n'est pas sur le Play Store : on l'installe depuis
+GitHub.
+
+1. Sur le téléphone, ouvrir **https://github.com/jpokinter87/AstroPlan/releases/latest** et
+   toucher le fichier **`astroplan-X.Y.Z.apk`** pour le télécharger.
+2. Ouvrir le fichier téléchargé. Android demande la première fois d'**autoriser le navigateur
+   à installer des applications** (*sources inconnues*) : accepter, puis revenir et
+   **Installer**. Si Play Protect avertit d'une application inconnue, choisir **Installer
+   quand même**.
+3. Au premier lancement, le moteur démarre en quelques secondes. Un site et un matériel
+   d'exemple sont prêts.
+
+Pour retrouver ses sites et son matériel du PC : sur le PC, page **Sites → Exporter…** ;
+envoyer le fichier au téléphone (mail, messagerie…) ; sur le téléphone, **Réglages →
+Configuration → Importer**.
+
+### Mettre à jour
+
+Quand une nouvelle version est publiée, une bannière la propose au lancement (téléphone
+connecté) : **Télécharger**, puis installer le fichier par-dessus. Sites et matériel sont
+conservés.
+
+> Une version d'essai antérieure à la 0.47.0 ne se met pas à jour par-dessus (signature
+> différente) : exporter la configuration, désinstaller, installer la nouvelle version,
+> réimporter.
+
+### Remonter un bug
+
+**Réglages → Assistance → Partager les journaux…** : même archive que `↓ Logs` sur PC
+(voir ci-dessous), à envoyer par mail ou messagerie.
+
+---
+
 ## Guide des testeurs : remonter un bug (`↓ Logs`)
 
 Si vous rencontrez un comportement inattendu, un cadrage bizarre ou une erreur pendant vos tests :
@@ -321,6 +370,10 @@ Tous les calculs restent locaux. Les seuls appels réseau sont optionnels, et le
 - **Recherche de ville** (géocodage Open-Meteo, page Sites) : uniquement le texte saisi, et seulement quand vous cliquez sur « Chercher ».
 - **Carte** (tuiles OpenStreetMap, page Sites) : chargée uniquement quand vous ouvrez « Choisir sur la carte » ; aucune tuile n'est demandée sinon.
 - **« Ma position »** : géolocalisation du navigateur, lue localement et jamais transmise.
+- **Application Android** : mêmes services que ci-dessus (miniatures, photos, recherche de
+  ville ; position GPS lue sur le téléphone et jamais transmise), plus, au lancement, la
+  lecture de la dernière version publiée sur GitHub (aucune donnée envoyée). Sites,
+  matériel et journaux restent dans le téléphone.
 
 ---
 
