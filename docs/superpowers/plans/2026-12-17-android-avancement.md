@@ -68,9 +68,22 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - Reste visible dans la fiche : les textes « Survol… » de `AltitudeChart` (souris) ; à traiter
   avec la variante tactile du lot 6.
 
+## Lot 5, livraison B — fait (v0.43.0, validée sur le téléphone)
+
+- `targets/apiImages.ts` (testé) : images de l'API lues par le transport du moteur (URL `blob:`),
+  file de 4 requêtes (une demande sortie de l'écran avant son tour est abandonnée), cache de
+  200 miniatures ; `targets/Thumb.tsx` (IntersectionObserver sur `.m-content`).
+- `targets/PhotoViewer.tsx` + `targets/photoGestures.ts` (testé) : plein écran, photo libre ou
+  relevés, pincer, glisser, double toucher, crédit et licence ; `decideBack` → `close-photo`.
+- Fiche : miniature 96 px cliquable et bouton « Photo HD ».
+- Téléphone : défilement fluide avec miniatures ; en mode avion, miniatures et photos HD déjà
+  consultées restent disponibles (cache disque du moteur). Certaines images (M41, Pan-STARRS sur
+  M42) sont dégradées à la source, comme sur PC.
+- Non repris du PC : cadres des rigs sur la photo, liens externes, téléchargement.
+
 ## Prochaine étape
 
-Lot 5, livraison B après validation de la A sur le téléphone.
+Lot 6 — Ce soir.
 
 ## Outillage (installé dans le dossier personnel)
 
