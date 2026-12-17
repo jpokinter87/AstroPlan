@@ -563,6 +563,67 @@ textarea:focus {
   border-color: var(--accent);
 }
 
+/* Choix cumulable des types d'objet (TypeMultiSelect) */
+.type-multi {
+  position: relative;
+}
+
+.type-multi > summary {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.45rem 0.65rem;
+  background: var(--bg-input);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  list-style: none;
+}
+
+.type-multi > summary::after {
+  content: "▾";
+  margin-left: auto;
+  padding-left: 0.4rem;
+}
+
+.type-multi[open] > summary {
+  border-color: var(--accent);
+}
+
+.type-multi-panel {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.type-multi-panel label {
+  flex-wrap: nowrap;
+  cursor: pointer;
+  gap: 0.45rem;
+}
+
 /* ═══ Boutons (DriftApp) ═══ */
 .btn {
   display: inline-flex;

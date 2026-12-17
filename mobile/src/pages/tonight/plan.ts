@@ -16,7 +16,8 @@ export interface PlanOptions {
   twilightMode: TwilightMode;
   allowMosaics: boolean;
   excludeCompleted: boolean;
-  objectType: ObjectType | "all";
+  /** Types cumulables ; liste vide = tous. */
+  objectTypes: ObjectType[];
 }
 
 export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
@@ -26,7 +27,7 @@ export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
   twilightMode: "astronomical",
   allowMosaics: true,
   excludeCompleted: false,
-  objectType: "all",
+  objectTypes: [],
 };
 
 /** Comme sur le PC : changer le nombre de cibles propose une durée minimale adaptée. */
@@ -42,11 +43,11 @@ export function changedOptionCount(options: PlanOptions): number {
     "twilightMode",
     "allowMosaics",
     "excludeCompleted",
-    "objectType",
   ] as const;
   const suggested = withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount).minSlotMinutes;
   return (
     keys.filter((k) => options[k] !== DEFAULT_PLAN_OPTIONS[k]).length +
+    (options.objectTypes.length > 0 ? 1 : 0) +
     (options.minSlotMinutes !== suggested ? 1 : 0)
   );
 }

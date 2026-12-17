@@ -7,7 +7,8 @@ export interface TargetFilters {
   /** Passés au serveur : changer l'un d'eux relance le calcul. */
   visibleOnly: boolean;
   curatedOnly: boolean;
-  objectType: ObjectType | "all";
+  /** Types cumulables ; liste vide = tous. */
+  objectTypes: ObjectType[];
   /** Appliqués sur le téléphone à la liste reçue. */
   beginnerOnly: boolean;
   skyFitOnly: boolean;
@@ -20,7 +21,7 @@ export const DEFAULT_TARGET_FILTERS: TargetFilters = {
   query: "",
   visibleOnly: true,
   curatedOnly: true,
-  objectType: "all",
+  objectTypes: [],
   beginnerOnly: false,
   skyFitOnly: false,
   direction: "all",
@@ -51,7 +52,7 @@ export function filterItems(
 /** Nombre de réglages actifs de la feuille « Plus de filtres » (type, direction, mois, catalogue). */
 export function extraFilterCount(filters: TargetFilters): number {
   return (
-    Number(filters.objectType !== "all") +
+    Number(filters.objectTypes.length > 0) +
     Number(filters.direction !== "all") +
     Number(typeof filters.season === "number") +
     Number(!filters.curatedOnly)

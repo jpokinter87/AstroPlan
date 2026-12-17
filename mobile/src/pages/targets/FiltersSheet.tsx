@@ -1,10 +1,7 @@
-import type { ObjectType } from "@shared/types/astro";
-import { DIRECTIONS, MONTH_NAMES_FR, OBJECT_TYPE_LABELS } from "@shared/utils/format";
-import { Chips } from "../../shell/Chips";
+import { DIRECTIONS, MONTH_NAMES_FR } from "@shared/utils/format";
+import { Chips, TypeChips } from "../../shell/Chips";
 import { Sheet } from "../../shell/Sheet";
 import { DEFAULT_TARGET_FILTERS, type TargetFilters } from "./filters";
-
-const TYPES = Object.keys(OBJECT_TYPE_LABELS) as ObjectType[];
 
 /** Feuille « Plus de filtres » : type, direction, mois favorable, catalogue. */
 export function FiltersSheet(props: {
@@ -15,11 +12,10 @@ export function FiltersSheet(props: {
   const { filters, onFilters } = props;
   return (
     <Sheet title="Plus de filtres" onClose={props.onClose}>
-      <Chips
-        label="Type d'objet"
-        options={[["all", "Tous"], ...TYPES.map((t) => [t, OBJECT_TYPE_LABELS[t]] as const)]}
-        value={filters.objectType}
-        onPick={(objectType) => onFilters({ objectType })}
+      <TypeChips
+        label="Type d'objet (cumulable)"
+        value={filters.objectTypes}
+        onChange={(objectTypes) => onFilters({ objectTypes })}
       />
       <Chips
         label="Plus haute vers"

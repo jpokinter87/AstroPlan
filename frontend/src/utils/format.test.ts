@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { TargetRequirements } from "../types/astro";
 import {
+  ALL_OBJECT_TYPES,
   asiairAngleDeg,
   azimuthSector,
   isFrontendAheadOfServer,
@@ -11,6 +12,7 @@ import {
   matchesMosaicFilter,
   matchesSeason,
   normalizeMapClick,
+  objectTypesLabel,
   paFromAsiairDeg,
   parseNumberInput,
   seasonSentence,
@@ -18,6 +20,7 @@ import {
   SKY_CHOICES,
   skyLevelForBortle,
   todayIsoDate,
+  toggleObjectType,
 } from "./format";
 
 describe("todayIsoDate (I8)", () => {
@@ -207,5 +210,26 @@ describe("angle ASIAIR", () => {
     for (const pa of [0, 5, 35, 90, 125, 175]) {
       expect(paFromAsiairDeg(asiairAngleDeg(pa))).toBe(pa);
     }
+  });
+});
+
+describe("toggleObjectType", () => {
+  it("ajoute un type puis le retire, dans l'ordre de la liste des types", () => {
+    const two = toggleObjectType(toggleObjectType([], "DN"), "RN");
+    expect(two).toEqual(["RN", "DN"]);
+    expect(toggleObjectType(two, "RN")).toEqual(["DN"]);
+  });
+
+  it("revient à « tous » (liste vide) quand tous les types sont cochés", () => {
+    const allButOne = ALL_OBJECT_TYPES.filter((t) => t !== "G");
+    expect(toggleObjectType(allButOne, "G")).toEqual([]);
+  });
+});
+
+describe("objectTypesLabel", () => {
+  it("résume le choix des types", () => {
+    expect(objectTypesLabel([])).toBe("Tous les types");
+    expect(objectTypesLabel(["G"])).toBe("Galaxie");
+    expect(objectTypesLabel(["RN", "DN"])).toBe("2 types : RN, DN");
   });
 });

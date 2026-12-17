@@ -4,6 +4,7 @@ import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
+import { TypeMultiSelect } from "../components/TypeMultiSelect";
 import { TargetImageModal } from "../components/TargetImageModal";
 import { TargetThumbnail } from "../components/TargetThumbnail";
 import type {
@@ -58,7 +59,6 @@ interface CatalogPageProps {
 
 const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
-const ALL_TYPES: ObjectType[] = ["HII", "SNR", "G", "MIX", "RN", "PN", "GCl", "OCl", "DN"];
 
 export function CatalogPage({
   sites,
@@ -73,7 +73,7 @@ export function CatalogPage({
   onTogglePin,
 }: CatalogPageProps) {
   const [query, setQuery] = useState("");
-  const [selectedType, setSelectedType] = useState<ObjectType | "all">("all");
+  const [selectedTypes, setSelectedTypes] = useState<ObjectType[]>([]);
   const [visibleOnly, setVisibleOnly] = useState(true);
   const [curatedOnly, setCuratedOnly] = useState(true);
   const [mosaicFilter, setMosaicFilter] = useState<MosaicFilter>("all");
@@ -119,7 +119,7 @@ export function CatalogPage({
         nightDate,
         twilightMode,
         q: query,
-        objectTypes: selectedType === "all" ? undefined : [selectedType],
+        objectTypes: selectedTypes.length ? selectedTypes : undefined,
         curatedOnly,
         visibleOnly,
       })
@@ -136,7 +136,7 @@ export function CatalogPage({
     return () => {
       cancelled = true;
     };
-  }, [activeSiteId, activeRigId, nightDate, twilightMode, query, selectedType, curatedOnly, visibleOnly]);
+  }, [activeSiteId, activeRigId, nightDate, twilightMode, query, selectedTypes, curatedOnly, visibleOnly]);
 
   useEffect(() => {
     if (!activeSiteId) return;
@@ -204,7 +204,7 @@ export function CatalogPage({
           <span className="mono">
             {loading ? "..." : `${items.length} cible${items.length > 1 ? "s" : ""}`}
             {activeRig ? ` · ${activeRig.name}` : ""}
-            {selectedType !== "all" ? ` · ${selectedType}` : ""}
+            {selectedTypes.length ? ` · ${selectedTypes.join(", ")}` : ""}
             {beginnerOnly ? " · Débutant" : ""}
             {skyFitOnly ? ` · Bortle ≤ ${bortle}` : ""}
           </span>
@@ -229,20 +229,10 @@ export function CatalogPage({
             ))}
           </select>
         </label>
-        <label className="field" style={{ width: 200 }}>
+        <div className="field" style={{ width: 200 }}>
           Type d'objet
-          <select
-            value={selectedType}
-            onChange={(e) => setSelectedType(e.target.value as ObjectType | "all")}
-          >
-            <option value="all">Tous les types</option>
-            {ALL_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {OBJECT_TYPE_LABELS[t]} ({t})
-              </option>
-            ))}
-          </select>
-        </label>
+          <TypeMultiSelect value={selectedTypes} onChange={setSelectedTypes} />
+        </div>
         <label className="field" style={{ width: 200 }}>
           Cadrage
           <select

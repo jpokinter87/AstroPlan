@@ -346,7 +346,7 @@ les plus utiles pour débuter :
 | **Adaptées à mon ciel** | masque les cibles qui demandent un ciel plus noir que le vôtre (le nombre masqué est indiqué) |
 | **Saison** | cibles bien placées ce mois-ci, ou un mois de votre choix |
 | **Direction** | cibles qui culminent dans une direction dégagée chez vous (ex. S) |
-| **Type d'objet** | galaxies, nébuleuses, amas… |
+| **Type d'objet** | galaxies, nébuleuses, amas… ; plusieurs types peuvent être cochés ensemble |
 
 Le badge **☾ Lune** signale une cible gênée par la Lune ce soir.
 

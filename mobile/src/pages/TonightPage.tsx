@@ -44,7 +44,7 @@ export function TonightPage(props: {
         transition_minutes: options.transitionMinutes,
         allow_mosaics: options.allowMosaics,
         pinned_target_ids: pins ? pins.split(",") : [],
-        object_types: options.objectType === "all" ? null : [options.objectType],
+        object_types: options.objectTypes.length ? options.objectTypes : null,
         exclude_completed: options.excludeCompleted,
       })
       .then((res) => {

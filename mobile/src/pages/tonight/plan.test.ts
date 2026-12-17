@@ -22,6 +22,7 @@ describe("changedOptionCount", () => {
   it("compte chaque option modifiée", () => {
     const opts = { ...DEFAULT_PLAN_OPTIONS, minSlotMinutes: 45, allowMosaics: false };
     expect(changedOptionCount(opts)).toBe(2);
+    expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, objectTypes: ["RN", "DN"] })).toBe(1);
   });
 });
 

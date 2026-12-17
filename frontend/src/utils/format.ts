@@ -19,6 +19,20 @@ export const OBJECT_TYPE_LABELS: Record<ObjectType, string> = {
   MIX: "Nébuleuse mixte",
 };
 
+export const ALL_OBJECT_TYPES = Object.keys(OBJECT_TYPE_LABELS) as ObjectType[];
+
+/** Coche ou décoche un type (choix cumulable) ; liste vide = tous les types. */
+export function toggleObjectType(types: ObjectType[], type: ObjectType): ObjectType[] {
+  const next = ALL_OBJECT_TYPES.filter((t) => (t === type ? !types.includes(t) : types.includes(t)));
+  return next.length === ALL_OBJECT_TYPES.length ? [] : next;
+}
+
+export function objectTypesLabel(types: ObjectType[]): string {
+  if (types.length === 0) return "Tous les types";
+  if (types.length === 1) return OBJECT_TYPE_LABELS[types[0]];
+  return `${types.length} types : ${types.join(", ")}`;
+}
+
 export const FRAMING_STATUS_LABELS: Record<FramingStatus, string> = {
   OPTIMAL: "Optimal (1 panneau)",
   TIGHT: "Serré (1 panneau)",

@@ -53,7 +53,7 @@ describe("filtres des cibles", () => {
     expect(
       extraFilterCount({
         ...DEFAULT_TARGET_FILTERS,
-        objectType: "PN",
+        objectTypes: ["PN", "RN"], // compte pour un seul réglage
         direction: "N",
         season: 3,
         curatedOnly: false,

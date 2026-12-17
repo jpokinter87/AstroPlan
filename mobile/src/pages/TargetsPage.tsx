@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
-import type { CatalogTonightResponse, Site, TargetSeason } from "@shared/types/astro";
+import type { CatalogTonightResponse, ObjectType, Site, TargetSeason } from "@shared/types/astro";
 import { formatDuration } from "@shared/utils/format";
 import { reportProblem } from "../shell/problems";
 import { extraFilterCount, filterItems, type TargetFilters } from "./targets/filters";
@@ -30,7 +30,8 @@ export function TargetsPage(props: {
     return () => clearTimeout(timer);
   }, [filters.query]);
 
-  const { visibleOnly, curatedOnly, objectType } = filters;
+  const { visibleOnly, curatedOnly, objectTypes } = filters;
+  const types = objectTypes.join(",");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!siteId || !rigId) return;
@@ -42,7 +43,7 @@ export function TargetsPage(props: {
         rigId,
         nightDate,
         q: query,
-        objectTypes: objectType === "all" ? undefined : [objectType],
+        objectTypes: types ? (types.split(",") as ObjectType[]) : undefined,
         curatedOnly,
         visibleOnly,
       })
@@ -62,7 +63,7 @@ export function TargetsPage(props: {
     return () => {
       cancelled = true;
     };
-  }, [siteId, rigId, nightDate, query, objectType, curatedOnly, visibleOnly, attempt]);
+  }, [siteId, rigId, nightDate, query, types, curatedOnly, visibleOnly, attempt]);
 
   // Saisons (12 mois, tout le catalogue) : calculées seulement si le filtre Saison sert.
   const year = Number(nightDate.slice(0, 4));

@@ -7,6 +7,7 @@ import { NightTimeline, type SlotTimeRange } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { TargetImageModal } from "../components/TargetImageModal";
 import { TargetThumbnail } from "../components/TargetThumbnail";
+import { TypeMultiSelect } from "../components/TypeMultiSelect";
 import { WeatherGrid } from "../components/WeatherGrid";
 import { WeekAheadList } from "../components/WeekAheadList";
 import { NumberInput } from "../components/NumberInput";
@@ -50,8 +51,6 @@ interface PlannerPageProps {
   onClearPins: () => void;
 }
 
-const ALL_TYPES: ObjectType[] = ["HII", "SNR", "G", "MIX", "RN", "PN", "GCl", "OCl", "DN"];
-
 export function PlannerPage({
   sites,
   rigs,
@@ -73,7 +72,7 @@ export function PlannerPage({
   const [allowMosaics, setAllowMosaics] = useState<boolean>(true);
   const [useClearWindow, setUseClearWindow] = useState<boolean>(false);
   const [excludeCompleted, setExcludeCompleted] = useState<boolean>(false);
-  const [typeFilter, setTypeFilter] = useState<ObjectType | "all">("all");
+  const [typeFilter, setTypeFilter] = useState<ObjectType[]>([]);
 
   const [pinQuery, setPinQuery] = useState("");
   const [pinMatches, setPinMatches] = useState<Target[]>([]);
@@ -175,7 +174,7 @@ export function PlannerPage({
         transition_minutes: transitionMinutes,
         allow_mosaics: allowMosaics,
         pinned_target_ids: pinnedTargetIds,
-        object_types: typeFilter === "all" ? null : [typeFilter],
+        object_types: typeFilter.length ? typeFilter : null,
         exclude_completed: excludeCompleted,
         ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
       });
@@ -446,20 +445,10 @@ export function PlannerPage({
                 onChange={(v) => setTransitionMinutes(v)}
               />
             </label>
-            <label className="field" style={{ width: 180 }}>
+            <div className="field" style={{ width: 180 }}>
               Type de cible
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value as ObjectType | "all")}
-              >
-                <option value="all">Tous les types</option>
-                {ALL_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {OBJECT_TYPE_LABELS[t]}
-                  </option>
-                ))}
-              </select>
-            </label>
+              <TypeMultiSelect value={typeFilter} onChange={setTypeFilter} />
+            </div>
             <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}>
               <input
                 type="checkbox"

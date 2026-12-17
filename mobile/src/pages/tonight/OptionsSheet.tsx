@@ -1,10 +1,7 @@
-import type { ObjectType, TwilightMode } from "@shared/types/astro";
-import { OBJECT_TYPE_LABELS } from "@shared/utils/format";
-import { Chips } from "../../shell/Chips";
+import type { TwilightMode } from "@shared/types/astro";
+import { Chips, TypeChips } from "../../shell/Chips";
 import { Sheet } from "../../shell/Sheet";
 import { DEFAULT_PLAN_OPTIONS, withTargetCount, type PlanOptions } from "./plan";
-
-const TYPES = Object.keys(OBJECT_TYPE_LABELS) as ObjectType[];
 
 /** Feuille « Options » du programme : chaque choix relance le calcul. */
 export function OptionsSheet(props: {
@@ -55,11 +52,10 @@ export function OptionsSheet(props: {
         value={options.excludeCompleted ? "hide" : "show"}
         onPick={(v) => onOptions({ excludeCompleted: v === "hide" })}
       />
-      <Chips
-        label="Type de cible"
-        options={[["all", "Tous"], ...TYPES.map((t) => [t, OBJECT_TYPE_LABELS[t]] as const)]}
-        value={options.objectType}
-        onPick={(objectType) => onOptions({ objectType })}
+      <TypeChips
+        label="Type de cible (cumulable)"
+        value={options.objectTypes}
+        onChange={(objectTypes) => onOptions({ objectTypes })}
       />
       <div className="m-row">
         <button
