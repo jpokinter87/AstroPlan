@@ -96,8 +96,9 @@ SCHEMA_VERSION = 1
 class Database:
     """Wrapper léger autour de sqlite3 avec mode WAL, clés étrangères et version de schéma."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, journal_mode: str = "WAL") -> None:
         self.db_path = db_path
+        self.journal_mode = journal_mode
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.init_schema()
 
@@ -106,7 +107,7 @@ class Database:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
-        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute(f"PRAGMA journal_mode = {self.journal_mode}")
         try:
             yield conn
             conn.commit()

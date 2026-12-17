@@ -29,6 +29,7 @@ import type {
   WeekAhead,
 } from "../types/astro";
 import { flushClientLogs, logClientEvent } from "../utils/logger";
+import { send } from "./transport";
 
 export function formatApiErrorDetail(detail: unknown, status: number): string {
   if (typeof detail === "string" && detail.trim()) {
@@ -55,7 +56,7 @@ export function formatApiErrorDetail(detail: unknown, status: number): string {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await send(path, {
     ...init,
     headers: {
       "Content-Type": "application/json",
@@ -84,7 +85,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 async function downloadFile(path: string, filename: string, init?: RequestInit): Promise<void> {
-  const res = await fetch(path, {
+  const res = await send(path, {
     ...init,
     headers: {
       "X-AstroPlan": "1",

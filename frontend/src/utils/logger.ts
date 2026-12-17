@@ -1,3 +1,4 @@
+import { send } from "../api/transport";
 /** Collecte légère des logs côté navigateur et envoi par lots vers le backend. */
 
 export type ClientLogLevel = "info" | "warn" | "error";
@@ -34,7 +35,7 @@ export async function flushClientLogs(): Promise<void> {
   if (queue.length === 0) return;
   const batch = queue.splice(0, queue.length);
   try {
-    await fetch("/api/system/client-logs", {
+    await send("/api/system/client-logs", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(buildBatchPayload(batch)),

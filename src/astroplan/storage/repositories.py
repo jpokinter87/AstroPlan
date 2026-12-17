@@ -5,12 +5,12 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from functools import lru_cache
 from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
-from timezonefinder import TimezoneFinder
 
 from astroplan.domain.horizon import normalize_horizon
 from astroplan.domain.models import (
@@ -28,15 +28,28 @@ from astroplan.domain.models import (
 )
 from astroplan.storage.database import Database
 
+TimezoneResolver = Callable[[float, float], str | None]
+
+# Résolveur de remplacement (mobile : timezonefinder ne fonctionne pas dans Pyodide).
+_timezone_resolver: TimezoneResolver | None = None
+
+
+def set_timezone_resolver(resolver: TimezoneResolver | None) -> None:
+    global _timezone_resolver
+    _timezone_resolver = resolver
+
 
 @lru_cache(maxsize=1)
-def _tz_finder() -> TimezoneFinder:
-    return TimezoneFinder()
+def _timezonefinder_resolver() -> TimezoneResolver:
+    from timezonefinder import TimezoneFinder  # importé à la demande : absent sur mobile
+
+    finder = TimezoneFinder()
+    return lambda lat, lng: finder.timezone_at(lat=lat, lng=lng)
 
 
 def detect_timezone(latitude_deg: float, longitude_deg: float) -> str:
-    tz = _tz_finder().timezone_at(lat=latitude_deg, lng=longitude_deg)
-    return tz or "UTC"
+    resolver = _timezone_resolver or _timezonefinder_resolver()
+    return resolver(latitude_deg, longitude_deg) or "UTC"
 
 
 def _now_iso() -> str:

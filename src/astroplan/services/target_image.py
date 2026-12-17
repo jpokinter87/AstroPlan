@@ -233,6 +233,7 @@ class TargetImageService:
                 WIKIPEDIA_API_URL,
                 params={
                     "action": "query",
+                    "origin": "*",
                     "titles": "|".join(candidates),
                     "redirects": "1",
                     "prop": "pageimages|info|pageprops",
@@ -264,6 +265,7 @@ class TargetImageService:
                 COMMONS_API_URL,
                 params={
                     "action": "query",
+                    "origin": "*",
                     "titles": f"File:{img_name}",
                     "prop": "imageinfo",
                     "iiprop": "url|extmetadata|size|mime",

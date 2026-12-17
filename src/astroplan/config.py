@@ -20,6 +20,8 @@ class AppConfig:
     # Lancé par un service (systemd, Restart=always) : s'arrêter après une mise à jour
     # réussie pour que le service relance la nouvelle version.
     restart_after_update: bool = False
+    # WAL sur PC ; DELETE sur mobile, où le fichier unique est recopié dans IndexedDB.
+    sqlite_journal_mode: str = "WAL"
 
     @classmethod
     def from_env(cls, data_dir: Path | None = None) -> AppConfig:
@@ -34,6 +36,19 @@ class AppConfig:
             logs_dir=base / "logs",
             frontend_dist_dir=project_root / "frontend" / "dist",
             restart_after_update=os.environ.get("ASTROPLAN_RESTART_AFTER_UPDATE") == "1",
+        )
+
+    @classmethod
+    def for_mobile(cls, data_dir: Path) -> AppConfig:
+        """Application Android (Pyodide) : tout sous `data_dir`, aucune interface servie."""
+        return cls(
+            data_dir=data_dir,
+            db_path=data_dir / "astroplan.db",
+            sky_cache_dir=data_dir / "cache" / "sky",
+            weather_cache_dir=data_dir / "cache" / "weather",
+            logs_dir=data_dir / "logs",
+            frontend_dist_dir=data_dir / "pas-d-interface",
+            sqlite_journal_mode="DELETE",
         )
 
     def ensure_dirs(self) -> None:

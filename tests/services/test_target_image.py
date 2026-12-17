@@ -155,6 +155,9 @@ async def test_target_image_resolves_caches_and_proxies(tmp_path: Path) -> None:
         assert ref2 == ref
         assert wiki_route.call_count == 1
         assert commons_route.call_count == 1
+        # CORS : l'API MediaWiki n'accepte un navigateur (application mobile) qu'avec origin=*
+        assert wiki_route.calls[0].request.url.params["origin"] == "*"
+        assert commons_route.calls[0].request.url.params["origin"] == "*"
 
         # Téléchargement + mise en cache disque du fichier image
         file1 = await svc.fetch_image_file(target)

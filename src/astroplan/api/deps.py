@@ -46,7 +46,7 @@ class AppContainer:
     @classmethod
     def build(cls, config: AppConfig, seed_starter: bool = True) -> AppContainer:
         config.ensure_dirs()
-        db = Database(config.db_path)
+        db = Database(config.db_path, journal_mode=config.sqlite_journal_mode)
         if seed_starter:
             seed_starter_data_if_empty(db)
         return cls(
