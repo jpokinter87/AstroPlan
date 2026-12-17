@@ -40,3 +40,18 @@ export function resolveThemeChoice(
   if (alt >= DAY_ABOVE_DEG) return "day";
   return alt < NIGHT_BELOW_DEG ? "night" : "dusk";
 }
+
+export const THEME_STORAGE_KEY = "astroplan-theme";
+
+/** Thème mémorisé sur cet appareil ; Crépuscule (bois sombre DriftApp) par défaut. */
+export function loadStoredThemeChoice(): ThemeChoice {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === "auto" || saved === "night" || saved === "dusk" || saved === "day") {
+    return saved;
+  }
+  return "dusk";
+}
+
+export function storeThemeChoice(choice: ThemeChoice): void {
+  localStorage.setItem(THEME_STORAGE_KEY, choice);
+}

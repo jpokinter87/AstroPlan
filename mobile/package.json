@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.37.0",
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "assets": "cd .. && uv run python scripts/build_mobile_assets.py",
     "dev": "vite",
@@ -13,6 +15,7 @@
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.2.0",
     "@photostructure/tz-lookup": "11.8.0",
     "react": "^19.0.0",

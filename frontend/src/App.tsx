@@ -5,6 +5,7 @@ import { JournalPage } from "./pages/JournalPage";
 import { PlannerPage } from "./pages/PlannerPage";
 import { RigsPage } from "./pages/RigsPage";
 import { SitesPage } from "./pages/SitesPage";
+import { NightRedFilter } from "./components/NightRedFilter";
 import type {
   PresetsResponse,
   RigWithOptics,
@@ -15,20 +16,16 @@ import type {
 } from "./types/astro";
 import { isFrontendAheadOfServer, isStaleFrontend, todayIsoDate } from "./utils/format";
 import { logClientEvent } from "./utils/logger";
-import { resolveThemeChoice, type ThemeChoice } from "./utils/theme";
+import {
+  loadStoredThemeChoice,
+  resolveThemeChoice,
+  storeThemeChoice,
+  type ThemeChoice,
+} from "./utils/theme";
 
 type TabId = "planner" | "catalog" | "sites" | "rigs" | "journal";
 
-const THEME_STORAGE_KEY = "astroplan-theme";
 const VERSION_RECHECK_MS = 15 * 60 * 1000;
-
-function loadStoredThemeChoice(): ThemeChoice {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
-  if (saved === "auto" || saved === "night" || saved === "dusk" || saved === "day") {
-    return saved;
-  }
-  return "dusk"; // Bois sombre ambré (Crépuscule DriftApp) par défaut
-}
 
 export function App() {
   const [tab, setTab] = useState<TabId>("planner");
@@ -87,7 +84,7 @@ export function App() {
 
   // Application du thème (Auto / Nuit / Crép. / Jour) avec réévaluation chaque minute
   useEffect(() => {
-    localStorage.setItem(THEME_STORAGE_KEY, themeChoice);
+    storeThemeChoice(themeChoice);
     const apply = () => {
       const resolved = resolveThemeChoice(
         themeChoice,
@@ -276,21 +273,7 @@ export function App() {
 
   return (
     <div className="app-shell">
-      {/* Filtre SVG DriftApp : en mode nuit, ne laisse passer que le canal rouge pur */}
-      <svg
-        width="0"
-        height="0"
-        style={{ position: "absolute" }}
-        aria-hidden="true"
-        focusable="false"
-      >
-        <filter id="night-red" colorInterpolationFilters="sRGB">
-          <feColorMatrix
-            type="matrix"
-            values="1 0.6 0.2 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-          />
-        </filter>
-      </svg>
+      <NightRedFilter />
 
       <header className="topbar">
         <div className="topbar-inner">
