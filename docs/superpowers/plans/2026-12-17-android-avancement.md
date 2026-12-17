@@ -81,9 +81,22 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
   M42) sont dégradées à la source, comme sur PC.
 - Non repris du PC : cadres des rigs sur la photo, liens externes, téléchargement.
 
+## Lot 6, livraison A — fait (v0.44.0, validée sur le téléphone)
+
+- `mobile/src/pages/TonightPage.tsx` : puces 1 à 4 cibles, calcul automatique à chaque
+  changement (réponses périmées ignorées) + Recalculer ; épinglées en puces ; `NightSummaryBanner`
+  du PC ; alternatives « Plan 1 · 2 · 3 » ; cartes des créneaux (heures, miniature, max, cap,
+  Lune, score, alertes) qui ouvrent la fiche.
+- `tonight/plan.ts` (testé) et `tonight/OptionsSheet.tsx` (feuille de l'App `"options"`) ;
+  `shell/Chips.tsx` partagé avec la feuille des filtres.
+- `App.tsx` : fiche affichée dans l'onglet d'où elle a été ouverte (`targetTab`), programme
+  gardé monté sous la fiche ; `decideBack` ferme la fiche dans les deux onglets.
+- Plan de 4 cibles : 1,4 s (Chromium), validé sur le téléphone, mode avion compris.
+- Retour utilisateur : le type de cible n'est pas cumulable (ni sur PC) — à traiter.
+
 ## Prochaine étape
 
-Lot 6 — Ce soir.
+Lot 6, livraison B : courbe d'altitude tactile, frise à poignées ≥ 44 px, `evaluatePlan`.
 
 ## Outillage (installé dans le dossier personnel)
 
