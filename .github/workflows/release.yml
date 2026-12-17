@@ -12,12 +12,15 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Extract version and create GitHub Release if untagged
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -44,3 +47,52 @@ jobs:
           )"
           # Le tag est créé côté GitHub par l'API Releases (aucune identité Git requise sur le runner).
           gh release create "${TAG}" --target "${GITHUB_SHA}" --title "AstroPlan ${TAG}" --notes "${NOTES}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+  # APK Android signé, attaché à la Release qui vient d'être créée.
+  android:
+    needs: release
+    if: needs.release.outputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/astroplan
+          key: pyodide-${{ hashFiles('scripts/build_mobile_assets.py') }}
+      - run: uv sync
+      - run: npm ci
+        working-directory: mobile
+      - run: uv run python scripts/build_mobile_assets.py
+      - run: npm run build && npx cap sync android
+        working-directory: mobile
+      - name: Build signed APK
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          export ANDROID_KEYSTORE_FILE="${RUNNER_TEMP}/release.jks"
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "${ANDROID_KEYSTORE_FILE}"
+          ./gradlew assembleRelease
+          rm -f "${ANDROID_KEYSTORE_FILE}"
+      - name: Attach APK to the Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          APK="astroplan-${TAG#v}.apk"
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk "${APK}"
+          gh release upload "${TAG}" "${APK}"

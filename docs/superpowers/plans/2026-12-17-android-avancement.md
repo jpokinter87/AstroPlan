@@ -106,9 +106,22 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
   `api.evaluatePlan` donne le plan « Ajusté · score » (ignoré si un nouveau calcul est lancé).
 - Limite connue : losange toujours « Méridien » (pas « Culmination » pour un télescope intelligent).
 
+## Lot 7, livraison A — APK signé dans la Release (v0.47.0)
+
+- Clé de signature **hors dépôt** : `~/.config/astroplan/android-release.jks` + `android-release.properties`
+  (mots de passe ; alias `astroplan`, certificat SHA-256 `209fbc33…4e1e4a6c23`). **À sauvegarder** :
+  sans elle, plus de mise à jour possible sans désinstallation.
+- Secrets GitHub : `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`.
+- `mobile/android/app/build.gradle` : `versionName` lu dans `mobile/package.json`,
+  `versionCode` = majeur×10000 + mineur×100 + correctif ; signature release par variables
+  d'environnement (CI) ou fichier local. APK local : `./gradlew assembleRelease`.
+- `release.yml` : job `android` (après création de la Release) → `astroplan-X.Y.Z.apk` attaché.
+- Passage debug → signé : désinstallation obligatoire une fois (exporter la config avant).
+
 ## Prochaine étape
 
-Lot 7 : Publication (voir le plan).
+Lot 7 B : vérification de mise à jour au lancement + « Partager les journaux » ; puis C (README,
+manuel + PDF, message pour Serge).
 
 ## Outillage (installé dans le dossier personnel)
 

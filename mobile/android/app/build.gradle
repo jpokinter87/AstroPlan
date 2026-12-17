@@ -7,14 +7,31 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Version unique : celle de mobile/package.json (synchronisée par scripts/bump_version.py).
+def appVersion = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
+def (vMajor, vMinor, vPatch) = appVersion.tokenize('.').collect { it.toInteger() }
+
+// Signature de publication : variables d'environnement (CI) ou fichier local hors dépôt.
+def releaseSigning = [
+    storeFile: System.getenv('ANDROID_KEYSTORE_FILE'),
+    storePassword: System.getenv('ANDROID_KEYSTORE_PASSWORD'),
+    keyAlias: System.getenv('ANDROID_KEY_ALIAS'),
+]
+def localSigning = file("${System.getProperty('user.home')}/.config/astroplan/android-release.properties")
+if (!releaseSigning.storeFile && localSigning.exists()) {
+    def props = new Properties()
+    localSigning.withInputStream { props.load(it) }
+    releaseSigning = [storeFile: props.storeFile, storePassword: props.storePassword, keyAlias: props.keyAlias]
+}
+
 android {
     namespace = "fr.astroplan.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "fr.astroplan.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode vMajor * 10000 + vMinor * 100 + vPatch
+        versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,8 +39,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (releaseSigning.storeFile) {
+            release {
+                storeFile file(releaseSigning.storeFile)
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.storePassword
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseSigning.storeFile) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
