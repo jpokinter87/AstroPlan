@@ -12,6 +12,9 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 | 2 — Socle mobile | **Livré et validé** (v0.38.0) : téléphone en mode avion « Moteur prêt en 4.7 s, sans réseau » ; CI verte |
 | 3 — Coquille | **Livré et validé** (v0.39.0, polices v0.39.1) : 4 thèmes, feuilles, bouton retour, aucune barre système en Nuit, vérifiés sur le téléphone |
 | 4 — Sites, matériel, configuration | **Livré et validé** (v0.40.0 sites + horizon, puis matériel + configuration) : GPS, horizon au doigt, rig S50, partage et import de la config du PC vérifiés sur le téléphone |
+| 5 — Cibles | **Livré et validé** (v0.42.0, v0.43.0) |
+| 6 — Ce soir | **Livré et validé** (v0.44.0 à v0.46.0) |
+| 7 — Publication | **Clos le 17/12/2026** (v0.47.0 APK signé, v0.48.0 mise à jour + journaux, docs) ; annonce envoyée à Serge |
 
 ## Lot 3 — fait
 
@@ -137,11 +140,13 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - README : section « Application Android » (installation par APK, sources inconnues, mise à
   jour, journaux) + puce Confidentialité ; manuel : section 11 (suivantes renumérotées) +
   ligne « refuse d'installer la mise à jour » ; PDF régénéré (18 pages).
-- Message d'annonce pour Serge (skill message-user).
+- Message d'annonce envoyé à Serge le 17/12/2026 (installation, import de la config du PC,
+  retours terrain attendus).
 
 ## Prochaine étape
 
-Lot 7 terminé après l'envoi du message à Serge. Ensuite : version 2 (après retours terrain).
+Version 1 terminée. Attendre les retours terrain de Serge, puis version 2 (voir le plan :
+météo + 7 nuits hors ligne, cadrage/mosaïque DSS2, horizon depuis photo 360°, sessions).
 
 ## Outillage (installé dans le dossier personnel)
 
