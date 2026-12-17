@@ -35,3 +35,44 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      # Distribution Pyodide (≈ 340 Mo), téléchargée une fois puis gardée en cache.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/astroplan
+          key: pyodide-${{ hashFiles('scripts/build_mobile_assets.py') }}
+      - run: uv sync --extra dev
+      - run: npm ci
+      - run: uv run python scripts/build_mobile_assets.py
+        working-directory: .
+      - run: npm test
+      - run: npm run build
+      # Test croisé : le moteur Pyodide répond comme le PC (tonight, détail, plans).
+      - run: uv run --extra dev pytest -v tests/mobile_cross
+        working-directory: .
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astroplan-debug-apk
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk

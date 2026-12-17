@@ -204,3 +204,13 @@ def create_mobile_app(data_dir: str = "/data") -> FastAPI:
     install_default_transport(FetchTransport(_pyodide_fetch, _navigator_online))
     set_timezone_resolver(_js_timezone)
     return create_app(AppConfig.for_mobile(Path(data_dir)), seed_starter=True)
+
+
+async def handle_js_request(
+    app: FastAPI, method: str, path: str, headers: Any, body: Any
+) -> tuple[int, list[tuple[str, str]], bytes, bool]:
+    """Appelé par le Worker : en-têtes et corps arrivent en objets JS (ou déjà en Python)."""
+    py_headers = headers.to_py() if hasattr(headers, "to_py") else dict(headers or {})
+    raw = bytes(body.to_py()) if hasattr(body, "to_py") else bytes(body or b"")
+    resp = await asgi_request(app, method, path, py_headers, raw)
+    return resp.status, resp.headers, resp.body, resp.writes

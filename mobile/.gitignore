@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Généré par scripts/build_mobile_assets.py (≈ 32 Mo)
+public/pyodide/

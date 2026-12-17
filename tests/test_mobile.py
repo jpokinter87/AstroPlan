@@ -158,3 +158,15 @@ async def test_fetch_transport_ignores_compression_headers_already_decoded() -> 
     async with httpx.AsyncClient(transport=transport) as client:
         resp = await client.get("https://example.org/")
     assert resp.content == b"clair"
+
+
+async def test_handle_js_request_accepts_python_values(tmp_path: Path) -> None:
+    from astroplan.api.app import create_app
+
+    app = create_app(AppConfig.for_mobile(tmp_path / "data"), seed_starter=False)
+    status, headers, body, writes = await mobile.handle_js_request(
+        app, "GET", "/api/health", {"accept": "application/json"}, None
+    )
+    assert (status, writes) == (200, False)
+    assert json.loads(body)["status"] == "ok"
+    assert ("content-type", "application/json") in headers
