@@ -2,7 +2,7 @@
 
 Spec : `2026-12-17-application-android-design.md` ; plan : `../plans/2026-12-17-application-android-plan.md`.
 
-## Verdict provisoire : GO, sous réserve de la mesure sur le téléphone de référence
+## Verdict : GO (mesuré sur le téléphone de référence le 17/12/2026)
 
 Le backend AstroPlan **tel quel** (roue `astroplan-0.36.2`, `create_app()` inchangé) tourne dans
 Pyodide 314.0.8 (Python 3.14, astropy 7.2, numpy 2.4.6), dans Node, dans Chromium et dans la
@@ -31,6 +31,44 @@ WebView d'Android 16 (émulateur), avec quatre parades seulement, toutes hors du
 L'émulateur tourne sur un processeur de PC : **ces chiffres ne valent pas mesure sur téléphone**.
 Seuils go à vérifier sur le téléphone de référence : démarrage ≤ 10 s, `tonight` ≤ 5 s, plan de
 4 cibles ≤ 5 s.
+
+## Mesure sur le téléphone de référence (Android 10, WebView, APK `fr.astroplan.essai`)
+
+Deux lancements successifs : d'abord en **mode avion**, puis **avec réseau**.
+
+| Étape (s) | Mode avion | Avec réseau | Seuil go |
+| :--- | ---: | ---: | ---: |
+| 1 noyau Python | 1,27 | 1,08 | |
+| 2 paquets | 0,61 | 0,61 | |
+| 3 roues locales | 0,28 | 0,28 | |
+| 4 lecture IndexedDB | 0,03 | 0,01 | |
+| 5 parades | 0,81 | 0,81 | |
+| 6 `create_app` | 2,58 | 2,58 | |
+| **Démarrage total** | **5,58** | **5,37** | ≤ 10 |
+| `tonight` 1er / 2e appel | **1,24** / 0,58 | **1,21** / 0,55 | ≤ 5 |
+| Plan de 2 cibles | 1,01 | 0,99 | |
+| **Plan de 4 cibles** | **1,30** | **1,28** | ≤ 5 |
+| Fiche M31 | 0,48 | 0,45 | |
+| Saison (12 mois) | 2,60 | 2,42 | |
+| Fuseau (44,5 N 6 E) | Europe/Paris | Europe/Paris | |
+| Sites en base | 2 | 3 | +1 par lancement |
+| Mémoire WebAssembly | 224 Mo | 224 Mo | |
+| Photos et miniatures M31, Melotte 15 | `AbortError` (attendu) | 200, Wikimedia, 0,0 à 0,3 s | |
+| Terminé depuis l'ouverture | 49,9 s | 15,9 s | |
+
+- **Tous les seuils go sont tenus** avec une marge d'un facteur 2 à 4 : le téléphone est
+  seulement 1,1 à 1,7 fois plus lent que l'émulateur. APK 30 Mo ≤ 80 Mo.
+- **Hors ligne : le calcul fonctionne entièrement** ; la persistance est confirmée sur l'appareil
+  (2 sites puis 3, IndexedDB relue).
+- Le téléphone est sous **Android 10**, en dessous de la cible de la spec (Android 11+) : la cible
+  pourrait être abaissée à Android 10 (minSdk 26 déjà prévu).
+- **À corriger au lot 2 — l'attente réseau hors ligne** : en mode avion, les 4 appels photo ont
+  coûté ≈ 34 s (49,9 − 15,9) avant `AbortError`, soit ≈ 8,5 s chacun. L'application ne doit ni
+  attendre ni bloquer l'affichage : tester `navigator.onLine` avant tout appel, délai court,
+  et photos chargées en arrière-plan, après le plan.
+- Le temps « depuis l'ouverture » (15,9 s) inclut ≈ 3 s de chargement de la page et de la WebView
+  hors Python, et l'enchaînement de toutes les mesures : ce n'est pas l'attente réelle d'un
+  utilisateur, qui verrait le premier écran après ≈ 8 s (page + démarrage).
 
 ## Les quatre parades (à reprendre au lot 2, dans une config mobile)
 
@@ -67,8 +105,6 @@ Seuils go à vérifier sur le téléphone de référence : démarrage ≤ 10 s, 
 - Outillage : Capacitor 9.2 (CLI exige **Node ≥ 24**), compileSdk/targetSdk 37, minSdk 26,
   JDK 21 complet (avec `javac`), Gradle 9.8.
 
-## Reste à faire pour clore le lot 0
+## Reste ouvert (sans effet sur le go)
 
-- Mesure sur le **téléphone de référence**, en mode avion puis avec réseau (APK d'essai
-  `fr.astroplan.essai`, écran unique « Démarrer la mesure »).
 - Miniature de repli par relevé (hips2fits, objet sans photo Wikimedia) dans la WebView : non testée.
