@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
 import { AltitudeChart } from "@shared/components/AltitudeChart";
-import type { Site, TargetNightDetail, TargetSeason } from "@shared/types/astro";
+import type { Site, Target, TargetNightDetail, TargetSeason } from "@shared/types/astro";
 import {
   fitsSky,
   formatDuration,
@@ -14,6 +14,7 @@ import {
   seasonSentence,
 } from "@shared/utils/format";
 import { SubHeader } from "../settings/SubHeader";
+import { Thumb } from "./Thumb";
 
 const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
@@ -25,6 +26,7 @@ export function TargetScreen(props: {
   nightDate: string;
   pinned: boolean;
   onTogglePin: () => void;
+  onPhoto: (target: Target) => void;
   onBack: () => void;
 }) {
   const { targetId, site, rigId, nightDate } = props;
@@ -75,7 +77,22 @@ export function TargetScreen(props: {
         !failed && <p className="m-muted">Calcul de la fiche…</p>
       ) : (
         <>
-          {t.common_name_fr && <p className="m-target-common">{t.common_name_fr}</p>}
+          <div className="m-target-hero">
+            <button
+              type="button"
+              className="m-thumb-btn"
+              aria-label="Agrandir (photo HD)"
+              onClick={() => props.onPhoto(t)}
+            >
+              <Thumb targetId={t.id} size={96} />
+            </button>
+            <div className="m-stack">
+              {t.common_name_fr && <p className="m-target-common">{t.common_name_fr}</p>}
+              <button type="button" className="m-btn" onClick={() => props.onPhoto(t)}>
+                Photo HD
+              </button>
+            </div>
+          </div>
           <div className="m-target-badges">
             <span className="m-badge">{OBJECT_TYPE_LABELS[t.object_type]}</span>
             {t.constellation && <span className="m-badge">{t.constellation}</span>}

@@ -6,7 +6,7 @@ import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { api } from "@shared/api/client";
 import { setTransport } from "@shared/api/transport";
 import { NightRedFilter } from "@shared/components/NightRedFilter";
-import type { RigWithOptics, Site } from "@shared/types/astro";
+import type { RigWithOptics, Site, Target } from "@shared/types/astro";
 import { todayIsoDate } from "@shared/utils/format";
 import {
   loadStoredThemeChoice,
@@ -20,6 +20,7 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { TargetsPage } from "./pages/TargetsPage";
 import { FiltersSheet } from "./pages/targets/FiltersSheet";
 import { DEFAULT_TARGET_FILTERS, type TargetFilters } from "./pages/targets/filters";
+import { PhotoViewer } from "./pages/targets/PhotoViewer";
 import { TargetScreen } from "./pages/targets/TargetScreen";
 import { TonightPage } from "./pages/TonightPage";
 import {
@@ -76,6 +77,7 @@ export function App() {
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
   const [targetFilters, setTargetFilters] = useState<TargetFilters>(DEFAULT_TARGET_FILTERS);
   const [openTargetId, setOpenTargetId] = useState<string | null>(null);
+  const [photoTarget, setPhotoTarget] = useState<Target | null>(null);
   // Épinglées pour la nuit (en mémoire, comme sur le PC) : reprises par « Ce soir » au lot 6.
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
   // Position dans la liste des cibles, rétablie au retour de la fiche.
@@ -132,13 +134,20 @@ export function App() {
   }, [themeChoice, activeSite]);
 
   // Bouton retour Android : lit l'état courant via une référence (écouteur posé une fois).
-  const nav = useRef({ sheetOpen: false, tab, settingsView, targetOpen: false });
-  nav.current = { sheetOpen: sheet !== null, tab, settingsView, targetOpen: openTargetId !== null };
+  const nav = useRef({ sheetOpen: false, tab, settingsView, targetOpen: false, photoOpen: false });
+  nav.current = {
+    sheetOpen: sheet !== null,
+    tab,
+    settingsView,
+    targetOpen: openTargetId !== null,
+    photoOpen: photoTarget !== null,
+  };
   useEffect(() => {
     if (!native) return;
     const handle = NativeApp.addListener("backButton", () => {
       const action = decideBack(nav.current);
-      if (action === "close-sheet") setSheet(null);
+      if (action === "close-photo") setPhotoTarget(null);
+      else if (action === "close-sheet") setSheet(null);
       else if (action === "close-target") setOpenTargetId(null);
       else if (action === "settings-up")
         setSettingsView(parentView(nav.current.settingsView) ?? SETTINGS_HOME);
@@ -212,6 +221,7 @@ export function App() {
             nightDate={nightDate}
             pinned={pinnedTargetIds.includes(openTargetId)}
             onTogglePin={() => togglePin(openTargetId)}
+            onPhoto={setPhotoTarget}
             onBack={() => setOpenTargetId(null)}
           />
         )}
@@ -243,6 +253,7 @@ export function App() {
         )}
       </main>
       <TabBar tab={tab} onChange={setTab} />
+      {photoTarget && <PhotoViewer target={photoTarget} onClose={() => setPhotoTarget(null)} />}
       {sheet === "site" && (
         <SiteSheet
           sites={sites}

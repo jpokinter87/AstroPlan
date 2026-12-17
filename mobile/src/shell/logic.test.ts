@@ -58,7 +58,13 @@ describe("barres système Android", () => {
 
 describe("bouton retour Android", () => {
   const home = SETTINGS_HOME;
-  const base = { sheetOpen: false, tab: "tonight" as TabId, settingsView: home, targetOpen: false };
+  const base = {
+    sheetOpen: false,
+    tab: "tonight" as TabId,
+    settingsView: home,
+    targetOpen: false,
+    photoOpen: false,
+  };
 
   it("ferme d'abord la feuille ouverte", () => {
     expect(decideBack({ ...base, sheetOpen: true, tab: "targets" })).toBe("close-sheet");
@@ -78,6 +84,11 @@ describe("bouton retour Android", () => {
     const state = { ...base, tab: "targets" as TabId, targetOpen: true };
     expect(decideBack(state)).toBe("close-target");
     expect(decideBack({ ...state, sheetOpen: true })).toBe("close-sheet");
+  });
+
+  it("ferme la Photo HD avant la fiche de la cible", () => {
+    const state = { ...base, tab: "targets" as TabId, targetOpen: true, photoOpen: true };
+    expect(decideBack(state)).toBe("close-photo");
   });
 
   it("revient à « Ce soir », puis met l'application en arrière-plan", () => {

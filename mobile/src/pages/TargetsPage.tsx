@@ -4,6 +4,7 @@ import type { CatalogTonightResponse, Site, TargetSeason } from "@shared/types/a
 import { formatDuration } from "@shared/utils/format";
 import { reportProblem } from "../shell/problems";
 import { extraFilterCount, filterItems, type TargetFilters } from "./targets/filters";
+import { Thumb } from "./targets/Thumb";
 
 const QUERY_DELAY_MS = 400;
 
@@ -124,25 +125,32 @@ export function TargetsPage(props: {
       <ul className="m-list m-targets">
         {items.map((item) => (
           <li key={item.target.id}>
-            <button type="button" className="m-list-item" onClick={() => props.onOpen(item.target.id)}>
-              <span className="m-target-name">
-                <strong>{item.target.id}</strong> {item.target.common_name_fr}
-              </span>
-              <span className="m-muted">
-                {item.target.object_type} ·{" "}
-                {item.total_visible_minutes > 0
-                  ? `${formatDuration(item.total_visible_minutes)} · max ${item.max_altitude_deg.toFixed(0)}°`
-                  : "Non visible"}
-                {item.framing.total_panels > 1
-                  ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
-                  : ""}
-              </span>
-              <span className="m-target-badges">
-                {props.pinnedTargetIds.includes(item.target.id) && (
-                  <span className="m-badge">★ Épinglée</span>
-                )}
-                {item.filters.moon_warning && <span className="m-badge">☾ Lune</span>}
-                {item.target.extended && <span className="m-badge">Hors sélection</span>}
+            <button
+              type="button"
+              className="m-list-item m-target-row"
+              onClick={() => props.onOpen(item.target.id)}
+            >
+              <Thumb targetId={item.target.id} size={48} />
+              <span className="m-target-info">
+                <span className="m-target-name">
+                  <strong>{item.target.id}</strong> {item.target.common_name_fr}
+                </span>
+                <span className="m-muted">
+                  {item.target.object_type} ·{" "}
+                  {item.total_visible_minutes > 0
+                    ? `${formatDuration(item.total_visible_minutes)} · max ${item.max_altitude_deg.toFixed(0)}°`
+                    : "Non visible"}
+                  {item.framing.total_panels > 1
+                    ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
+                    : ""}
+                </span>
+                <span className="m-target-badges">
+                  {props.pinnedTargetIds.includes(item.target.id) && (
+                    <span className="m-badge">★ Épinglée</span>
+                  )}
+                  {item.filters.moon_warning && <span className="m-badge">☾ Lune</span>}
+                  {item.target.extended && <span className="m-badge">Hors sélection</span>}
+                </span>
               </span>
             </button>
           </li>

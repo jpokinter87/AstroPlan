@@ -76,13 +76,14 @@ export function parentView(view: SettingsView): SettingsView | null {
 }
 
 export type BackAction =
+  | "close-photo"
   | "close-sheet"
   | "close-target"
   | "settings-up"
   | "go-tonight"
   | "background";
 
-/** Retour Android : feuille ouverte -> la fermer ; fiche d'une cible -> revenir à la liste ;
+/** Retour Android : Photo HD ouverte -> la fermer ; feuille ouverte -> la fermer ; fiche d'une cible -> revenir à la liste ;
  * sous-écran de Réglages -> remonter d'un niveau ; autre onglet -> Ce soir ; sinon arrière-plan
  * (le moteur reste chargé, la réouverture est immédiate). */
 export function decideBack(state: {
@@ -90,7 +91,9 @@ export function decideBack(state: {
   tab: TabId;
   settingsView: SettingsView;
   targetOpen: boolean;
+  photoOpen: boolean;
 }): BackAction {
+  if (state.photoOpen) return "close-photo";
   if (state.sheetOpen) return "close-sheet";
   if (state.tab === "targets" && state.targetOpen) return "close-target";
   if (state.tab === "settings" && parentView(state.settingsView)) return "settings-up";

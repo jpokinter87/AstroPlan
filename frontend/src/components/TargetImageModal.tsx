@@ -11,7 +11,7 @@ import { formatDecDms, formatRaHms } from "../utils/format";
 
 export type ImageSourceTab = "wikimedia" | SkySurveyId;
 
-const SURVEY_LABELS: Record<SkySurveyId, { name: string; credit: string }> = {
+export const SURVEY_LABELS: Record<SkySurveyId, { name: string; credit: string }> = {
   panstarrs: {
     name: "Pan-STARRS HD",
     credit: "Pan-STARRS1 DR1 couleur via CDS Strasbourg (accès libre)",
