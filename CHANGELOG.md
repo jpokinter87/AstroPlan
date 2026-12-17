@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.41.0** | 2026-12-17 | [mobile] Réglages — matériel et configuration |
 | **0.40.0** | 2026-12-17 | [mobile] Réglages — sites et horizon au doigt |
 | **0.39.2** | 2026-12-17 | [mobile] résoudre React depuis mobile/ pour le code partagé de frontend/ |
 | **0.39.1** | 2026-12-17 | [mobile] charger les polices IBM Plex Sans et JetBrains Mono comme sur le PC |
