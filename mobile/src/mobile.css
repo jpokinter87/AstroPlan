@@ -228,3 +228,191 @@ button {
 .m-splash {
   padding: calc(var(--safe-top) + 1.5rem) 1.5rem;
 }
+
+/* Réglages : sous-écrans, formulaires, horizon. */
+.m-subheader {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.m-subheader .m-page-title {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-back {
+  min-width: var(--touch);
+  min-height: var(--touch);
+  font-size: 1.6rem;
+  line-height: 1;
+  background: none;
+  border: none;
+  color: var(--accent);
+}
+
+.m-list .m-list-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.5rem 0.8rem;
+}
+
+.m-list-item:disabled {
+  opacity: 0.55;
+}
+
+.m-badge {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.75rem;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+}
+
+.m-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.m-btn-danger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.m-btn:disabled {
+  opacity: 0.55;
+}
+
+.m-page > .m-btn,
+.m-page > .m-list {
+  margin-top: 0.6rem;
+}
+
+.m-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.m-form .m-section-title {
+  margin-bottom: 0;
+}
+
+.m-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.m-field .m-input {
+  width: 100%;
+  font-size: 1rem;
+}
+
+.m-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.m-wrap {
+  flex-wrap: wrap;
+}
+
+.m-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.m-narrow {
+  flex: 0 0 5rem;
+}
+
+.m-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.m-file {
+  display: inline-flex;
+  align-items: center;
+}
+
+.m-check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+.m-check input {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--accent);
+}
+
+.m-note {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--success-soft);
+  border-radius: 8px;
+}
+
+.m-note-error {
+  background: var(--danger-soft);
+}
+
+.m-horizon {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.m-horizon-chart {
+  width: 100%;
+  height: auto;
+  background: var(--chart-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+}
+
+.m-details summary {
+  min-height: var(--touch);
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+}
+
+.m-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.m-table th {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.m-table td {
+  padding: 2px;
+}
+
+.m-table .m-input {
+  width: 100%;
+}

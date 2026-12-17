@@ -1,4 +1,8 @@
+import type { RigWithOptics, Site } from "@shared/types/astro";
 import type { ThemeChoice } from "@shared/utils/theme";
+import { parentView, SETTINGS_HOME, type SettingsView } from "../shell/logic";
+import { SiteEditor } from "./settings/SiteEditor";
+import { SitesScreen } from "./settings/SitesScreen";
 
 const THEMES: ReadonlyArray<readonly [ThemeChoice, string]> = [
   ["auto", "Auto"],
@@ -10,10 +14,65 @@ const THEMES: ReadonlyArray<readonly [ThemeChoice, string]> = [
 export function SettingsPage(props: {
   themeChoice: ThemeChoice;
   onThemeChange: (choice: ThemeChoice) => void;
+  view: SettingsView;
+  onView: (view: SettingsView) => void;
+  sites: Site[];
+  rigs: RigWithOptics[];
+  /** Recharge sites et matériel (barre haute comprise) après une modification. */
+  reload: () => Promise<void>;
 }) {
+  const { view, onView } = props;
+  const back = () => onView(parentView(view) ?? SETTINGS_HOME);
+
+  if (view.screen === "sites") {
+    return (
+      <SitesScreen
+        sites={props.sites}
+        onOpen={(siteId) => onView({ screen: "site", siteId })}
+        onBack={back}
+      />
+    );
+  }
+  if (view.screen === "site") {
+    return (
+      <SiteEditor
+        sites={props.sites}
+        siteId={view.siteId}
+        onSaved={async (site) => {
+          await props.reload();
+          onView({ screen: "site", siteId: site.id });
+        }}
+        onDeleted={async () => {
+          await props.reload();
+          onView({ screen: "sites" });
+        }}
+        onBack={back}
+      />
+    );
+  }
+
   return (
     <section className="m-page">
       <h1 className="m-page-title">Réglages</h1>
+      <ul className="m-list">
+        <li>
+          <button type="button" className="m-list-item" onClick={() => onView({ screen: "sites" })}>
+            <strong>Sites</strong>
+            <span className="m-muted">
+              {props.sites.length} site{props.sites.length > 1 ? "s" : ""} · position, ciel, horizon
+            </span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="m-list-item" disabled>
+            <strong>Matériel</strong>
+            <span className="m-muted">
+              {props.rigs.length} configuration{props.rigs.length > 1 ? "s" : ""} · prochaine
+              livraison
+            </span>
+          </button>
+        </li>
+      </ul>
       <h2 className="m-section-title">Thème</h2>
       <div className="m-segmented" role="group" aria-label="Thème d'affichage">
         {THEMES.map(([choice, label]) => (
@@ -27,9 +86,7 @@ export function SettingsPage(props: {
           </button>
         ))}
       </div>
-      <p className="m-muted">
-        Auto suit la hauteur du Soleil au site choisi. Sites, matériel et configuration : lot 4.
-      </p>
+      <p className="m-muted">Auto suit la hauteur du Soleil au site choisi.</p>
       <p className="m-muted">AstroPlan v{__APP_VERSION__}</p>
     </section>
   );

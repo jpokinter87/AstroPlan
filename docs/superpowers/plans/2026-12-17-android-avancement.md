@@ -11,7 +11,7 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 | 1 — Échange de configuration | **Livré** (v0.37.0, poussé) |
 | 2 — Socle mobile | **Livré et validé** (v0.38.0) : téléphone en mode avion « Moteur prêt en 4.7 s, sans réseau » ; CI verte |
 | 3 — Coquille | **Livré et validé** (v0.39.0, polices v0.39.1) : 4 thèmes, feuilles, bouton retour, aucune barre système en Nuit, vérifiés sur le téléphone |
-| 4 — Sites, matériel, configuration | **À faire** (prochain lot) |
+| 4 — Sites, matériel, configuration | **En cours** : livraison A (sites + horizon) validée sur le téléphone ; livraison B (matériel + configuration) à faire |
 
 ## Lot 3 — fait
 
@@ -29,10 +29,22 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - Vérifié : `tsc`, vitest mobile 15 + PC 79, build, captures Chromium des 4 thèmes et des
   feuilles. APK : `~/Téléchargements/astroplan-0.39.2-debug.apk`.
 
+## Lot 4, livraison A — fait
+
+- Réglages : accueil → sous-écrans (`SettingsView` dans `shell/logic.ts`, retour Android remonte
+  d'un niveau via `decideBack` → `settings-up`). « Gérer… » des feuilles ouvre le sous-écran.
+- `mobile/src/pages/settings/` : `SitesScreen` (liste, défaut), `SiteEditor` (GPS via
+  `@capacitor/geolocation`, recherche de ville, ciel en mots + Bortle), `HorizonChart` (profil
+  tactile : prise du point le plus proche à 22 px, ajout, suppression ; tri au relâchement),
+  import `.hrz/.csv/.xlsx`, copie d'un site, horizon plat. Confirmations en ligne (pas de
+  `window.confirm`).
+- openpyxl chargé à la demande (`onDemand` du manifeste) au premier import d'horizon.
+- Vérifié sur le téléphone : GPS, recherche de ville avec réseau, horizon au doigt, import.
+
 ## Prochaine étape
 
-Lot 4 (voir le plan) : écrans Réglages → sites, matériel, import/export de configuration ; les
-liens « Gérer… » des feuilles Site et Matériel y mènent déjà.
+Lot 4, livraison B : Matériel (`RigsScreen`, préréglages, filtres, champ calculé) et
+Configuration (export JSON par `@capacitor/filesystem` + `@capacitor/share`, import avec aperçu).
 
 ## Outillage (installé dans le dossier personnel)
 

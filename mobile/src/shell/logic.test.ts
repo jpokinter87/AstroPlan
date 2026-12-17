@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { RigWithOptics, Site } from "@shared/types/astro";
-import { decideBack, formatNightLabel, pickSelection, shiftNight, systemBarsFor } from "./logic";
+import {
+  decideBack,
+  formatNightLabel,
+  parentView,
+  pickSelection,
+  SETTINGS_HOME,
+  shiftNight,
+  systemBarsFor,
+} from "./logic";
 
 const site = (id: string, is_default = false) => ({ id, name: id, is_default }) as Site;
 const rig = (id: string, is_default = false) => ({ rig: { id, name: id, is_default } }) as RigWithOptics;
@@ -48,12 +56,33 @@ describe("barres système Android", () => {
 });
 
 describe("bouton retour Android", () => {
+  const home = SETTINGS_HOME;
+
   it("ferme d'abord la feuille ouverte", () => {
-    expect(decideBack({ sheetOpen: true, tab: "targets" })).toBe("close-sheet");
+    expect(decideBack({ sheetOpen: true, tab: "targets", settingsView: home })).toBe("close-sheet");
+    expect(
+      decideBack({ sheetOpen: true, tab: "settings", settingsView: { screen: "sites" } }),
+    ).toBe("close-sheet");
+  });
+
+  it("remonte d'un niveau dans Réglages avant de quitter l'onglet", () => {
+    expect(
+      decideBack({ sheetOpen: false, tab: "settings", settingsView: { screen: "site", siteId: "a" } }),
+    ).toBe("settings-up");
+    expect(decideBack({ sheetOpen: false, tab: "settings", settingsView: home })).toBe("go-tonight");
   });
 
   it("revient à « Ce soir », puis met l'application en arrière-plan", () => {
-    expect(decideBack({ sheetOpen: false, tab: "settings" })).toBe("go-tonight");
-    expect(decideBack({ sheetOpen: false, tab: "tonight" })).toBe("background");
+    expect(decideBack({ sheetOpen: false, tab: "targets", settingsView: home })).toBe("go-tonight");
+    expect(decideBack({ sheetOpen: false, tab: "tonight", settingsView: home })).toBe("background");
+  });
+});
+
+describe("écrans de Réglages", () => {
+  it("une fiche remonte à sa liste, une liste à l'accueil, l'accueil à rien", () => {
+    expect(parentView({ screen: "site", siteId: "" })).toEqual({ screen: "sites" });
+    expect(parentView({ screen: "rig", rigId: "x" })).toEqual({ screen: "rigs" });
+    expect(parentView({ screen: "config" })).toEqual(SETTINGS_HOME);
+    expect(parentView(SETTINGS_HOME)).toBeNull();
   });
 });

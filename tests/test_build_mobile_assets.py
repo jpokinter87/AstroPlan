@@ -43,3 +43,15 @@ def test_locked_wheel_reads_url_and_hash_from_uv_lock() -> None:
     url, sha = locked_wheel(uv_lock, "reportlab")
     assert url.startswith("https://files.pythonhosted.org/") and url.endswith("-py3-none-any.whl")
     assert len(sha) == 64
+
+
+@pytest.mark.parametrize(
+    ("name", "filename_start"), [("openpyxl", "openpyxl-"), ("et-xmlfile", "et_xmlfile-")]
+)
+def test_locked_wheel_accepts_py2_py3_tag_and_normalized_name(
+    name: str, filename_start: str
+) -> None:
+    uv_lock = (Path(__file__).resolve().parents[1] / "uv.lock").read_text(encoding="utf-8")
+    url, sha = locked_wheel(uv_lock, name)
+    assert url.rsplit("/", 1)[1].startswith(filename_start) and url.endswith("-none-any.whl")
+    assert len(sha) == 64

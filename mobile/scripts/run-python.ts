@@ -18,6 +18,8 @@ const { loadPyodide } = (await import(pathToFileURL(baseDir + "pyodide.mjs").hre
 };
 
 const py = await bootPython({ loadPyodide, baseUrl: baseDir, manifest, tzLookup: tzlookup });
+// Roues chargées à la demande dans l'application (openpyxl) : ici d'emblée, pour le scénario.
+await py.loadPackage((manifest.onDemand ?? []).map((w) => baseDir + w));
 py.runPython(readFileSync(process.argv[2], "utf8"));
 const out = await py.runPythonAsync("import json\njson.dumps(await run(_app))");
 process.stdout.write(String(out));

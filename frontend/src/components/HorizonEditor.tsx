@@ -19,11 +19,11 @@ const CARDINALS: Array<[number, string]> = [
   [360, "N"],
 ];
 
-function sortHorizon(pts: HorizonPoint[]): HorizonPoint[] {
+export function sortHorizon(pts: HorizonPoint[]): HorizonPoint[] {
   return [...pts].sort((a, b) => a.azimuth_deg - b.azimuth_deg);
 }
 
-function interpAlt(sorted: HorizonPoint[], az: number): number {
+export function interpAlt(sorted: HorizonPoint[], az: number): number {
   if (sorted.length === 0) return 0;
   if (sorted.length === 1) return sorted[0].altitude_deg;
   const wrapped = ((az % 360) + 360) % 360;

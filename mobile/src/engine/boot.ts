@@ -8,6 +8,8 @@ export interface Manifest {
   pyodide: string;
   packages: string[];
   wheels: string[];
+  /** Roues chargées à la demande (openpyxl, pour l'import d'horizon .xlsx). */
+  onDemand?: string[];
 }
 
 export type LoadPyodide = (options: { indexURL: string }) => Promise<PyodideAPI>;

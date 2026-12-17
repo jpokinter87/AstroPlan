@@ -38,11 +38,12 @@ CORE_FILES = (
     "pyodide-lock.json",
 )
 # Dépendances d'AstroPlan fournies par Pyodide (compilées pour WebAssembly).
-# Absentes volontairement : uvicorn (serveur PC), timezonefinder (remplacé côté JS),
-# openpyxl (import d'horizon .xlsx, chargé à la demande plus tard).
+# Absentes volontairement : uvicorn (serveur PC), timezonefinder (remplacé côté JS).
 PYODIDE_PACKAGES = ("astropy", "fastapi", "httpx", "numpy", "packaging", "pillow", "pydantic")
-# Roue pure Python hors dépôt Pyodide, à la version figée dans uv.lock.
+# Roues pures Python hors dépôt Pyodide, aux versions figées dans uv.lock.
 PYPI_WHEELS = ("reportlab",)
+# Chargées seulement au premier import d'horizon (.xlsx), pour ne pas allonger le démarrage.
+ON_DEMAND_WHEELS = ("openpyxl", "et-xmlfile")
 
 
 def _normalize(name: str) -> str:
@@ -68,10 +69,13 @@ def resolve_packages(lock: dict[str, object], roots: tuple[str, ...]) -> list[st
 
 
 def locked_wheel(uv_lock: str, name: str) -> tuple[str, str]:
-    """URL et SHA-256 de la roue `py3-none-any` de `name` figée dans uv.lock."""
+    """URL et SHA-256 de la roue pure Python (`py3-none-any`) de `name` figée dans uv.lock."""
+    stem = re.sub(r"[-_.]+", "[-_.]", name)
     m = re.search(
-        rf'url = "(https://[^"]+/{name}-[0-9.]+-py3-none-any\.whl)", hash = "sha256:([0-9a-f]+)"',
+        rf'url = "(https://[^"]+/{stem}-[0-9.]+-(?:py2\.)?py3-none-any\.whl)", '
+        r'hash = "sha256:([0-9a-f]+)"',
         uv_lock,
+        re.IGNORECASE,
     )
     if m is None:
         raise SystemExit(f"Roue {name} introuvable dans uv.lock")
@@ -125,6 +129,14 @@ def _build_astroplan_wheel(dest: Path) -> str:
         return wheel.name
 
 
+def _copy_locked_wheel(uv_lock: str, name: str) -> str:
+    url, sha = locked_wheel(uv_lock, name)
+    filename = url.rsplit("/", 1)[1]
+    _download(url, CACHE_DIR / "wheels" / filename, sha)
+    shutil.copy2(CACHE_DIR / "wheels" / filename, OUT_DIR / filename)
+    return filename
+
+
 def main() -> int:
     src = _pyodide_dir()
     lock = json.loads((src / "pyodide-lock.json").read_text(encoding="utf-8"))
@@ -140,17 +152,20 @@ def main() -> int:
 
     wheels = [_build_astroplan_wheel(OUT_DIR)]
     uv_lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
-    for name in PYPI_WHEELS:
-        url, sha = locked_wheel(uv_lock, name)
-        filename = url.rsplit("/", 1)[1]
-        wheels.append(_download(url, CACHE_DIR / "wheels" / filename, sha).name)
-        shutil.copy2(CACHE_DIR / "wheels" / filename, OUT_DIR / filename)
+    wheels += [_copy_locked_wheel(uv_lock, name) for name in PYPI_WHEELS]
+    on_demand = [_copy_locked_wheel(uv_lock, name) for name in ON_DEMAND_WHEELS]
 
-    manifest = {"pyodide": PYODIDE_VERSION, "packages": packages, "wheels": wheels}
+    manifest = {
+        "pyodide": PYODIDE_VERSION,
+        "packages": packages,
+        "wheels": wheels,
+        "onDemand": on_demand,
+    }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     size_mb = sum(f.stat().st_size for f in OUT_DIR.iterdir()) / 1e6
     print(
-        f"{OUT_DIR.relative_to(ROOT)} : {len(packages)} paquets, {len(wheels)} roues, "
+        f"{OUT_DIR.relative_to(ROOT)} : {len(packages)} paquets, "
+        f"{len(wheels) + len(on_demand)} roues, "
         f"{size_mb:.1f} Mo"
     )
     return 0

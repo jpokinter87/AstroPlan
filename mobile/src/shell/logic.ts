@@ -50,11 +50,42 @@ export function systemBarsFor(theme: ResolvedTheme): { hidden: boolean; style: "
   return { hidden: theme === "night", style: theme === "day" ? "LIGHT" : "DARK" };
 }
 
-export type BackAction = "close-sheet" | "go-tonight" | "background";
+/** Écrans de Réglages : accueil, listes, puis fiche d'un site ou d'un rig (id vide = création). */
+export type SettingsView =
+  | { screen: "home" }
+  | { screen: "sites" }
+  | { screen: "site"; siteId: string }
+  | { screen: "rigs" }
+  | { screen: "rig"; rigId: string }
+  | { screen: "config" };
 
-/** Retour Android : feuille ouverte -> la fermer ; autre onglet -> Ce soir ; sinon arrière-plan
- * (le moteur reste chargé, la réouverture est immédiate). */
-export function decideBack(state: { sheetOpen: boolean; tab: TabId }): BackAction {
+export const SETTINGS_HOME: SettingsView = { screen: "home" };
+
+/** Écran parent (retour d'un niveau) ; `null` à l'accueil de Réglages. */
+export function parentView(view: SettingsView): SettingsView | null {
+  switch (view.screen) {
+    case "home":
+      return null;
+    case "site":
+      return { screen: "sites" };
+    case "rig":
+      return { screen: "rigs" };
+    default:
+      return SETTINGS_HOME;
+  }
+}
+
+export type BackAction = "close-sheet" | "settings-up" | "go-tonight" | "background";
+
+/** Retour Android : feuille ouverte -> la fermer ; sous-écran de Réglages -> remonter d'un
+ * niveau ; autre onglet -> Ce soir ; sinon arrière-plan (le moteur reste chargé, la réouverture
+ * est immédiate). */
+export function decideBack(state: {
+  sheetOpen: boolean;
+  tab: TabId;
+  settingsView: SettingsView;
+}): BackAction {
   if (state.sheetOpen) return "close-sheet";
+  if (state.tab === "settings" && parentView(state.settingsView)) return "settings-up";
   return state.tab === "tonight" ? "background" : "go-tonight";
 }

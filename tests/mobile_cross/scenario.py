@@ -5,7 +5,9 @@ Ne dépend que de `astroplan.mobile.asgi_request` ; `run(app)` renvoie un dict J
 
 from __future__ import annotations
 
+import base64
 import json
+from io import BytesIO
 from typing import Any
 
 from astroplan.mobile import asgi_request
@@ -18,6 +20,20 @@ async def _json(app: Any, method: str, path: str, payload: object | None = None)
     resp = await asgi_request(app, method, path, {"content-type": "application/json"}, body)
     assert resp.status in (200, 201), (path, resp.status, resp.body[:300])
     return json.loads(resp.body)
+
+
+def _horizon_xlsx() -> str:
+    """Relevé d'horizon en tableur (.xlsx), encodé en base64 comme l'envoie l'interface."""
+    from openpyxl import Workbook
+
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    for row in (("Azimut", "Hauteur"), (0, 10), (90, 18.5), (180, 4), (270, 22)):
+        sheet.append(row)
+    out = BytesIO()
+    book.save(out)
+    return base64.b64encode(out.getvalue()).decode()
 
 
 async def run(app: Any) -> dict[str, Any]:
@@ -46,6 +62,12 @@ async def run(app: Any) -> dict[str, Any]:
         "detail_m31": await _json(app, "GET", f"/api/catalog/M31/detail?{q}"),
         "plan_2": await _json(app, "POST", "/api/planner/plan", {**plan_body, "target_count": 2}),
         "plan_4": await _json(app, "POST", "/api/planner/plan", {**plan_body, "target_count": 4}),
+        "horizon_xlsx": await _json(
+            app,
+            "POST",
+            "/api/sites/parse-horizon",
+            {"filename": "releve.xlsx", "content_base64": _horizon_xlsx()},
+        ),
     }
     # Les identifiants sont tirés au hasard à chaque installation.
     text = json.dumps(result).replace(site["id"], "<site>").replace(rig["id"], "<rig>")

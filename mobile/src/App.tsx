@@ -19,7 +19,16 @@ import { startEngine } from "./engine/engine";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TargetsPage } from "./pages/TargetsPage";
 import { TonightPage } from "./pages/TonightPage";
-import { decideBack, pickSelection, systemBarsFor, type Selection, type TabId } from "./shell/logic";
+import {
+  decideBack,
+  parentView,
+  pickSelection,
+  SETTINGS_HOME,
+  systemBarsFor,
+  type Selection,
+  type SettingsView,
+  type TabId,
+} from "./shell/logic";
 import { DateSheet, RigSheet, SiteSheet } from "./shell/PickSheets";
 import { ProblemBanner } from "./shell/ProblemBanner";
 import { reportProblem } from "./shell/problems";
@@ -60,6 +69,7 @@ export function App() {
   const [nightDate, setNightDate] = useState(todayIsoDate);
   const [tab, setTab] = useState<TabId>("tonight");
   const [sheet, setSheet] = useState<SheetId | null>(null);
+  const [settingsView, setSettingsView] = useState<SettingsView>(SETTINGS_HOME);
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
 
   const loadData = useCallback(async (): Promise<void> => {
@@ -111,21 +121,24 @@ export function App() {
   }, [themeChoice, activeSite]);
 
   // Bouton retour Android : lit l'état courant via une référence (écouteur posé une fois).
-  const nav = useRef({ sheetOpen: false, tab });
-  nav.current = { sheetOpen: sheet !== null, tab };
+  const nav = useRef({ sheetOpen: false, tab, settingsView });
+  nav.current = { sheetOpen: sheet !== null, tab, settingsView };
   useEffect(() => {
     if (!native) return;
     const handle = NativeApp.addListener("backButton", () => {
       const action = decideBack(nav.current);
       if (action === "close-sheet") setSheet(null);
+      else if (action === "settings-up")
+        setSettingsView(parentView(nav.current.settingsView) ?? SETTINGS_HOME);
       else if (action === "go-tonight") setTab("tonight");
       else void NativeApp.minimizeApp();
     });
     return () => void handle.then((h) => h.remove());
   }, []);
 
-  const manage = () => {
+  const manage = (view: SettingsView) => {
     setSheet(null);
+    setSettingsView(view);
     setTab("settings");
   };
 
@@ -165,7 +178,15 @@ export function App() {
         )}
         {tab === "targets" && <TargetsPage />}
         {tab === "settings" && (
-          <SettingsPage themeChoice={themeChoice} onThemeChange={setThemeChoice} />
+          <SettingsPage
+            themeChoice={themeChoice}
+            onThemeChange={setThemeChoice}
+            view={settingsView}
+            onView={setSettingsView}
+            sites={sites}
+            rigs={rigs}
+            reload={loadData}
+          />
         )}
       </main>
       <TabBar tab={tab} onChange={setTab} />
@@ -177,7 +198,7 @@ export function App() {
             setSelection((cur) => ({ ...cur, siteId }));
             setSheet(null);
           }}
-          onManage={manage}
+          onManage={() => manage({ screen: "sites" })}
           onClose={() => setSheet(null)}
         />
       )}
@@ -189,7 +210,7 @@ export function App() {
             setSelection((cur) => ({ ...cur, rigId }));
             setSheet(null);
           }}
-          onManage={manage}
+          onManage={() => manage({ screen: "rigs" })}
           onClose={() => setSheet(null)}
         />
       )}
