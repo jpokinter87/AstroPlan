@@ -10,7 +10,8 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 | 0 — Faisabilité | **GO**, mesuré sur le téléphone de référence (Android 10) |
 | 1 — Échange de configuration | **Livré** (v0.37.0, poussé) |
 | 2 — Socle mobile | **Livré et validé** (v0.38.0) : téléphone en mode avion « Moteur prêt en 4.7 s, sans réseau » ; CI verte |
-| 3 — Coquille | **Code fait**, en attente des captures du téléphone (voir ci-dessous) |
+| 3 — Coquille | **Livré et validé** (v0.39.0, polices v0.39.1) : 4 thèmes, feuilles, bouton retour, aucune barre système en Nuit, vérifiés sur le téléphone |
+| 4 — Sites, matériel, configuration | **À faire** (prochain lot) |
 
 ## Lot 3 — fait
 
@@ -26,13 +27,12 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
   retour (`decideBack`, arrière-plan = `minimizeApp`). `windowBackground` Android `#1a1612`.
 - Bump de version : `mobile/package.json` désormais synchronisé (script + hook).
 - Vérifié : `tsc`, vitest mobile 15 + PC 79, build, captures Chromium des 4 thèmes et des
-  feuilles. APK : `~/Téléchargements/astroplan-0.39.0-debug.apk`.
+  feuilles. APK : `~/Téléchargements/astroplan-0.39.1-debug.apk`.
 
-## Lot 3 — reste à faire
+## Prochaine étape
 
-1. Captures du téléphone : 4 thèmes (Réglages), feuilles Site et Nuit, bouton retour (ferme la
-   feuille, revient à Ce soir, puis passe en arrière-plan), en Nuit aucune barre système visible.
-2. Si OK : pousser (`git push origin main`), puis lot 4 (sites, matériel, configuration).
+Lot 4 (voir le plan) : écrans Réglages → sites, matériel, import/export de configuration ; les
+liens « Gérer… » des feuilles Site et Matériel y mènent déjà.
 
 ## Outillage (installé dans le dossier personnel)
 
