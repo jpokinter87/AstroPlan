@@ -463,7 +463,9 @@ export function App() {
           />
         )}
 
-        {serverChecked && !serverBehind && tab === "sites" && <SitesPage sites={sites} onRefresh={refreshSites} />}
+        {serverChecked && !serverBehind && tab === "sites" && (
+          <SitesPage sites={sites} onRefresh={refreshSites} onRefreshRigs={() => refreshRigs()} />
+        )}
 
         {serverChecked && !serverBehind && tab === "rigs" && (
           <RigsPage

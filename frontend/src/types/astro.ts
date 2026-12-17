@@ -54,6 +54,21 @@ export interface Site {
   is_default: boolean;
 }
 
+/** Ce que change (ou changerait, en aperçu) l'import d'une configuration exportée. */
+export interface ImportReport {
+  dry_run: boolean;
+  sites_new: string[];
+  sites_updated: string[];
+  sites_unchanged: string[];
+  rigs_new: string[];
+  rigs_updated: string[];
+  rigs_unchanged: string[];
+  orientations_new: number;
+  orientations_updated: number;
+  default_site_name: string | null;
+  default_rig_name: string | null;
+}
+
 export interface Rig {
   id: string;
   name: string;

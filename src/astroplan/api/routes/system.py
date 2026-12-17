@@ -7,9 +7,17 @@ import signal
 import time
 from datetime import datetime
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 
+from astroplan import __version__
 from astroplan.api.deps import AppContainer, get_container
+from astroplan.services.config_exchange import (
+    ConfigFormatError,
+    ImportReport,
+    export_config,
+    import_config,
+    parse_config,
+)
 from astroplan.services.diagnostics import ClientLogBatch
 from astroplan.services.updater import UpdateApplyResult, VersionInfo
 
@@ -72,3 +80,30 @@ def export_logs_zip(
         media_type="application/zip",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@router.get("/export-config")
+def export_configuration(
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Response:
+    bundle = export_config(c.sites, c.rigs, app_version=__version__)
+    filename = f"astroplan-config-{datetime.now().strftime('%Y%m%d')}.json"
+    return Response(
+        content=bundle.model_dump_json(indent=2),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/import-config", response_model=ImportReport)
+async def import_configuration(
+    request: Request,
+    dry_run: bool = True,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> ImportReport:
+    """Fusionne un fichier exporté (par identifiant, sans suppression) ; aperçu par défaut."""
+    try:
+        bundle = parse_config(await request.body())
+    except ConfigFormatError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return import_config(bundle, c.sites, c.rigs, dry_run=dry_run)

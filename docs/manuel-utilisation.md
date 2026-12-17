@@ -219,6 +219,19 @@ direction (N, NE, E…). Un poing tendu à bout de bras couvre environ 10°.
 Cliquez sur **Enregistrer**. Cochez **Définir comme site par défaut** pour qu'AstroPlan
 l'utilise d'office.
 
+### Recopier sa configuration sur un autre appareil
+
+Sous la liste des sites, **Échanger la configuration** :
+
+- **Exporter…** enregistre un fichier `astroplan-config-AAAAMMJJ.json` qui contient vos sites
+  (horizons compris), votre matériel, les orientations du capteur mémorisées et vos choix par
+  défaut.
+- **Importer…**, sur l'autre AstroPlan, lit ce fichier et affiche d'abord ce qui va changer
+  (« Sites : 2 nouveaux… »). Rien n'est écrit avant d'avoir cliqué sur **Importer**.
+- L'import **ne supprime jamais rien** : un site déjà importé une fois est mis à jour, vos
+  autres sites restent. Supprimez à la main ceux qui ne servent plus (par exemple le site
+  d'exemple).
+
 ## 5. Étape 2 : déclarer votre matériel
 
 Onglet **Matériel**, bouton **+ Nouveau** (ou modifiez le matériel d'exemple).

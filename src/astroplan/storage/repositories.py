@@ -170,6 +170,39 @@ class SiteRepository:
             _ensure_one_default(conn, "sites")
         return self.get(site_id)
 
+    def upsert(self, site: Site) -> None:
+        """Crée ou remplace le site `site.id` (import), sans toucher au site par défaut."""
+        tz = site.timezone or detect_timezone(site.latitude_deg, site.longitude_deg)
+        horizon_json = json.dumps([p.model_dump() for p in normalize_horizon(site.horizon_points)])
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO sites (
+                    id, name, latitude_deg, longitude_deg, elevation_m, timezone,
+                    bortle_class, min_useful_altitude_deg, horizon_json, is_default, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+                ON CONFLICT (id) DO UPDATE SET
+                    name = excluded.name, latitude_deg = excluded.latitude_deg,
+                    longitude_deg = excluded.longitude_deg, elevation_m = excluded.elevation_m,
+                    timezone = excluded.timezone, bortle_class = excluded.bortle_class,
+                    min_useful_altitude_deg = excluded.min_useful_altitude_deg,
+                    horizon_json = excluded.horizon_json
+                """,
+                (
+                    site.id,
+                    site.name,
+                    site.latitude_deg,
+                    site.longitude_deg,
+                    site.elevation_m,
+                    tz,
+                    site.bortle_class,
+                    site.min_useful_altitude_deg,
+                    horizon_json,
+                    _now_iso(),
+                ),
+            )
+            _ensure_one_default(conn, "sites")
+
     def set_default(self, site_id: str) -> Site | None:
         if self.get(site_id) is None:
             return None
@@ -312,6 +345,60 @@ class RigRepository:
                 _ensure_one_default(conn, "rigs")
             return cur.rowcount > 0
 
+    def upsert(self, rig: Rig) -> None:
+        """Crée ou remplace le rig `rig.id` (import), sans toucher au rig par défaut."""
+        filters_json = json.dumps([f.value for f in rig.owned_filters])
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO rigs (
+                    id, name, category, focal_length_mm, aperture_mm, reducer_factor,
+                    camera_name, sensor_width_mm, sensor_height_mm, pixel_size_um,
+                    sensor_type, allow_camera_rotation, owned_filters_json,
+                    mosaic_overlap_pct, max_mosaic_panels, is_default, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+                ON CONFLICT (id) DO UPDATE SET
+                    name = excluded.name, category = excluded.category,
+                    focal_length_mm = excluded.focal_length_mm,
+                    aperture_mm = excluded.aperture_mm, reducer_factor = excluded.reducer_factor,
+                    camera_name = excluded.camera_name,
+                    sensor_width_mm = excluded.sensor_width_mm,
+                    sensor_height_mm = excluded.sensor_height_mm,
+                    pixel_size_um = excluded.pixel_size_um, sensor_type = excluded.sensor_type,
+                    allow_camera_rotation = excluded.allow_camera_rotation,
+                    owned_filters_json = excluded.owned_filters_json,
+                    mosaic_overlap_pct = excluded.mosaic_overlap_pct,
+                    max_mosaic_panels = excluded.max_mosaic_panels
+                """,
+                (
+                    rig.id,
+                    rig.name,
+                    rig.category.value,
+                    rig.focal_length_mm,
+                    rig.aperture_mm,
+                    rig.reducer_factor,
+                    rig.camera_name,
+                    rig.sensor_width_mm,
+                    rig.sensor_height_mm,
+                    rig.pixel_size_um,
+                    rig.sensor_type.value,
+                    int(rig.allow_camera_rotation),
+                    filters_json,
+                    rig.mosaic_overlap_pct,
+                    rig.max_mosaic_panels,
+                    _now_iso(),
+                ),
+            )
+            _ensure_one_default(conn, "rigs")
+
+    def set_default(self, rig_id: str) -> Rig | None:
+        if self.get(rig_id) is None:
+            return None
+        with self.db.connect() as conn:
+            conn.execute("UPDATE rigs SET is_default = 0")
+            conn.execute("UPDATE rigs SET is_default = 1 WHERE id = ?", (rig_id,))
+        return self.get(rig_id)
+
     def get_camera_pa(self, rig_id: str, target_id: str) -> float | None:
         """Angle du capteur mémorisé pour une cible avec ce rig (None = Auto)."""
         with self.db.connect() as conn:
@@ -328,6 +415,15 @@ class RigRepository:
                 (rig_id,),
             ).fetchall()
             return {r["target_id"]: float(r["camera_pa_deg"]) for r in rows}
+
+    def list_camera_pa(self) -> list[tuple[str, str, float]]:
+        """Toutes les orientations mémorisées : (rig_id, target_id, angle)."""
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT rig_id, target_id, camera_pa_deg FROM framing_orientations "
+                "ORDER BY rig_id, target_id"
+            ).fetchall()
+            return [(r["rig_id"], r["target_id"], float(r["camera_pa_deg"])) for r in rows]
 
     def set_camera_pa(self, rig_id: str, target_id: str, camera_pa_deg: float) -> None:
         with self.db.connect() as conn:

@@ -2,6 +2,7 @@ import type {
   CatalogTonightResponse,
   FramingAnalysis,
   HorizonPoint,
+  ImportReport,
   NightPlan,
   ObjectType,
   ObservationLog,
@@ -125,6 +126,17 @@ export const api = {
   },
   exportHrz: (siteId: string) =>
     downloadFile(`/api/sites/${siteId}/export-hrz`, `horizon_${siteId}.hrz`),
+
+  // Échange de configuration (PC ⇄ téléphone)
+  exportConfig: () => {
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    return downloadFile("/api/system/export-config", `astroplan-config-${stamp}.json`);
+  },
+  importConfig: (fileText: string, dryRun: boolean) =>
+    request<ImportReport>(`/api/system/import-config?dry_run=${dryRun}`, {
+      method: "POST",
+      body: fileText,
+    }),
 
   // Rigs
   listRigs: () => request<RigWithOptics[]>("/api/rigs"),

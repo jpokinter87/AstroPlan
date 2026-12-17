@@ -5,12 +5,14 @@ import { HorizonEditor } from "../components/HorizonEditor";
 import { NumberInput } from "../components/NumberInput";
 import { PanoramaHorizonModal } from "../components/PanoramaHorizonModal";
 import { SiteMap } from "../components/SiteMap";
-import type { GeocodeResult, HorizonPoint, Site } from "../types/astro";
+import type { GeocodeResult, HorizonPoint, ImportReport, Site } from "../types/astro";
+import { describeImportReport } from "../utils/configExchange";
 import { SKY_CHOICES, SKY_LEVEL_LABELS, skyLevelForBortle } from "../utils/format";
 
 interface SitesPageProps {
   sites: Site[];
   onRefresh: (selectDefault?: boolean) => Promise<void>;
+  onRefreshRigs: () => Promise<void>;
 }
 
 const EMPTY_SITE: Site = {
@@ -26,7 +28,7 @@ const EMPTY_SITE: Site = {
   is_default: false,
 };
 
-export function SitesPage({ sites, onRefresh }: SitesPageProps) {
+export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
   const [selectedId, setSelectedId] = useState<string | "new">(sites[0]?.id ?? "new");
   const [form, setForm] = useState<Site>(sites[0] ?? EMPTY_SITE);
   const [saving, setSaving] = useState(false);
@@ -38,6 +40,10 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  // Import de configuration : texte du fichier choisi et aperçu à confirmer.
+  const [pendingImport, setPendingImport] = useState<{ text: string; report: ImportReport } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (selectedId === "new") return;
@@ -222,6 +228,42 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
     setForm({ ...form, horizon_points: next });
   };
 
+  const handleExportConfig = async () => {
+    setError(null);
+    try {
+      await api.exportConfig();
+      setMessage("Configuration exportée : copie le fichier sur l'autre appareil.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Export impossible.");
+    }
+  };
+
+  const handleChooseConfigFile = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    setMessage(null);
+    try {
+      const text = await file.text();
+      setPendingImport({ text, report: await api.importConfig(text, true) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Fichier illisible.");
+    }
+  };
+
+  const handleConfirmImport = async () => {
+    if (!pendingImport) return;
+    try {
+      await api.importConfig(pendingImport.text, false);
+      setPendingImport(null);
+      await Promise.all([onRefresh(true), onRefreshRigs()]);
+      setMessage("Configuration importée.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Import impossible.");
+    }
+  };
+
+  const importLines = pendingImport ? describeImportReport(pendingImport.report) : [];
+
   return (
     <div className="split-layout">
       <div className="card col">
@@ -264,6 +306,60 @@ export function SitesPage({ sites, onRefresh }: SitesPageProps) {
             {s.is_default && <span className="badge badge-accent">Défaut</span>}
           </button>
         ))}
+
+        <div className="col" style={{ marginTop: "1rem", gap: "0.5rem" }}>
+          <strong>Échanger la configuration</strong>
+          <span className="muted">
+            Sites, horizons et matériel, vers ou depuis un autre AstroPlan (téléphone, autre PC).
+          </span>
+          <div className="row" style={{ gap: "0.5rem", flexWrap: "wrap" }}>
+            <button type="button" className="btn btn-sm" onClick={() => void handleExportConfig()}>
+              Exporter…
+            </button>
+            <label className="btn btn-sm">
+              Importer…
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(e) => {
+                  void handleChooseConfigFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+          {pendingImport && (
+            <div className="alert col" style={{ gap: "0.4rem" }}>
+              {importLines.length === 0 ? (
+                <span>Rien à importer : tout est déjà identique.</span>
+              ) : (
+                <>
+                  <span>Ce fichier va ajouter ou modifier (rien ne sera supprimé) :</span>
+                  <ul style={{ margin: 0, paddingLeft: "1.2rem" }}>
+                    {importLines.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="row" style={{ gap: "0.5rem" }}>
+                {importLines.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    onClick={() => void handleConfirmImport()}
+                  >
+                    Importer
+                  </button>
+                )}
+                <button type="button" className="btn btn-sm" onClick={() => setPendingImport(null)}>
+                  {importLines.length > 0 ? "Annuler" : "Fermer"}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <form className="col" onSubmit={(e) => void handleSave(e)}>
