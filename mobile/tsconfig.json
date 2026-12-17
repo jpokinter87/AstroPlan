@@ -16,7 +16,11 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
-    "paths": { "@shared/*": ["../frontend/src/*"] },
+    "paths": {
+      "@shared/*": ["../frontend/src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"]
+    },
     "types": ["node"]
   },
   "include": ["src", "scripts", "../frontend/src/globals.d.ts"]
