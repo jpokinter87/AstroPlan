@@ -9,47 +9,30 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 | :--- | :--- |
 | 0 — Faisabilité | **GO**, mesuré sur le téléphone de référence (Android 10) |
 | 1 — Échange de configuration | **Livré** (v0.37.0, poussé) |
-| 2 — Socle mobile | **Livré** (v0.38.0, poussé). Reste : capture du téléphone en mode avion avec l'APK `~/Téléchargements/astroplan-0.38.0-debug.apk` (attendu : « Moteur prêt en … s, sans réseau », « AstroPlan v0.38.0 ») ; vérifier que le job CI `mobile` passe sur GitHub (`gh run list`) |
-| 3 — Coquille | **En cours** (voir ci-dessous) |
+| 2 — Socle mobile | **Livré et validé** (v0.38.0) : téléphone en mode avion « Moteur prêt en 4.7 s, sans réseau » ; CI verte |
+| 3 — Coquille | **Code fait**, en attente des captures du téléphone (voir ci-dessous) |
 
 ## Lot 3 — fait
 
-- PC, sans changement de comportement : `loadStoredThemeChoice` / `storeThemeChoice` /
-  `THEME_STORAGE_KEY` déplacés dans `frontend/src/utils/theme.ts` ; filtre SVG Nuit extrait dans
-  `frontend/src/components/NightRedFilter.tsx` (utilisé par `App.tsx`). 79 vitest PC OK.
-- `mobile/public/{fonts,fonts.css,img}` : liens symboliques vers `frontend/public` (polices, motif
-  des panneaux de `theme.css`).
-- `@capacitor/app` 9.0.2 installé (bouton retour).
-- `mobile/src/shell/logic.ts` + `logic.test.ts` (9 tests OK) : `formatNightLabel`, `shiftNight`,
-  `pickSelection`, `systemBarsFor`, `decideBack`.
+- PC, sans changement de comportement : préférences de thème dans `frontend/src/utils/theme.ts`,
+  filtre SVG Nuit dans `frontend/src/components/NightRedFilter.tsx`.
+- `mobile/src/shell/` : `logic.ts` (testé), `problems.ts` (testé : un abonné tardif reçoit le
+  problème en cours), `TopBar` (2 lignes : site · rig, puis ◂ nuit ▸), `Sheet`, `PickSheets`
+  (Site, Matériel, Nuit du), `TabBar`, `ProblemBanner`.
+- `mobile/src/pages/` : Ce soir (résumé, programme au lot 6), Cibles (lot 5), Réglages (thème
+  4 modes réel + version).
+- `mobile/src/App.tsx` : écran de chargement jusqu'au moteur + sites/rigs, puis la coquille ;
+  thème comme le PC ; barres système (Nuit : masquées ; sinon style selon le thème) ; bouton
+  retour (`decideBack`, arrière-plan = `minimizeApp`). `windowBackground` Android `#1a1612`.
+- Bump de version : `mobile/package.json` désormais synchronisé (script + hook).
+- Vérifié : `tsc`, vitest mobile 15 + PC 79, build, captures Chromium des 4 thèmes et des
+  feuilles. APK : `~/Téléchargements/astroplan-0.38.0-lot3-debug.apk`.
 
 ## Lot 3 — reste à faire
 
-1. Composants dans `mobile/src/shell/` :
-   - `TopBar` : `📍 site ▾` · `🔭 rig ▾` · `◂ date ▸` (libellé `formatNightLabel`, flèches `shiftNight`) ;
-   - `Sheet` : feuille depuis le bas (fond cliquable pour fermer), feuilles Site / Rig (liste, lien
-     « Gérer » vers Réglages) et Date (`<input type="date">` + « Cette nuit » = `todayIsoDate()` de
-     `@shared/utils/format`) ;
-   - `TabBar` : Ce soir · Cibles · Réglages (cibles tactiles ≥ 44 px) ;
-   - `ProblemBanner` + petit pub-sub `problems.ts` (`reportProblem`) : échec de chargement des
-     sites/rigs avec « Réessayer » ; échec du moteur = écran plein (déjà dans `App.tsx`).
-2. Pages provisoires : Ce soir (résumé site · rig · nuit, « programme : lot 6 »), Cibles (lot 5),
-   Réglages = **choix du thème (4 modes)** réel + version ; sites/matériel/config au lot 4.
-3. `mobile/src/App.tsx` : écran de chargement tant que moteur + sites/rigs ne sont pas prêts, puis
-   la coquille ; sélection via `pickSelection` ; thème comme le PC (`resolveThemeChoice` réévalué
-   chaque minute avec les coordonnées du site actif, `document.documentElement.dataset.theme`) ;
-   importer `@shared/styles/theme.css` + `mobile/src/mobile.css` (marges
-   `max(env(safe-area-inset-*), var(--safe-area-inset-*, 0px))`) ; `<NightRedFilter />`.
-4. Barres système : `SystemBars` de `@capacitor/core` (ne règle que la couleur des icônes) ;
-   `systemBarsFor(theme)` → Nuit : `SystemBars.hide()` (décision : masquer plutôt que teinter,
-   seul moyen sûr de n'avoir aucune icône blanche) ; sinon `show()` + `setStyle`. Mettre aussi le
-   `windowBackground` Android en sombre (`#1a1612`) pour le cas où la WebView ne passe pas sous
-   les barres (Android 10 / WebView < 140).
-5. Bouton retour : `App.addListener("backButton")` de `@capacitor/app` + `decideBack` ;
-   `background` → `App.minimizeApp()` (le moteur reste chargé).
-6. Vérifier : `npx tsc -b`, vitest (mobile + PC), build ; capture Chromium des 4 thèmes
-   (playwright, comme au lot 2 : `vite preview` puis `uv run --with playwright python -I …`) ;
-   APK puis captures des 4 thèmes sur le téléphone ; commit `feat(mobile)` ; demander avant de pousser.
+1. Captures du téléphone : 4 thèmes (Réglages), feuilles Site et Nuit, bouton retour (ferme la
+   feuille, revient à Ce soir, puis passe en arrière-plan), en Nuit aucune barre système visible.
+2. Si OK : pousser (`git push origin main`), puis lot 4 (sites, matériel, configuration).
 
 ## Outillage (installé dans le dossier personnel)
 

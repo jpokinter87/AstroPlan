@@ -1,0 +1,230 @@
+/* Coquille mobile : s'appuie sur les variables de @shared/styles/theme.css. */
+:root {
+  --safe-top: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left), var(--safe-area-inset-left, 0px));
+  --safe-right: max(env(safe-area-inset-right), var(--safe-area-inset-right, 0px));
+  --touch: 44px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.m-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.m-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding: calc(var(--safe-top) + 0.4rem) 0.5rem 0.4rem;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.m-chip,
+.m-date button {
+  min-height: var(--touch);
+  padding: 0 0.6rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: left;
+}
+
+/* Deuxième ligne : la nuit, pleine largeur, pour laisser les noms de site et de rig lisibles. */
+.m-date {
+  display: flex;
+  gap: 0.4rem;
+  flex: 1 1 100%;
+}
+
+.m-date .m-date-label {
+  flex: 1;
+}
+
+.m-date button {
+  min-width: var(--touch);
+  padding: 0 0.4rem;
+}
+
+.m-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.m-page {
+  padding: 1rem;
+}
+
+.m-page-title {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+
+.m-section-title {
+  margin: 1rem 0 0.5rem;
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.m-muted {
+  color: var(--text-muted);
+}
+
+.m-tabbar {
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+}
+
+.m-tabbar button {
+  flex: 1;
+  min-height: 52px;
+  background: none;
+  border: none;
+  border-top: 3px solid transparent;
+  color: var(--text-secondary);
+}
+
+.m-tabbar button[aria-current="page"] {
+  color: var(--accent);
+  border-top-color: var(--accent);
+  font-weight: 600;
+}
+
+.m-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.m-segmented button,
+.m-btn,
+.m-list button {
+  min-height: var(--touch);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.m-segmented button[aria-pressed="true"],
+.m-list button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.m-btn {
+  padding: 0 1rem;
+}
+
+.m-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.m-sheet {
+  width: 100%;
+  max-height: 80%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem calc(var(--safe-right) + 1rem) calc(var(--safe-bottom) + 1rem)
+    calc(var(--safe-left) + 1rem);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border-strong);
+  border-radius: 14px 14px 0 0;
+}
+
+.m-sheet-title {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.m-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m-list button {
+  width: 100%;
+  padding: 0 0.8rem;
+  text-align: left;
+}
+
+.m-link {
+  align-self: flex-start;
+  min-height: var(--touch);
+  background: none;
+  border: none;
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.m-input {
+  min-height: var(--touch);
+  padding: 0 0.6rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.m-problem {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background: var(--danger-soft);
+  color: var(--text);
+  border-bottom: 1px solid var(--danger);
+}
+
+.m-splash {
+  padding: calc(var(--safe-top) + 1.5rem) 1.5rem;
+}

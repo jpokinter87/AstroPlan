@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fond de fenêtre sombre : jamais de flash clair sous les barres système (Android 10). -->
+    <color name="astroplanWindow">#1a1612</color>
+</resources>

@@ -1,7 +1,30 @@
-import { useEffect, useState } from "react";
+import "@shared/styles/theme.css";
+import "./mobile.css";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { App as NativeApp } from "@capacitor/app";
+import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { api } from "@shared/api/client";
-import { send, setTransport } from "@shared/api/transport";
+import { setTransport } from "@shared/api/transport";
+import { NightRedFilter } from "@shared/components/NightRedFilter";
+import type { RigWithOptics, Site } from "@shared/types/astro";
+import { todayIsoDate } from "@shared/utils/format";
+import {
+  loadStoredThemeChoice,
+  resolveThemeChoice,
+  storeThemeChoice,
+  type ResolvedTheme,
+  type ThemeChoice,
+} from "@shared/utils/theme";
 import { startEngine } from "./engine/engine";
+import { SettingsPage } from "./pages/SettingsPage";
+import { TargetsPage } from "./pages/TargetsPage";
+import { TonightPage } from "./pages/TonightPage";
+import { decideBack, pickSelection, systemBarsFor, type Selection, type TabId } from "./shell/logic";
+import { DateSheet, RigSheet, SiteSheet } from "./shell/PickSheets";
+import { ProblemBanner } from "./shell/ProblemBanner";
+import { reportProblem } from "./shell/problems";
+import { TabBar } from "./shell/TabBar";
+import { TopBar, type SheetId } from "./shell/TopBar";
 
 // Un seul moteur par ouverture de l'application, démarré avant le premier rendu.
 const progress = new EventTarget();
@@ -10,57 +33,176 @@ const engine = startEngine((step, ms) =>
 );
 setTransport(engine.transport);
 
-type State =
+const native = Capacitor.isNativePlatform();
+
+function applySystemBars(theme: ResolvedTheme): void {
+  if (!native) return;
+  const { hidden, style } = systemBarsFor(theme);
+  if (hidden) {
+    void SystemBars.hide();
+  } else {
+    void SystemBars.show().then(() =>
+      SystemBars.setStyle({ style: style as SystemBarsStyle }),
+    );
+  }
+}
+
+type Boot =
   | { phase: "loading"; step: string; ms: number }
-  | { phase: "ready"; bootMs: number; version: string; sites: number }
+  | { phase: "ready" }
   | { phase: "failed"; message: string };
 
 export function App() {
-  const [state, setState] = useState<State>({ phase: "loading", step: "Démarrage", ms: 0 });
+  const [boot, setBoot] = useState<Boot>({ phase: "loading", step: "Démarrage", ms: 0 });
+  const [sites, setSites] = useState<Site[]>([]);
+  const [rigs, setRigs] = useState<RigWithOptics[]>([]);
+  const [selection, setSelection] = useState<Selection>({ siteId: "", rigId: "" });
+  const [nightDate, setNightDate] = useState(todayIsoDate);
+  const [tab, setTab] = useState<TabId>("tonight");
+  const [sheet, setSheet] = useState<SheetId | null>(null);
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
+
+  const loadData = useCallback(async (): Promise<void> => {
+    try {
+      const [s, r] = await Promise.all([api.listSites(), api.listRigs()]);
+      setSites(s);
+      setRigs(r);
+      setSelection((cur) => pickSelection(s, r, cur));
+    } catch (err) {
+      reportProblem({
+        message: `Sites et matériel non chargés : ${String(err)}`,
+        retry: () => void loadData(),
+      });
+    }
+  }, []);
 
   useEffect(() => {
     const onStep = (e: Event) => {
       const { step, ms } = (e as CustomEvent<{ step: string; ms: number }>).detail;
-      setState((s) => (s.phase === "loading" ? { phase: "loading", step, ms } : s));
+      setBoot((b) => (b.phase === "loading" ? { phase: "loading", step, ms } : b));
     };
     progress.addEventListener("step", onStep);
     engine.ready
-      .then(async (bootMs) => {
-        const health = (await (await send("/api/health")).json()) as { version: string };
-        const sites = await api.listSites();
-        setState({ phase: "ready", bootMs, version: health.version, sites: sites.length });
-      })
-      .catch((err: unknown) => setState({ phase: "failed", message: String(err) }));
+      .then(() => loadData())
+      .then(() => setBoot({ phase: "ready" }))
+      .catch((err: unknown) => setBoot({ phase: "failed", message: String(err) }));
     return () => progress.removeEventListener("step", onStep);
+  }, [loadData]);
+
+  const activeSite = sites.find((s) => s.id === selection.siteId) ?? null;
+  const activeRig = rigs.find((r) => r.rig.id === selection.rigId) ?? null;
+
+  // Thème comme sur le PC : réévalué chaque minute (mode Auto) avec le site actif.
+  useEffect(() => {
+    storeThemeChoice(themeChoice);
+    const apply = () => {
+      const resolved = resolveThemeChoice(
+        themeChoice,
+        activeSite ? { lat: activeSite.latitude_deg, lon: activeSite.longitude_deg } : null,
+      );
+      if (document.documentElement.dataset.theme !== resolved) {
+        document.documentElement.dataset.theme = resolved;
+        applySystemBars(resolved);
+      }
+    };
+    apply();
+    const timer = setInterval(apply, 60_000);
+    return () => clearInterval(timer);
+  }, [themeChoice, activeSite]);
+
+  // Bouton retour Android : lit l'état courant via une référence (écouteur posé une fois).
+  const nav = useRef({ sheetOpen: false, tab });
+  nav.current = { sheetOpen: sheet !== null, tab };
+  useEffect(() => {
+    if (!native) return;
+    const handle = NativeApp.addListener("backButton", () => {
+      const action = decideBack(nav.current);
+      if (action === "close-sheet") setSheet(null);
+      else if (action === "go-tonight") setTab("tonight");
+      else void NativeApp.minimizeApp();
+    });
+    return () => void handle.then((h) => h.remove());
   }, []);
 
-  return (
-    <main
-      style={{
-        fontFamily: "system-ui",
-        padding: "1.5rem",
-        color: "#e8dcc8",
-        background: "#1c1714",
-        minHeight: "100vh",
-      }}
-    >
-      <h1 style={{ fontSize: "1.4rem" }}>AstroPlan</h1>
-      {state.phase === "loading" && (
-        <p>
-          Préparation du moteur : {state.step}… ({(state.ms / 1000).toFixed(1)} s)
-        </p>
-      )}
-      {state.phase === "ready" && (
-        <>
-          <p>Moteur prêt en {(state.bootMs / 1000).toFixed(1)} s, sans réseau.</p>
+  const manage = () => {
+    setSheet(null);
+    setTab("settings");
+  };
+
+  if (boot.phase !== "ready") {
+    return (
+      <main className="m-splash">
+        <NightRedFilter />
+        <h1 className="m-page-title">AstroPlan</h1>
+        {boot.phase === "loading" ? (
           <p>
-            AstroPlan v{state.version} · {state.sites} site(s) enregistré(s)
+            Préparation du moteur : {boot.step}… ({(boot.ms / 1000).toFixed(1)} s)
           </p>
-        </>
+        ) : (
+          <p role="alert">Le moteur n'a pas pu démarrer : {boot.message}</p>
+        )}
+      </main>
+    );
+  }
+
+  const siteName = activeSite?.name ?? "";
+  const rigName = activeRig?.rig.name ?? "";
+
+  return (
+    <div className="m-shell">
+      <NightRedFilter />
+      <TopBar
+        siteName={siteName}
+        rigName={rigName}
+        nightDate={nightDate}
+        onOpen={setSheet}
+        onNightChange={setNightDate}
+      />
+      <ProblemBanner />
+      <main className="m-content">
+        {tab === "tonight" && (
+          <TonightPage siteName={siteName} rigName={rigName} nightDate={nightDate} />
+        )}
+        {tab === "targets" && <TargetsPage />}
+        {tab === "settings" && (
+          <SettingsPage themeChoice={themeChoice} onThemeChange={setThemeChoice} />
+        )}
+      </main>
+      <TabBar tab={tab} onChange={setTab} />
+      {sheet === "site" && (
+        <SiteSheet
+          sites={sites}
+          selected={selection.siteId}
+          onPick={(siteId) => {
+            setSelection((cur) => ({ ...cur, siteId }));
+            setSheet(null);
+          }}
+          onManage={manage}
+          onClose={() => setSheet(null)}
+        />
       )}
-      {state.phase === "failed" && (
-        <p role="alert">Le moteur n'a pas pu démarrer : {state.message}</p>
+      {sheet === "rig" && (
+        <RigSheet
+          rigs={rigs}
+          selected={selection.rigId}
+          onPick={(rigId) => {
+            setSelection((cur) => ({ ...cur, rigId }));
+            setSheet(null);
+          }}
+          onManage={manage}
+          onClose={() => setSheet(null)}
+        />
       )}
-    </main>
+      {sheet === "date" && (
+        <DateSheet
+          nightDate={nightDate}
+          onPick={(d) => {
+            setNightDate(d);
+            setSheet(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+    </div>
   );
 }
