@@ -8,6 +8,7 @@ import {
   SETTINGS_HOME,
   shiftNight,
   systemBarsFor,
+  type TabId,
 } from "./logic";
 
 const site = (id: string, is_default = false) => ({ id, name: id, is_default }) as Site;
@@ -57,24 +58,31 @@ describe("barres système Android", () => {
 
 describe("bouton retour Android", () => {
   const home = SETTINGS_HOME;
+  const base = { sheetOpen: false, tab: "tonight" as TabId, settingsView: home, targetOpen: false };
 
   it("ferme d'abord la feuille ouverte", () => {
-    expect(decideBack({ sheetOpen: true, tab: "targets", settingsView: home })).toBe("close-sheet");
+    expect(decideBack({ ...base, sheetOpen: true, tab: "targets" })).toBe("close-sheet");
     expect(
-      decideBack({ sheetOpen: true, tab: "settings", settingsView: { screen: "sites" } }),
+      decideBack({ ...base, sheetOpen: true, tab: "settings", settingsView: { screen: "sites" } }),
     ).toBe("close-sheet");
   });
 
   it("remonte d'un niveau dans Réglages avant de quitter l'onglet", () => {
     expect(
-      decideBack({ sheetOpen: false, tab: "settings", settingsView: { screen: "site", siteId: "a" } }),
+      decideBack({ ...base, tab: "settings", settingsView: { screen: "site", siteId: "a" } }),
     ).toBe("settings-up");
-    expect(decideBack({ sheetOpen: false, tab: "settings", settingsView: home })).toBe("go-tonight");
+    expect(decideBack({ ...base, tab: "settings" })).toBe("go-tonight");
+  });
+
+  it("ferme la fiche d'une cible avant de quitter l'onglet Cibles", () => {
+    const state = { ...base, tab: "targets" as TabId, targetOpen: true };
+    expect(decideBack(state)).toBe("close-target");
+    expect(decideBack({ ...state, sheetOpen: true })).toBe("close-sheet");
   });
 
   it("revient à « Ce soir », puis met l'application en arrière-plan", () => {
-    expect(decideBack({ sheetOpen: false, tab: "targets", settingsView: home })).toBe("go-tonight");
-    expect(decideBack({ sheetOpen: false, tab: "tonight", settingsView: home })).toBe("background");
+    expect(decideBack({ ...base, tab: "targets" })).toBe("go-tonight");
+    expect(decideBack(base)).toBe("background");
   });
 });
 

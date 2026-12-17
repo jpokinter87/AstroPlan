@@ -374,6 +374,10 @@ button {
   background: var(--danger-soft);
 }
 
+.m-note-warning {
+  background: var(--warning-soft);
+}
+
 .m-horizon {
   display: flex;
   flex-direction: column;
@@ -488,4 +492,48 @@ button {
 
 .m-preview ul {
   padding-left: 1.2rem;
+}
+
+/* Cibles : liste et fiche. */
+.m-target-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-target-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.m-target-badges:empty {
+  display: none;
+}
+
+.m-target-badges .m-badge {
+  margin-left: 0;
+}
+
+.m-target-common {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.m-target-text {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.m-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.m-stack > .m-page-title,
+.m-stack .m-section-title {
+  margin-bottom: 0;
 }

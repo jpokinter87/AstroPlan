@@ -1,6 +1,6 @@
 import "@shared/styles/theme.css";
 import "./mobile.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { App as NativeApp } from "@capacitor/app";
 import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
 import { api } from "@shared/api/client";
@@ -18,6 +18,9 @@ import {
 import { startEngine } from "./engine/engine";
 import { SettingsPage } from "./pages/SettingsPage";
 import { TargetsPage } from "./pages/TargetsPage";
+import { FiltersSheet } from "./pages/targets/FiltersSheet";
+import { DEFAULT_TARGET_FILTERS, type TargetFilters } from "./pages/targets/filters";
+import { TargetScreen } from "./pages/targets/TargetScreen";
 import { TonightPage } from "./pages/TonightPage";
 import {
   decideBack,
@@ -71,6 +74,13 @@ export function App() {
   const [sheet, setSheet] = useState<SheetId | null>(null);
   const [settingsView, setSettingsView] = useState<SettingsView>(SETTINGS_HOME);
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
+  const [targetFilters, setTargetFilters] = useState<TargetFilters>(DEFAULT_TARGET_FILTERS);
+  const [openTargetId, setOpenTargetId] = useState<string | null>(null);
+  // Épinglées pour la nuit (en mémoire, comme sur le PC) : reprises par « Ce soir » au lot 6.
+  const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
+  // Position dans la liste des cibles, rétablie au retour de la fiche.
+  const contentRef = useRef<HTMLElement>(null);
+  const listScroll = useRef(0);
 
   /** `useDefaults` : revenir au site et au matériel par défaut (après un import de configuration). */
   const loadData = useCallback(async (useDefaults = false): Promise<void> => {
@@ -122,13 +132,14 @@ export function App() {
   }, [themeChoice, activeSite]);
 
   // Bouton retour Android : lit l'état courant via une référence (écouteur posé une fois).
-  const nav = useRef({ sheetOpen: false, tab, settingsView });
-  nav.current = { sheetOpen: sheet !== null, tab, settingsView };
+  const nav = useRef({ sheetOpen: false, tab, settingsView, targetOpen: false });
+  nav.current = { sheetOpen: sheet !== null, tab, settingsView, targetOpen: openTargetId !== null };
   useEffect(() => {
     if (!native) return;
     const handle = NativeApp.addListener("backButton", () => {
       const action = decideBack(nav.current);
       if (action === "close-sheet") setSheet(null);
+      else if (action === "close-target") setOpenTargetId(null);
       else if (action === "settings-up")
         setSettingsView(parentView(nav.current.settingsView) ?? SETTINGS_HOME);
       else if (action === "go-tonight") setTab("tonight");
@@ -136,6 +147,22 @@ export function App() {
     });
     return () => void handle.then((h) => h.remove());
   }, []);
+
+  useLayoutEffect(() => {
+    if (tab === "targets" && openTargetId === null && contentRef.current)
+      contentRef.current.scrollTop = listScroll.current;
+  }, [tab, openTargetId]);
+
+  const openTarget = (targetId: string) => {
+    listScroll.current = contentRef.current?.scrollTop ?? 0;
+    setOpenTargetId(targetId);
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  };
+
+  const togglePin = (targetId: string) =>
+    setPinnedTargetIds((ids) =>
+      ids.includes(targetId) ? ids.filter((id) => id !== targetId) : [...ids, targetId],
+    );
 
   const manage = (view: SettingsView) => {
     setSheet(null);
@@ -173,11 +200,36 @@ export function App() {
         onNightChange={setNightDate}
       />
       <ProblemBanner />
-      <main className="m-content">
+      <main className="m-content" ref={contentRef}>
         {tab === "tonight" && (
           <TonightPage siteName={siteName} rigName={rigName} nightDate={nightDate} />
         )}
-        {tab === "targets" && <TargetsPage />}
+        {tab === "targets" && openTargetId !== null && activeSite && (
+          <TargetScreen
+            targetId={openTargetId}
+            site={activeSite}
+            rigId={selection.rigId}
+            nightDate={nightDate}
+            pinned={pinnedTargetIds.includes(openTargetId)}
+            onTogglePin={() => togglePin(openTargetId)}
+            onBack={() => setOpenTargetId(null)}
+          />
+        )}
+        {/* La liste reste montée sous la fiche : pas de nouveau calcul au retour. */}
+        {tab === "targets" && (
+          <div hidden={openTargetId !== null && activeSite !== null}>
+            <TargetsPage
+              site={activeSite}
+              rigId={selection.rigId}
+              nightDate={nightDate}
+              filters={targetFilters}
+              onFilters={(patch) => setTargetFilters((f) => ({ ...f, ...patch }))}
+              onMoreFilters={() => setSheet("filters")}
+              onOpen={openTarget}
+              pinnedTargetIds={pinnedTargetIds}
+            />
+          </div>
+        )}
         {tab === "settings" && (
           <SettingsPage
             themeChoice={themeChoice}
@@ -212,6 +264,13 @@ export function App() {
             setSheet(null);
           }}
           onManage={() => manage({ screen: "rigs" })}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "filters" && (
+        <FiltersSheet
+          filters={targetFilters}
+          onFilters={(patch) => setTargetFilters((f) => ({ ...f, ...patch }))}
           onClose={() => setSheet(null)}
         />
       )}

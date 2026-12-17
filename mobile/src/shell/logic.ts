@@ -75,17 +75,24 @@ export function parentView(view: SettingsView): SettingsView | null {
   }
 }
 
-export type BackAction = "close-sheet" | "settings-up" | "go-tonight" | "background";
+export type BackAction =
+  | "close-sheet"
+  | "close-target"
+  | "settings-up"
+  | "go-tonight"
+  | "background";
 
-/** Retour Android : feuille ouverte -> la fermer ; sous-écran de Réglages -> remonter d'un
- * niveau ; autre onglet -> Ce soir ; sinon arrière-plan (le moteur reste chargé, la réouverture
- * est immédiate). */
+/** Retour Android : feuille ouverte -> la fermer ; fiche d'une cible -> revenir à la liste ;
+ * sous-écran de Réglages -> remonter d'un niveau ; autre onglet -> Ce soir ; sinon arrière-plan
+ * (le moteur reste chargé, la réouverture est immédiate). */
 export function decideBack(state: {
   sheetOpen: boolean;
   tab: TabId;
   settingsView: SettingsView;
+  targetOpen: boolean;
 }): BackAction {
   if (state.sheetOpen) return "close-sheet";
+  if (state.tab === "targets" && state.targetOpen) return "close-target";
   if (state.tab === "settings" && parentView(state.settingsView)) return "settings-up";
   return state.tab === "tonight" ? "background" : "go-tonight";
 }

@@ -54,9 +54,23 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - L'import ajoute sans dédoublonner (comme sur PC) : un rig déjà créé à la main peut apparaître
   deux fois.
 
+## Lot 5, livraison A — codée (en test sur le téléphone)
+
+- Plan validé par l'utilisateur : livraison A (liste, filtres, fiche, épinglage), puis B
+  (miniatures par le transport du moteur + Photo HD au doigt). Liste **non virtualisée**
+  (≈ 800 lignes sans image) ; virtualisation seulement si le défilement rame sur le téléphone.
+- `mobile/src/pages/TargetsPage.tsx` (recherche différée de 400 ms, puces Visibles, Débutant,
+  Mon ciel, Saison), `targets/filters.ts` (testé), `targets/FiltersSheet.tsx` (type, direction,
+  mois, catalogue ; feuille de l'App `sheet === "filters"`, donc fermée par le retour Android),
+  `targets/TargetScreen.tsx` (fiche plein écran, `AltitudeChart` PC sans infobulle tactile).
+- État remonté dans `App.tsx` : filtres, fiche ouverte (`decideBack` → `close-target`),
+  épinglées (en mémoire comme sur PC, pour le lot 6). La liste reste montée sous la fiche.
+- Reste visible dans la fiche : les textes « Survol… » de `AltitudeChart` (souris) ; à traiter
+  avec la variante tactile du lot 6.
+
 ## Prochaine étape
 
-Lot 5 : Cibles (voir le plan) ; proposer le plan du lot avant de coder.
+Lot 5, livraison B après validation de la A sur le téléphone.
 
 ## Outillage (installé dans le dossier personnel)
 
