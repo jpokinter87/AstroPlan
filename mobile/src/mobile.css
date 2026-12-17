@@ -667,3 +667,123 @@ button {
   padding: 0;
   text-align: left;
 }
+
+/* Courbe d'altitude tactile (TouchAltitudeChart). */
+.m-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.m-chart-svg {
+  width: 100%;
+  height: auto;
+  background: var(--chart-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  /* Le défilement vertical reste possible ; le glissement horizontal lit la courbe. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.m-chart-tick {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono, monospace);
+}
+
+.m-chart-mark {
+  fill: var(--text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.m-chart-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-height: 4.2em;
+  padding: 0.45rem 0.65rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.m-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.m-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.m-chart-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.m-chart-legend i.m-chart-moon {
+  height: 0;
+  border-top: 2px dashed var(--moon-stroke);
+}
+
+.m-chart-legend i.m-chart-horizon {
+  height: 8px;
+  background: var(--horizon-fill);
+  border-top: 1.5px solid var(--horizon-stroke);
+}
+
+.m-chart-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Frise de la nuit (NightTimeline du PC) : poignées au doigt (44 px). */
+.m-timeline {
+  padding-top: 1.9rem;
+  overflow-x: clip;
+}
+
+.m-timeline .timeline-shell {
+  height: 52px;
+}
+
+.m-timeline .timeline-handle-divider,
+.m-timeline .timeline-handle-edge {
+  width: var(--touch);
+}
+
+.m-timeline .timeline-divider-grip {
+  width: 12px;
+  height: 36px;
+}
+
+.m-timeline .timeline-edge-bar {
+  width: 5px;
+  height: 30px;
+  opacity: 0.8;
+}
+
+.m-timeline .timeline-slot {
+  justify-content: flex-start;
+  padding: 0 0.3rem 0 0.55rem;
+  font-size: 0.74rem;
+}
+
+.m-timeline .timeline-drag-pill {
+  font-size: 0.85rem;
+}
+
+.m-timeline .row {
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+}

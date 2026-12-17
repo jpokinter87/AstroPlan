@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "@shared/api/client";
 import { NightSummaryBanner } from "@shared/components/NightSummaryBanner";
-import type { PlanResponse, Site } from "@shared/types/astro";
+import { NightTimeline, type SlotTimeRange } from "@shared/components/NightTimeline";
+import type { NightPlan, PlanResponse, Site, TargetVisibility } from "@shared/types/astro";
 import { formatDuration, formatLocalTime } from "@shared/utils/format";
 import { changedOptionCount, slotHeading, withTargetCount, type PlanOptions } from "./tonight/plan";
 import { Thumb } from "./targets/Thumb";
+import { TouchAltitudeChart } from "./chart/TouchAltitudeChart";
 
 export function TonightPage(props: {
   site: Site | null;
@@ -21,6 +23,10 @@ export function TonightPage(props: {
   const siteId = site?.id ?? "";
   const [resp, setResp] = useState<PlanResponse | null>(null);
   const [planIdx, setPlanIdx] = useState(0);
+  /** Programme ajusté à la main sur la frise (réévalué par le serveur). */
+  const [adjusted, setAdjusted] = useState<NightPlan | null>(null);
+  const [adjustedCurves, setAdjustedCurves] = useState<Record<string, TargetVisibility>>({});
+  const [adjustError, setAdjustError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -51,6 +57,8 @@ export function TonightPage(props: {
         if (id !== reqId.current) return;
         setResp(res);
         setPlanIdx(0);
+        setAdjusted(null);
+        setAdjustError(null);
       })
       .catch((err: unknown) => {
         if (id === reqId.current) setError(err instanceof Error ? err.message : String(err));
@@ -60,8 +68,39 @@ export function TonightPage(props: {
       });
   }, [siteId, rigId, nightDate, options, pins, attempt]);
 
-  const plan = resp?.plans[planIdx] ?? null;
+  const plan = adjusted ?? resp?.plans[planIdx] ?? null;
   const timezone = site?.timezone ?? "UTC";
+  const curves = { ...resp?.curves_by_target, ...adjustedCurves };
+  const chartCurves = (plan?.slots ?? [])
+    .filter((sl) => curves[sl.target.id])
+    .map((sl) => ({ id: sl.target.id, label: sl.target.id, visibility: curves[sl.target.id] }));
+
+  // Comme handleUpdateSlots du PC : le serveur réévalue le programme aux nouvelles heures.
+  const updateSlots = async (ranges: SlotTimeRange[]) => {
+    if (!plan || ranges.length !== plan.slots.length) return;
+    const id = reqId.current;
+    try {
+      const res = await api.evaluatePlan({
+        site_id: siteId,
+        rig_id: rigId,
+        night_date: nightDate,
+        twilight_mode: options.twilightMode,
+        transition_minutes: options.transitionMinutes,
+        slots: plan.slots.map((sl, i) => ({
+          target_id: sl.target.id,
+          start_utc: ranges[i].start_utc,
+          end_utc: ranges[i].end_utc,
+          camera_pa_deg: sl.framing.camera_pa_deg,
+        })),
+      });
+      if (id !== reqId.current) return;
+      setAdjusted(res.plan);
+      setAdjustedCurves((prev) => ({ ...prev, ...res.curves_by_target }));
+      setAdjustError(null);
+    } catch (err: unknown) {
+      if (id === reqId.current) setAdjustError(err instanceof Error ? err.message : String(err));
+    }
+  };
   const changed = changedOptionCount(options);
 
   return (
@@ -125,18 +164,26 @@ export function TonightPage(props: {
               {w}
             </p>
           ))}
-          {resp.plans.length > 1 && (
+          {(resp.plans.length > 1 || adjusted) && (
             <div className="m-chips" role="group" aria-label="Alternatives">
               {resp.plans.map((p, idx) => (
                 <button
                   key={p.rank}
                   type="button"
-                  aria-pressed={planIdx === idx}
-                  onClick={() => setPlanIdx(idx)}
+                  aria-pressed={!adjusted && planIdx === idx}
+                  onClick={() => {
+                    setAdjusted(null);
+                    setPlanIdx(idx);
+                  }}
                 >
                   Plan {idx + 1} · {p.total_score.toFixed(0)}
                 </button>
               ))}
+              {adjusted && (
+                <button type="button" aria-pressed={true}>
+                  Ajusté · {adjusted.total_score.toFixed(0)}
+                </button>
+              )}
             </div>
           )}
           {!plan ? (
@@ -156,6 +203,28 @@ export function TonightPage(props: {
                   {w}
                 </p>
               ))}
+              {adjustError && (
+                <p className="m-note m-note-error" role="alert">
+                  Ajustement non pris en compte : {adjustError}
+                </p>
+              )}
+              <div className="m-timeline">
+                <NightTimeline
+                  nightBounds={resp.night_bounds}
+                  timezone={timezone}
+                  slots={plan.slots}
+                  onUpdateSlots={updateSlots}
+                />
+              </div>
+              {chartCurves.length > 0 && site && (
+                <TouchAltitudeChart
+                  site={site}
+                  nightBounds={resp.night_bounds}
+                  moon={resp.moon}
+                  curves={chartCurves}
+                  slots={plan.slots}
+                />
+              )}
               <ul className="m-list m-targets">
                 {plan.slots.map((slot, idx) => {
                   const heading = slotHeading(slot, resp.curves_by_target[slot.target.id]);

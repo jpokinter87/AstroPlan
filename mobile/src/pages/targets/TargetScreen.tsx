@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
-import { AltitudeChart } from "@shared/components/AltitudeChart";
 import type { Site, Target, TargetNightDetail, TargetSeason } from "@shared/types/astro";
 import {
   fitsSky,
@@ -13,6 +12,7 @@ import {
   SKY_LEVELS,
   seasonSentence,
 } from "@shared/utils/format";
+import { TouchAltitudeChart } from "../chart/TouchAltitudeChart";
 import { SubHeader } from "../settings/SubHeader";
 import { Thumb } from "./Thumb";
 
@@ -143,12 +143,11 @@ export function TargetScreen(props: {
           {detail.filters.moon_warning && (
             <p className="m-note m-note-warning">{detail.filters.moon_warning}</p>
           )}
-          <AltitudeChart
+          <TouchAltitudeChart
             site={site}
             nightBounds={detail.night_bounds}
             moon={detail.moon}
             curves={[{ id: t.id, label: t.id, visibility: detail.visibility }]}
-            height={220}
           />
 
           <h2 className="m-section-title">Ce qu'il faut</h2>

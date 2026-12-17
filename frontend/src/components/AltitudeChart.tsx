@@ -25,7 +25,7 @@ interface AltitudeChartProps {
 
 const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
-function rawHorizonAt(site: Site, az: number): number {
+export function rawHorizonAt(site: Site, az: number): number {
   const pts = site.horizon_points;
   if (!pts.length) return 0;
   const sorted = [...pts].sort((a, b) => a.azimuth_deg - b.azimuth_deg);
@@ -216,7 +216,7 @@ export function sessionRuns(
     .filter((run) => run.length > 0);
 }
 
-function nearestSampleIndex(times: string[], targetMs: number): number {
+export function nearestSampleIndex(times: string[], targetMs: number): number {
   let bestIdx = 0;
   let bestDiff = Infinity;
   for (let i = 0; i < times.length; i++) {
