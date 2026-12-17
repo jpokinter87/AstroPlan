@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.48.0** | 2026-12-17 | [mobile] proposition de mise à jour et partage des journaux (lot 7 B) |
 | **0.47.0** | 2026-12-17 | [mobile] APK signé attaché à chaque Release (lot 7 A) |
 | **0.46.0** | 2026-12-17 | [mobile] courbe tactile et frise ajustable (lot 6 B) |
 | **0.45.0** | 2026-12-17 | types de cible cumulables (PC et téléphone) |
