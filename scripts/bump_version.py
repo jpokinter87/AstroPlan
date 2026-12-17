@@ -1,4 +1,4 @@
-"""Incrémentation SemVer automatique (pyproject.toml, frontend/package.json, CHANGELOG.md).
+"""Incrémentation SemVer automatique (pyproject.toml, package.json, CHANGELOG.md).
 
 Convention (Conventional Commits) :
 - `feat!:` / `fix!:` / `BREAKING CHANGE` -> major (X+1.0.0)
@@ -149,14 +149,15 @@ def apply_bump(
     summary: str,
     entry_date: date | None = None,
 ) -> tuple[str, str]:
-    """Applique le bump sur pyproject.toml, frontend/package.json et CHANGELOG.md."""
+    """Applique le bump sur pyproject.toml, les package.json frontend/mobile et CHANGELOG.md."""
     pyproject = project_root / "pyproject.toml"
     old_ver = read_pyproject_version(pyproject)
     if level == "none":
         return old_ver, old_ver
     new_ver = compute_next_version(old_ver, level)
     write_pyproject_version(pyproject, old_ver, new_ver)
-    write_package_json_version(project_root / "frontend" / "package.json", new_ver)
+    for app in ("frontend", "mobile"):
+        write_package_json_version(project_root / app / "package.json", new_ver)
     prepend_changelog_entry(project_root / "CHANGELOG.md", new_ver, summary, entry_date=entry_date)
     return old_ver, new_ver
 

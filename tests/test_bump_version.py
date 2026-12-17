@@ -45,6 +45,9 @@ def test_apply_bump_updates_pyproject_package_and_changelog(tmp_path: Path) -> N
     fe = tmp_path / "frontend"
     fe.mkdir()
     (fe / "package.json").write_text('{"name": "astroplan-frontend", "version": "0.1.0"}\n')
+    mob = tmp_path / "mobile"
+    mob.mkdir()
+    (mob / "package.json").write_text('{"name": "astroplan-mobile", "version": "0.1.0"}\n')
 
     old_v, new_v = apply_bump(
         tmp_path,
@@ -55,6 +58,7 @@ def test_apply_bump_updates_pyproject_package_and_changelog(tmp_path: Path) -> N
     assert (old_v, new_v) == ("0.1.0", "0.2.0")
     assert read_pyproject_version(tmp_path / "pyproject.toml") == "0.2.0"
     assert json.loads((fe / "package.json").read_text())["version"] == "0.2.0"
+    assert json.loads((mob / "package.json").read_text())["version"] == "0.2.0"
 
     changelog = (tmp_path / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "| **0.2.0** | 2026-11-28 | Ajout des smartscopes Pro |" in changelog

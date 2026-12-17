@@ -38,9 +38,11 @@ if [ -z "$NEW_VER" ]; then
 fi
 
 git add "$ROOT/pyproject.toml" "$ROOT/CHANGELOG.md"
-if [ -f "$ROOT/frontend/package.json" ]; then
-  git add "$ROOT/frontend/package.json"
-fi
+for PKG in "$ROOT/frontend/package.json" "$ROOT/mobile/package.json"; do
+  if [ -f "$PKG" ]; then
+    git add "$PKG"
+  fi
+done
 if command -v uv >/dev/null 2>&1 && [ -f "$ROOT/uv.lock" ]; then
   uv lock --quiet >/dev/null 2>&1 || true
   git add "$ROOT/uv.lock"
