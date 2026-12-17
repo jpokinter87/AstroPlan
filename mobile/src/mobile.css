@@ -637,3 +637,33 @@ button {
 .m-chips button:disabled {
   opacity: 0.45;
 }
+
+/* Ce soir : programme de la nuit. */
+.m-tonight p {
+  margin: 0;
+}
+
+.m-busy {
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.m-slot-time {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.m-slot-warning {
+  font-size: 0.8rem;
+  color: var(--warning);
+}
+
+.m-shell .night-summary {
+  padding: 0.6rem 0.75rem;
+}
+
+.m-shell .night-summary-head {
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
+}

@@ -86,6 +86,10 @@ describe("bouton retour Android", () => {
     expect(decideBack({ ...state, sheetOpen: true })).toBe("close-sheet");
   });
 
+  it("ferme aussi la fiche ouverte depuis « Ce soir »", () => {
+    expect(decideBack({ ...base, targetOpen: true })).toBe("close-target");
+  });
+
   it("ferme la Photo HD avant la fiche de la cible", () => {
     const state = { ...base, tab: "targets" as TabId, targetOpen: true, photoOpen: true };
     expect(decideBack(state)).toBe("close-photo");

@@ -83,7 +83,7 @@ export type BackAction =
   | "go-tonight"
   | "background";
 
-/** Retour Android : Photo HD ouverte -> la fermer ; feuille ouverte -> la fermer ; fiche d'une cible -> revenir à la liste ;
+/** Retour Android : Photo HD ouverte -> la fermer ; feuille ouverte -> la fermer ; fiche d'une cible (dans l'onglet courant) -> revenir à la liste ou au programme ;
  * sous-écran de Réglages -> remonter d'un niveau ; autre onglet -> Ce soir ; sinon arrière-plan
  * (le moteur reste chargé, la réouverture est immédiate). */
 export function decideBack(state: {
@@ -95,7 +95,7 @@ export function decideBack(state: {
 }): BackAction {
   if (state.photoOpen) return "close-photo";
   if (state.sheetOpen) return "close-sheet";
-  if (state.tab === "targets" && state.targetOpen) return "close-target";
+  if (state.targetOpen) return "close-target";
   if (state.tab === "settings" && parentView(state.settingsView)) return "settings-up";
   return state.tab === "tonight" ? "background" : "go-tonight";
 }

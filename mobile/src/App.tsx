@@ -23,6 +23,8 @@ import { DEFAULT_TARGET_FILTERS, type TargetFilters } from "./pages/targets/filt
 import { PhotoViewer } from "./pages/targets/PhotoViewer";
 import { TargetScreen } from "./pages/targets/TargetScreen";
 import { TonightPage } from "./pages/TonightPage";
+import { OptionsSheet } from "./pages/tonight/OptionsSheet";
+import { DEFAULT_PLAN_OPTIONS, type PlanOptions } from "./pages/tonight/plan";
 import {
   decideBack,
   parentView,
@@ -76,13 +78,16 @@ export function App() {
   const [settingsView, setSettingsView] = useState<SettingsView>(SETTINGS_HOME);
   const [themeChoice, setThemeChoice] = useState<ThemeChoice>(loadStoredThemeChoice);
   const [targetFilters, setTargetFilters] = useState<TargetFilters>(DEFAULT_TARGET_FILTERS);
+  const [planOptions, setPlanOptions] = useState<PlanOptions>(DEFAULT_PLAN_OPTIONS);
+  // Fiche d'une cible, ouverte depuis « Ce soir » ou « Cibles » (affichée dans cet onglet-là).
   const [openTargetId, setOpenTargetId] = useState<string | null>(null);
+  const [targetTab, setTargetTab] = useState<TabId>("targets");
   const [photoTarget, setPhotoTarget] = useState<Target | null>(null);
-  // Épinglées pour la nuit (en mémoire, comme sur le PC) : reprises par « Ce soir » au lot 6.
+  // Épinglées pour la nuit (en mémoire, comme sur le PC), reprises par « Ce soir ».
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
-  // Position dans la liste des cibles, rétablie au retour de la fiche.
+  // Position dans la liste (ou le programme) de chaque onglet, rétablie au retour de la fiche.
   const contentRef = useRef<HTMLElement>(null);
-  const listScroll = useRef(0);
+  const listScroll = useRef<Partial<Record<TabId, number>>>({});
 
   /** `useDefaults` : revenir au site et au matériel par défaut (après un import de configuration). */
   const loadData = useCallback(async (useDefaults = false): Promise<void> => {
@@ -114,6 +119,7 @@ export function App() {
 
   const activeSite = sites.find((s) => s.id === selection.siteId) ?? null;
   const activeRig = rigs.find((r) => r.rig.id === selection.rigId) ?? null;
+  const targetShown = openTargetId !== null && tab === targetTab && activeSite !== null;
 
   // Thème comme sur le PC : réévalué chaque minute (mode Auto) avec le site actif.
   useEffect(() => {
@@ -139,7 +145,7 @@ export function App() {
     sheetOpen: sheet !== null,
     tab,
     settingsView,
-    targetOpen: openTargetId !== null,
+    targetOpen: targetShown,
     photoOpen: photoTarget !== null,
   };
   useEffect(() => {
@@ -158,12 +164,13 @@ export function App() {
   }, []);
 
   useLayoutEffect(() => {
-    if (tab === "targets" && openTargetId === null && contentRef.current)
-      contentRef.current.scrollTop = listScroll.current;
-  }, [tab, openTargetId]);
+    if (!targetShown && tab === targetTab && contentRef.current)
+      contentRef.current.scrollTop = listScroll.current[tab] ?? 0;
+  }, [tab, targetTab, targetShown]);
 
   const openTarget = (targetId: string) => {
-    listScroll.current = contentRef.current?.scrollTop ?? 0;
+    listScroll.current[tab] = contentRef.current?.scrollTop ?? 0;
+    setTargetTab(tab);
     setOpenTargetId(targetId);
     if (contentRef.current) contentRef.current.scrollTop = 0;
   };
@@ -210,10 +217,7 @@ export function App() {
       />
       <ProblemBanner />
       <main className="m-content" ref={contentRef}>
-        {tab === "tonight" && (
-          <TonightPage siteName={siteName} rigName={rigName} nightDate={nightDate} />
-        )}
-        {tab === "targets" && openTargetId !== null && activeSite && (
+        {targetShown && openTargetId !== null && activeSite && (
           <TargetScreen
             targetId={openTargetId}
             site={activeSite}
@@ -225,9 +229,24 @@ export function App() {
             onBack={() => setOpenTargetId(null)}
           />
         )}
-        {/* La liste reste montée sous la fiche : pas de nouveau calcul au retour. */}
+        {/* Programme et liste restent montés sous la fiche : pas de nouveau calcul au retour. */}
+        {tab === "tonight" && (
+          <div hidden={targetShown}>
+            <TonightPage
+              site={activeSite}
+              rigId={selection.rigId}
+              nightDate={nightDate}
+              options={planOptions}
+              onOptions={(patch) => setPlanOptions((o) => ({ ...o, ...patch }))}
+              onMoreOptions={() => setSheet("options")}
+              pinnedTargetIds={pinnedTargetIds}
+              onUnpin={togglePin}
+              onOpen={openTarget}
+            />
+          </div>
+        )}
         {tab === "targets" && (
-          <div hidden={openTargetId !== null && activeSite !== null}>
+          <div hidden={targetShown}>
             <TargetsPage
               site={activeSite}
               rigId={selection.rigId}
@@ -282,6 +301,13 @@ export function App() {
         <FiltersSheet
           filters={targetFilters}
           onFilters={(patch) => setTargetFilters((f) => ({ ...f, ...patch }))}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "options" && (
+        <OptionsSheet
+          options={planOptions}
+          onOptions={(patch) => setPlanOptions((o) => ({ ...o, ...patch }))}
           onClose={() => setSheet(null)}
         />
       )}
