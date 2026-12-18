@@ -151,7 +151,7 @@ horizon 360°.
 
 | Chantier v2 | État |
 | :--- | :--- |
-| Météo + 7 nuits hors ligne | Spec et plan écrits (`../specs/2026-12-18-android-v2-meteo-design.md`, `2026-12-18-android-v2-meteo-plan.md`) ; **M1 fait** (moteur : repli périmé, instantané du lieu `weather_site_*.json`, `fetched_at_utc`/`stale`), commit local (v0.50.0) ; **M2 fait** (v0.51.0, commit local) : `tonight/useWeather.ts` (chargé dans `App`, nuit + semaine), `WeatherBanner`, `WeatherSheet` (feuille `"weather"`), `tonight/weather.ts` testé ; APK `~/Téléchargements/astroplan-0.51.0-essai-meteo.apk` **à valider sur le téléphone (avec réseau, puis mode avion) avant push** ; M3 (fenêtre dégagée) à faire |
+| Météo + 7 nuits hors ligne | Spec et plan écrits (`../specs/2026-12-18-android-v2-meteo-design.md`, `2026-12-18-android-v2-meteo-plan.md`) ; **M1 fait** (moteur : repli périmé, instantané du lieu `weather_site_*.json`, `fetched_at_utc`/`stale`), commit local (v0.50.0) ; **M2 fait** (v0.51.0, commit local) : `tonight/useWeather.ts` (chargé dans `App`, nuit + semaine), `WeatherBanner`, `WeatherSheet` (feuille `"weather"`), `tonight/weather.ts` testé ; **M3 fait** (v0.52.0, commit local) : option `clearWindowOnly` (`plan.ts`, `clearWindow` testé), calcul qui attend la météo, prop `highlight` de `NightTimeline` (trait vert, PC inchangé). APK `~/Téléchargements/astroplan-0.52.0-essai-meteo.apk` **à valider sur le téléphone (réseau, mode avion, option fenêtre) avant push** ; puis M4 (README, manuel + PDF, annonce Serge) |
 | Sessions, cadrage DSS2, horizon 360° | À cadrer |
 
 ## Outillage (installé dans le dossier personnel)
