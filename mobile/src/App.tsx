@@ -25,6 +25,8 @@ import { PhotoViewer } from "./pages/targets/PhotoViewer";
 import { TargetScreen } from "./pages/targets/TargetScreen";
 import { TonightPage } from "./pages/TonightPage";
 import { OptionsSheet } from "./pages/tonight/OptionsSheet";
+import { useWeather } from "./pages/tonight/useWeather";
+import { WeatherSheet } from "./pages/tonight/WeatherSheet";
 import { DEFAULT_PLAN_OPTIONS, type PlanOptions } from "./pages/tonight/plan";
 import {
   decideBack,
@@ -128,6 +130,7 @@ export function App() {
   }, [loadData]);
 
   const activeSite = sites.find((s) => s.id === selection.siteId) ?? null;
+  const weather = useWeather(selection.siteId, nightDate, planOptions.twilightMode);
   const activeRig = rigs.find((r) => r.rig.id === selection.rigId) ?? null;
   const targetShown = openTargetId !== null && tab === targetTab && activeSite !== null;
 
@@ -252,6 +255,8 @@ export function App() {
               options={planOptions}
               onOptions={(patch) => setPlanOptions((o) => ({ ...o, ...patch }))}
               onMoreOptions={() => setSheet("options")}
+              weather={weather}
+              onOpenWeather={() => setSheet("weather")}
               pinnedTargetIds={pinnedTargetIds}
               onUnpin={togglePin}
               onOpen={openTarget}
@@ -322,6 +327,19 @@ export function App() {
         <OptionsSheet
           options={planOptions}
           onOptions={(patch) => setPlanOptions((o) => ({ ...o, ...patch }))}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "weather" && (
+        <WeatherSheet
+          forecast={weather.forecast}
+          week={weather.week}
+          timeZone={activeSite?.timezone ?? "UTC"}
+          nightDate={nightDate}
+          onPickNight={(d) => {
+            setNightDate(d);
+            setSheet(null);
+          }}
           onClose={() => setSheet(null)}
         />
       )}

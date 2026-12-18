@@ -21,3 +21,22 @@ export function weatherLevel(metric: WeatherMetric, value: number | null): Weath
   if (value <= t.good) return "good";
   return value <= t.mid ? "mid" : "bad";
 }
+
+/** Icône de couverture nuageuse moyenne d'une nuit (· si inconnue). */
+export function cloudIcon(pct: number | null): string {
+  if (pct === null) return "·";
+  if (pct <= 15) return "☀";
+  if (pct <= 35) return "🌤";
+  if (pct <= 65) return "⛅";
+  return "☁";
+}
+
+/** Niveau de l'accord entre modèles météo selon l'écart de couverture moyenne (points). */
+export function modelAgreementLevel(spreadPct: number): {
+  level: "success" | "warning" | "danger";
+  label: string;
+} {
+  if (spreadPct <= 20) return { level: "success", label: "Prévision fiable" };
+  if (spreadPct <= 45) return { level: "warning", label: "Prévision à confirmer" };
+  return { level: "danger", label: "Prévision incertaine" };
+}

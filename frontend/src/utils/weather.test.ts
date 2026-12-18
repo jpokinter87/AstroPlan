@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weatherLevel } from "./weather";
+import { cloudIcon, modelAgreementLevel, weatherLevel } from "./weather";
 
 describe("weatherLevel (couleurs de la grille météo horaire)", () => {
   it("nuages : ≤ 30 % bon, ≤ 60 % moyen, au-delà mauvais, inconnu n/d", () => {
@@ -25,5 +25,21 @@ describe("weatherLevel (couleurs de la grille météo horaire)", () => {
     expect(weatherLevel("visibility", 20)).toBe("good");
     expect(weatherLevel("visibility", 8)).toBe("mid");
     expect(weatherLevel("visibility", 3)).toBe("bad");
+  });
+});
+
+describe("cloudIcon et modelAgreementLevel (partagés PC et mobile)", () => {
+  it("icône selon la couverture moyenne", () => {
+    expect(cloudIcon(null)).toBe("·");
+    expect(cloudIcon(15)).toBe("☀");
+    expect(cloudIcon(35)).toBe("🌤");
+    expect(cloudIcon(65)).toBe("⛅");
+    expect(cloudIcon(66)).toBe("☁");
+  });
+
+  it("accord des modèles : ≤ 20 fiable, ≤ 45 à confirmer, au-delà incertaine", () => {
+    expect(modelAgreementLevel(20).level).toBe("success");
+    expect(modelAgreementLevel(45).label).toBe("Prévision à confirmer");
+    expect(modelAgreementLevel(46).level).toBe("danger");
   });
 });

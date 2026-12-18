@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { NightCategory, TwilightMode, WeekAhead } from "../types/astro";
 import { formatDuration, todayIsoDate } from "../utils/format";
+import { cloudIcon } from "../utils/weather";
 
 interface WeekAheadListProps {
   siteId: string;
@@ -12,14 +13,6 @@ interface WeekAheadListProps {
 }
 
 const MOON_ICONS: Record<NightCategory, string> = { DARK: "●", PARTIAL: "◐", MOONLIT: "○" };
-
-function cloudIcon(pct: number | null): string {
-  if (pct === null) return "·";
-  if (pct <= 15) return "☀";
-  if (pct <= 35) return "🌤";
-  if (pct <= 65) return "⛅";
-  return "☁";
-}
 
 function dayLabel(iso: string, today: string): string {
   if (iso === today) return "Ce soir";

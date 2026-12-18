@@ -34,6 +34,7 @@ import {
   FRAMING_STATUS_LABELS,
   OBJECT_TYPE_LABELS,
 } from "../utils/format";
+import { modelAgreementLevel } from "../utils/weather";
 
 interface PlannerPageProps {
   sites: Site[];
@@ -1018,12 +1019,8 @@ export function PlannerPage({
 function ModelAgreement({ weather, badgeOnly = false }: { weather: WeatherForecast; badgeOnly?: boolean }) {
   if (!weather.agreement_fr || weather.models_spread_pct === null) return null;
   const spread = weather.models_spread_pct;
-  const [level, shortLabel] =
-    spread <= 20
-      ? ["badge-success", "Prévision fiable"]
-      : spread <= 45
-        ? ["badge-warning", "Prévision à confirmer"]
-        : ["badge-danger", "Prévision incertaine"];
+  const { level: tone, label: shortLabel } = modelAgreementLevel(spread);
+  const level = `badge-${tone}`;
   const badge = (
     <span
       className={`badge ${level}`}

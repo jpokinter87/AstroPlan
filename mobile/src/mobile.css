@@ -807,3 +807,120 @@ button {
   flex-wrap: wrap;
   gap: 0.2rem 0.6rem;
 }
+
+/* Météo de la nuit (bandeau de « Ce soir » et feuille Météo). */
+.m-weather {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-height: var(--touch);
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  color: inherit;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.m-weather-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.m-weather-line {
+  margin: 0;
+  min-height: var(--touch);
+  text-align: left;
+}
+
+.m-weather-age {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.m-weather-age-stale {
+  color: var(--warning);
+}
+
+.m-weather .m-target-badges .m-badge:first-child {
+  margin-left: 0;
+}
+
+.m-badge-success {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.m-badge-warning {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.m-badge-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.m-wx-models,
+.m-wx-legend {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.m-wx-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.m-wx-row {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(5, 1fr);
+  gap: 2px;
+  align-items: center;
+}
+
+.m-wx-header {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.m-wx-hour {
+  display: flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.m-wx-hour small {
+  font-weight: 400;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.m-wx-cell {
+  padding: 0.35rem 0;
+  text-align: center;
+  border-radius: 4px;
+  background: var(--bg-input);
+}
+
+.m-wx-cell.wx-good {
+  background: var(--success-soft);
+}
+
+.m-wx-cell.wx-mid {
+  background: var(--warning-soft);
+}
+
+.m-wx-cell.wx-bad {
+  background: var(--danger-soft);
+}
+
+.m-list-item[aria-current="date"] {
+  border-color: var(--accent);
+}

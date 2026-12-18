@@ -6,6 +6,8 @@ import type { NightPlan, PlanResponse, Site, TargetVisibility } from "@shared/ty
 import { formatDuration, formatLocalTime } from "@shared/utils/format";
 import { changedOptionCount, slotHeading, withTargetCount, type PlanOptions } from "./tonight/plan";
 import { Thumb } from "./targets/Thumb";
+import type { NightWeather } from "./tonight/useWeather";
+import { WeatherBanner } from "./tonight/WeatherBanner";
 import { TouchAltitudeChart } from "./chart/TouchAltitudeChart";
 
 export function TonightPage(props: {
@@ -15,6 +17,8 @@ export function TonightPage(props: {
   options: PlanOptions;
   onOptions: (patch: Partial<PlanOptions>) => void;
   onMoreOptions: () => void;
+  weather: NightWeather;
+  onOpenWeather: () => void;
   pinnedTargetIds: string[];
   onUnpin: (targetId: string) => void;
   onOpen: (targetId: string) => void;
@@ -141,6 +145,15 @@ export function TonightPage(props: {
             </button>
           ))}
         </div>
+      )}
+
+      {site && (
+        <WeatherBanner
+          forecast={props.weather.forecast}
+          ready={props.weather.ready}
+          timeZone={site.timezone}
+          onOpen={props.onOpenWeather}
+        />
       )}
 
       {!site || !rigId ? (
