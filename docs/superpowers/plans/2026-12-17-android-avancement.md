@@ -153,7 +153,8 @@ horizon 360°.
 | :--- | :--- |
 | Météo + 7 nuits hors ligne | Spec et plan écrits (`../specs/2026-12-18-android-v2-meteo-design.md`, `2026-12-18-android-v2-meteo-plan.md`) ; **M1 fait** (moteur : repli périmé, instantané du lieu `weather_site_*.json`, `fetched_at_utc`/`stale`), commit local (v0.50.0) ; **M2 fait** (v0.51.0, commit local) : `tonight/useWeather.ts` (chargé dans `App`, nuit + semaine), `WeatherBanner`, `WeatherSheet` (feuille `"weather"`), `tonight/weather.ts` testé ; **M3 fait** (v0.52.0, commit local) : option `clearWindowOnly` (`plan.ts`, `clearWindow` testé), calcul qui attend la météo, prop `highlight` de `NightTimeline` (trait vert, PC inchangé). validé sur le téléphone ; puis v0.53.0 : « Recalculer » supprimé, remplacé par le bouton bascule « ☁ Fenêtre dégagée » (retiré de la feuille Options). **M1 à M3 poussés le 18/12/2026.** M4 : README, manuel (section 11 « La météo sur le téléphone ») et PDF faits ; annonce à Serge rédigée le 18/12 (retour attendu : météo hors ligne sur le terrain). **Chantier météo clos.** |
 | Sessions sauvegardées (+ « Rouvrir » sur le PC) | Cadré le 18/12 : spec `../specs/2026-12-18-android-v2-sessions-design.md`, plan `2026-12-18-android-v2-sessions-plan.md` (lots S1 à S4). **S1 à S3 faits** (feuille Sessions, Rouvrir figé + Recalculer/Fermer sur téléphone et PC, nombre de cibles repris de la session), **S4** : README, manuel, PDF ; APK validée sur le téléphone par JP ; **poussé en v0.54.0 le 18/12/2026**. Annonce à Serge rédigée. **Chantier clos.** |
-| Cadrage DSS2, horizon 360° | À cadrer |
+| Cadrage et mosaïque DSS2 | Cadré le 18/12 : spec `../specs/2026-12-18-android-v2-cadrage-design.md`, plan `2026-12-18-android-v2-cadrage-plan.md` (lots C1 à C4) ; aperçu depuis la fiche cible, orientation réglable et mémorisée, coordonnées repliables, préchargement des images du programme. **C1 à faire.** |
+| Horizon depuis photo 360° | À cadrer |
 
 ## Outillage (installé dans le dossier personnel)
 
