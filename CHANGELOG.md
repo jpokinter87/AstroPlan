@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.50.0** | 2026-12-18 | [meteo] dernière prévision gardée et datée, consultable hors ligne |
 | **0.49.0** | 2026-12-17 | [mobile] logo AstroPlan pour l'icône et l'écran de démarrage Android |
 | **0.48.0** | 2026-12-17 | [mobile] proposition de mise à jour et partage des journaux (lot 7 B) |
 | **0.47.0** | 2026-12-17 | [mobile] APK signé attaché à chaque Release (lot 7 A) |
