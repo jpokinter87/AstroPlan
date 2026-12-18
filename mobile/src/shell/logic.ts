@@ -99,3 +99,12 @@ export function decideBack(state: {
   if (state.tab === "settings" && parentView(state.settingsView)) return "settings-up";
   return state.tab === "tonight" ? "background" : "go-tonight";
 }
+
+/**
+ * Taille (px) qui fait tenir un titre d'une ligne dans sa place : la largeur du texte est
+ * proportionnelle à la taille de police ; jamais plus grande que `base`, ni sous `min`.
+ */
+export function fittedFontSize(base: number, textWidth: number, available: number, min: number): number {
+  if (textWidth <= available || textWidth <= 0) return base;
+  return Math.max(min, Math.floor((base * available) / textWidth));
+}

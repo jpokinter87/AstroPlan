@@ -243,7 +243,7 @@ sur le téléphone, sans PC ni Internet sur le terrain.
 | Onglet | Ce qu'on y trouve |
 | :--- | :--- |
 | **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** pour limiter le programme à la fenêtre la plus dégagée ; bouton **« Sessions »** pour sauvegarder le programme et le rouvrir plus tard. |
-| **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, direction…), fiche et photo plein écran. |
+| **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, direction…), fiche, photo plein écran et **aperçu de cadrage** (bouton « Cadrage » de la fiche, aussi depuis *Ce soir*). |
 | **Réglages** | Sites (GPS, horizon au doigt ou importé), matériel, échange de configuration avec le PC, thème, journaux. |
 
 **Météo sans réseau** : chaque ouverture avec Internet télécharge la prévision des 7 nuits du
@@ -255,7 +255,15 @@ modifiable) ; **Rouvrir** le réaffiche tel quel, même hors ligne et même si l
 options ont changé entre-temps, et **« Recalculer avec ces cibles »** repart de ses cibles.
 Les sessions du téléphone et celles du PC restent séparées.
 
-Pas encore sur le téléphone : aperçu du ciel et mosaïque, journal, exports.
+**Cadrage et mosaïque** : le bouton **« Cadrage »** de la fiche d'une cible montre, sur l'image
+du ciel DSS2, le champ du matériel choisi et les panneaux de la mosaïque (bascule Mosaïque /
+Champ natif, pincer pour zoomer), avec les coordonnées J2000 des panneaux. L'orientation du
+capteur se règle (Auto, Paysage, Portrait ou angle ASIAIR) et reste mémorisée pour ce matériel
+et cette cible ; le programme de *Ce soir* la reprend. Les images du ciel des cibles du programme
+sont téléchargées dès qu'il est calculé avec Internet : sur le terrain, le cadrage s'affiche
+hors ligne.
+
+Pas encore sur le téléphone : journal, exports.
 
 ### Installer l'application
 

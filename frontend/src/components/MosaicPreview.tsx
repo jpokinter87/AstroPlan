@@ -8,6 +8,12 @@ import {
   formatRaHms,
   paFromAsiairDeg,
 } from "../utils/format";
+import {
+  framingLayout,
+  orientationPresets,
+  skyFieldDeg,
+  skyPreviewPath,
+} from "../utils/framing";
 
 interface MosaicPreviewProps {
   target: Target;
@@ -159,9 +165,7 @@ export function MosaicPreview({
     }
   };
 
-  // Paysage = grand côté du capteur Est–Ouest ; Portrait = grand côté Nord–Sud
-  const landscapePa = optics.fov_width_deg >= optics.fov_height_deg ? 0 : 90;
-  const portraitPa = 90 - landscapePa;
+  const { landscapePa, portraitPa } = orientationPresets(optics);
 
   // Choix d'orientation : aperçu immédiat, mémorisation (différée pour le curseur)
   const applyOrientation = (nextPa: number | null, saveDelayMs = 0) => {
@@ -183,32 +187,12 @@ export function MosaicPreview({
     pendingSaveRef.current = { timer: window.setTimeout(run, saveDelayMs), run };
   };
 
-  // Champ de la vignette DSS : englobe la mosaïque complète + l'objet avec 45 % de marge
-  const objDeg = target.major_axis_arcmin / 60;
-  const spanDeg = Math.max(
-    framing.effective_fov_width_deg,
-    framing.effective_fov_height_deg,
-    objDeg,
-    optics.fov_diagonal_deg,
-  );
-  const skyFovDeg = Math.min(12, Math.max(0.25, spanDeg * 1.45));
-  const skyUrl = `/api/catalog/sky-preview?ra_deg=${target.ra_deg.toFixed(4)}&dec_deg=${target.dec_deg.toFixed(4)}&fov_deg=${skyFovDeg.toFixed(3)}&size_px=768`;
+  const skyFovDeg = skyFieldDeg(target, framing, optics);
+  const skyUrl = skyPreviewPath(target, skyFovDeg);
 
   const S = 440;
-  const pxPerDeg = S / skyFovDeg;
-  const panelW = optics.fov_width_deg * pxPerDeg;
-  const panelH = optics.fov_height_deg * pxPerDeg;
-  const stepW = panelW * (1 - framing.overlap_pct / 100);
-  const stepH = panelH * (1 - framing.overlap_pct / 100);
-
-  const hasMosaic = framing.total_panels > 1;
-  const mosaicActive = hasMosaic && showMosaic;
-  const displayRows = mosaicActive ? framing.rows : 1;
-  const displayCols = mosaicActive ? framing.cols : 1;
-
-  const objMajPx = (target.major_axis_arcmin / 60) * pxPerDeg;
-  const objMinPx = (target.minor_axis_arcmin / 60) * pxPerDeg;
-  const objPa = target.position_angle_deg ?? 0;
+  const { panelW, panelH, hasMosaic, mosaicActive, panels, objMajPx, objMinPx, objPa } =
+    framingLayout(target, framing, optics, skyFovDeg, S, showMosaic);
   const strokeScale = 1 / Math.sqrt(zoom);
 
   return (
@@ -376,39 +360,32 @@ export function MosaicPreview({
 
             {/* Grille FOV / Mosaïque orientée selon PA caméra */}
             <g transform={`translate(${S / 2}, ${S / 2}) rotate(${-framing.camera_pa_deg})`}>
-              {Array.from({ length: displayRows }, (_, r) =>
-                Array.from({ length: displayCols }, (_, c) => {
-                  const idx = r * displayCols + c + 1;
-                  const cx = (c - (displayCols - 1) / 2) * stepW;
-                  const cy = (r - (displayRows - 1) / 2) * stepH;
-                  return (
-                    <g key={`${r}-${c}`}>
-                      <rect
-                        x={cx - panelW / 2}
-                        y={cy - panelH / 2}
-                        width={panelW}
-                        height={panelH}
-                        fill="var(--mosaic-fill)"
-                        stroke="var(--mosaic-stroke)"
-                        strokeWidth={1.6 * strokeScale}
-                      />
-                      {mosaicActive && (
-                        <text
-                          x={cx}
-                          y={cy + 4 * strokeScale}
-                          textAnchor="middle"
-                          fill="var(--mosaic-stroke)"
-                          fontSize={12 * strokeScale}
-                          fontWeight={700}
-                          className="mono"
-                        >
-                          P{idx}
-                        </text>
-                      )}
-                    </g>
-                  );
-                }),
-              )}
+              {panels.map(({ label, cx, cy }) => (
+                <g key={label}>
+                  <rect
+                    x={cx - panelW / 2}
+                    y={cy - panelH / 2}
+                    width={panelW}
+                    height={panelH}
+                    fill="var(--mosaic-fill)"
+                    stroke="var(--mosaic-stroke)"
+                    strokeWidth={1.6 * strokeScale}
+                  />
+                  {mosaicActive && (
+                    <text
+                      x={cx}
+                      y={cy + 4 * strokeScale}
+                      textAnchor="middle"
+                      fill="var(--mosaic-stroke)"
+                      fontSize={12 * strokeScale}
+                      fontWeight={700}
+                      className="mono"
+                    >
+                      {label}
+                    </text>
+                  )}
+                </g>
+              ))}
             </g>
           </svg>
         </div>

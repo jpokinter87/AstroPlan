@@ -27,6 +27,9 @@ export function TargetScreen(props: {
   pinned: boolean;
   onTogglePin: () => void;
   onPhoto: (target: Target) => void;
+  onFraming: (detail: TargetNightDetail) => void;
+  /** Change quand un angle mémorisé a changé : la fiche est recalculée. */
+  refresh: number;
   onBack: () => void;
 }) {
   const { targetId, site, rigId, nightDate } = props;
@@ -51,7 +54,7 @@ export function TargetScreen(props: {
     return () => {
       cancelled = true;
     };
-  }, [targetId, site.id, rigId, nightDate]);
+  }, [targetId, site.id, rigId, nightDate, props.refresh]);
 
   // Saisons de tout le catalogue (mises en cache par le moteur après le premier calcul).
   useEffect(() => {
@@ -90,6 +93,9 @@ export function TargetScreen(props: {
               {t.common_name_fr && <p className="m-target-common">{t.common_name_fr}</p>}
               <button type="button" className="m-btn" onClick={() => props.onPhoto(t)}>
                 Photo HD
+              </button>
+              <button type="button" className="m-btn" onClick={() => props.onFraming(detail)}>
+                Cadrage
               </button>
             </div>
           </div>

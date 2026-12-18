@@ -22,6 +22,7 @@ import { Thumb } from "./targets/Thumb";
 import type { NightWeather } from "./tonight/useWeather";
 import { WeatherBanner } from "./tonight/WeatherBanner";
 import { TouchAltitudeChart } from "./chart/TouchAltitudeChart";
+import { planSkyPaths, prefetchSkyImages } from "./tonight/prefetch";
 
 export function TonightPage(props: {
   site: Site | null;
@@ -42,6 +43,8 @@ export function TonightPage(props: {
   pinnedTargetIds: string[];
   onUnpin: (targetId: string) => void;
   onOpen: (targetId: string) => void;
+  /** Change quand un angle mémorisé a changé : le programme est recalculé. */
+  refresh: number;
 }) {
   const { site, rigId, nightDate, options, pinnedTargetIds, session } = props;
   const siteId = site?.id ?? "";
@@ -125,13 +128,18 @@ export function TonightPage(props: {
       .finally(() => {
         if (id === reqId.current) setLoading(false);
       });
-  }, [siteId, rigId, nightDate, options, pins, attempt, gateOpen, winStart, winEnd]);
+  }, [siteId, rigId, nightDate, options, pins, attempt, gateOpen, winStart, winEnd, props.refresh]);
 
   const plan = session ? session.plan : (adjusted ?? resp?.plans[planIdx] ?? null);
   // Pendant un recalcul, l'ancien programme ne correspond plus au contexte : rien à sauvegarder.
   const savable = loading || error ? null : plan;
   const { onPlanShown } = props;
   useEffect(() => onPlanShown(savable), [savable, onPlanShown]);
+  // Images du ciel des cibles affichées, gardées pour l'aperçu de cadrage hors ligne.
+  const optics = resp?.optics ?? null;
+  useEffect(() => {
+    if (plan && optics) void prefetchSkyImages(planSkyPaths(plan.slots, optics));
+  }, [plan, optics]);
   const timezone = site?.timezone ?? "UTC";
   const curves = session
     ? sessionCurves?.id === session.id

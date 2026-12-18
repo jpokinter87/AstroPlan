@@ -7,7 +7,7 @@ import { api } from "@shared/api/client";
 import { setTransport } from "@shared/api/transport";
 import { installGlobalErrorHandlers } from "@shared/utils/logger";
 import { NightRedFilter } from "@shared/components/NightRedFilter";
-import type { NightPlan, RigWithOptics, SavedSession, Site, Target } from "@shared/types/astro";
+import type { NightPlan, RigWithOptics, SavedSession, Site, Target, TargetNightDetail } from "@shared/types/astro";
 import { todayIsoDate } from "@shared/utils/format";
 import { sessionTargetIds } from "@shared/utils/sessions";
 import {
@@ -22,6 +22,7 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { TargetsPage } from "./pages/TargetsPage";
 import { FiltersSheet } from "./pages/targets/FiltersSheet";
 import { DEFAULT_TARGET_FILTERS, type TargetFilters } from "./pages/targets/filters";
+import { FramingViewer } from "./pages/targets/FramingViewer";
 import { PhotoViewer } from "./pages/targets/PhotoViewer";
 import { TargetScreen } from "./pages/targets/TargetScreen";
 import { TonightPage } from "./pages/TonightPage";
@@ -98,6 +99,15 @@ export function App() {
   const [openTargetId, setOpenTargetId] = useState<string | null>(null);
   const [targetTab, setTargetTab] = useState<TabId>("targets");
   const [photoTarget, setPhotoTarget] = useState<Target | null>(null);
+  const [framingDetail, setFramingDetail] = useState<TargetNightDetail | null>(null);
+  /** Un angle changé dans l'aperçu : la fiche et « Ce soir » sont recalculés à sa fermeture. */
+  const orientationChanged = useRef(false);
+  const [orientationNonce, setOrientationNonce] = useState(0);
+  const closeFraming = () => {
+    setFramingDetail(null);
+    if (orientationChanged.current) setOrientationNonce((n) => n + 1);
+    orientationChanged.current = false;
+  };
   // Épinglées pour la nuit (en mémoire, comme sur le PC), reprises par « Ce soir ».
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
   // Programme affiché dans « Ce soir », que la feuille « Sessions » peut sauvegarder.
@@ -175,13 +185,16 @@ export function App() {
     tab,
     settingsView,
     targetOpen: targetShown,
-    photoOpen: photoTarget !== null,
+    photoOpen: photoTarget !== null || framingDetail !== null,
   };
   useEffect(() => {
     if (!native) return;
     const handle = NativeApp.addListener("backButton", () => {
       const action = decideBack(nav.current);
-      if (action === "close-photo") setPhotoTarget(null);
+      if (action === "close-photo") {
+        setPhotoTarget(null);
+        closeFraming();
+      }
       else if (action === "close-sheet") setSheet(null);
       else if (action === "close-target") setOpenTargetId(null);
       else if (action === "settings-up")
@@ -290,6 +303,8 @@ export function App() {
             pinned={pinnedTargetIds.includes(openTargetId)}
             onTogglePin={() => togglePin(openTargetId)}
             onPhoto={setPhotoTarget}
+            onFraming={setFramingDetail}
+            refresh={orientationNonce}
             onBack={() => setOpenTargetId(null)}
           />
         )}
@@ -313,6 +328,7 @@ export function App() {
               pinnedTargetIds={pinnedTargetIds}
               onUnpin={togglePin}
               onOpen={openTarget}
+              refresh={orientationNonce}
             />
           </div>
         )}
@@ -345,6 +361,19 @@ export function App() {
       </main>
       <TabBar tab={tab} onChange={setTab} />
       {photoTarget && <PhotoViewer target={photoTarget} onClose={() => setPhotoTarget(null)} />}
+      {framingDetail && (
+        <FramingViewer
+          target={framingDetail.target}
+          framing={framingDetail.framing}
+          optics={framingDetail.optics}
+          rigId={selection.rigId}
+          rigName={activeRig?.rig.name ?? ""}
+          allowRotation={activeRig?.rig.allow_camera_rotation ?? true}
+          slotMinutes={framingDetail.visibility.total_visible_minutes || null}
+          onOrientationChange={() => (orientationChanged.current = true)}
+          onClose={closeFraming}
+        />
+      )}
       {sheet === "site" && (
         <SiteSheet
           sites={sites}

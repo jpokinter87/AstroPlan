@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RigWithOptics, Site } from "@shared/types/astro";
 import {
   decideBack,
+  fittedFontSize,
   formatNightLabel,
   parentView,
   pickSelection,
@@ -107,5 +108,17 @@ describe("écrans de Réglages", () => {
     expect(parentView({ screen: "rig", rigId: "x" })).toEqual({ screen: "rigs" });
     expect(parentView({ screen: "config" })).toEqual(SETTINGS_HOME);
     expect(parentView(SETTINGS_HOME)).toBeNull();
+  });
+});
+
+describe("fittedFontSize", () => {
+  it("garde la taille de base quand le titre tient", () => {
+    expect(fittedFontSize(21, 200, 300, 14)).toBe(21);
+  });
+  it("réduit proportionnellement un titre trop long", () => {
+    expect(fittedFontSize(21, 600, 400, 10)).toBe(14);
+  });
+  it("ne descend pas sous le plancher", () => {
+    expect(fittedFontSize(21, 2000, 300, 14)).toBe(14);
   });
 });

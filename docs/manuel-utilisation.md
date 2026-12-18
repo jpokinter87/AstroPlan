@@ -471,13 +471,13 @@ L'application ne se trouve pas sur le Play Store. On l'installe depuis la page d
 | Onglet | Ce qu'on y fait |
 |---|---|
 | **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. **Sessions** garde le programme pour plus tard (voir ci-dessous). |
-| **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer). |
+| **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer), ou **Cadrage** pour vérifier le cadrage (voir ci-dessous). |
 | **Réglages** | Sites (position GPS, horizon dessiné au doigt ou importé), matériel, échange de configuration, thème. |
 
 En haut de l'écran, touchez le site, le matériel ou la date pour en changer. Le bouton
 retour d'Android ferme la fiche ou la fenêtre ouverte.
 
-L'aperçu du ciel, le Journal et les exports restent pour l'instant sur le PC.
+Le Journal et les exports restent pour l'instant sur le PC.
 
 ### La météo sur le téléphone
 
@@ -512,6 +512,28 @@ Préparez votre soirée (chez vous ou sur place), puis dans **Ce soir** touchez 
 
 **Supprimer…** retire une session (une confirmation est demandée). Les sessions du téléphone
 ne passent pas sur le PC, et inversement.
+
+### Vérifier le cadrage
+
+Ouvrez la fiche d'une cible (depuis **Ce soir** ou **Cibles**) et touchez **Cadrage** :
+
+- l'image du ciel montre le **champ de votre matériel** et, si la cible est trop grande, les
+  **panneaux de la mosaïque** (P1, P2…) ; le pointillé orange est le contour de l'objet ;
+- **Mosaïque / Champ natif** compare avec ce que donnerait une seule pose ;
+- pincez pour zoomer, touchez deux fois pour revenir ;
+- **Coordonnées des panneaux** donne l'ascension droite et la déclinaison (J2000) du centre de
+  chaque panneau, à saisir dans l'ASIAIR ou l'application du smartscope.
+
+**Orientation du capteur** : **Auto** prend l'angle calculé pour la cible ; **Paysage** et
+**Portrait** mettent le grand côté du capteur Est–Ouest ou Nord–Sud ; le curseur règle l'angle
+tel que l'ASIAIR l'affiche après résolution. L'angle choisi est **mémorisé** pour ce matériel et
+cette cible, et le programme de **Ce soir** le reprend. Avec un smartscope (pas de rotation du
+capteur), le cadrage est fixe.
+
+**Sans réseau** : quand le programme de **Ce soir** est calculé avec Internet, les images du ciel
+de ses cibles sont téléchargées. Sur le terrain, leur cadrage s'affiche donc hors ligne. Pour
+une cible jamais vue, le cadre s'affiche sur fond noir avec « Image du ciel indisponible hors
+ligne ».
 
 ### Mettre à jour
 
