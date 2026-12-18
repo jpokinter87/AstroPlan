@@ -263,7 +263,8 @@ Pour chaque nuit : la couverture nuageuse prévue, l'illumination de la Lune et 
 d'**heures sans Lune**. La **meilleure nuit** est mise en avant. **Cliquez sur une nuit** pour
 la sélectionner : tout le reste de la page se recalcule pour cette date.
 
-Sans Internet, la météo est absente mais la Lune et la durée de nuit noire restent affichées.
+Sans Internet, AstroPlan reprend la dernière prévision téléchargée, même de la veille. S'il n'en
+a aucune, la météo est absente mais la Lune et la durée de nuit noire restent affichées.
 
 ### Le bandeau de la Lune
 
@@ -464,15 +465,32 @@ L'application ne se trouve pas sur le Play Store. On l'installe depuis la page d
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. |
+| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. |
 | **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer). |
 | **Réglages** | Sites (position GPS, horizon dessiné au doigt ou importé), matériel, échange de configuration, thème. |
 
 En haut de l'écran, touchez le site, le matériel ou la date pour en changer. Le bouton
 retour d'Android ferme la fiche ou la fenêtre ouverte.
 
-La météo, les 7 nuits, l'aperçu du ciel, le Journal et les exports restent pour l'instant
-sur le PC.
+L'aperçu du ciel, le Journal et les exports restent pour l'instant sur le PC.
+
+### La météo sur le téléphone
+
+Dans **Ce soir**, un bandeau donne la météo de la nuit : une note (de « Excellente » à
+« Défavorable »), les nuages, le vent, la fiabilité de la prévision et le risque de buée.
+Touchez-le pour voir :
+
+- la **fenêtre la plus dégagée** de la nuit ;
+- la prévision **heure par heure** : nuages (avec bas / moyens / hauts), température, écart
+  au point de rosée, rafales, pluie, en vert, orange ou rouge comme sur le PC ;
+- les **7 prochaines nuits** et la meilleure d'entre elles : touchez une nuit pour la choisir.
+
+Le bouton **☁ Fenêtre dégagée**, à côté d'**Options**, limite le programme à cette fenêtre.
+S'il n'y en a pas, le programme porte sur toute la nuit et un message le dit.
+
+**Sans réseau sur le terrain** : ouvrez l'application chez vous avec Internet avant de partir.
+Elle garde la prévision des 7 nuits du site et l'affiche ensuite hors ligne, avec son heure,
+par exemple « Prévision de 14:10, il y a 4 h · hors ligne ».
 
 ### Mettre à jour
 
@@ -491,7 +509,7 @@ cherchées masquées.
 | Ce que je vois | Ce que je fais |
 |---|---|
 | « Redémarrage d'AstroPlan nécessaire » | `Ctrl+C` dans le terminal, `uv run astroplan`, puis recharger la page. |
-| « Météo indisponible » | Pas d'Internet ou service météo injoignable : tout le reste fonctionne. |
+| « Météo indisponible » | Pas d'Internet et aucune prévision gardée pour cette nuit, ou service météo injoignable : tout le reste fonctionne. Ouvrez AstroPlan avec Internet avant de partir pour garder la prévision. |
 | Aucune cible proposée | Vérifiez la date, l'altitude minimale utile et votre horizon (des obstacles trop hauts masquent tout). Aux hautes latitudes en été, la nuit noire est courte ou absente : AstroPlan bascule alors seul sur un crépuscule moins strict et l'indique par un avertissement. |
 | La page ne répond plus | Vérifiez que le terminal d'AstroPlan est toujours ouvert, puis rechargez la page. |
 | Le téléphone refuse d'installer la mise à jour | Vous aviez une version d'essai (avant 0.47.0) : exportez la configuration, désinstallez AstroPlan, installez la nouvelle version, puis réimportez. |

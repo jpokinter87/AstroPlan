@@ -109,7 +109,7 @@
   - **Survol à la souris** : curseur vertical et infobulle en direct affichant l'heure locale, l'azimut/cap, la hauteur de la cible, la hauteur exacte de l'obstacle à cet azimut (avec la marge disponible) et la hauteur de la Lune.
 - **Les 7 prochaines nuits** : pour chaque nuit, couverture nuageuse moyenne, illumination de la Lune et heures de nuit noire sans Lune ; la meilleure nuit est mise en avant et un clic la sélectionne.
 - **Synthèse lunaire** : bandeau « nuit noire / Lune partielle / nuit lunaire », frise de la nuit (crépuscule, nuit noire, Lune levée), verdict par famille de filtres et types d'objets conseillés ou déconseillés.
-- **Météo nocturne heure par heure (optionnelle, mise en cache)** : nuages bas, moyens, hauts et total, température, écart au point de rosée, visibilité, rafales, risque de pluie, **alerte buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo), et **fenêtre la plus dégagée** de la nuit. **Indicateur de fiabilité** : la couverture nuageuse de la nuit est comparée entre 5 modèles (Météo-France, ECMWF, ICON, GFS, UKMO) ; un écart fort affiche « Prévision incertaine : les modèles divergent » avec le détail par modèle. Option **« Planifier sur la fenêtre dégagée »** (décochée par défaut) pour limiter le plan à cette fenêtre.
+- **Météo nocturne heure par heure (optionnelle, mise en cache)** : nuages bas, moyens, hauts et total, température, écart au point de rosée, visibilité, rafales, risque de pluie, **alerte buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo), et **fenêtre la plus dégagée** de la nuit. **Indicateur de fiabilité** : la couverture nuageuse de la nuit est comparée entre 5 modèles (Météo-France, ECMWF, ICON, GFS, UKMO) ; un écart fort affiche « Prévision incertaine : les modèles divergent » avec le détail par modèle. Option **« Planifier sur la fenêtre dégagée »** (décochée par défaut) pour limiter le plan à cette fenêtre. **Hors ligne**, la dernière prévision téléchargée reste utilisée (y compris les jours suivants, pour les nuits qu'elle couvre) au lieu de « Météo indisponible ».
 - **Sauvegarde locale** : enregistrez vos soirées planifiées dans la base SQLite locale.
 
 </details>
@@ -242,11 +242,15 @@ sur le téléphone, sans PC ni Internet sur le terrain.
 
 | Onglet | Ce qu'on y trouve |
 | :--- | :--- |
-| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées. |
+| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** pour limiter le programme à la fenêtre la plus dégagée. |
 | **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, direction…), fiche et photo plein écran. |
 | **Réglages** | Sites (GPS, horizon au doigt ou importé), matériel, échange de configuration avec le PC, thème, journaux. |
 
-Pas encore sur le téléphone : météo et 7 nuits, aperçu du ciel et mosaïque, journal, exports.
+**Météo sans réseau** : chaque ouverture avec Internet télécharge la prévision des 7 nuits du
+site ; sur le terrain sans réseau, la dernière prévision reste affichée avec son heure
+(« Prévision de 14:10, il y a 4 h · hors ligne »).
+
+Pas encore sur le téléphone : aperçu du ciel et mosaïque, journal, exports.
 
 ### Installer l'application
 
