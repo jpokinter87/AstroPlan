@@ -866,6 +866,12 @@ textarea:focus {
   background: var(--danger-soft);
 }
 
+/* Session sauvegardée rouverte dans le Planificateur. */
+.alert-session {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 /* ═══ Tables & Listes ═══ */
 table.data-table {
   width: 100%;

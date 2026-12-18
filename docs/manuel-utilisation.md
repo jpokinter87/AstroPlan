@@ -334,8 +334,13 @@ Pour aller plus loin :
 - **Ajuster les créneaux à la souris** : saisissez la poignée de séparation entre deux sessions sur la frise et faites-la glisser vers la gauche ou la droite pour modifier simultanément les deux créneaux successifs (pas de 5 min, temps de transition conservé) ; vous pouvez aussi tirer le bord gauche ou droit de la frise. Le score est recalculé dès que vous relâchez la souris.
 - **La courbe d'altitude** : passez la souris dessus pour lire l'heure, la direction, la hauteur
   de la cible et celle de l'obstacle de votre horizon.
-- **Garder le programme** : **Sauvegarder** (il apparaît dans *Sessions sauvegardées*), ou
-  **Export PDF** pour une fiche à imprimer ou à emporter sur le terrain.
+- **Garder le programme** : **Sauvegarder** (il apparaît dans *Sessions sauvegardées*, en bas
+  de la page), ou **Export PDF** pour une fiche à imprimer ou à emporter sur le terrain.
+- **Retrouver un programme sauvegardé** : dans *Sessions sauvegardées*, **Rouvrir** remet sa
+  nuit, son site, son matériel et son nombre d'objets, et affiche le programme **tel qu'il a
+  été sauvegardé**, sous un bandeau « Session : … ». **Recalculer avec ces cibles** les épingle
+  et recalcule le programme ; **Fermer** revient au programme calculé. Changer la date, le site
+  ou une option ferme aussi la session.
 
 ## 8. Choisir ses cibles dans le Catalogue
 
@@ -465,7 +470,7 @@ L'application ne se trouve pas sur le Play Store. On l'installe depuis la page d
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. |
+| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. **Sessions** garde le programme pour plus tard (voir ci-dessous). |
 | **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer). |
 | **Réglages** | Sites (position GPS, horizon dessiné au doigt ou importé), matériel, échange de configuration, thème. |
 
@@ -492,11 +497,27 @@ S'il n'y en a pas, le programme porte sur toute la nuit et un message le dit.
 Elle garde la prévision des 7 nuits du site et l'affiche ensuite hors ligne, avec son heure,
 par exemple « Prévision de 14:10, il y a 4 h · hors ligne ».
 
+### Garder un programme pour le terrain
+
+Préparez votre soirée (chez vous ou sur place), puis dans **Ce soir** touchez **Sessions** :
+
+1. Le nom est proposé (la date et les cibles, par exemple « 2026-12-18 — M42 + M31 ») ;
+   modifiez-le si vous voulez, puis touchez **Sauvegarder ce plan**.
+2. Plus tard, même sans réseau, **Sessions → Rouvrir** : l'application revient à la nuit, au
+   site, au matériel et au nombre de cibles de la session, et affiche le programme **tel
+   qu'il a été sauvegardé**, sous un bandeau « Session : … ».
+3. Dans ce bandeau, **Recalculer avec ces cibles** les épingle et recalcule le programme ;
+   **Fermer** revient au programme calculé. Changer la date, le site ou une option ferme aussi
+   la session.
+
+**Supprimer…** retire une session (une confirmation est demandée). Les sessions du téléphone
+ne passent pas sur le PC, et inversement.
+
 ### Mettre à jour
 
 Quand une nouvelle version sort, une bannière la propose à l'ouverture de l'application
 (téléphone connecté à Internet) : touchez **Télécharger**, puis installez le fichier. Vos
-sites et votre matériel sont conservés.
+sites, votre matériel et vos sessions sont conservés.
 
 ### Signaler un problème
 

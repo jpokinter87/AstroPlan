@@ -34,7 +34,19 @@ import {
   FRAMING_STATUS_LABELS,
   OBJECT_TYPE_LABELS,
 } from "../utils/format";
+import {
+  defaultSessionName,
+  missingSessionContext,
+  sessionEvaluateRequest,
+  sessionTargetIds,
+} from "../utils/sessions";
 import { modelAgreementLevel } from "../utils/weather";
+
+const REOPEN_TITLE = {
+  ok: "Afficher le programme sauvegardé",
+  site: "Le site de cette session a été supprimé.",
+  rig: "Le matériel de cette session a été supprimé.",
+} as const;
 
 interface PlannerPageProps {
   sites: Site[];
@@ -91,6 +103,15 @@ export function PlannerPage({
   );
   const [sessions, setSessions] = useState<SavedSession[]>([]);
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
+  // Session rouverte : son plan figé s'affiche tant que le contexte d'ouverture est inchangé.
+  const [opened, setOpened] = useState<{
+    session: SavedSession;
+    count: number;
+    pins: string[];
+  } | null>(null);
+  const [sessionCurves, setSessionCurves] = useState<Record<string, TargetVisibility>>({});
+  // Relance du calcul après « Recalculer avec ces cibles » (une fois les épingles à jour).
+  const [runNonce, setRunNonce] = useState(0);
   const [hdTarget, setHdTarget] = useState<Target | null>(null);
 
   // Modal aperçu cadrage / mosaïque
@@ -199,10 +220,61 @@ export function PlannerPage({
     if (activeSiteId && activeRigId && planGateOpen) {
       void runPlan();
     }
-  }, [activeSiteId, activeRigId, nightDate, twilightMode, targetCount, planGateOpen]);
+  }, [activeSiteId, activeRigId, nightDate, twilightMode, targetCount, planGateOpen, runNonce]);
+
+  // Toute action sur le site, le matériel, la date, le crépuscule, le nombre d'objets ou les
+  // épingles ferme la session rouverte.
+  useEffect(() => {
+    if (!opened) return;
+    const s = opened.session;
+    if (
+      activeSiteId !== s.site_id ||
+      activeRigId !== s.rig_id ||
+      nightDate !== s.night_date ||
+      twilightMode !== s.twilight_mode ||
+      targetCount !== opened.count ||
+      pinnedTargetIds !== opened.pins
+    )
+      setOpened(null);
+  }, [opened, activeSiteId, activeRigId, nightDate, twilightMode, targetCount, pinnedTargetIds]);
+
+  /** Bascule sur le contexte de la session, dont le plan s'affiche figé. */
+  const reopenSession = (session: SavedSession) => {
+    const count = Math.min(4, Math.max(1, session.plan.slots.length)) as 1 | 2 | 3 | 4;
+    onChangeSite(session.site_id);
+    onChangeRig(session.rig_id);
+    onChangeDate(session.night_date);
+    onChangeTwilight(session.twilight_mode);
+    handleTargetCountClick(count);
+    setOpened({ session, count, pins: pinnedTargetIds });
+    setSessionCurves({});
+    setSaveMsg(null);
+    setError(null);
+    // Les courbes du plan figé viennent du moteur, à partir des créneaux sauvegardés.
+    api
+      .evaluatePlan(sessionEvaluateRequest(session, transitionMinutes))
+      .then((res) => setSessionCurves(res.curves_by_target))
+      .catch((err: unknown) =>
+        setError(`Courbes de la session indisponibles : ${err instanceof Error ? err.message : String(err)}`),
+      );
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  /** Repart du calcul normal avec les cibles de la session (épinglées à la place des autres). */
+  const recalcSession = (session: SavedSession) => {
+    const ids = sessionTargetIds(session);
+    onClearPins();
+    ids.forEach(onTogglePin);
+    handleTargetCountClick(ids.length as 1 | 2 | 3 | 4);
+    setOpened(null);
+    setRunNonce((n) => n + 1);
+  };
 
   const displayedPlan: NightPlan | null =
-    customPlan ?? (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
+    opened?.session.plan ??
+    customPlan ??
+    (planResp && planResp.plans[activePlanIdx] ? planResp.plans[activePlanIdx] : null);
+  const shownCurves = opened ? sessionCurves : curves;
 
   const reevaluateSlots = async (
     nextSpecs: Array<{
@@ -260,10 +332,9 @@ export function PlannerPage({
   const handleSaveSession = async () => {
     if (!displayedPlan || !activeSite || !activeRigEntry) return;
     setError(null);
-    const targetsLabel = displayedPlan.slots.map((s) => s.target.id).join(" + ");
     try {
       await api.saveSession({
-        name: `${nightDate} — ${targetsLabel}`,
+        name: defaultSessionName(nightDate, displayedPlan),
         night_date: nightDate,
         site_id: activeSite.id,
         rig_id: activeRigEntry.rig.id,
@@ -314,13 +385,13 @@ export function PlannerPage({
   const chartCurves =
     displayedPlan?.slots
       .map((sl) => {
-        const vis = curves[sl.target.id];
+        const vis = shownCurves[sl.target.id];
         return vis ? { id: sl.target.id, label: `${sl.target.id} ${sl.target.common_name_fr ? `(${sl.target.common_name_fr})` : ""}`, visibility: vis } : null;
       })
       .filter((x): x is NonNullable<typeof x> => x !== null) ?? [];
 
   const slotAzimuthSummary = (slot: PlannedSlot): string | null => {
-    const vis = curves[slot.target.id];
+    const vis = shownCurves[slot.target.id];
     if (!vis || !vis.sample_times_utc.length) return null;
     const sMs = new Date(slot.start_utc).getTime();
     const eMs = new Date(slot.end_utc).getTime();
@@ -360,7 +431,10 @@ export function PlannerPage({
             type="button"
             className="btn btn-primary btn-sm"
             disabled={loading || !activeSiteId || !activeRigId}
-            onClick={() => void runPlan()}
+            onClick={() => {
+              setOpened(null);
+              void runPlan();
+            }}
           >
             {loading ? "Calcul astronomique..." : "Planifier la soirée"}
           </button>
@@ -750,6 +824,23 @@ export function PlannerPage({
             </>
           }
         >
+          {opened && (
+            <div className="alert alert-session row" style={{ justifyContent: "space-between" }}>
+              <span>
+                <strong>Session : {opened.session.name}</strong> — programme sauvegardé, affiché
+                tel quel.
+              </span>
+              <span className="row">
+                <button type="button" className="btn btn-sm" onClick={() => recalcSession(opened.session)}>
+                  Recalculer avec ces cibles
+                </button>
+                <button type="button" className="btn btn-sm" onClick={() => setOpened(null)}>
+                  Fermer
+                </button>
+              </span>
+            </div>
+          )}
+          {!opened && (
           <div className="row">
             <div className="segmented">
               {planResp.plans.map((p, idx) => (
@@ -772,6 +863,7 @@ export function PlannerPage({
               )}
             </div>
           </div>
+          )}
 
           {displayedPlan.warnings_fr.map((w, i) => (
             <div key={i} className="alert">
@@ -783,7 +875,7 @@ export function PlannerPage({
             nightBounds={planResp.night_bounds}
             timezone={activeSite.timezone}
             slots={displayedPlan.slots}
-            onUpdateSlots={handleUpdateSlots}
+            onUpdateSlots={opened ? undefined : handleUpdateSlots}
           />
 
           <AltitudeChart
@@ -962,7 +1054,16 @@ export function PlannerPage({
                   <td className="mono">{s.night_date}</td>
                   <td className="mono">{s.plan.slots.map((sl) => sl.target.id).join(", ")}</td>
                   <td className="mono">{s.plan.coverage_pct.toFixed(0)} %</td>
-                  <td>
+                  <td className="row" style={{ flexWrap: "nowrap" }}>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary"
+                      disabled={missingSessionContext(s, sites, rigs) !== null}
+                      title={REOPEN_TITLE[missingSessionContext(s, sites, rigs) ?? "ok"]}
+                      onClick={() => reopenSession(s)}
+                    >
+                      Rouvrir
+                    </button>
                     <button
                       type="button"
                       className="btn btn-sm btn-danger"

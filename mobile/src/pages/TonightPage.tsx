@@ -2,8 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@shared/api/client";
 import { NightSummaryBanner } from "@shared/components/NightSummaryBanner";
 import { NightTimeline, type SlotTimeRange } from "@shared/components/NightTimeline";
-import type { NightPlan, PlanResponse, Site, TargetVisibility } from "@shared/types/astro";
+import type {
+  NightPlan,
+  PlanResponse,
+  SavedSession,
+  Site,
+  TargetVisibility,
+} from "@shared/types/astro";
 import { formatDuration, formatLocalTime } from "@shared/utils/format";
+import { sessionEvaluateRequest } from "@shared/utils/sessions";
 import {
   changedOptionCount,
   clearWindow,
@@ -25,11 +32,18 @@ export function TonightPage(props: {
   onMoreOptions: () => void;
   weather: NightWeather;
   onOpenWeather: () => void;
+  onOpenSessions: () => void;
+  /** Programme affiché (pour le sauvegarder depuis la feuille « Sessions »). */
+  onPlanShown: (plan: NightPlan | null) => void;
+  /** Session rouverte : son plan s'affiche figé, sans alternatives ni glisser. */
+  session: SavedSession | null;
+  onCloseSession: () => void;
+  onRecalcSession: (session: SavedSession) => void;
   pinnedTargetIds: string[];
   onUnpin: (targetId: string) => void;
   onOpen: (targetId: string) => void;
 }) {
-  const { site, rigId, nightDate, options, pinnedTargetIds } = props;
+  const { site, rigId, nightDate, options, pinnedTargetIds, session } = props;
   const siteId = site?.id ?? "";
   const [resp, setResp] = useState<PlanResponse | null>(null);
   const [planIdx, setPlanIdx] = useState(0);
@@ -43,6 +57,31 @@ export function TonightPage(props: {
   /** Fenêtre dégagée imposée au programme affiché (null : toute la nuit). */
   const [usedWindow, setUsedWindow] = useState<{ start: string; end: string } | null>(null);
   const reqId = useRef(0);
+  /** Courbes du plan figé, rattachées à leur session (une autre session ne les réutilise pas). */
+  const [sessionCurves, setSessionCurves] = useState<{
+    id: string;
+    curves: Record<string, TargetVisibility>;
+  } | null>(null);
+  const [sessionCurvesError, setSessionCurvesError] = useState<string | null>(null);
+
+  // Les courbes du plan figé viennent du moteur local, à partir des créneaux sauvegardés.
+  const transitionMinutes = options.transitionMinutes;
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+    setSessionCurvesError(null);
+    api
+      .evaluatePlan(sessionEvaluateRequest(session, transitionMinutes))
+      .then((res) => {
+        if (!cancelled) setSessionCurves({ id: session.id, curves: res.curves_by_target });
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setSessionCurvesError(err instanceof Error ? err.message : String(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session, transitionMinutes]);
 
   // Avec l'option fenêtre dégagée, le calcul attend la météo de la nuit choisie.
   const win = clearWindow(options.clearWindowOnly, props.weather.forecast);
@@ -88,9 +127,17 @@ export function TonightPage(props: {
       });
   }, [siteId, rigId, nightDate, options, pins, attempt, gateOpen, winStart, winEnd]);
 
-  const plan = adjusted ?? resp?.plans[planIdx] ?? null;
+  const plan = session ? session.plan : (adjusted ?? resp?.plans[planIdx] ?? null);
+  // Pendant un recalcul, l'ancien programme ne correspond plus au contexte : rien à sauvegarder.
+  const savable = loading || error ? null : plan;
+  const { onPlanShown } = props;
+  useEffect(() => onPlanShown(savable), [savable, onPlanShown]);
   const timezone = site?.timezone ?? "UTC";
-  const curves = { ...resp?.curves_by_target, ...adjustedCurves };
+  const curves = session
+    ? sessionCurves?.id === session.id
+      ? sessionCurves.curves
+      : {}
+    : { ...resp?.curves_by_target, ...adjustedCurves };
   const chartCurves = (plan?.slots ?? [])
     .filter((sl) => curves[sl.target.id])
     .map((sl) => ({ id: sl.target.id, label: sl.target.id, visibility: curves[sl.target.id] }));
@@ -149,6 +196,9 @@ export function TonightPage(props: {
         >
           ☁ Fenêtre dégagée
         </button>
+        <button type="button" onClick={props.onOpenSessions}>
+          Sessions
+        </button>
       </div>
 
       {pinnedTargetIds.length > 0 && (
@@ -176,6 +226,28 @@ export function TonightPage(props: {
         />
       )}
 
+      {session && (
+        <div className="m-note m-session-banner" role="status">
+          <strong>Session : {session.name}</strong>
+          <span className="m-muted">
+            Programme sauvegardé, affiché tel quel.
+            {sessionCurvesError ? ` Courbes indisponibles : ${sessionCurvesError}` : ""}
+          </span>
+          <div className="m-row">
+            <button
+              type="button"
+              className="m-btn m-grow"
+              onClick={() => props.onRecalcSession(session)}
+            >
+              Recalculer avec ces cibles
+            </button>
+            <button type="button" className="m-btn" onClick={props.onCloseSession}>
+              Fermer
+            </button>
+          </div>
+        </div>
+      )}
+
       {!site || !rigId ? (
         <p className="m-muted">Choisissez un site et un rig dans la barre du haut.</p>
       ) : error ? (
@@ -197,7 +269,7 @@ export function TonightPage(props: {
               {w}
             </p>
           ))}
-          {(resp.plans.length > 1 || adjusted) && (
+          {!session && (resp.plans.length > 1 || adjusted) && (
             <div className="m-chips" role="group" aria-label="Alternatives">
               {resp.plans.map((p, idx) => (
                 <button
@@ -229,14 +301,16 @@ export function TonightPage(props: {
             </p>
           ) : (
             <>
-              {options.clearWindowOnly && !usedWindow && (
+              {!session && options.clearWindowOnly && !usedWindow && (
                 <p className="m-note m-note-warning">
                   Pas de fenêtre dégagée d'au moins 1 h dans la prévision : programme sur toute
                   la nuit.
                 </p>
               )}
               <p className="m-muted">
-                {usedWindow
+                {session
+                  ? "Couverture du programme sauvegardé"
+                  : usedWindow
                   ? `Fenêtre dégagée ${formatLocalTime(usedWindow.start, timezone)} → ${formatLocalTime(usedWindow.end, timezone)} · couverture`
                   : "Couverture de la nuit"}
                 {` : ${plan.coverage_pct.toFixed(0)}\u00a0%`}
@@ -257,8 +331,8 @@ export function TonightPage(props: {
                   nightBounds={resp.night_bounds}
                   timezone={timezone}
                   slots={plan.slots}
-                  onUpdateSlots={updateSlots}
-                  highlight={usedWindow}
+                  onUpdateSlots={session ? undefined : updateSlots}
+                  highlight={session ? null : usedWindow}
                 />
               </div>
               {chartCurves.length > 0 && site && (
@@ -272,7 +346,7 @@ export function TonightPage(props: {
               )}
               <ul className="m-list m-targets">
                 {plan.slots.map((slot, idx) => {
-                  const heading = slotHeading(slot, resp.curves_by_target[slot.target.id]);
+                  const heading = slotHeading(slot, curves[slot.target.id]);
                   return (
                     <li key={`${slot.target.id}-${idx}`}>
                       <button

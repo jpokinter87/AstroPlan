@@ -1,6 +1,6 @@
 import { formatNightLabel, shiftNight } from "./logic";
 
-export type SheetId = "site" | "rig" | "date" | "filters" | "options" | "weather";
+export type SheetId = "site" | "rig" | "date" | "filters" | "options" | "weather" | "sessions";
 
 export function TopBar(props: {
   siteName: string;

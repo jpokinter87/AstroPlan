@@ -924,3 +924,32 @@ button {
 .m-list-item[aria-current="date"] {
   border-color: var(--accent);
 }
+
+/* Feuille « Sessions » : une carte par session sauvegardée. */
+.m-sessions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.m-session {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Bandeau d'une session rouverte, au-dessus du programme figé. */
+.m-session-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+}

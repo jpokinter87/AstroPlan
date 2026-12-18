@@ -44,7 +44,9 @@ reste possible).
 
 ### Rouvrir : plan figé
 1. L'application **bascule sur le contexte de la session** : site, matériel, date et crépuscule
-   de la session. Le calcul normal tourne en dessous, ce qui fournit les heures de nuit, la Lune
+   de la session, et **nombre de cibles** égal à celui du programme sauvegardé (décision de JP
+   du 18/12 : le nombre affiché doit correspondre au programme ; la durée minimale suggérée
+   suit, comme lors d'un appui sur le nombre de cibles). Le calcul normal tourne en dessous, ce qui fournit les heures de nuit, la Lune
    et l'horizon de cette nuit-là.
 2. Le programme affiché est **celui de la session, tel quel** (créneaux, scores, cadrage,
    orientation). Les courbes d'altitude sont obtenues par `/api/planner/evaluate` avec les

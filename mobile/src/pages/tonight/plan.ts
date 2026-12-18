@@ -1,6 +1,7 @@
 import type {
   ObjectType,
   PlannedSlot,
+  SavedSession,
   TargetVisibility,
   TwilightMode,
   WeatherForecast,
@@ -38,6 +39,12 @@ export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
 export function withTargetCount(options: PlanOptions, count: TargetCount): PlanOptions {
   const minSlotMinutes = count >= 3 ? 60 : count === 2 ? 90 : 120;
   return { ...options, targetCount: count, minSlotMinutes };
+}
+
+/** Options à la réouverture d'une session : son nombre de cibles et son crépuscule. */
+export function optionsForSession(options: PlanOptions, session: SavedSession): PlanOptions {
+  const count = Math.min(4, Math.max(1, session.plan.slots.length)) as TargetCount;
+  return { ...withTargetCount(options, count), twilightMode: session.twilight_mode };
 }
 
 /** Nombre d'options de la feuille qui s'écartent des valeurs par défaut (hors fenêtre dégagée). */

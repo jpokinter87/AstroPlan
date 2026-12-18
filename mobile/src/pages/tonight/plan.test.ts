@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { PlannedSlot, TargetVisibility, WeatherForecast } from "@shared/types/astro";
+import type {
+  PlannedSlot,
+  SavedSession,
+  TargetVisibility,
+  WeatherForecast,
+} from "@shared/types/astro";
 import {
   changedOptionCount,
   clearWindow,
   DEFAULT_PLAN_OPTIONS,
+  optionsForSession,
   slotHeading,
   withTargetCount,
 } from "./plan";
@@ -84,5 +90,19 @@ describe("clearWindow (option « Seulement la fenêtre dégagée »)", () => {
 
   it("hors de la feuille Options : ne compte pas comme une option modifiée", () => {
     expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, clearWindowOnly: true })).toBe(0);
+  });
+});
+
+describe("optionsForSession", () => {
+  it("reprend le nombre de cibles et le crépuscule de la session, comme un appui sur les puces", () => {
+    const session = {
+      twilight_mode: "nautical",
+      plan: { slots: [{ target: { id: "M42" } }, { target: { id: "M31" } }] },
+    } as unknown as SavedSession;
+    const current = { ...withTargetCount(DEFAULT_PLAN_OPTIONS, 3), allowMosaics: false };
+    expect(optionsForSession(current, session)).toEqual({
+      ...withTargetCount(current, 2),
+      twilightMode: "nautical",
+    });
   });
 });

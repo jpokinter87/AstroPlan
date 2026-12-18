@@ -110,7 +110,7 @@
 - **Les 7 prochaines nuits** : pour chaque nuit, couverture nuageuse moyenne, illumination de la Lune et heures de nuit noire sans Lune ; la meilleure nuit est mise en avant et un clic la sélectionne.
 - **Synthèse lunaire** : bandeau « nuit noire / Lune partielle / nuit lunaire », frise de la nuit (crépuscule, nuit noire, Lune levée), verdict par famille de filtres et types d'objets conseillés ou déconseillés.
 - **Météo nocturne heure par heure (optionnelle, mise en cache)** : nuages bas, moyens, hauts et total, température, écart au point de rosée, visibilité, rafales, risque de pluie, **alerte buée** dès que `T - T_rosée < 3 °C` (via Open-Meteo), et **fenêtre la plus dégagée** de la nuit. **Indicateur de fiabilité** : la couverture nuageuse de la nuit est comparée entre 5 modèles (Météo-France, ECMWF, ICON, GFS, UKMO) ; un écart fort affiche « Prévision incertaine : les modèles divergent » avec le détail par modèle. Option **« Planifier sur la fenêtre dégagée »** (décochée par défaut) pour limiter le plan à cette fenêtre. **Hors ligne**, la dernière prévision téléchargée reste utilisée (y compris les jours suivants, pour les nuits qu'elle couvre) au lieu de « Météo indisponible ».
-- **Sauvegarde locale** : enregistrez vos soirées planifiées dans la base SQLite locale.
+- **Sessions sauvegardées** : enregistrez vos soirées planifiées dans la base SQLite locale, puis **Rouvrez**-les : le programme sauvegardé s'affiche tel quel (créneaux, courbes, détail des cibles) sur sa nuit, son site et son matériel, avec **« Recalculer avec ces cibles »** pour repartir de ses cibles épinglées.
 
 </details>
 
@@ -242,13 +242,18 @@ sur le téléphone, sans PC ni Internet sur le terrain.
 
 | Onglet | Ce qu'on y trouve |
 | :--- | :--- |
-| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** pour limiter le programme à la fenêtre la plus dégagée. |
+| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** pour limiter le programme à la fenêtre la plus dégagée ; bouton **« Sessions »** pour sauvegarder le programme et le rouvrir plus tard. |
 | **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, direction…), fiche et photo plein écran. |
 | **Réglages** | Sites (GPS, horizon au doigt ou importé), matériel, échange de configuration avec le PC, thème, journaux. |
 
 **Météo sans réseau** : chaque ouverture avec Internet télécharge la prévision des 7 nuits du
 site ; sur le terrain sans réseau, la dernière prévision reste affichée avec son heure
 (« Prévision de 14:10, il y a 4 h · hors ligne »).
+
+**Sessions sauvegardées** : le programme affiché se garde dans le téléphone (nom proposé,
+modifiable) ; **Rouvrir** le réaffiche tel quel, même hors ligne et même si la date ou les
+options ont changé entre-temps, et **« Recalculer avec ces cibles »** repart de ses cibles.
+Les sessions du téléphone et celles du PC restent séparées.
 
 Pas encore sur le téléphone : aperçu du ciel et mosaïque, journal, exports.
 

@@ -7,8 +7,9 @@ import { api } from "@shared/api/client";
 import { setTransport } from "@shared/api/transport";
 import { installGlobalErrorHandlers } from "@shared/utils/logger";
 import { NightRedFilter } from "@shared/components/NightRedFilter";
-import type { RigWithOptics, Site, Target } from "@shared/types/astro";
+import type { NightPlan, RigWithOptics, SavedSession, Site, Target } from "@shared/types/astro";
 import { todayIsoDate } from "@shared/utils/format";
+import { sessionTargetIds } from "@shared/utils/sessions";
 import {
   loadStoredThemeChoice,
   resolveThemeChoice,
@@ -25,9 +26,16 @@ import { PhotoViewer } from "./pages/targets/PhotoViewer";
 import { TargetScreen } from "./pages/targets/TargetScreen";
 import { TonightPage } from "./pages/TonightPage";
 import { OptionsSheet } from "./pages/tonight/OptionsSheet";
+import { SessionsSheet } from "./pages/tonight/SessionsSheet";
 import { useWeather } from "./pages/tonight/useWeather";
 import { WeatherSheet } from "./pages/tonight/WeatherSheet";
-import { DEFAULT_PLAN_OPTIONS, type PlanOptions } from "./pages/tonight/plan";
+import {
+  DEFAULT_PLAN_OPTIONS,
+  optionsForSession,
+  withTargetCount,
+  type PlanOptions,
+  type TargetCount,
+} from "./pages/tonight/plan";
 import {
   decideBack,
   parentView,
@@ -92,6 +100,14 @@ export function App() {
   const [photoTarget, setPhotoTarget] = useState<Target | null>(null);
   // Épinglées pour la nuit (en mémoire, comme sur le PC), reprises par « Ce soir ».
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
+  // Programme affiché dans « Ce soir », que la feuille « Sessions » peut sauvegarder.
+  const [shownPlan, setShownPlan] = useState<NightPlan | null>(null);
+  // Session rouverte : son plan figé s'affiche tant que le contexte d'ouverture est inchangé.
+  const [opened, setOpened] = useState<{
+    session: SavedSession;
+    options: PlanOptions;
+    pins: string[];
+  } | null>(null);
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
   const [updateLater, setUpdateLater] = useState(false);
   // Position dans la liste (ou le programme) de chaque onglet, rétablie au retour de la fiche.
@@ -188,6 +204,38 @@ export function App() {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   };
 
+  // Toute action sur le site, le matériel, la date, les options ou les épingles ferme la session.
+  useEffect(() => {
+    if (!opened) return;
+    const s = opened.session;
+    if (
+      selection.siteId !== s.site_id ||
+      selection.rigId !== s.rig_id ||
+      nightDate !== s.night_date ||
+      planOptions !== opened.options ||
+      pinnedTargetIds !== opened.pins
+    )
+      setOpened(null);
+  }, [opened, selection, nightDate, planOptions, pinnedTargetIds]);
+
+  /** Bascule sur le contexte de la session, dont le plan s'affiche figé. */
+  const reopenSession = (session: SavedSession) => {
+    const options = optionsForSession(planOptions, session);
+    setSelection({ siteId: session.site_id, rigId: session.rig_id });
+    setNightDate(session.night_date);
+    setPlanOptions(options);
+    setOpened({ session, options, pins: pinnedTargetIds });
+    setSheet(null);
+  };
+
+  /** Repart du calcul normal avec les cibles de la session (épinglées à la place des autres). */
+  const recalcSession = (session: SavedSession) => {
+    const ids = sessionTargetIds(session);
+    setPinnedTargetIds(ids);
+    setPlanOptions((o) => withTargetCount(o, ids.length as TargetCount));
+    setOpened(null);
+  };
+
   const togglePin = (targetId: string) =>
     setPinnedTargetIds((ids) =>
       ids.includes(targetId) ? ids.filter((id) => id !== targetId) : [...ids, targetId],
@@ -257,6 +305,11 @@ export function App() {
               onMoreOptions={() => setSheet("options")}
               weather={weather}
               onOpenWeather={() => setSheet("weather")}
+              onOpenSessions={() => setSheet("sessions")}
+              onPlanShown={setShownPlan}
+              session={opened?.session ?? null}
+              onCloseSession={() => setOpened(null)}
+              onRecalcSession={recalcSession}
               pinnedTargetIds={pinnedTargetIds}
               onUnpin={togglePin}
               onOpen={openTarget}
@@ -340,6 +393,19 @@ export function App() {
             setNightDate(d);
             setSheet(null);
           }}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "sessions" && (
+        <SessionsSheet
+          plan={shownPlan}
+          siteId={selection.siteId}
+          rigId={selection.rigId}
+          nightDate={nightDate}
+          twilightMode={planOptions.twilightMode}
+          sites={sites}
+          rigs={rigs}
+          onReopen={reopenSession}
           onClose={() => setSheet(null)}
         />
       )}
