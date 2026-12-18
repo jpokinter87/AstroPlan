@@ -52,15 +52,6 @@ export function OptionsSheet(props: {
         value={options.excludeCompleted ? "hide" : "show"}
         onPick={(v) => onOptions({ excludeCompleted: v === "hide" })}
       />
-      <Chips
-        label="Fenêtre de la nuit"
-        options={[
-          ["all", "Toute la nuit"],
-          ["clear", "Seulement la fenêtre dégagée"],
-        ]}
-        value={options.clearWindowOnly ? "clear" : "all"}
-        onPick={(v) => onOptions({ clearWindowOnly: v === "clear" })}
-      />
       <TypeChips
         label="Type de cible (cumulable)"
         value={options.objectTypes}
@@ -70,7 +61,12 @@ export function OptionsSheet(props: {
         <button
           type="button"
           className="m-btn m-grow"
-          onClick={() => onOptions(withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount))}
+          onClick={() =>
+            onOptions({
+              ...withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount),
+              clearWindowOnly: options.clearWindowOnly, // réglée hors de la feuille
+            })
+          }
         >
           Réinitialiser
         </button>

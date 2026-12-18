@@ -40,14 +40,13 @@ export function withTargetCount(options: PlanOptions, count: TargetCount): PlanO
   return { ...options, targetCount: count, minSlotMinutes };
 }
 
-/** Nombre d'options de la feuille qui s'écartent des valeurs par défaut. */
+/** Nombre d'options de la feuille qui s'écartent des valeurs par défaut (hors fenêtre dégagée). */
 export function changedOptionCount(options: PlanOptions): number {
   const keys = [
     "transitionMinutes",
     "twilightMode",
     "allowMosaics",
     "excludeCompleted",
-    "clearWindowOnly",
   ] as const;
   const suggested = withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount).minSlotMinutes;
   return (

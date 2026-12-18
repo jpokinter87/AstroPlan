@@ -82,7 +82,7 @@ describe("clearWindow (option « Seulement la fenêtre dégagée »)", () => {
     expect(clearWindow(true, { ...forecast, clear_window_end_utc: null })).toBeNull();
   });
 
-  it("compte comme une option modifiée", () => {
-    expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, clearWindowOnly: true })).toBe(1);
+  it("hors de la feuille Options : ne compte pas comme une option modifiée", () => {
+    expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, clearWindowOnly: true })).toBe(0);
   });
 });

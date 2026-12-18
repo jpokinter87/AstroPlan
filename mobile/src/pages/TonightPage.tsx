@@ -142,8 +142,12 @@ export function TonightPage(props: {
         <button type="button" aria-pressed={changed > 0} onClick={props.onMoreOptions}>
           Options{changed > 0 ? ` (${changed})` : ""}
         </button>
-        <button type="button" disabled={loading} onClick={() => setAttempt((n) => n + 1)}>
-          ↻ Recalculer
+        <button
+          type="button"
+          aria-pressed={options.clearWindowOnly}
+          onClick={() => props.onOptions({ clearWindowOnly: !options.clearWindowOnly })}
+        >
+          ☁ Fenêtre dégagée
         </button>
       </div>
 
@@ -220,6 +224,8 @@ export function TonightPage(props: {
               Aucun programme possible cette nuit avec ces réglages ({resp.candidate_count}{" "}
               cible{resp.candidate_count > 1 ? "s" : ""} candidate
               {resp.candidate_count > 1 ? "s" : ""}).
+              {usedWindow &&
+                ` Fenêtre dégagée limitée à ${formatLocalTime(usedWindow.start, timezone)} → ${formatLocalTime(usedWindow.end, timezone)} : essayez moins de cibles ou désactivez « Fenêtre dégagée ».`}
             </p>
           ) : (
             <>

@@ -12,7 +12,7 @@ site d'observation sans réseau**. Commencé sans attendre les retours terrain d
 | :--- | :--- |
 | Emplacement | **Bandeau compact dans « Ce soir »**, sous le résumé de la nuit ; un toucher ouvre une **feuille Météo** (heures en liste verticale + 7 nuits, toucher une nuit = la choisir). Toujours 3 onglets. |
 | Hors ligne | **Dernière prévision gardée, avec son âge** ; rafraîchie automatiquement à chaque ouverture avec réseau (les 7 nuits complètes du site, en un appel). Profite aussi au PC. |
-| Fenêtre dégagée | Option **« Seulement la fenêtre dégagée »** dans les options de « Ce soir », désactivée par défaut, comme sur PC ; la fenêtre est marquée sur la frise. |
+| Fenêtre dégagée | Bouton bascule **« ☁ Fenêtre dégagée »** à côté d'« Options » dans « Ce soir » (à la place de « Recalculer », devenu inutile : tout est recalculé automatiquement ; décision du 18/12), désactivé par défaut ; la fenêtre est marquée sur la frise. |
 
 ## Existant réutilisé
 
