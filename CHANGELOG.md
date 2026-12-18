@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.54.0** | 2026-12-18 | [mobile] sessions sauvegardées sur le téléphone, « Rouvrir » sur le PC |
 | **0.53.0** | 2026-12-18 | [mobile] bouton « Fenêtre dégagée » à la place de « Recalculer » |
 | **0.52.0** | 2026-12-18 | [mobile] option « Seulement la fenêtre dégagée » pour le programme |
 | **0.51.0** | 2026-12-18 | [mobile] météo de la nuit et des 7 prochaines nuits dans « Ce soir » |
