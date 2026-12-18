@@ -52,6 +52,15 @@ export function OptionsSheet(props: {
         value={options.excludeCompleted ? "hide" : "show"}
         onPick={(v) => onOptions({ excludeCompleted: v === "hide" })}
       />
+      <Chips
+        label="Fenêtre de la nuit"
+        options={[
+          ["all", "Toute la nuit"],
+          ["clear", "Seulement la fenêtre dégagée"],
+        ]}
+        value={options.clearWindowOnly ? "clear" : "all"}
+        onPick={(v) => onOptions({ clearWindowOnly: v === "clear" })}
+      />
       <TypeChips
         label="Type de cible (cumulable)"
         value={options.objectTypes}

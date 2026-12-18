@@ -4,7 +4,13 @@ import { NightSummaryBanner } from "@shared/components/NightSummaryBanner";
 import { NightTimeline, type SlotTimeRange } from "@shared/components/NightTimeline";
 import type { NightPlan, PlanResponse, Site, TargetVisibility } from "@shared/types/astro";
 import { formatDuration, formatLocalTime } from "@shared/utils/format";
-import { changedOptionCount, slotHeading, withTargetCount, type PlanOptions } from "./tonight/plan";
+import {
+  changedOptionCount,
+  clearWindow,
+  slotHeading,
+  withTargetCount,
+  type PlanOptions,
+} from "./tonight/plan";
 import { Thumb } from "./targets/Thumb";
 import type { NightWeather } from "./tonight/useWeather";
 import { WeatherBanner } from "./tonight/WeatherBanner";
@@ -34,12 +40,20 @@ export function TonightPage(props: {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
+  /** Fenêtre dégagée imposée au programme affiché (null : toute la nuit). */
+  const [usedWindow, setUsedWindow] = useState<{ start: string; end: string } | null>(null);
   const reqId = useRef(0);
+
+  // Avec l'option fenêtre dégagée, le calcul attend la météo de la nuit choisie.
+  const win = clearWindow(options.clearWindowOnly, props.weather.forecast);
+  const gateOpen = !options.clearWindowOnly || props.weather.ready;
+  const winStart = win?.start ?? null;
+  const winEnd = win?.end ?? null;
 
   // Recalcul à chaque changement ; une réponse dépassée par une demande plus récente est ignorée.
   const pins = pinnedTargetIds.join(",");
   useEffect(() => {
-    if (!siteId || !rigId) return;
+    if (!siteId || !rigId || !gateOpen) return;
     const id = ++reqId.current;
     setLoading(true);
     setError(null);
@@ -56,10 +70,12 @@ export function TonightPage(props: {
         pinned_target_ids: pins ? pins.split(",") : [],
         object_types: options.objectTypes.length ? options.objectTypes : null,
         exclude_completed: options.excludeCompleted,
+        ...(winStart && winEnd ? { window_start_utc: winStart, window_end_utc: winEnd } : {}),
       })
       .then((res) => {
         if (id !== reqId.current) return;
         setResp(res);
+        setUsedWindow(winStart && winEnd ? { start: winStart, end: winEnd } : null);
         setPlanIdx(0);
         setAdjusted(null);
         setAdjustError(null);
@@ -70,7 +86,7 @@ export function TonightPage(props: {
       .finally(() => {
         if (id === reqId.current) setLoading(false);
       });
-  }, [siteId, rigId, nightDate, options, pins, attempt]);
+  }, [siteId, rigId, nightDate, options, pins, attempt, gateOpen, winStart, winEnd]);
 
   const plan = adjusted ?? resp?.plans[planIdx] ?? null;
   const timezone = site?.timezone ?? "UTC";
@@ -207,8 +223,17 @@ export function TonightPage(props: {
             </p>
           ) : (
             <>
+              {options.clearWindowOnly && !usedWindow && (
+                <p className="m-note m-note-warning">
+                  Pas de fenêtre dégagée d'au moins 1 h dans la prévision : programme sur toute
+                  la nuit.
+                </p>
+              )}
               <p className="m-muted">
-                Couverture de la nuit : {plan.coverage_pct.toFixed(0)} %
+                {usedWindow
+                  ? `Fenêtre dégagée ${formatLocalTime(usedWindow.start, timezone)} → ${formatLocalTime(usedWindow.end, timezone)} · couverture`
+                  : "Couverture de la nuit"}
+                {` : ${plan.coverage_pct.toFixed(0)}\u00a0%`}
                 {loading ? " · recalcul…" : ""}
               </p>
               {plan.warnings_fr.map((w) => (
@@ -227,6 +252,7 @@ export function TonightPage(props: {
                   timezone={timezone}
                   slots={plan.slots}
                   onUpdateSlots={updateSlots}
+                  highlight={usedWindow}
                 />
               </div>
               {chartCurves.length > 0 && site && (

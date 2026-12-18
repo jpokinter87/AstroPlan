@@ -84,6 +84,8 @@ interface NightTimelineProps {
   timezone: string;
   slots: PlannedSlot[];
   onUpdateSlots?: (ranges: SlotTimeRange[]) => void | Promise<void>;
+  /** Période soulignée sous les créneaux (ex. fenêtre la plus dégagée) ; ISO UTC. */
+  highlight?: { start: string; end: string } | null;
 }
 
 const SLOT_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
@@ -101,6 +103,7 @@ export function NightTimeline({
   timezone,
   slots,
   onUpdateSlots,
+  highlight = null,
 }: NightTimelineProps) {
   const tStart = new Date(nightBounds.night_start_utc).getTime();
   const tEnd = new Date(nightBounds.night_end_utc).getTime();
@@ -235,6 +238,15 @@ export function NightTimeline({
         )}
 
         <div ref={trackRef} className="timeline-track">
+          {highlight && (
+            <div
+              className="timeline-highlight"
+              style={{
+                left: `${Math.max(0, pctOf(Date.parse(highlight.start)))}%`,
+                right: `${Math.max(0, 100 - pctOf(Date.parse(highlight.end)))}%`,
+              }}
+            />
+          )}
           {slots.map((slot, idx) => {
             const range = activeRanges[idx];
             const left = ((range.startMs - tStart) / span) * 100;

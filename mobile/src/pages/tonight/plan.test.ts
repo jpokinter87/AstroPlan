@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { PlannedSlot, TargetVisibility } from "@shared/types/astro";
-import { changedOptionCount, DEFAULT_PLAN_OPTIONS, slotHeading, withTargetCount } from "./plan";
+import type { PlannedSlot, TargetVisibility, WeatherForecast } from "@shared/types/astro";
+import {
+  changedOptionCount,
+  clearWindow,
+  DEFAULT_PLAN_OPTIONS,
+  slotHeading,
+  withTargetCount,
+} from "./plan";
 
 describe("withTargetCount", () => {
   it("propose la durée minimale du PC", () => {
@@ -49,5 +55,34 @@ describe("slotHeading", () => {
   it("renvoie null sans courbe ou sans échantillon dans le créneau", () => {
     expect(slotHeading(slot, undefined)).toBeNull();
     expect(slotHeading(slot, vis([10, 20]))).toBeNull();
+  });
+});
+
+describe("clearWindow (option « Seulement la fenêtre dégagée »)", () => {
+  const forecast = {
+    available: true,
+    clear_window_start_utc: "2026-12-18T20:00:00Z",
+    clear_window_end_utc: "2026-12-18T23:00:00Z",
+  } as WeatherForecast;
+
+  it("option inactive : pas de fenêtre", () => {
+    expect(clearWindow(false, forecast)).toBeNull();
+  });
+
+  it("option active : la fenêtre de la prévision", () => {
+    expect(clearWindow(true, forecast)).toEqual({
+      start: "2026-12-18T20:00:00Z",
+      end: "2026-12-18T23:00:00Z",
+    });
+  });
+
+  it("prévision indisponible ou sans fenêtre : pas de fenêtre", () => {
+    expect(clearWindow(true, null)).toBeNull();
+    expect(clearWindow(true, { ...forecast, available: false })).toBeNull();
+    expect(clearWindow(true, { ...forecast, clear_window_end_utc: null })).toBeNull();
+  });
+
+  it("compte comme une option modifiée", () => {
+    expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, clearWindowOnly: true })).toBe(1);
   });
 });

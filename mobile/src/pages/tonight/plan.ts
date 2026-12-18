@@ -3,6 +3,7 @@ import type {
   PlannedSlot,
   TargetVisibility,
   TwilightMode,
+  WeatherForecast,
 } from "@shared/types/astro";
 import { formatCardinal } from "@shared/utils/format";
 
@@ -18,6 +19,8 @@ export interface PlanOptions {
   excludeCompleted: boolean;
   /** Types cumulables ; liste vide = tous. */
   objectTypes: ObjectType[];
+  /** Programme limité à la fenêtre la plus dégagée de la prévision (comme sur le PC). */
+  clearWindowOnly: boolean;
 }
 
 export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
@@ -28,6 +31,7 @@ export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
   allowMosaics: true,
   excludeCompleted: false,
   objectTypes: [],
+  clearWindowOnly: false,
 };
 
 /** Comme sur le PC : changer le nombre de cibles propose une durée minimale adaptée. */
@@ -43,6 +47,7 @@ export function changedOptionCount(options: PlanOptions): number {
     "twilightMode",
     "allowMosaics",
     "excludeCompleted",
+    "clearWindowOnly",
   ] as const;
   const suggested = withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount).minSlotMinutes;
   return (
@@ -50,6 +55,16 @@ export function changedOptionCount(options: PlanOptions): number {
     (options.objectTypes.length > 0 ? 1 : 0) +
     (options.minSlotMinutes !== suggested ? 1 : 0)
   );
+}
+
+/** Fenêtre à imposer au calcul : celle de la prévision si l'option est active et qu'elle existe. */
+export function clearWindow(
+  clearWindowOnly: boolean,
+  forecast: WeatherForecast | null,
+): { start: string; end: string } | null {
+  if (!clearWindowOnly || !forecast?.available) return null;
+  const { clear_window_start_utc: start, clear_window_end_utc: end } = forecast;
+  return start && end ? { start, end } : null;
 }
 
 /** Cap parcouru pendant le créneau, par ex. « NE → N » (marge de 10 min comme sur le PC). */

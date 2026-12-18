@@ -1193,6 +1193,14 @@ html[data-theme="day"] .modal-backdrop {
   overflow: hidden;
 }
 
+.timeline-highlight {
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  background: var(--success);
+  pointer-events: none;
+}
+
 .timeline-slot {
   position: absolute;
   top: 4px;
