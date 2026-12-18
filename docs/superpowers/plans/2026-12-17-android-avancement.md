@@ -151,7 +151,7 @@ horizon 360°.
 
 | Chantier v2 | État |
 | :--- | :--- |
-| Météo + 7 nuits hors ligne | Spec et plan écrits (`../specs/2026-12-18-android-v2-meteo-design.md`, `2026-12-18-android-v2-meteo-plan.md`) ; lot M1 à faire |
+| Météo + 7 nuits hors ligne | Spec et plan écrits (`../specs/2026-12-18-android-v2-meteo-design.md`, `2026-12-18-android-v2-meteo-plan.md`) ; **M1 fait** (moteur : repli périmé, instantané du lieu `weather_site_*.json`, `fetched_at_utc`/`stale`), commit local non poussé ; M2 (bandeau + feuille) à faire |
 | Sessions, cadrage DSS2, horizon 360° | À cadrer |
 
 ## Outillage (installé dans le dossier personnel)

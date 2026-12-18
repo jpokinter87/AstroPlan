@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+import os
+import time
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import httpx
 import pytest
 import respx
 
+from astroplan.domain.astronomy import compute_night_bounds
 from astroplan.domain.models import Site, TwilightMode
-from astroplan.services.weather import OPEN_METEO_URL, WeatherService
+from astroplan.services.weather import OPEN_METEO_URL, FetchedPayload, WeatherService
 from astroplan.services.week_ahead import compute_week_ahead
 
 SITE = Site(
@@ -80,8 +83,8 @@ async def test_week_ahead_never_elects_a_night_without_darkness(tmp_path: Path) 
         clouds.append(25 if cur.day <= 21 else 0)
     payload = {"timezone": "Europe/Oslo", "hourly": {"time": times, "cloud_cover": clouds}}
 
-    async def fake_range(*_a: object, **_kw: object) -> tuple[dict[str, object], bool]:
-        return payload, False
+    async def fake_range(*_a: object, **_kw: object) -> FetchedPayload:
+        return FetchedPayload(payload, False, datetime.now(UTC), False)
 
     svc = WeatherService(cache_dir=tmp_path / "weather")
     svc.get_range_payload = fake_range  # type: ignore[method-assign]
@@ -92,3 +95,88 @@ async def test_week_ahead_never_elects_a_night_without_darkness(tmp_path: Path) 
             assert n.mean_cloud_cover_pct is None
     best = next(n for n in week.nights if n.night_date == week.best_night_date)
     assert best.night_bounds.duration_minutes > 0.0
+
+
+# --- v2 Android : prévision gardée hors ligne -------------------------------------------
+
+
+def _age(cache_dir: Path, hours: float) -> None:
+    """Vieillit tous les fichiers du cache météo de `hours` heures."""
+    past = time.time() - hours * 3600
+    for f in cache_dir.iterdir():
+        os.utime(f, (past, past))
+
+
+@pytest.mark.asyncio
+async def test_week_ahead_stale_cache_used_offline_with_its_age(tmp_path: Path) -> None:
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    start = date.today()
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=_payload(start)))
+        fresh = await compute_week_ahead(svc, SITE, start, TwilightMode.ASTRONOMICAL)
+    assert fresh.stale is False
+    assert fresh.fetched_at_utc is not None
+    assert abs((datetime.now(UTC) - fresh.fetched_at_utc).total_seconds()) < 60
+
+    _age(svc.cache_dir, 5)  # cache périmé (TTL 1 h), réseau coupé
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(side_effect=httpx.ConnectError("hors ligne"))
+        week = await compute_week_ahead(svc, SITE, start, TwilightMode.ASTRONOMICAL)
+    assert week.weather_available is True
+    assert week.stale is True
+    assert week.fetched_at_utc is not None
+    age_h = (datetime.now(UTC) - week.fetched_at_utc).total_seconds() / 3600
+    assert age_h == pytest.approx(5, abs=0.1)
+
+
+@pytest.mark.asyncio
+async def test_site_snapshot_read_the_next_day_offline(tmp_path: Path) -> None:
+    """Préchargé la veille (date de début différente) : nuit et semaine encore servies."""
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    start = date.today()
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=_payload(start)))
+        await compute_week_ahead(svc, SITE, start, TwilightMode.ASTRONOMICAL)
+
+    tomorrow = start + timedelta(days=1)
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(side_effect=httpx.ConnectError("hors ligne"))
+        week = await compute_week_ahead(svc, SITE, tomorrow, TwilightMode.ASTRONOMICAL)
+        night = await svc.get_night_weather(
+            SITE, compute_night_bounds(SITE, tomorrow, TwilightMode.ASTRONOMICAL)
+        )
+    assert week.stale is True
+    assert week.nights[0].night_date == tomorrow
+    assert week.nights[0].mean_cloud_cover_pct == pytest.approx(12.0)  # nuit 1 du préchargement
+    assert night.available is True
+    assert night.stale is True
+    assert night.fetched_at_utc is not None
+    assert night.mean_cloud_cover_pct == pytest.approx(12.0)
+
+
+@pytest.mark.asyncio
+async def test_night_weather_fresh_has_age_and_offline_without_cache_unavailable(
+    tmp_path: Path,
+) -> None:
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    start = date.today()
+    bounds = compute_night_bounds(SITE, start, TwilightMode.ASTRONOMICAL)
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(side_effect=httpx.ConnectError("hors ligne"))
+        none = await svc.get_night_weather(SITE, bounds)
+    assert none.available is False
+    assert none.fetched_at_utc is None
+
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=_payload(start)))
+        fc = await svc.get_night_weather(SITE, bounds)
+    assert fc.available is True
+    assert fc.stale is False
+    assert fc.fetched_at_utc is not None
+
+    _age(svc.cache_dir, 3)
+    with respx.mock:
+        respx.get(OPEN_METEO_URL).mock(side_effect=httpx.ConnectError("hors ligne"))
+        old = await svc.get_night_weather(SITE, bounds)
+    assert old.available is True
+    assert old.stale is True

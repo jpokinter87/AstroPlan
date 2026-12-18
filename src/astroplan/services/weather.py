@@ -11,7 +11,7 @@ from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta, tzinfo
 from datetime import timezone as dt_timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import httpx
@@ -85,6 +85,18 @@ class WeatherForecast(BaseModel):
     models: list[ModelCloud] = Field(default_factory=list)
     models_spread_pct: float | None = None
     agreement_fr: str | None = None
+    # Heure du téléchargement de la prévision ; `stale` : prévision périmée servie hors ligne
+    fetched_at_utc: datetime | None = None
+    stale: bool = False
+
+
+class FetchedPayload(NamedTuple):
+    """Réponse Open-Meteo brute et son origine."""
+
+    payload: dict[str, Any]
+    from_cache: bool
+    fetched_at: datetime
+    stale: bool
 
 
 def _night_hours(
@@ -231,18 +243,27 @@ class WeatherService:
             return None
         return self.parse_hourly(raw_payload, night_bounds, True, timezone=site.timezone)
 
-    def _read_cache_raw(self, cache_path: Path) -> dict[str, Any] | None:
+    def _site_snapshot_path(self, site: Site) -> Path:
+        """Dernière prévision « 7 nuits » du lieu, sans date : relue hors ligne plus tard."""
+        raw = f"site_{site.latitude_deg:.2f}_{site.longitude_deg:.2f}_{site.timezone}"
+        digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+        return self.cache_dir / f"weather_site_{digest}.json"
+
+    def _read_cache_raw(self, cache_path: Path, max_age: float | None) -> FetchedPayload | None:
+        """Cache disque d'âge < `max_age` secondes (None : tout âge, servi comme périmé)."""
         if not cache_path.is_file():
             return None
         try:
-            age = time.time() - cache_path.stat().st_mtime
-            if age < self.ttl_seconds:
-                data = json.loads(cache_path.read_text(encoding="utf-8"))
-                if isinstance(data, dict):
-                    return data
+            mtime = cache_path.stat().st_mtime
+            if max_age is not None and time.time() - mtime >= max_age:
+                return None
+            data = json.loads(cache_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return None
-        return None
+        if not isinstance(data, dict):
+            return None
+        fetched_at = datetime.fromtimestamp(mtime, UTC)
+        return FetchedPayload(data, True, fetched_at, stale=max_age is None)
 
     @staticmethod
     def _write_cache_raw(cache_path: Path, payload: dict[str, Any]) -> None:
@@ -251,15 +272,21 @@ class WeatherService:
         os.replace(tmp_path, cache_path)
 
     async def _fetch_payload(
-        self, site: Site, start: date, end: date, cache_path: Path, models: str | None = None
-    ) -> tuple[dict[str, Any] | None, bool]:
-        """Prévisions horaires brutes [start, end] (cache disque TTL, sinon Open-Meteo).
+        self,
+        site: Site,
+        start: date,
+        end: date,
+        cache_path: Path,
+        models: str | None = None,
+        fallback: Path | None = None,
+    ) -> FetchedPayload | None:
+        """Prévisions horaires brutes [start, end] : cache frais, sinon Open-Meteo.
 
-        Retourne (payload, depuis_le_cache) ; payload vaut None hors ligne.
+        Hors ligne : le cache périmé, puis `fallback` (instantané du lieu) ; sinon None.
         """
-        raw_payload = await asyncio.to_thread(self._read_cache_raw, cache_path)
-        if raw_payload is not None:
-            return raw_payload, True
+        cached = await asyncio.to_thread(self._read_cache_raw, cache_path, self.ttl_seconds)
+        if cached is not None:
+            return cached
         params = {
             "latitude": f"{site.latitude_deg:.4f}",
             "longitude": f"{site.longitude_deg:.4f}",
@@ -292,23 +319,35 @@ class WeatherService:
                 resp.raise_for_status()
                 payload: dict[str, Any] = resp.json()
         except (httpx.HTTPError, ValueError):
-            return None, False
+            for path in (cache_path, fallback):
+                if path is not None:
+                    old = await asyncio.to_thread(self._read_cache_raw, path, None)
+                    if old is not None:
+                        return old
+            return None
         await asyncio.to_thread(self._write_cache_raw, cache_path, payload)
-        return payload, False
+        return FetchedPayload(payload, False, datetime.now(UTC), False)
 
-    async def get_range_payload(
-        self, site: Site, start: date, days: int
-    ) -> tuple[dict[str, Any] | None, bool]:
-        """Prévisions brutes sur `days` jours dès `start` (un seul appel, cache dédié)."""
+    async def get_range_payload(self, site: Site, start: date, days: int) -> FetchedPayload | None:
+        """Prévisions brutes sur `days` jours dès `start` (un seul appel, cache dédié).
+
+        Chaque téléchargement devient aussi la dernière prévision du lieu (hors ligne).
+        """
         delta_days = (start - date.today()).days
         if delta_days < -2 or delta_days + days - 1 > 15:
-            return None, False
+            return None
         raw = (
             f"range_{site.latitude_deg:.2f}_{site.longitude_deg:.2f}_{start}_{days}_{site.timezone}"
         )
         digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
         cache_path = self.cache_dir / f"weather_week_{digest}.json"
-        return await self._fetch_payload(site, start, start + timedelta(days=days - 1), cache_path)
+        snapshot = self._site_snapshot_path(site)
+        fetched = await self._fetch_payload(
+            site, start, start + timedelta(days=days - 1), cache_path, fallback=snapshot
+        )
+        if fetched is not None and not fetched.from_cache:
+            await asyncio.to_thread(self._write_cache_raw, snapshot, fetched.payload)
+        return fetched
 
     async def get_night_weather(
         self,
@@ -330,8 +369,14 @@ class WeatherService:
             site.latitude_deg, site.longitude_deg, night_bounds.night_date, site.timezone
         )
         end = night_bounds.night_date + timedelta(days=1)
-        (raw_payload, from_cache), (models_payload, _) = await asyncio.gather(
-            self._fetch_payload(site, night_bounds.night_date, end, cache_path),
+        fetched, fetched_models = await asyncio.gather(
+            self._fetch_payload(
+                site,
+                night_bounds.night_date,
+                end,
+                cache_path,
+                fallback=self._site_snapshot_path(site),
+            ),
             self._fetch_payload(
                 site,
                 night_bounds.night_date,
@@ -340,15 +385,21 @@ class WeatherService:
                 models=MODELS_PARAM,
             ),
         )
-        if raw_payload is None:
+        if fetched is None:
             return WeatherForecast(
                 available=False,
                 message_fr="Météo indisponible (hors-ligne ou service Open-Meteo injoignable).",
             )
-        forecast = self.parse_hourly(raw_payload, night_bounds, from_cache, timezone=site.timezone)
+        forecast = self.parse_hourly(
+            fetched.payload, night_bounds, fetched.from_cache, timezone=site.timezone
+        )
+        if forecast.available:
+            forecast = forecast.model_copy(
+                update={"fetched_at_utc": fetched.fetched_at, "stale": fetched.stale}
+            )
         spread = (
-            summarize_models(models_payload, night_bounds, site.timezone)
-            if models_payload is not None and forecast.available
+            summarize_models(fetched_models.payload, night_bounds, site.timezone)
+            if fetched_models is not None and forecast.available
             else None
         )
         if spread is None:

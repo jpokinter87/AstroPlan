@@ -38,8 +38,9 @@ site d'observation sans réseau**. Commencé sans attendre les retours terrain d
   on utilise le cache périmé au lieu de renoncer. Avec réseau, rien ne change (cache frais ou
   nouvel appel).
 - **Dernière prévision du site** : chaque appel « 7 nuits » réussi écrit aussi un instantané par
-  lieu (latitude, longitude, fuseau ; sans date) : prévision complète + nuages des 5 modèles sur
-  8 jours. Hors ligne, si ni le cache de la nuit ni celui de la semaine ne sont présents, la nuit
+  lieu (latitude, longitude, fuseau ; sans date) : prévision complète sur 8 jours (sans les
+  5 modèles, pour ne pas doubler l'appel ; l'accord des modèles reste gardé pour les nuits déjà
+  consultées, grâce au repli périmé). Hors ligne, si ni le cache de la nuit ni celui de la semaine ne sont présents, la nuit
   et la semaine sont tirées de cet instantané, tant qu'il couvre les heures demandées.
 - **Âge** : `WeatherForecast` et `WeekAhead` gagnent `fetched_at_utc` (heure du téléchargement)
   et `stale` (vrai si la prévision vient d'un repli hors ligne). Champs optionnels : le PC

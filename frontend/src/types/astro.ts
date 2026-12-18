@@ -405,6 +405,9 @@ export interface WeatherForecast {
   models: ModelCloud[];
   models_spread_pct: number | null;
   agreement_fr: string | null;
+  /** Heure du téléchargement ; `stale` : prévision périmée servie hors ligne. */
+  fetched_at_utc: string | null;
+  stale: boolean;
 }
 
 export interface ModelCloud {
@@ -427,6 +430,8 @@ export interface WeekNight {
 
 export interface WeekAhead {
   weather_available: boolean;
+  fetched_at_utc: string | null;
+  stale: boolean;
   best_night_date: string | null;
   nights: WeekNight[];
 }

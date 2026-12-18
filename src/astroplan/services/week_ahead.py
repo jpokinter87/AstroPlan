@@ -29,6 +29,9 @@ class WeekNight(BaseModel):
 
 class WeekAhead(BaseModel):
     weather_available: bool
+    # Heure du téléchargement de la prévision ; `stale` : prévision périmée servie hors ligne
+    fetched_at_utc: datetime | None = None
+    stale: bool = False
     best_night_date: date | None = None
     nights: list[WeekNight] = Field(default_factory=list)
 
@@ -68,10 +71,12 @@ async def compute_week_ahead(
 ) -> WeekAhead:
     nights = await asyncio.to_thread(_astro_nights, site, start, mode, WEEK_NIGHTS)
     # La dernière nuit se termine le lendemain matin : 8 jours de prévisions
-    payload, from_cache = await weather.get_range_payload(site, start, WEEK_NIGHTS + 1)
-    if payload is not None:
+    fetched = await weather.get_range_payload(site, start, WEEK_NIGHTS + 1)
+    if fetched is not None:
         for i, night in enumerate(nights):
-            fc = weather.parse_hourly(payload, night.night_bounds, from_cache, site.timezone)
+            fc = weather.parse_hourly(
+                fetched.payload, night.night_bounds, fetched.from_cache, site.timezone
+            )
             if fc.available:
                 nights[i] = night.model_copy(
                     update={
@@ -81,8 +86,11 @@ async def compute_week_ahead(
                         "clear_window_end_utc": fc.clear_window_end_utc,
                     }
                 )
+    available = any(n.mean_cloud_cover_pct is not None for n in nights)
     return WeekAhead(
-        weather_available=any(n.mean_cloud_cover_pct is not None for n in nights),
+        weather_available=available,
+        fetched_at_utc=fetched.fetched_at if fetched is not None and available else None,
+        stale=fetched is not None and available and fetched.stale,
         best_night_date=_best_night(nights),
         nights=nights,
     )
