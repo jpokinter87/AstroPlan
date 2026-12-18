@@ -143,10 +143,16 @@ résultats du lot 0 : `../specs/2026-12-17-android-lot0-resultats.md`.
 - Message d'annonce envoyé à Serge le 17/12/2026 (installation, import de la config du PC,
   retours terrain attendus).
 
-## Prochaine étape
+## Version 2
 
-Version 1 terminée. Attendre les retours terrain de Serge, puis version 2 (voir le plan :
-météo + 7 nuits hors ligne, cadrage/mosaïque DSS2, horizon depuis photo 360°, sessions).
+Version 1 terminée. v2 commencée le 18/12/2026 sans attendre les retours terrain de Serge
+(aucun reçu à cette date). Ordre choisi : **météo d'abord**, puis sessions, cadrage DSS2,
+horizon 360°.
+
+| Chantier v2 | État |
+| :--- | :--- |
+| Météo + 7 nuits hors ligne | Spec et plan écrits (`../specs/2026-12-18-android-v2-meteo-design.md`, `2026-12-18-android-v2-meteo-plan.md`) ; lot M1 à faire |
+| Sessions, cadrage DSS2, horizon 360° | À cadrer |
 
 ## Outillage (installé dans le dossier personnel)
 
