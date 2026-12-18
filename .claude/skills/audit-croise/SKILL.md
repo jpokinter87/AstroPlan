@@ -1,6 +1,6 @@
 ---
 name: audit-croise
-description: Audit de code profond et exhaustif d'une application écrite par une autre IA (ou un humain), produisant un rapport structuré, vérifié et contestable, puis un droit de réponse et une contre-vérification. À utiliser quand on demande d'auditer, de faire une revue complète / un « review profond », un audit croisé entre deux IA, une contre-expertise de code, ou de répondre à un rapport d'audit reçu. Indépendant du modèle : utilisable par n'importe quel agent capable de lire des fichiers et d'exécuter des commandes.
+description: "Audit de code profond et exhaustif d'une application écrite par une autre IA (ou un humain), produisant un rapport structuré, vérifié et contestable, puis un droit de réponse et une contre-vérification. À utiliser quand on demande d'auditer, de faire une revue complète / un « review profond », un audit croisé entre deux IA, une contre-expertise de code, ou de répondre à un rapport d'audit reçu. Indépendant du modèle : utilisable par n'importe quel agent capable de lire des fichiers et d'exécuter des commandes."
 ---
 
 # Audit croisé entre IA
