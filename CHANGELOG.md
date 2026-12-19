@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.56.1** | 2026-12-19 | [mobile] viseur, visées gardées jusqu'à 85° de hauteur (au lieu de 70°) |
 | **0.56.0** | 2026-12-19 | [mobile] viseur d'horizon à capteurs (caméra, gyroscope, calage, fermeture) |
 | **0.55.0** | 2026-12-18 | [mobile] cadrage et mosaïque DSS2 depuis la fiche cible |
 | **0.54.0** | 2026-12-18 | [mobile] sessions sauvegardées sur le téléphone, « Rouvrir » sur le PC |
