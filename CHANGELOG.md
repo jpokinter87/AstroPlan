@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.58.0** | 2026-12-19 | [mobile] écran de démarrage animé (logo, titre, version, étapes du chargement) |
 | **0.57.0** | 2026-12-19 | [horizon] simplification des horizons (lissage du viseur, bouton « Simplifier » sur le PC et le téléphone) |
 | **0.56.1** | 2026-12-19 | [mobile] viseur, visées gardées jusqu'à 85° de hauteur (au lieu de 70°) |
 | **0.56.0** | 2026-12-19 | [mobile] viseur d'horizon à capteurs (caméra, gyroscope, calage, fermeture) |
