@@ -1,0 +1,33 @@
+{
+  "rapport": "docs/audits/2026-12-19-audit-astroplan-claude-par-gemini.md",
+  "auteur": "Claude Code",
+  "auditeur": "Gemini (Antigravity)",
+  "sha_audite": "81b70ea",
+  "version_auditee": "0.58.0",
+  "round": 1,
+  "preuves": "docs/audits/2026-12-19-preuves/",
+  "constats": {
+    "C1": {"gravite": "critique", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "M1": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "M2": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "M3": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "M4": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "M5": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "M6": {"gravite": "majeur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m1": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m2": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m3": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m4": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m5": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m6": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m7": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m8": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m9": {"gravite": "mineur", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "m10": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "ouvert"},
+    "m11": {"gravite": "mineur", "confiance": "PROBABLE", "statut": "ouvert"},
+    "I1": {"gravite": "info", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "I2": {"gravite": "info", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "I3": {"gravite": "info", "confiance": "CONFIRMÉ", "statut": "ouvert"},
+    "I4": {"gravite": "info", "confiance": "PROBABLE", "statut": "ouvert"}
+  }
+}
