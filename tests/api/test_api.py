@@ -842,3 +842,30 @@ def test_tonight_lists_every_curated_target_before_the_others(tmp_path: Path) ->
     assert all(r is None for r in ranks[first_free:])
     curated = ranks[:first_free]
     assert curated == sorted(curated)
+
+
+def test_evaluate_uses_saved_camera_orientation(tmp_path: Path) -> None:
+    """Audit m4 : sans camera_pa_deg dans le créneau, evaluate reprend l'angle mémorisé."""
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1)
+    rig = client.get("/api/rigs").json()[0]["rig"]
+    assert rig["allow_camera_rotation"]
+    slot = client.post("/api/planner/plan", json=body).json()["plans"][0]["slots"][0]
+    target_id = slot["target"]["id"]
+    put = client.put(
+        f"/api/rigs/{rig['id']}/orientations/{target_id}", json={"camera_pa_deg": 42.0}
+    )
+    assert put.status_code == 200
+    res = client.post(
+        "/api/planner/evaluate",
+        json={
+            "site_id": body["site_id"],
+            "rig_id": body["rig_id"],
+            "night_date": body["night_date"],
+            "slots": [
+                {"target_id": target_id, "start_utc": slot["start_utc"], "end_utc": slot["end_utc"]}
+            ],
+        },
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["plan"]["slots"][0]["framing"]["camera_pa_deg"] == 42.0

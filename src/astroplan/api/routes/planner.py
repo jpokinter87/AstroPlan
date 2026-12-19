@@ -245,6 +245,7 @@ def evaluate_plan(
         twilight_mode=req.twilight_mode,
         transition_minutes=req.transition_minutes,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
+        camera_pa_by_target=c.rigs.camera_pa_map(rig.id),
     )
     nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
     evaluated = evaluate_custom_plan(

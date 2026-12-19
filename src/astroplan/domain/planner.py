@@ -983,10 +983,16 @@ def evaluate_custom_plan(
         max_alt = max(seg) if seg else vis.max_altitude_deg
 
         proj = statuses.get(target.id)
+        # Angle du créneau, sinon celui mémorisé pour ce rig et cette cible
+        pa = (
+            spec.camera_pa_deg
+            if spec.camera_pa_deg is not None
+            else request.camera_pa_by_target.get(target.id)
+        )
         cand = _CandidateData(
             target=target,
             vis=vis,
-            framing=analyze_framing(target, request.rig, custom_pa_deg=spec.camera_pa_deg),
+            framing=analyze_framing(target, request.rig, custom_pa_deg=pa),
             static_score=0.0,
             intervals_min=[],
             alt_samples=vis.sample_altitudes_deg,
@@ -1003,7 +1009,7 @@ def evaluate_custom_plan(
             request,
             night_bounds,
             moon,
-            custom_pa_deg=spec.camera_pa_deg,
+            custom_pa_deg=pa,
         )
 
         # Vérifie que le créneau reste inclus dans un intervalle hors-horizon
