@@ -5,12 +5,13 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import io
-import os
 from dataclasses import dataclass
 from pathlib import Path
 
 import httpx
 from PIL import Image
+
+from astroplan.storage.files import write_bytes_atomic
 
 HIPS2FITS_URL = "https://alasky.cds.unistra.fr/hips-image-services/hips2fits"
 
@@ -76,9 +77,7 @@ class SkyPreviewService:
 
     @staticmethod
     def _write_atomic(path: Path, data: bytes) -> None:
-        tmp = path.with_suffix(".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, path)
+        write_bytes_atomic(path, data)
 
     async def fetch_cutout(
         self,

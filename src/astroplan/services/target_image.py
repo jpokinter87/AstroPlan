@@ -10,7 +10,6 @@ import asyncio
 import hashlib
 import html
 import json
-import os
 import re
 import time
 from dataclasses import dataclass
@@ -22,6 +21,7 @@ import httpx
 from pydantic import BaseModel
 
 from astroplan.domain.models import Target
+from astroplan.storage.files import write_bytes_atomic
 
 WIKIPEDIA_API_URL = "https://en.wikipedia.org/w/api.php"
 COMMONS_API_URL = "https://commons.wikimedia.org/w/api.php"
@@ -188,9 +188,7 @@ class TargetImageService:
 
     @staticmethod
     def _write_atomic(path: Path, data: bytes) -> None:
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_bytes(data)
-        os.replace(tmp, path)
+        write_bytes_atomic(path, data)
 
     def _base_response(self, target: Target, *, offline: bool = False) -> TargetReferenceImage:
         fov = recommended_fov_deg(target)

@@ -5,7 +5,6 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
-import os
 import time
 from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta, tzinfo
@@ -18,6 +17,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from astroplan.domain.models import NightBounds, Site
+from astroplan.storage.files import write_bytes_atomic
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -267,9 +267,7 @@ class WeatherService:
 
     @staticmethod
     def _write_cache_raw(cache_path: Path, payload: dict[str, Any]) -> None:
-        tmp_path = cache_path.with_suffix(".tmp")
-        tmp_path.write_text(json.dumps(payload), encoding="utf-8")
-        os.replace(tmp_path, cache_path)
+        write_bytes_atomic(cache_path, json.dumps(payload).encode("utf-8"))
 
     async def _fetch_payload(
         self,
