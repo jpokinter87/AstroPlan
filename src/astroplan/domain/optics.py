@@ -86,12 +86,13 @@ def _gnomonic_offset_to_radec(
     """Convertit un décalage (dx, dy) en degrés dans le repère caméra vers (RA, Dec) J2000.
 
     - dy > 0 : direction haut capteur (PA = camera_pa_deg).
-    - dx > 0 : direction droite capteur (perpendiculaire, +90° sens horaire sur le ciel).
+    - dx > 0 : direction droite capteur (PA − 90°, vers l'Ouest à PA 0), comme dans l'aperçu
+      (Nord en haut, Est à gauche).
     """
     pa = math.radians(camera_pa_deg)
     # Coordonnées plan tangent : xi = Est (+RA), eta = Nord (+Dec)
-    xi = math.radians(dy_deg * math.sin(pa) + dx_deg * math.cos(pa))
-    eta = math.radians(dy_deg * math.cos(pa) - dx_deg * math.sin(pa))
+    xi = math.radians(dy_deg * math.sin(pa) - dx_deg * math.cos(pa))
+    eta = math.radians(dy_deg * math.cos(pa) + dx_deg * math.sin(pa))
 
     ra0 = math.radians(ra0_deg)
     dec0 = math.radians(dec0_deg)

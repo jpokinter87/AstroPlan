@@ -233,3 +233,43 @@ def test_framing_huge_mosaic_does_not_list_every_panel() -> None:
 )
 def test_asiair_angle_is_camera_pa_minus_90_modulo_180(camera_pa: float, asiair: float) -> None:
     assert asiair_angle_deg(camera_pa) == pytest.approx(asiair)
+
+
+@pytest.mark.parametrize("camera_pa", [0.0, 35.0, 90.0, 125.0])
+def test_gnomonic_offset_matches_astropy_directions(camera_pa: float) -> None:
+    """Audit C1 : haut capteur = PA (Nord vers Est), droite capteur = PA − 90° (Ouest à PA 0).
+
+    Convention de l'aperçu (Nord en haut, Est à gauche, cadre tourné de −PA).
+    """
+    import astropy.units as u
+    from astropy.coordinates import SkyCoord
+
+    from astroplan.domain.optics import _gnomonic_offset_to_radec
+
+    center = SkyCoord(83.82 * u.deg, -5.39 * u.deg)
+    for dx, dy, direction in ((1.0, 0.0, camera_pa - 90.0), (0.0, 1.0, camera_pa)):
+        ra, dec = _gnomonic_offset_to_radec(83.82, -5.39, dx, dy, camera_pa)
+        # Décalage gnomonique tan(1°) ≈ 1,0001° : on compare la direction et la distance.
+        got = SkyCoord(ra * u.deg, dec * u.deg)
+        assert center.position_angle(got).deg % 360 == pytest.approx(direction % 360, abs=1e-3)
+        assert center.separation(got).deg == pytest.approx(1.0, abs=1e-3)
+
+
+def test_mosaic_first_panel_is_east_at_pa_zero() -> None:
+    """Audit C1 : P1 (haut-gauche de l'aperçu) est à l'Est (AD plus grande) de P2 à PA 0°."""
+    m31 = Target(
+        id="M31",
+        ra_deg=10.6847,
+        dec_deg=41.2687,
+        major_axis_arcmin=178.0,
+        minor_axis_arcmin=63.0,
+        position_angle_deg=90.0,
+        object_type=ObjectType.G,
+    )
+    rig = _newton200_asi2600().model_copy(update={"allow_camera_rotation": False})
+    framing = analyze_framing(m31, rig)
+    assert framing.camera_pa_deg == 0.0
+    assert framing.cols >= 2
+    p1, p2 = framing.panels[0], framing.panels[1]
+    assert (p1.row, p1.col, p2.row, p2.col) == (1, 1, 1, 2)
+    assert p1.ra_deg > p2.ra_deg
