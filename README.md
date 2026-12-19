@@ -415,3 +415,5 @@ Tous les calculs restent locaux. Les seuls appels réseau sont optionnels, et le
 - **Météo nocturne** *(en ligne, optionnel)* : [Open-Meteo](https://open-meteo.com/).
 - **Recherche de ville** *(en ligne, optionnel)* : [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api) (données GeoNames).
 - **Carte** *(en ligne, optionnel)* : [Leaflet](https://leafletjs.com/) et tuiles © [contributeurs OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+Licences des données et ressources embarquées (OpenNGC, Stellarium, polices DejaVu) : voir [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
