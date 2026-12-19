@@ -416,28 +416,39 @@ L'audit met toutefois en évidence **1 défaut critique** et **6 défauts majeur
 
 | ID | Réponse (ACCEPTÉ / CONTESTÉ / PRÉCISÉ) | Argument ou preuve | Commit du correctif |
 |---|---|---|---|
-| C1 | | | |
-| M1 | | | |
-| M2 | | | |
-| M3 | | | |
-| M4 | | | |
-| M5 | | | |
-| M6 | | | |
-| m1 | | | |
-| m2 | | | |
-| m3 | | | |
-| m4 | | | |
-| m5 | | | |
-| m6 | | | |
-| m7 | | | |
-| m8 | | | |
-| m9 | | | |
-| m10 | | | |
-| m11 | | | |
-| I1 | | | |
-| I2 | | | |
-| I3 | | | |
-| I4 | | | |
+| C1 | ACCEPTÉ | Droite du capteur = PA − 90° dans `optics._gnomonic_offset_to_radec`. Test : décalage comparé à `astropy` (`position_angle`) et P1 bien à l'Est de P2. Script 01 rejoué : erreur 0,0001° (C1 a) et 0,00° (C1 b). | `cee4f92` |
+| M1 | ACCEPTÉ + PRÉCISÉ | Deux causes et non une : k = 3 par fenêtre **et** `_keep_top_pairs(limit=6)` (6 paires peuvent n'impliquer que 3 cibles ; k = 4 seul ne suffit pas, vérifié). Correctif : k = 4 + sélection récursive (profondeur 2, ≤ 7 paires) qui garde la meilleure paire compatible pour toute exclusion de 2 cibles. Script 02 : cas minimal à 4 cibles → 3 plans. Le « cas réel » du rapport (Lyon, 15/07, 4 × 60 min) est infaisable : nuit astronomique de 229 min < 4 × 60 + 3 × 5 = 255 min (`docs/audits/2026-12-19-reponse/m1_nuit.py`). Gravité : sur 108 nuits balayées (`m1_scan.py`), aucun résultat changé par le correctif → en pratique plutôt Mineur. Voir aussi la remarque R1. | `5bd004b` |
+| M2 | ACCEPTÉ | Clé `(total, fill)` : l'orientation automatique retient la plus grande marge. Script 01 : auto → PA 90°, identique à l'optimum. | `f9f7ccc` |
+| M3 | ACCEPTÉ | `allow_inf_nan=False` (Rig : 5 champs, ObservationLog : 2), `Orientation.camera_pa_deg` fini et borné à [0, 180[ ; `Database.transaction()` et `import_config` transactionnel. Rejeu `docs/audits/2026-12-19-reponse/m3_rejeu.py` : 422 / 400 / 400 puis 200 / 200. Le script 03 s'arrête désormais à M3 (`KeyError: 'rig'`) parce que `POST /api/rigs` répond 422 : c'est la preuve du correctif ; le script n'a pas été modifié. | `a1937ae` |
+| M4 | ACCEPTÉ | `AwareDatetime` sur `CustomSlotSpec` et `PlannedSlot` (les deux interfaces envoient `toISOString()`, donc en `Z`). Script 03 : 422 sur `/api/planner/evaluate` et `/api/exports/pdf`. | `9edb485` |
+| M5 | ACCEPTÉ | Clé de tri `(curated is not None, -(rank or 0))`. Script 03 : avant, non curatées dès l'index 638 et curatées de rang ≥ 1000 dès 954 ; après, curatées dès 639 et non curatées dès 850. | `77d5e2f` |
+| M6 | ACCEPTÉ | `key={idx}` dans `SitesPage.tsx` et `SiteEditor.tsx` (mobile). Tests jsdom : le focus reste dans le champ pendant la frappe. Ajout de jsdom et Testing Library en devDependencies (frontend et mobile). | `f7ec0bd` |
+| m1 | ACCEPTÉ | `raw_fill_single` calculé par `_projected_ellipse_spans` à l'angle retenu. Script 01 : TIGHT, comme attendu. | `7fae6b1` |
+| m2 | ACCEPTÉ | PNG illisible (`OSError`) → repli hors ligne (`offline_fallback=True`) au lieu d'un HTTP 500. Partie du script 03 non atteinte (voir M3) : couverte par un test. | `e7e8bd3` |
+| m3 | ACCEPTÉ + PRÉCISÉ | Le correctif proposé (`naturalWidth`) serait faux avec un recadrage : il faut la largeur recadrée. Fonction pure `workViewGeometry` (`utils/panoramaHorizon.ts`) testée. Le script 05 réimplémente l'ancienne formule et affiche donc toujours les anciens chiffres. | `55c5d4b` |
+| m4 | ACCEPTÉ | `evaluate` transmet les angles mémorisés ; `evaluate_custom_plan` prend `spec.camera_pa_deg`, sinon l'angle mémorisé. Gravité mineure confirmée : les interfaces envoient toujours l'angle. Script 03 : 42,0°. | `91a60b2` |
+| m5 | ACCEPTÉ | Identifiants de sites et de rigs importés limités à `[A-Za-z0-9_-]{1,64}` (l'application crée des `uuid[:8]`) ; nom du fichier `.hrz` assaini à l'export. Script 03 : import → 400. | `ee30ab1` |
+| m6 | ACCEPTÉ + PRÉCISÉ | Arrondi au dixième de seconde (Python) ou à la seconde (TS), puis décomposition entière. `formatDecDms` (TS) tronque (`Math.floor`) et ne pouvait pas produire 60 : inchangé. Le mobile partage `format.ts`. Script 05 : `01h 00m 00s` et `00h 00m 00s` ; Python : `01h 00m 00.0s`, `00h 00m 00.0s`, `+11° 00' 00.0"`. | `37cff90` |
+| m7 | ACCEPTÉ | Copie non triée pendant le glisser (comme sur mobile), liste triée remontée au relâchement. Test jsdom du scénario du rapport (point à 100° glissé au-delà de 120°) : avant, le voisin finissait à 130°. | `1ff2c99` |
+| m8 | ACCEPTÉ + PRÉCISÉ | Gravité surestimée : Pyodide 314 libère les proxies non détruits au ramasse-miettes (`FinalizationRegistry`), sans délai garanti ; Emscripten tolère deux `syncfs` simultanés (travail en double). Corrigé quand même : `callApp` détruit chaque proxy, y compris en cas d'erreur ; `syncScheduler` annule la sauvegarde différée et sérialise les sauvegardes. 4 tests, rouges sur une copie de l'ancien comportement. | `e1eb6fc` |
+| m9 | ACCEPTÉ | Mobile : `twilightMode` transmis au catalogue, au détail et aux saisons ; `isSmartTelescope` transmis au graphique (Soirée et fiche) et libellé « culmination ». Le badge « Flip méridien » était déjà exclu pour les smartscopes par le planificateur (`planner.py:325`). | `4ccf6a6` |
+| m10 | ACCEPTÉ (PROBABLE → CONFIRMÉ) | Reproduit : 8 fils × 30 tours → environ 190 `FileNotFoundError` sur l'ancien code, à chaque exécution. Fonction partagée `storage/files.py:write_bytes_atomic` (temporaire unique `mkstemp` dans le même dossier, supprimé en cas d'échec) utilisée par les trois services. | `0070930` |
+| m11 | ACCEPTÉ (PROBABLE → CONFIRMÉ) | Verrou non bloquant : un second appel est refusé (409 par la route existante). `git reset --hard <ancien SHA>` si une étape échoue après le pull (arbre vérifié propre au départ, rien de local n'est perdu) : la mise à jour reste proposée. Limite : `frontend/dist` n'est pas versionné ; un build interrompu peut l'avoir vidé, il est reconstruit au réessai. | `f4c97cc` |
+| I1 | PRÉCISÉ | Exact pour `LICENSE` (dépôt public sans licence), mais l'attribution n'était pas absente : le README créditait déjà OpenNGC (CC-BY-SA-4.0) et Stellarium. Décision du propriétaire : pas de licence pour le code. Ajout de `THIRD_PARTY_LICENSES.md` (données dérivées d'OpenNGC redistribuées sous CC-BY-SA-4.0, Stellarium, DejaVu) et d'un lien depuis le README. | `1e392ae` |
+| I2 | ACCEPTÉ + PRÉCISÉ | `Image.Resampling.LANCZOS` (5 occurrences). Typage seulement : Pillow 13 accepte toujours `Image.LANCZOS`, sans avertissement. `mypy scripts` : 12 → 7 erreurs. Extension de mypy à `tests/` et `scripts/` en CI non faite (28 erreurs sans rapport) : proposée comme chantier séparé. | `3d02d26` |
+| I3 | ACCEPTÉ | Erreurs affichées dans l'alerte existante de chaque page (catalogue, journal, export `.hrz`). Tests jsdom : vitest signalait des « Unhandled Rejection » avant. | `4a34b78` |
+| I4 | ACCEPTÉ (PROBABLE → CONFIRMÉ) + PRÉCISÉ | Plus grave qu'« Info » : une visée en cours au changement de capteur se terminait après la remise à zéro, recalait l'azimut sur des mesures des deux capteurs et repassait en tracé (l'avertissement disparaissait) ; une visée de fermeture passait à « refermé » sans azimut calé ; un trait ouvert reprenait après recalage. Visée et trait sont maintenant abandonnés. Tests jsdom avec capteur simulé. | `649ec24` |
+
+### Rejeu des preuves et vérifications (round 2)
+
+- Scripts `01`, `02`, `04` et `05` : exécution complète, sorties conformes aux correctifs (détails dans le tableau).
+- Script `03` : M4, M5, m4 et m5 conformes ; il s'arrête ensuite à M3 (voir M3), si bien que m2 et m6 (Python) ne sont plus atteints : ils sont couverts par des tests et, pour m6, par un rejeu manuel des valeurs du rapport.
+- Scripts de réponse : `docs/audits/2026-12-19-reponse/` (`m1_nuit.py`, `m1_scan.py`, `m3_rejeu.py`).
+- Outils : `ruff check`, `ruff format --check`, `mypy src` sans erreur ; `pytest` 257 réussis ; frontend `tsc` + `vitest` 118 réussis ; mobile `tsc` + `vitest` 118 réussis.
+
+### Remarque nouvelle R1 (non corrigée) — Mode 4 cibles et grille de 15 min · Mineur · CONFIRMÉ
+
+`_optimize_schedule` place les coupures sur une grille de 15 min qui commence à la durée minimale du créneau. Pour 4 × 45 min avec 5 min de transition, il faut donc 215 min de nuit et non 195. Exemple : Lyon, 09/07/2026, nuit astronomique de 208 min → aucun plan à 4 cibles, alors que 3 cibles passent (`m1_scan.py`). Limite préexistante, indépendante de M1 ; laissée à la décision du propriétaire.
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 2)
 
