@@ -48,8 +48,13 @@ export function HorizonEditor({
   onChange,
 }: HorizonEditorProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
-  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  // Pendant un glissement, on déplace une copie non triée (l'indice du point reste stable,
+  // comme sur mobile) ; la liste triée n'est remontée qu'au relâchement (m7).
+  const [drag, setDrag] = useState<{ pts: HorizonPoint[]; idx: number } | null>(null);
+  const dragIdx = drag?.idx ?? null;
   const sorted = useMemo(() => sortHorizon(points), [points]);
+  const shown = useMemo(() => (drag ? sortHorizon(drag.pts) : sorted), [drag, sorted]);
+  const handles = drag?.pts ?? sorted;
 
   const W = 720;
   const H = 260;
@@ -77,19 +82,19 @@ export function HorizonEditor({
   const polygonPath = useMemo(() => {
     const samples: string[] = [];
     for (let az = 0; az <= 360; az += 3) {
-      const alt = interpAlt(sorted, az);
+      const alt = interpAlt(shown, az);
       samples.push(`${xOf(az).toFixed(1)},${yOf(alt).toFixed(1)}`);
     }
     return `M ${xOf(0).toFixed(1)},${yOf(0).toFixed(1)} L ${samples.join(" L ")} L ${xOf(360).toFixed(1)},${yOf(0).toFixed(1)} Z`;
-  }, [sorted]);
+  }, [shown]);
 
   const polylinePoints = useMemo(() => {
     const pts: string[] = [];
     for (let az = 0; az <= 360; az += 3) {
-      pts.push(`${xOf(az).toFixed(1)},${yOf(interpAlt(sorted, az)).toFixed(1)}`);
+      pts.push(`${xOf(az).toFixed(1)},${yOf(interpAlt(shown, az)).toFixed(1)}`);
     }
     return pts.join(" ");
-  }, [sorted]);
+  }, [shown]);
 
   const handleSvgClick = (e: React.PointerEvent<SVGSVGElement>) => {
     if (dragIdx !== null) return;
@@ -101,19 +106,17 @@ export function HorizonEditor({
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (dragIdx === null) return;
+    if (drag === null) return;
     const pos = coordsFromEvent(e);
     if (!pos) return;
-    const next = sorted.map((pt, idx) =>
-      idx === dragIdx ? { azimuth_deg: pos.az, altitude_deg: pos.alt } : pt,
-    );
-    onChange(next);
+    const moved = { azimuth_deg: pos.az, altitude_deg: pos.alt };
+    setDrag({ pts: drag.pts.map((pt, idx) => (idx === drag.idx ? moved : pt)), idx: drag.idx });
   };
 
   const handlePointerUp = () => {
-    if (dragIdx !== null) {
-      setDragIdx(null);
-      onChange(sortHorizon(points));
+    if (drag !== null) {
+      setDrag(null);
+      onChange(sortHorizon(drag.pts));
     }
   };
 
@@ -218,7 +221,7 @@ export function HorizonEditor({
         </text>
 
         {/* Points manipulables */}
-        {sorted.map((pt, idx) => (
+        {handles.map((pt, idx) => (
           <g key={`${pt.azimuth_deg}-${idx}`}>
             <circle
               data-point-index={idx}
@@ -232,7 +235,7 @@ export function HorizonEditor({
               onPointerDown={(ev) => {
                 ev.stopPropagation();
                 if (ev.button === 2) return;
-                setDragIdx(idx);
+                setDrag({ pts: sorted, idx });
               }}
               onContextMenu={(ev) => {
                 ev.preventDefault();
