@@ -169,6 +169,11 @@ export function HorizonSight(props: {
   useEffect(() => {
     if (source === firstSource.current) return;
     firstSource.current = source;
+    // Visée et trait en cours mêlent les deux capteurs : on les abandonne (I4).
+    aimSamples.current = null;
+    setAiming(null);
+    stroke.current = null;
+    setTracing(false);
     setOffset(null);
     setStep("calibrate");
     setNote({ kind: "warning", text: "Capteur changé : recalez l'azimut." });
