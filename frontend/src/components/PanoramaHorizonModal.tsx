@@ -7,7 +7,6 @@ import {
   buildHorizonPointsFromProfile,
   calibrateCylinderFocalFromReference,
   calibrateVerticalFovFromReference,
-  cylinderFocalFracFor360,
   computeNorthXFracFromLandmark,
   detectPanoramaOverlap,
   detectProjectionMode,
@@ -15,6 +14,8 @@ import {
   initialVerticalCalibration,
   northXFracFromPoseHeading,
   parseGpanoXmp,
+  WORK_WIDTH,
+  workViewGeometry,
   xFracForAzimuth,
   yFracToAltitudeDeg,
   type GpanoMetadata,
@@ -25,7 +26,6 @@ import {
 
 type InteractionTool = "retouch" | "landmark" | "horizon" | "refHeight" | "trim";
 
-const WORK_WIDTH = 720;
 const CARDINAL_TICKS: Array<[number, string]> = [
   [0, "N"],
   [45, "NE"],
@@ -57,15 +57,18 @@ const NO_TRIM: Trim = { left: 0, right: 1 };
 interface LoadedPanorama extends PanoramaSource {
   workWidth: number;
   workHeight: number;
+  /** Focale (fraction de hauteur) si la portion recadrée couvre 360°. */
+  cylinderFocalFrac360: number;
   rgba: Uint8ClampedArray;
 }
 
 /** Rééchantillonne la portion `trim` de la photo en image de travail (largeur WORK_WIDTH). */
 function buildWorkView(source: PanoramaSource, trim: Trim): LoadedPanorama {
-  const sx = trim.left * source.naturalWidth;
-  const sw = Math.max(1, (trim.right - trim.left) * source.naturalWidth);
-  const workW = WORK_WIDTH;
-  const workH = Math.max(80, Math.min(540, Math.round((workW * source.naturalHeight) / sw)));
+  const { sx, sw, workWidth: workW, workHeight: workH, cylinderFocalFrac360 } = workViewGeometry(
+    source.naturalWidth,
+    source.naturalHeight,
+    trim,
+  );
   const canvas = document.createElement("canvas");
   canvas.width = workW;
   canvas.height = workH;
@@ -73,7 +76,7 @@ function buildWorkView(source: PanoramaSource, trim: Trim): LoadedPanorama {
   if (!ctx) throw new Error("Contexte canvas 2D indisponible dans ce navigateur.");
   ctx.drawImage(source.img, sx, 0, sw, source.naturalHeight, 0, 0, workW, workH);
   const rgba = ctx.getImageData(0, 0, workW, workH).data;
-  return { ...source, workWidth: workW, workHeight: workH, rgba };
+  return { ...source, workWidth: workW, workHeight: workH, cylinderFocalFrac360, rgba };
 }
 
 interface PanoramaHorizonModalProps {
@@ -191,8 +194,8 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
       const detectedMode = detectProjectionMode(img.naturalWidth, img.naturalHeight, xmp);
       const initCal = initialVerticalCalibration(
         detectedMode,
-        fullView.workWidth,
-        fullView.workHeight,
+        img.naturalWidth,
+        img.naturalHeight,
         xmp,
       );
       const initNorth =
@@ -240,8 +243,8 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
     if (!pano) return;
     const nextCal = initialVerticalCalibration(
       nextMode,
-      pano.workWidth,
-      pano.workHeight,
+      (trim.right - trim.left) * pano.naturalWidth,
+      pano.naturalHeight,
       pano.xmp,
     );
     setCalibration(nextCal);
@@ -392,7 +395,7 @@ export function PanoramaHorizonModal({ onApply, onClose }: PanoramaHorizonModalP
       calibration.cylinderFocalFrac && !refMarker && pano
         ? {
             ...calibration,
-            cylinderFocalFrac: cylinderFocalFracFor360(pano.workWidth, pano.workHeight),
+            cylinderFocalFrac: pano.cylinderFocalFrac360,
           }
         : calibration,
     [calibration, refMarker, pano],

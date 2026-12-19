@@ -103,6 +103,39 @@ export function cylinderFocalFracFor360(width: number, height: number): number {
   return width / (2 * Math.PI) / Math.max(1, height);
 }
 
+/** Largeur de l'image de travail (px) : la photo est rééchantillonnée à cette largeur. */
+export const WORK_WIDTH = 720;
+
+export interface WorkViewGeometry {
+  /** Portion de la photo retenue (px source) : début et largeur. */
+  sx: number;
+  sw: number;
+  workWidth: number;
+  /** Hauteur de travail, bornée à [80, 540] px : l'image peut y être étirée verticalement. */
+  workHeight: number;
+  /** Focale (fraction de hauteur) si la portion retenue couvre 360°. */
+  cylinderFocalFrac360: number;
+}
+
+/** Géométrie de l'image de travail pour la portion `trim` (fractions de largeur) de la photo. */
+export function workViewGeometry(
+  naturalWidth: number,
+  naturalHeight: number,
+  trim: { left: number; right: number },
+): WorkViewGeometry {
+  const sx = trim.left * naturalWidth;
+  const sw = Math.max(1, (trim.right - trim.left) * naturalWidth);
+  const workHeight = Math.max(80, Math.min(540, Math.round((WORK_WIDTH * naturalHeight) / sw)));
+  return {
+    sx,
+    sw,
+    workWidth: WORK_WIDTH,
+    workHeight,
+    // Dimensions de la photo, pas de l'image de travail (étirée si sa hauteur est bornée)
+    cylinderFocalFrac360: cylinderFocalFracFor360(sw, naturalHeight),
+  };
+}
+
 /**
  * Déduit la calibration verticale initiale depuis le mode et les métadonnées XMP.
  * `width` × `height` : dimensions de l'image dont la largeur couvre 360°.

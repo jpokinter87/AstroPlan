@@ -8,6 +8,7 @@ import {
   computeNorthXFracFromLandmark,
   detectPanoramaOverlap,
   detectProjectionMode,
+  workViewGeometry,
   detectSkyHorizon,
   initialVerticalCalibration,
   northXFracFromPoseHeading,
@@ -239,5 +240,24 @@ describe("detectPanoramaOverlap", () => {
 
   it("ne recadre pas une image uniforme", () => {
     expect(detectPanoramaOverlap(texture(400, 60, () => 128), 400, 60)).toBeNull();
+  });
+});
+
+describe("workViewGeometry (audit m3)", () => {
+  it("garde la focale 360° de la photo même quand la hauteur de travail est bornée", () => {
+    const g = workViewGeometry(12000, 1000, { left: 0, right: 1 });
+    expect(g.workHeight).toBe(80); // 720 × 1000 / 12000 = 60 → borné à 80
+    expect(g.cylinderFocalFrac360).toBeCloseTo(12000 / (2 * Math.PI * 1000), 3); // ≈ 1,910
+  });
+
+  it("ne compte que la portion recadrée qui couvre 360°", () => {
+    const g = workViewGeometry(15000, 1000, { left: 0.1, right: 0.9 });
+    expect(g.cylinderFocalFrac360).toBeCloseTo(12000 / (2 * Math.PI * 1000), 3);
+  });
+
+  it("ne change rien pour un panorama dont la hauteur n'est pas bornée", () => {
+    const g = workViewGeometry(8000, 1600, { left: 0, right: 1 });
+    expect(g.workHeight).toBe(144);
+    expect(g.cylinderFocalFrac360).toBeCloseTo(8000 / (2 * Math.PI * 1600), 3);
   });
 });
