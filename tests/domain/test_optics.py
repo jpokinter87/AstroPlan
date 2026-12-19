@@ -273,3 +273,21 @@ def test_mosaic_first_panel_is_east_at_pa_zero() -> None:
     p1, p2 = framing.panels[0], framing.panels[1]
     assert (p1.row, p1.col, p2.row, p2.col) == (1, 1, 1, 2)
     assert p1.ra_deg > p2.ra_deg
+
+
+def test_auto_orientation_puts_major_axis_on_long_side() -> None:
+    """Audit M2 : en 1 panneau, le grand axe de l'objet va sur le grand côté du capteur."""
+    galaxy = Target(
+        id="G",
+        ra_deg=10.0,
+        dec_deg=40.0,
+        major_axis_arcmin=45.0,
+        minor_axis_arcmin=8.0,
+        position_angle_deg=0.0,  # grand axe Nord-Sud
+        object_type=ObjectType.G,
+    )
+    rig = _newton200_asi2600()  # paysage : 101′ × 67,5′
+    framing = analyze_framing(galaxy, rig)
+    assert framing.total_panels == 1
+    assert framing.camera_pa_deg == 90.0
+    assert framing.fill_ratio < 0.6

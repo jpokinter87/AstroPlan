@@ -186,9 +186,9 @@ def analyze_framing(
         eff_w = fov_w + (cols - 1) * fov_w * (1.0 - overlap_frac)
         eff_h = fov_h + (rows - 1) * fov_h * (1.0 - overlap_frac)
         fill = max(span_w / eff_w, span_h / eff_h)
-        # Préférer le minimum de panneaux, puis le meilleur remplissage (sans dépasser)
-        key = (total, -fill)
-        if best_choice is None or key < (best_choice[0], -best_choice[1]):
+        # Préférer le minimum de panneaux, puis la plus grande marge (grand axe sur le grand côté)
+        key = (total, fill)
+        if best_choice is None or key < (best_choice[0], best_choice[1]):
             best_choice = (total, fill, pa, rows, cols, eff_w, eff_h)
 
     assert best_choice is not None
