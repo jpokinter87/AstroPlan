@@ -671,7 +671,7 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
                   </thead>
                   <tbody>
                     {form.horizon_points.map((pt, idx) => (
-                      <tr key={`${idx}-${pt.azimuth_deg}`}>
+                      <tr key={idx}>
                         <td>
                           <NumberInput
                             min={0}

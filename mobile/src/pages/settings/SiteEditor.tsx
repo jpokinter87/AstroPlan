@@ -393,7 +393,7 @@ export function SiteEditor(props: {
             </thead>
             <tbody>
               {form.horizon_points.map((p, i) => (
-                <tr key={`${i}-${p.azimuth_deg}`}>
+                <tr key={i}>
                   <td>
                     <NumberInput
                       className="m-input"
