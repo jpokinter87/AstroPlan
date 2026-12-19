@@ -73,6 +73,7 @@ export function CatalogPage({
   onTogglePin,
 }: CatalogPageProps) {
   const [query, setQuery] = useState("");
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedTypes, setSelectedTypes] = useState<ObjectType[]>([]);
   const [visibleOnly, setVisibleOnly] = useState(true);
   const [curatedOnly, setCuratedOnly] = useState(true);
@@ -112,6 +113,7 @@ export function CatalogPage({
     if (!activeSiteId || !activeRigId) return;
     let cancelled = false;
     setLoading(true);
+    setLoadError(null);
     api
       .catalogTonight({
         siteId: activeSiteId,
@@ -129,6 +131,9 @@ export function CatalogPage({
         if (res.items.length > 0 && (!selectedId || !res.items.some((i) => i.target.id === selectedId))) {
           setSelectedId(res.items[0].target.id);
         }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : String(err));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -196,6 +201,7 @@ export function CatalogPage({
 
   return (
     <div className="col" style={{ gap: "1rem" }}>
+      {loadError && <div className="alert alert-error">Catalogue non calculé : {loadError}</div>}
       <CollapsibleSection
         title="Filtres du catalogue"
         storageKey="catalog-filters"

@@ -49,7 +49,9 @@ export function JournalPage({ sites, rigs, presets }: JournalPageProps) {
   };
 
   useEffect(() => {
-    void load();
+    load().catch((err: unknown) =>
+      setError(err instanceof Error ? err.message : "Impossible de charger le journal."),
+    );
   }, []);
 
   // Objectif pré-rempli par la borne haute du temps d'intégration estimé de la cible saisie.

@@ -609,7 +609,13 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
                 <button
                   type="button"
                   className="btn btn-sm"
-                  onClick={() => void api.exportHrz(selectedId)}
+                  onClick={() =>
+                    api
+                      .exportHrz(selectedId)
+                      .catch((err: unknown) =>
+                        setError(err instanceof Error ? err.message : "Export .hrz impossible."),
+                      )
+                  }
                 >
                   Exporter .hrz
                 </button>

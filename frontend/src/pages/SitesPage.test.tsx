@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { api } from "../api/client";
 import type { Site } from "../types/astro";
 import { SitesPage } from "./SitesPage";
 
@@ -25,7 +26,10 @@ const SITE: Site = {
   is_default: true,
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("SitesPage — tableau des points d'horizon", () => {
   it("garde le focus dans le champ Azimut pendant la frappe d'un nombre à plusieurs chiffres (audit M6)", () => {
@@ -39,5 +43,14 @@ describe("SitesPage — tableau des points d'horizon", () => {
       expect(document.activeElement).toBe(input);
     }
     expect(input.value).toBe("180");
+  });
+});
+
+describe("SitesPage — export .hrz (I3)", () => {
+  it("affiche l'échec de l'export au lieu d'un rejet non géré", async () => {
+    vi.spyOn(api, "exportHrz").mockRejectedValue(new Error("Export impossible"));
+    render(<SitesPage sites={[SITE]} onRefresh={async () => {}} onRefreshRigs={async () => {}} />);
+    fireEvent.click(screen.getByText("Exporter .hrz"));
+    expect(await screen.findByText(/Export impossible/)).toBeTruthy();
   });
 });
