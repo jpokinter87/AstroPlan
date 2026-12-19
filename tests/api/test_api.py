@@ -766,3 +766,20 @@ def test_extended_target_searchable_and_pinnable(tmp_path: Path) -> None:
 
     plan = client.post("/api/planner/plan", json=body).json()
     assert plan["plans"][0]["slots"][0]["target"]["id"] == "LDN1221"
+
+
+def test_non_finite_numbers_are_rejected(tmp_path: Path) -> None:
+    """Audit M3 : 1e309 (Infinity) refusé sur les rigs et le journal au lieu d'être stocké."""
+    client = _make_client(tmp_path)
+    rig = (
+        '{"name": "Inf", "focal_length_mm": 1e309, "aperture_mm": 80, "sensor_width_mm": 23.5,'
+        ' "sensor_height_mm": 15.7, "pixel_size_um": 3.76}'
+    )
+    headers = {"content-type": "application/json"}
+    assert client.post("/api/rigs", content=rig, headers=headers).status_code == 422
+    assert len(client.get("/api/rigs").json()) == 1
+    log = (
+        '{"target_id": "M42", "session_date": "2026-12-19", "exposure_count": 10,'
+        ' "sub_exposure_sec": 1e309, "total_minutes": 10}'
+    )
+    assert client.post("/api/journal/logs", content=log, headers=headers).status_code == 422

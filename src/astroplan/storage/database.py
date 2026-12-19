@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -99,11 +100,17 @@ class Database:
     def __init__(self, db_path: Path, journal_mode: str = "WAL") -> None:
         self.db_path = db_path
         self.journal_mode = journal_mode
+        self._local = threading.local()
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.init_schema()
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
+        shared = getattr(self._local, "conn", None)
+        if shared is not None:
+            # Dans `transaction()` : la validation (ou l'annulation) se fait à sa sortie.
+            yield shared
+            return
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
@@ -116,6 +123,16 @@ class Database:
             raise
         finally:
             conn.close()
+
+    @contextmanager
+    def transaction(self) -> Iterator[None]:
+        """Regroupe les écritures du fil courant en une seule transaction (tout ou rien)."""
+        with self.connect() as conn:
+            self._local.conn = conn
+            try:
+                yield
+            finally:
+                self._local.conn = None
 
     def init_schema(self) -> None:
         with self.connect() as conn:

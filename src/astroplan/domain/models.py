@@ -107,13 +107,13 @@ class Rig(BaseModel):
     id: str = ""
     name: str
     category: RigCategory = RigCategory.REFRACTOR
-    focal_length_mm: float = Field(gt=0.0)
-    aperture_mm: float = Field(gt=0.0)
+    focal_length_mm: float = Field(gt=0.0, allow_inf_nan=False)
+    aperture_mm: float = Field(gt=0.0, allow_inf_nan=False)
     reducer_factor: float = Field(default=1.0, gt=0.1, le=10.0)
     camera_name: str = ""
-    sensor_width_mm: float = Field(gt=0.0)
-    sensor_height_mm: float = Field(gt=0.0)
-    pixel_size_um: float = Field(gt=0.0)
+    sensor_width_mm: float = Field(gt=0.0, allow_inf_nan=False)
+    sensor_height_mm: float = Field(gt=0.0, allow_inf_nan=False)
+    pixel_size_um: float = Field(gt=0.0, allow_inf_nan=False)
     sensor_type: SensorType = SensorType.OSC
     allow_camera_rotation: bool = True
     owned_filters: list[FilterCode] = Field(default_factory=list)
@@ -279,8 +279,8 @@ class ObservationLog(BaseModel):
     rig_id: str | None = None
     filter_used: FilterCode = FilterCode.NONE
     exposure_count: int = Field(ge=1)
-    sub_exposure_sec: float = Field(gt=0.0)
-    total_minutes: float = Field(ge=0.0)
+    sub_exposure_sec: float = Field(gt=0.0, allow_inf_nan=False)
+    total_minutes: float = Field(ge=0.0, allow_inf_nan=False)
     notes: str = ""
 
 

@@ -25,7 +25,7 @@ class ConfigFormatError(ValueError):
 class Orientation(BaseModel):
     rig_id: str
     target_id: str
-    camera_pa_deg: float
+    camera_pa_deg: float = Field(ge=0.0, lt=180.0, allow_inf_nan=False)
 
 
 class ConfigBundle(BaseModel):
@@ -119,6 +119,14 @@ def _comparable_site(site: Site) -> dict[str, object]:
 
 
 def import_config(
+    bundle: ConfigBundle, sites: SiteRepository, rigs: RigRepository, dry_run: bool
+) -> ImportReport:
+    # Une seule transaction : un échec en cours de route n'écrit rien.
+    with sites.db.transaction():
+        return _import_config(bundle, sites, rigs, dry_run)
+
+
+def _import_config(
     bundle: ConfigBundle, sites: SiteRepository, rigs: RigRepository, dry_run: bool
 ) -> ImportReport:
     report = ImportReport(dry_run=dry_run)
