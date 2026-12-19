@@ -1,4 +1,4 @@
-"""Génère les icônes et l'écran de démarrage Android à partir du logo AstroPlan.
+"""Génère les icônes Android à partir du logo AstroPlan.
 
 Usage : uv run --with pillow python scripts/build_android_icons.py
 """
@@ -48,14 +48,6 @@ def round_icon(square: Image.Image, size: int) -> Image.Image:
     return big.resize((size, size), Image.LANCZOS)
 
 
-def splash(logo: Image.Image, width: int, height: int) -> Image.Image:
-    img = Image.new("RGB", (width, height), BACKGROUND)
-    side = min(width, height) * 2 // 5
-    icon = logo.resize((side, side), Image.LANCZOS)
-    img.paste(icon, ((width - side) // 2, (height - side) // 2), icon)
-    return img
-
-
 def main() -> None:
     logo = Image.open(LOGO).convert("RGBA")
     master = full_bleed(logo, 1024)
@@ -67,10 +59,6 @@ def main() -> None:
         master.resize((round(108 * factor),) * 2, Image.LANCZOS).save(
             folder / "ic_launcher_foreground.png"
         )
-    for path in RES.glob("drawable*/splash.png"):
-        with Image.open(path) as old:
-            size = old.size
-        splash(logo, *size).save(path)
     (RES / "values/ic_launcher_background.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
         f'    <color name="ic_launcher_background">{BACKGROUND.upper()}</color>\n'

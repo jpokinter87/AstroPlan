@@ -54,11 +54,15 @@ import { TabBar } from "./shell/TabBar";
 import { TopBar, type SheetId } from "./shell/TopBar";
 import { checkForUpdate, type AvailableUpdate } from "./shell/update";
 import { UpdateBanner } from "./shell/UpdateBanner";
+import { Splash } from "./shell/Splash";
+import { addStep, finishSteps, type BootStep } from "./shell/splash";
 
 // Un seul moteur par ouverture de l'application, démarré avant le premier rendu.
 const progress = new EventTarget();
-const engine = startEngine((step, ms) =>
-  progress.dispatchEvent(new CustomEvent("step", { detail: { step, ms } })),
+const bootStart = performance.now();
+const sinceBoot = () => performance.now() - bootStart;
+const engine = startEngine((step) =>
+  progress.dispatchEvent(new CustomEvent("step", { detail: { step, ms: sinceBoot() } })),
 );
 setTransport(engine.transport);
 // Erreurs de l'interface consignées par le moteur (frontend.jsonl), comme sur PC.
@@ -67,12 +71,15 @@ installGlobalErrorHandlers();
 const native = Capacitor.isNativePlatform();
 
 type Boot =
-  | { phase: "loading"; step: string; ms: number }
+  | { phase: "loading" }
   | { phase: "ready" }
   | { phase: "failed"; message: string };
 
 export function App() {
-  const [boot, setBoot] = useState<Boot>({ phase: "loading", step: "Démarrage", ms: 0 });
+  const [boot, setBoot] = useState<Boot>({ phase: "loading" });
+  const [bootSteps, setBootSteps] = useState<BootStep[]>([]);
+  const [splashShown, setSplashShown] = useState(true);
+  const hideSplash = useCallback(() => setSplashShown(false), []);
   const [sites, setSites] = useState<Site[]>([]);
   const [rigs, setRigs] = useState<RigWithOptics[]>([]);
   const [selection, setSelection] = useState<Selection>({ siteId: "", rigId: "" });
@@ -130,12 +137,16 @@ export function App() {
   useEffect(() => {
     const onStep = (e: Event) => {
       const { step, ms } = (e as CustomEvent<{ step: string; ms: number }>).detail;
-      setBoot((b) => (b.phase === "loading" ? { phase: "loading", step, ms } : b));
+      setBootSteps((s) => addStep(s, step, ms));
     };
     progress.addEventListener("step", onStep);
     engine.ready
-      .then(() => loadData())
       .then(() => {
+        setBootSteps((s) => addStep(s, "Sites et matériel", sinceBoot()));
+        return loadData();
+      })
+      .then(() => {
+        setBootSteps((s) => finishSteps(s, sinceBoot()));
         setBoot({ phase: "ready" });
         void checkForUpdate(__APP_VERSION__).then(setUpdate);
       })
@@ -250,19 +261,22 @@ export function App() {
     setTab("settings");
   };
 
+  // Même place dans l'arbre avant et après le démarrage : l'animation n'est pas relancée.
+  const splash = splashShown && (
+    <Splash
+      steps={bootSteps}
+      ready={boot.phase === "ready"}
+      error={boot.phase === "failed" ? boot.message : null}
+      onGone={hideSplash}
+    />
+  );
+
   if (boot.phase !== "ready") {
     return (
-      <main className="m-splash">
+      <div className="m-shell">
         <NightRedFilter />
-        <h1 className="m-page-title">AstroPlan</h1>
-        {boot.phase === "loading" ? (
-          <p>
-            Préparation du moteur : {boot.step}… ({(boot.ms / 1000).toFixed(1)} s)
-          </p>
-        ) : (
-          <p role="alert">Le moteur n'a pas pu démarrer : {boot.message}</p>
-        )}
-      </main>
+        {splash}
+      </div>
     );
   }
 
@@ -272,6 +286,7 @@ export function App() {
   return (
     <div className="m-shell">
       <NightRedFilter />
+      {splash}
       <TopBar
         siteName={siteName}
         rigName={rigName}

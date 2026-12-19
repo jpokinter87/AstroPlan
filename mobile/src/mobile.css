@@ -245,8 +245,220 @@ button {
   text-decoration: none;
 }
 
+/* Écran de démarrage (shell/Splash.tsx, shell/SplashLogo.tsx). L'état de base est l'image
+   finale : sans animation (mode Nuit), le logo s'affiche complet. Chronologie dans la spec
+   docs/superpowers/specs/2026-12-19-ecran-demarrage-anime-design.md. */
 .m-splash {
-  padding: calc(var(--safe-top) + 1.5rem) 1.5rem;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: calc(var(--safe-top) + 1.5rem) 1.5rem calc(var(--safe-bottom) + 1.5rem);
+  background: var(--bg);
+  transition: opacity 0.5s ease;
+}
+
+.m-splash-leaving {
+  opacity: 0;
+}
+
+.sp-logo {
+  width: min(64vw, 40vh, 320px);
+  height: auto;
+}
+
+.m-splash-title {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 11vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--accent-light);
+  animation: sp-rise 0.6s ease-out 1.5s both;
+}
+
+.m-splash-version {
+  margin: -0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  animation: sp-rise 0.6s ease-out 1.7s both;
+}
+
+.m-splash-steps {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: min(100%, 20rem);
+  height: 7.5rem; /* 5 lignes : les plus anciennes sortent par le haut */
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 45%);
+  mask-image: linear-gradient(to bottom, transparent, #000 45%);
+}
+
+.m-splash-steps li {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1.2rem 1fr auto;
+  gap: 0.4rem;
+  line-height: 1.5rem;
+  animation: sp-step-in 0.35s ease-out both;
+}
+
+.m-splash-steps li span:first-child {
+  color: var(--accent);
+}
+
+.m-splash-current {
+  color: var(--text);
+}
+
+.m-splash-current span:first-child {
+  animation: sp-pulse 1s ease-in-out infinite;
+}
+
+.m-splash-total {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.m-splash-error {
+  margin: 0;
+  color: var(--danger);
+  text-align: center;
+}
+
+.sp-frame {
+  animation: sp-fade 0.5s ease-out both;
+}
+
+.sp-glow {
+  animation: sp-fade 1s ease-out 0.1s both;
+}
+
+.sp-arc {
+  stroke-dasharray: 1;
+}
+
+.sp-arc-left {
+  animation: sp-trace 0.7s ease-in 0.2s both;
+}
+
+.sp-arc-right {
+  animation: sp-trace 0.6s ease-out 0.9s both;
+}
+
+.sp-tick {
+  opacity: 0.8;
+  animation: sp-fade 0.3s ease-out both;
+}
+
+.sp-land {
+  animation: sp-land 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.7s both;
+}
+
+/* L'étoile tourne autour du centre de l'arc (256, 305) et se contre-tourne pour rester droite. */
+.sp-star-orbit {
+  transform-box: view-box;
+  transform-origin: 256px 305px;
+  animation: sp-orbit 1.4s cubic-bezier(0.45, 0, 0.25, 1) 1.3s both;
+}
+
+.sp-star,
+.sp-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sp-star {
+  animation:
+    sp-counter 1.4s cubic-bezier(0.45, 0, 0.25, 1) 1.3s both,
+    sp-flare 0.4s ease-out 2.7s;
+}
+
+.sp-halo {
+  animation: sp-twinkle 2.4s ease-in-out 3.1s infinite;
+}
+
+@keyframes sp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sp-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sp-land {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
+  }
+}
+
+@keyframes sp-orbit {
+  from {
+    transform: rotate(-112deg);
+  }
+}
+
+@keyframes sp-counter {
+  0% {
+    opacity: 0;
+    transform: rotate(112deg) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+}
+
+@keyframes sp-flare {
+  50% {
+    transform: scale(1.45);
+  }
+}
+
+@keyframes sp-twinkle {
+  50% {
+    opacity: 0.85;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes sp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes sp-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+@keyframes sp-pulse {
+  50% {
+    opacity: 0.3;
+  }
 }
 
 /* Réglages : sous-écrans, formulaires, horizon. */
