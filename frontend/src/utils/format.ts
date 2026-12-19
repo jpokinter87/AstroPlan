@@ -83,10 +83,11 @@ export function formatDuration(minutes: number): string {
 }
 
 export function formatRaHms(raDeg: number): string {
-  const totalSec = (((raDeg % 360) + 360) % 360) / 15 * 3600;
+  // Arrondi à la seconde AVANT décomposition : jamais « 60s » (m6).
+  const totalSec = Math.round(((((raDeg % 360) + 360) % 360) / 15) * 3600) % 86400;
   const h = Math.floor(totalSec / 3600);
   const m = Math.floor((totalSec % 3600) / 60);
-  const s = (totalSec % 60).toFixed(0).padStart(2, "0");
+  const s = String(totalSec % 60).padStart(2, "0");
   return `${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${s}s`;
 }
 

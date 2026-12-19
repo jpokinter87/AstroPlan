@@ -21,6 +21,7 @@ import {
   skyLevelForBortle,
   todayIsoDate,
   toggleObjectType,
+  formatRaHms,
 } from "./format";
 
 describe("todayIsoDate (I8)", () => {
@@ -231,5 +232,13 @@ describe("objectTypesLabel", () => {
     expect(objectTypesLabel([])).toBe("Tous les types");
     expect(objectTypesLabel(["G"])).toBe("Galaxie");
     expect(objectTypesLabel(["RN", "DN"])).toBe("2 types : RN, DN");
+  });
+});
+
+describe("formatRaHms (m6 : pas de « 60s »)", () => {
+  it("reporte l'arrondi des secondes sur les minutes et les heures", () => {
+    expect(formatRaHms(14.9999)).toBe("01h 00m 00s");
+    expect(formatRaHms(359.9999)).toBe("00h 00m 00s");
+    expect(formatRaHms(83.6331)).toBe("05h 34m 32s");
   });
 });

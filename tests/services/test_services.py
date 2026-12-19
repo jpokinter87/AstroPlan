@@ -271,6 +271,16 @@ async def test_weather_corrupted_cache_recovered_cleanly(tmp_path: Path) -> None
     assert json.loads(cache_path.read_text(encoding="utf-8"))["hourly"]["cloud_cover"] == [12]
 
 
+def test_sexagesimal_rounding_carries_into_minutes_and_hours() -> None:
+    """m6 : l'arrondi des secondes ne doit jamais produire « 60 »."""
+    assert format_ra_hms(14.9999) == "01h 00m 00.0s"
+    assert format_ra_hms(359.9999) == "00h 00m 00.0s"
+    assert format_dec_dms(10.99999) == "+11° 00' 00.0\""
+    assert format_dec_dms(-10.99999) == "-11° 00' 00.0\""
+    assert format_ra_hms(83.6331) == "05h 34m 31.9s"
+    assert format_dec_dms(22.0145) == "+22° 00' 52.2\""
+
+
 def test_exports_json_csv_pdf_with_mosaic() -> None:
     assert format_ra_hms(15.0) == "01h 00m 00.0s"
     assert format_dec_dms(-5.5) == "-05° 30' 00.0\""

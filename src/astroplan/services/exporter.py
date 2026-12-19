@@ -52,20 +52,19 @@ def _get_pdf_fonts() -> tuple[str, str]:
 
 
 def format_ra_hms(ra_deg: float) -> str:
-    total_sec = (ra_deg % 360.0) / 15.0 * 3600.0
-    h = int(total_sec // 3600)
-    m = int((total_sec % 3600) // 60)
-    s = total_sec % 60.0
-    return f"{h:02d}h {m:02d}m {s:04.1f}s"
+    # Arrondi au dixième de seconde AVANT décomposition : jamais « 60.0s » (m6).
+    tenths = round((ra_deg % 360.0) * 2400.0) % 864_000
+    h, rest = divmod(tenths, 36_000)
+    m, t = divmod(rest, 600)
+    return f"{h:02d}h {m:02d}m {t // 10:02d}.{t % 10}s"
 
 
 def format_dec_dms(dec_deg: float) -> str:
     sign = "+" if dec_deg >= 0 else "-"
-    val = abs(dec_deg)
-    d = int(val)
-    m = int((val - d) * 60)
-    s = ((val - d) * 60 - m) * 60
-    return f"{sign}{d:02d}° {m:02d}' {s:04.1f}\""
+    tenths = round(abs(dec_deg) * 36_000.0)
+    d, rest = divmod(tenths, 36_000)
+    m, t = divmod(rest, 600)
+    return f"{sign}{d:02d}° {m:02d}' {t // 10:02d}.{t % 10}\""
 
 
 def _fmt_local_hm(dt_utc: datetime | None, tz_name: str) -> str:
