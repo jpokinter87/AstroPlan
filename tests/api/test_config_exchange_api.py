@@ -107,3 +107,36 @@ def test_import_is_atomic_when_a_write_fails(
         )
     monkeypatch.undo()
     assert [s["name"] for s in tel.get("/api/sites").json()] == ["Mon jardin (exemple)"]
+
+
+def test_import_rejects_unsafe_ids(tmp_path: Path) -> None:
+    """Audit m5 : un identifiant de site avec guillemet ou séparateur est refusé (400)."""
+    tel = _client(tmp_path, "tel")
+    for bad in ('evil"; filename="pwned.exe', "a/b", "a b"):
+        site = {"id": bad, "name": "X", "latitude_deg": 44.0, "longitude_deg": 5.0}
+        raw = json.dumps({"format": 1, "sites": [site]}).encode()
+        r = tel.post(
+            "/api/system/import-config?dry_run=false",
+            content=raw,
+            headers={"content-type": "application/json"},
+        )
+        assert r.status_code == 400, bad
+    assert len(tel.get("/api/sites").json()) == 1
+
+
+def test_export_hrz_filename_never_carries_a_quote(tmp_path: Path) -> None:
+    """Audit m5 : même un identifiant hérité exotique ne sort pas du paramètre filename."""
+    from astroplan.domain.models import Site
+    from astroplan.storage.database import Database
+    from astroplan.storage.repositories import SiteRepository
+
+    tel = _client(tmp_path, "tel")
+    cfg = AppConfig.from_env(data_dir=tmp_path / "tel")
+    SiteRepository(Database(cfg.db_path)).upsert(
+        Site(id='evil"; filename="pwned.exe', name="X", latitude_deg=44.0, longitude_deg=5.0)
+    )
+    r = tel.get('/api/sites/evil"; filename="pwned.exe/export-hrz')
+    assert r.status_code == 200
+    disposition = r.headers["content-disposition"]
+    assert disposition.count('"') == 2
+    assert "pwned.exe" not in disposition.split('"')[0]

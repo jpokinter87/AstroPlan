@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
@@ -112,7 +113,8 @@ def export_hrz_endpoint(
     if site is None:
         raise HTTPException(status_code=404, detail="Site introuvable.")
     content = serialize_hrz(site.horizon_points, header=f"AstroPlan horizon — {site.name}")
-    filename = f"horizon_{site.id}.hrz"
+    safe_id = re.sub(r"[^A-Za-z0-9_-]", "_", site.id)  # jamais de guillemet dans l'en-tête
+    filename = f"horizon_{safe_id}.hrz"
     return Response(
         content=content,
         media_type="text/plain; charset=utf-8",

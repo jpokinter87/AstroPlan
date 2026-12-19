@@ -7,6 +7,7 @@ choix par défaut. L'import fusionne **par identifiant** et ne supprime jamais r
 from __future__ import annotations
 
 import json
+import re
 from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field, ValidationError, model_validator
@@ -16,6 +17,8 @@ from astroplan.domain.models import Rig, Site
 from astroplan.storage.repositories import RigRepository, SiteRepository, detect_timezone
 
 CONFIG_FORMAT = 1
+# Identifiants créés par AstroPlan : uuid tronqué ; rien d'autre ne doit entrer par l'import.
+_SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 class ConfigFormatError(ValueError):
@@ -46,6 +49,8 @@ class ConfigBundle(BaseModel):
         ):
             if any(not i for i in ids):
                 raise ValueError(f"un {label} n'a pas d'identifiant")
+            if any(not _SAFE_ID.fullmatch(i) for i in ids):
+                raise ValueError(f"identifiant de {label} invalide (lettres, chiffres, - et _)")
             if len(set(ids)) != len(ids):
                 raise ValueError(f"deux {label}s portent le même identifiant")
         if self.default_site_id and self.default_site_id not in {s.id for s in self.sites}:
