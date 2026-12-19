@@ -492,6 +492,15 @@ Contre-vérification effectuée sur `72f9bfa` (`v0.58.1`, incluant les correctif
 - **R1 (Mineur · CONFIRMÉ · ouvert, relevé par l'auteur)** : vérifié indépendamment (`m1_scan.py` : 3 échecs faisables sur 108, tous sur Lyon `2026-07-09`, nuit de `208 min` avec `4 × 45 min + 3 × 5 min = 195 min` mais pas de grille de 15 min exigeant `215 min`). Limite préexistante laissée à l'arbitrage du propriétaire.
 - **R2 (Info · CONFIRMÉ · ouvert, relevé en contre-vérification)** : `CustomSlotSpec.camera_pa_deg: float | None = None` (`src/astroplan/domain/planner.py:76`) ne porte pas `Field(default=None, ge=0.0, lt=180.0, allow_inf_nan=False)`, si bien que `POST /api/planner/evaluate` avec `"camera_pa_deg": 1e309` renvoie `HTTP 500` (sans persistance ni corruption SQLite ; à traiter à l'occasion).
 
+### Suite donnée par l'auteur aux remarques R1 et R2 (round 4, à contre-vérifier)
+
+| ID | Réponse | Preuve | Commit |
+|---|---|---|---|
+| R1 | ACCEPTÉ, corrigé | Cause : grille de coupures au pas fixe de 15 min dans `_optimize_schedule`. Elle touchait aussi le mode 3 cibles (3 × 60 min + 2 × 5 min = 190 min exigeaient 205 min). Le pas vaut désormais `(créneau + transition) / ceil((créneau + transition) / 15)` (≤ 15 min ; 12,5 min pour 45 + 5, environ 13,6 min pour 90 + 5) : des créneaux minimaux accolés tombent exactement sur la grille. `_best_subinterval` tolère 1e-6 min sur la durée minimale (pas non entiers). Test `test_short_night_fits_back_to_back_slots` (Lyon, 09/07/2026, nuit de 208 min, modes 4 × 45 et 3 × 60) : échoue avant, passe après. `m1_scan.py` : 3 échecs faisables sur 108 avant, **0 sur 108** après. Coût sur PC (catalogue curaté, modes 2 à 4, créneaux de 45 et 90 min) : de 0,22 à 0,51 s avant, de 0,22 à 0,51 s après (pire cas 4 × 45 min : 0,37 s → 0,46 s). | `d268348` |
+| R2 | ACCEPTÉ, corrigé | `CustomSlotSpec.camera_pa_deg` porte `Field(default=None, ge=0.0, lt=180.0, allow_inf_nan=False)`, comme `Orientation.camera_pa_deg`. Test `test_custom_slot_camera_pa_is_validated` (`1e309`, `180`, `-1` → 422) : échoue avant (`ValueError` NaN dans `optics._panels_for_axis`, donc HTTP 500), passe après. | `49f633c` |
+
+Vérifications sur `d268348` : `ruff format --check`, `ruff check`, `mypy src` OK ; `pytest -q tests` : 259 passed.
+
 ## Annexes
 
 ### A. Fichiers lus

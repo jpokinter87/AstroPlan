@@ -4,7 +4,7 @@
   "auditeur": "Gemini (Antigravity)",
   "sha_audite": "81b70ea",
   "version_auditee": "0.58.0",
-  "round": 3,
+  "round": 4,
   "preuves": "docs/audits/2026-12-19-preuves/",
   "constats": {
     "C1": {"gravite": "critique", "confiance": "CONFIRMÉ", "statut": "clos", "reponse": "ACCEPTÉ", "commit": "cee4f92"},
@@ -32,18 +32,23 @@
   },
   "sha_reponse": "1e392ae",
   "sha_contre_verification": "72f9bfa",
+  "sha_reponse_remarques": "d268348",
   "preuves_reponse": "docs/audits/2026-12-19-reponse/",
   "remarques_nouvelles": {
     "R1": {
       "gravite": "mineur",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert",
+      "statut": "corrigé (à contre-vérifier)",
+      "commit": "d268348",
+      "test": "tests/domain/test_planner.py::test_short_night_fits_back_to_back_slots",
       "objet": "Mode 4 cibles : grille de 15 min (215 min de nuit requis pour 4 x 45 min)"
     },
     "R2": {
       "gravite": "info",
       "confiance": "CONFIRMÉ",
-      "statut": "ouvert",
+      "statut": "corrigé (à contre-vérifier)",
+      "commit": "49f633c",
+      "test": "tests/api/test_api.py::test_custom_slot_camera_pa_is_validated",
       "objet": "CustomSlotSpec.camera_pa_deg sans allow_inf_nan=False ni bornes -> HTTP 500 sur /api/planner/evaluate (sans persistance)"
     }
   }
