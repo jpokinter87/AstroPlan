@@ -573,7 +573,8 @@ def _optimize_schedule(
     EvalRec = tuple[float, _CandidateData, float, float, float, float]
     PairRec = tuple[float, EvalRec, EvalRec]
 
-    def _top_on_window(w_start: float, w_end: float, k: int = 3) -> list[EvalRec]:
+    # k = 4 : chaque créneau doit éviter les 3 autres cibles du plan (principe des tiroirs).
+    def _top_on_window(w_start: float, w_end: float, k: int = 4) -> list[EvalRec]:
         out: list[EvalRec] = []
         for c in active:
             ev = _eval_cand_on_window(c, w_start, w_end, min_slot_min, 4)
@@ -600,21 +601,33 @@ def _optimize_schedule(
     def _pair_score(x: EvalRec, y: EvalRec) -> float:
         return (x[0] + y[0]) / 4.0 + inv_night * ((x[3] - x[2]) + (y[3] - y[2]))
 
-    def _keep_top_pairs(pairs_by_mask: dict[int, list[PairRec]], limit: int = 6) -> None:
+    def _pick_pairs(
+        lst: list[PairRec],
+        excluded: frozenset[str],
+        depth: int,
+        kept: dict[tuple[str, str], PairRec],
+    ) -> None:
+        for item in lst:
+            ids = (item[1][1].target.id, item[2][1].target.id)
+            if excluded.isdisjoint(ids):
+                kept.setdefault(ids, item)
+                if depth < 2:
+                    for tid in ids:
+                        _pick_pairs(lst, excluded | {tid}, depth + 1, kept)
+                return
+
+    def _keep_top_pairs(pairs_by_mask: dict[int, list[PairRec]]) -> None:
+        """Garde, par masque, les paires utiles quelle que soit la paire d'en face.
+
+        La paire d'en face exclut 2 cibles : on garde la meilleure paire, puis récursivement
+        (profondeur 2) la meilleure qui évite chacune de ses cibles. Pour toute exclusion de
+        2 cibles, la meilleure paire compatible est ainsi conservée (au plus 7 paires).
+        """
         for mask, lst in list(pairs_by_mask.items()):
             lst.sort(key=lambda p: p[0], reverse=True)
-            # Dédupliquer sur les paires de cibles pour éviter d'encombrer avec les mêmes cibles
-            dedup: list[PairRec] = []
-            seen_keys: set[tuple[str, str]] = set()
-            for item in lst:
-                key = (item[1][1].target.id, item[2][1].target.id)
-                if key in seen_keys:
-                    continue
-                seen_keys.add(key)
-                dedup.append(item)
-                if len(dedup) >= limit:
-                    break
-            pairs_by_mask[mask] = dedup
+            kept: dict[tuple[str, str], PairRec] = {}
+            _pick_pairs(lst, frozenset(), 0, kept)
+            pairs_by_mask[mask] = sorted(kept.values(), key=lambda p: p[0], reverse=True)
 
     best_4_obj = -1.0
     best_4_res: list[tuple[_CandidateData, float, float, float, float]] | None = None
