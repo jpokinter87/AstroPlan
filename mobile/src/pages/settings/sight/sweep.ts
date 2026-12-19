@@ -10,8 +10,11 @@ import { azDiffDeg, type Pointing } from "./pointing";
 const MIN_TARGET_ALT_DEG = 2;
 const POLARIS_SUN_BELOW_DEG = -6;
 const SHADOW_SUN_ABOVE_DEG = 10;
-/** Au-delà, le téléphone vise trop haut ou trop bas : l'azimut n'a plus de sens. */
-export const TILT_LIMIT_DEG = 70;
+/**
+ * Au-delà, le téléphone vise trop haut ou trop bas : l'azimut n'a plus de sens. 85° et non 70° :
+ * un arbre ou un toit à quelques mètres dépasse 70° (essais du 19/12, profil tronqué à 70°).
+ */
+export const TILT_LIMIT_DEG = 85;
 const SIMPLIFY_EPSILON_DEG = 1;
 /** Trou d'un trait comblé au plus (degrés) ; au-delà, le secteur reste non couvert. */
 const MAX_FILLED_GAP_DEG = 3;

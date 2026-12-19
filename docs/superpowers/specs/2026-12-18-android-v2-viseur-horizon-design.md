@@ -80,7 +80,7 @@ retour à la fiche.
   retracé remplace l'ancien.
 - Bandeau du bas : profil 0–360° déjà tracé, secteurs non couverts grisés, trait de la direction
   actuelle ; en haut à gauche, azimut et hauteur visés ; indication « téléphone trop incliné »
-  si |hauteur| > 70° (l'azimut n'a plus de sens).
+  si |hauteur| > 85° (l'azimut n'a plus de sens ; 70° au départ, relevé le 19/12 : un arbre ou un toit à quelques mètres dépasse 70°).
 - On peut arrêter, se repositionner et reprendre (secteur partiel possible) ; « Refermer » et
   « Terminer » arrêtent le tracé en cours.
 

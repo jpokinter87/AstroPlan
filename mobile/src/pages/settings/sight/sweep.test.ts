@@ -56,11 +56,20 @@ describe("tracé", () => {
   it("ignore les lectures du téléphone trop incliné", () => {
     const s = trace(emptySweep, 1, [
       [10, 5],
-      [200, 80],
+      [200, 88],
       [12, 5],
     ]);
     expect(s.readings).toHaveLength(2);
     expect(s.travelDeg).toBeCloseTo(2, 6);
+  });
+
+  it("garde un obstacle très proche, haut de 80° (toit, arbre à quelques mètres)", () => {
+    const s = trace(emptySweep, 1, [
+      [240, 70],
+      [241, 80],
+      [242, 84],
+    ]);
+    expect(s.readings.map((r) => r.altDeg)).toEqual([70, 80, 84]);
   });
   it("garde la hauteur maximale d'un degré dans un trait ; un nouveau trait la remplace", () => {
     let s = trace(emptySweep, 1, [
