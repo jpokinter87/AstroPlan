@@ -126,7 +126,15 @@ class SkyPreviewService:
                         from_cache=False,
                         offline_fallback=True,
                     )
-                jpeg = await asyncio.to_thread(self._png_to_jpeg_on_black, resp.content)
+                try:
+                    jpeg = await asyncio.to_thread(self._png_to_jpeg_on_black, resp.content)
+                except OSError:  # PNG tronqué ou illisible (UnidentifiedImageError compris)
+                    return SkyPreviewResult(
+                        image_bytes=None,
+                        content_type="image/jpeg",
+                        from_cache=False,
+                        offline_fallback=True,
+                    )
                 if jpeg is None:
                     return SkyPreviewResult(
                         image_bytes=None,

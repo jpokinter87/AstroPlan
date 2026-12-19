@@ -117,6 +117,22 @@ async def test_sky_preview_out_of_coverage_is_black_not_white(tmp_path: Path) ->
 
 
 @pytest.mark.asyncio
+async def test_sky_preview_corrupt_png_is_a_remote_failure(tmp_path: Path) -> None:
+    """Audit m2 : un PNG illisible (200 image/png) donne un repli propre, rien en cache."""
+    svc = SkyPreviewService(cache_dir=tmp_path / "sky")
+    with respx.mock:
+        respx.get(HIPS2FITS_URL).mock(
+            return_value=httpx.Response(
+                200, content=b"not a valid png", headers={"content-type": "image/png"}
+            )
+        )
+        res = await svc.fetch_cutout(83.82, -5.39, 1.0, 512)
+    assert res.image_bytes is None
+    assert res.offline_fallback is True
+    assert not any((tmp_path / "sky").glob("*.jpg"))
+
+
+@pytest.mark.asyncio
 async def test_weather_open_meteo_dew_risk_and_offline(tmp_path: Path) -> None:
     svc = WeatherService(cache_dir=tmp_path / "weather")
     site = Site(
