@@ -2,7 +2,7 @@ import "@shared/styles/theme.css";
 import "./mobile.css";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { App as NativeApp } from "@capacitor/app";
-import { Capacitor, SystemBars, SystemBarsStyle } from "@capacitor/core";
+import { Capacitor } from "@capacitor/core";
 import { api } from "@shared/api/client";
 import { setTransport } from "@shared/api/transport";
 import { installGlobalErrorHandlers } from "@shared/utils/logger";
@@ -14,7 +14,6 @@ import {
   loadStoredThemeChoice,
   resolveThemeChoice,
   storeThemeChoice,
-  type ResolvedTheme,
   type ThemeChoice,
 } from "@shared/utils/theme";
 import { startEngine } from "./engine/engine";
@@ -42,14 +41,15 @@ import {
   parentView,
   pickSelection,
   SETTINGS_HOME,
-  systemBarsFor,
   type Selection,
   type SettingsView,
   type TabId,
 } from "./shell/logic";
+import { overlayBack } from "./shell/overlayBack";
 import { DateSheet, RigSheet, SiteSheet } from "./shell/PickSheets";
 import { ProblemBanner } from "./shell/ProblemBanner";
 import { reportProblem } from "./shell/problems";
+import { applySystemBars } from "./shell/systemBars";
 import { TabBar } from "./shell/TabBar";
 import { TopBar, type SheetId } from "./shell/TopBar";
 import { checkForUpdate, type AvailableUpdate } from "./shell/update";
@@ -65,18 +65,6 @@ setTransport(engine.transport);
 installGlobalErrorHandlers();
 
 const native = Capacitor.isNativePlatform();
-
-function applySystemBars(theme: ResolvedTheme): void {
-  if (!native) return;
-  const { hidden, style } = systemBarsFor(theme);
-  if (hidden) {
-    void SystemBars.hide();
-  } else {
-    void SystemBars.show().then(() =>
-      SystemBars.setStyle({ style: style as SystemBarsStyle }),
-    );
-  }
-}
 
 type Boot =
   | { phase: "loading"; step: string; ms: number }
@@ -190,8 +178,10 @@ export function App() {
   useEffect(() => {
     if (!native) return;
     const handle = NativeApp.addListener("backButton", () => {
-      const action = decideBack(nav.current);
-      if (action === "close-photo") {
+      const sightBack = overlayBack();
+      const action = decideBack({ ...nav.current, sightOpen: sightBack !== null });
+      if (action === "close-sight") sightBack?.();
+      else if (action === "close-photo") {
         setPhotoTarget(null);
         closeFraming();
       }

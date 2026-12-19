@@ -15,11 +15,12 @@ interface SitesPageProps {
   onRefreshRigs: () => Promise<void>;
 }
 
+/** Nouveau site : position à renseigner (champs vides, enregistrement refusé sans elle). */
 const EMPTY_SITE: Site = {
   id: "",
   name: "",
-  latitude_deg: 45.764,
-  longitude_deg: 4.8357,
+  latitude_deg: Number.NaN,
+  longitude_deg: Number.NaN,
   elevation_m: 200,
   timezone: "",
   bortle_class: 5,
@@ -66,13 +67,7 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
         ...EMPTY_SITE,
         name: "Nouveau site",
         min_useful_altitude_deg: defaultSite?.min_useful_altitude_deg ?? 20,
-        horizon_points: defaultSite ? defaultSite.horizon_points.map((p) => ({ ...p })) : [],
       });
-      if (defaultSite && defaultSite.horizon_points.length > 0) {
-        setMessage(
-          `Horizon pré-rempli depuis le site par défaut « ${defaultSite.name} ».`,
-        );
-      }
     } else {
       const found = sites.find((s) => s.id === id);
       if (found) setForm(found);
@@ -111,6 +106,8 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
     setError(null);
     setMessage(null);
     try {
+      if (!Number.isFinite(form.latitude_deg) || !Number.isFinite(form.longitude_deg))
+        throw new Error("Position du site manquante : recherchez une ville, choisissez sur la carte ou saisissez-la.");
       if (selectedId === "new") {
         const created = await api.createSite(form);
         await onRefresh(created.is_default);

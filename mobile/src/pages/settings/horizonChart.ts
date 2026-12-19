@@ -15,6 +15,11 @@ export const CHART = { W, H, ml, mr, mt, mb, pw: W - ml - mr, ph: H - mt - mb } 
 /** Rayon de prise d'un point sous le doigt, en pixels d'écran (cible tactile de 44 px). */
 export const TOUCH_RADIUS_PX = 22;
 
+/** Appui long qui arme l'ajout ou le déplacement d'un point (un défilement ne modifie rien). */
+export const LONG_PRESS_MS = 400;
+/** Déplacement du doigt (px) au-delà duquel l'appui devient un défilement. */
+export const PRESS_SLOP_PX = 10;
+
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export function toChart(az: number, alt: number): { x: number; y: number } {

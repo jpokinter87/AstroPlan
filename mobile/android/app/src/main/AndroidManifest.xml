@@ -41,4 +41,7 @@
     <!-- « Ma position » dans l'édition d'un site (@capacitor/geolocation). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Viseur d'horizon : image de la caméra dans la WebView (getUserMedia). -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 </manifest>

@@ -15,7 +15,8 @@ changement invisible seul).
   - `usableReferences(site, date)` : Lune / Polaire / ombre selon les seuils de la spec ;
   - `addReading(sweep, reading)` : profil par degré (hauteur max, degré retracé remplacé),
     angle cumulé parcouru ;
-  - `closeLoop(sweep, errorDeg)` : correction `−e × t / T` ;
+  - `closeLoop(sweep, errorDeg)` : correction `−e × t / T` (V3 : `startGap` mesure `e` en revisant
+    le point de départ du tracé, correction répartie depuis ce point) ;
   - `finishSweep(sweep)` : degrés couverts → points simplifiés (`simplifyHorizonRdp`, ε = 1°),
     arrondi 0,5°, bornes [0, 90] ;
   - `mergeHorizon(old, new, coveredDegrees)` : remplacement des seuls secteurs couverts,
@@ -44,6 +45,11 @@ changement invisible seul).
   (section téléphone, sites : « Relever l'horizon au viseur »), PDF.
 - Après accord : commit `feat`, push `origin main`, `npm run build` après le bump ; tableau v2
   de `docs/superpowers/plans/2026-12-17-android-avancement.md` à « clos ».
+
+**Fait le 19/12** : essais viseur-3 à viseur-8 ; ajouts demandés par JP pendant les essais :
+astres depuis le GPS du téléphone, nouveau site sans coordonnées ni horizon (téléphone et PC),
+tolérance 3°, appui long sur le graphique, caméra en 1920 × 1080, fermeture sur le point de
+départ ; captures provisoires (📷) ajoutées pour les essais puis retirées.
 
 ## Vérifications finales
 `uv run --extra dev pytest -q`, `ruff check src tests`, `mypy src` ; PC `tsc --noEmit` + vitest ;

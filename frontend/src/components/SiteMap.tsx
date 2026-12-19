@@ -8,8 +8,13 @@ interface SiteMapProps {
   onPick: (latitude: number, longitude: number) => void;
 }
 
+/** Centre de la carte (France entière) tant que le site n'a pas de position. */
+const NO_POSITION_VIEW: { center: [number, number]; zoom: number } = { center: [46.6, 2.4], zoom: 5 };
+const MARKER_STYLE = { opacity: 1, fillOpacity: 0.55 };
+
 /**
- * Carte OpenStreetMap (Leaflet) : un clic place le site. Leaflet et les tuiles ne sont chargés
+ * Carte OpenStreetMap (Leaflet) : un clic place le site.
+ * Sans position (nouveau site), la carte montre la France et le marqueur reste caché. Leaflet et les tuiles ne sont chargés
  * qu'au montage, c'est-à-dire quand l'utilisateur ouvre la carte.
  */
 export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
@@ -29,8 +34,10 @@ export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
       .then(([mod]) => {
         if (cancelled || !container.current) return;
         const L = mod.default ?? mod;
-        const center: [number, number] = [latest.current.latitude, latest.current.longitude];
-        const m = L.map(container.current).setView(center, 9);
+        const { latitude: lat, longitude: lon } = latest.current;
+        const placed = Number.isFinite(lat) && Number.isFinite(lon);
+        const center: [number, number] = placed ? [lat, lon] : NO_POSITION_VIEW.center;
+        const m = L.map(container.current).setView(center, placed ? 9 : NO_POSITION_VIEW.zoom);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 19,
           attribution:
@@ -40,7 +47,7 @@ export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
           radius: 8,
           color: "#d4a055",
           weight: 2,
-          fillOpacity: 0.55,
+          ...(placed ? MARKER_STYLE : { opacity: 0, fillOpacity: 0 }),
         }).addTo(m);
         m.on("click", (e) => onPickRef.current(...normalizeMapClick(e.latlng.lat, e.latlng.lng)));
         map.current = m;
@@ -57,9 +64,9 @@ export function SiteMap({ latitude, longitude, onPick }: SiteMapProps) {
   // Le marqueur suit les champs ; la carte ne se recentre que si le point sort de la vue.
   useEffect(() => {
     const m = map.current;
-    if (!m || !marker.current) return;
+    if (!m || !marker.current || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
     const point: [number, number] = [latitude, longitude];
-    marker.current.setLatLng(point);
+    marker.current.setLatLng(point).setStyle(MARKER_STYLE);
     if (!m.getBounds().contains(point)) m.panTo(point);
   }, [latitude, longitude]);
 

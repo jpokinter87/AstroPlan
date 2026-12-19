@@ -5,6 +5,8 @@ import { NumberInput } from "@shared/components/NumberInput";
 import type { GeocodeResult, HorizonPoint, Site } from "@shared/types/astro";
 import { SKY_CHOICES, SKY_LEVEL_LABELS, skyLevelForBortle } from "@shared/utils/format";
 import { HorizonChart } from "./HorizonChart";
+import { HorizonSight, type SightResult } from "./sight/HorizonSight";
+import { mergeHorizon } from "./sight/sweep";
 import { SubHeader } from "./SubHeader";
 
 type Note = { kind: "ok" | "error"; text: string } | null;
@@ -12,18 +14,21 @@ type Note = { kind: "ok" | "error"; text: string } | null;
 const errorText = (err: unknown, fallback: string) =>
   err instanceof Error ? err.message : fallback;
 
-/** Nouveau site : horizon et plancher repris du site par défaut, comme sur le PC. */
+/**
+ * Nouveau site : sans coordonnées (à donner par le GPS ou une ville avant d'enregistrer) et sans
+ * horizon (celui d'un autre lieu serait faux) ; plancher repris du site par défaut.
+ */
 function newSite(defaultSite: Site | undefined): Site {
   return {
     id: "",
     name: "Nouveau site",
-    latitude_deg: 45.764,
-    longitude_deg: 4.8357,
+    latitude_deg: Number.NaN,
+    longitude_deg: Number.NaN,
     elevation_m: 200,
     timezone: "",
     bortle_class: 5,
     min_useful_altitude_deg: defaultSite?.min_useful_altitude_deg ?? 20,
-    horizon_points: defaultSite?.horizon_points.map((p) => ({ ...p })) ?? [],
+    horizon_points: [],
     is_default: false,
   };
 }
@@ -47,6 +52,7 @@ export function SiteEditor(props: {
   const [cities, setCities] = useState<GeocodeResult[] | null>(null);
   const [copyOpen, setCopyOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [sightOpen, setSightOpen] = useState(false);
 
   const set = (patch: Partial<Site>) => setForm((f) => ({ ...f, ...patch }));
   // Nouvelle position : le fuseau est recalculé par le moteur à l'enregistrement.
@@ -133,6 +139,8 @@ export function SiteEditor(props: {
     run(
       "save",
       async () => {
+        if (!Number.isFinite(form.latitude_deg) || !Number.isFinite(form.longitude_deg))
+          throw new Error("Position du site manquante : « Ma position (GPS) » ou recherchez une ville.");
         const saved = isNew ? await api.createSite(form) : await api.updateSite(form.id, form);
         setForm(saved);
         await props.onSaved(saved);
@@ -150,6 +158,21 @@ export function SiteEditor(props: {
       },
       "Suppression impossible.",
     );
+
+  const applySight = (result: SightResult) => {
+    setSightOpen(false);
+    setForm((f) => ({
+      ...f,
+      horizon_points: mergeHorizon(f.horizon_points, result.points, result.coveredDegrees),
+    }));
+    if (result.position) setPosition(result.position.latDeg, result.position.lonDeg, result.position.elevationM);
+    setNote({
+      kind: "ok",
+      text: `Horizon relevé (${result.points.length} points)${
+        result.position ? ", position GPS reprise" : ""
+      }. Vérifiez-le puis enregistrez.`,
+    });
+  };
 
   const updatePoint = (idx: number, patch: Partial<HorizonPoint>) =>
     set({ horizon_points: form.horizon_points.map((p, i) => (i === idx ? { ...p, ...patch } : p)) });
@@ -289,6 +312,9 @@ export function SiteEditor(props: {
         onChange={(pts) => set({ horizon_points: pts })}
       />
       <div className="m-row m-wrap">
+        <button type="button" className="m-btn" onClick={() => setSightOpen(true)}>
+          Relever au viseur
+        </button>
         <label className="m-btn m-file">
           {busy === "import" ? "Lecture…" : "Importer un fichier"}
           <input
@@ -418,6 +444,14 @@ export function SiteEditor(props: {
             </button>
           )}
         </div>
+      )}
+      {sightOpen && (
+        <HorizonSight
+          latDeg={form.latitude_deg}
+          lonDeg={form.longitude_deg}
+          onDone={applySight}
+          onCancel={() => setSightOpen(false)}
+        />
       )}
     </section>
   );

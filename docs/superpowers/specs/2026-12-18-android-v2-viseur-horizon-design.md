@@ -31,11 +31,11 @@ Pendant les essais, viser en atteignant des boutons trop éloignés de l'image a
 
 | # | Question | Décision |
 |---|----------|----------|
-| 1 | Relevé | **Tracé continu** : doigt posé, on suit le haut des obstacles avec la croix en tournant sur soi |
+| 1 | Relevé | **Tracé continu** : on suit le haut des obstacles avec la croix en tournant sur soi ; démarré et arrêté par un **bouton bascule** (19/12, après le 1er essai : garder le doigt posé gênait la visée) |
 | 2 | Calage de l'azimut | **Obligatoire**, au choix parmi ce qui est utilisable : Lune (levée), Polaire (nuit), ombre (jour, Soleil assez haut), repère connu (azimut saisi). Pas de mode « sans calage » |
-| 3 | Fin du tour | **Fermeture en option** : revisez la référence et « Refermer » ; l'écart est réparti sur le tour et affiché ; on peut passer l'étape |
+| 3 | Fin du tour | **Fermeture en option** : revisez le **point de départ du tracé** et « Refermer » (19/12, après l'essai de viseur-7 : le Soleil caché en fin de tour empêchait de reviser l'ombre) ; l'écart est réparti sur le tour et affiché ; on peut passer l'étape |
 | 4 | Résultat | Retour à la fiche du site, profil dans le graphique existant, retouchable au doigt, conservé après « Enregistrer ». **Seuls les azimuts parcourus sont remplacés** (tour complet = tout) |
-| 5 | Écran | **Caméra plein écran**, croix au centre, bandeau du profil 0–360° en bas, gros bouton « Maintenir pour tracer », « Refermer » / « Terminer » au pouce, az/h dans un coin |
+| 5 | Écran | **Caméra plein écran**, croix au centre, bandeau du profil 0–360° en bas, gros bouton bascule « Démarrer / Arrêter le tracé », « Refermer » / « Terminer » au pouce, az/h dans un coin |
 | 6 | Sans gyroscope | **Repli sur la boussole calée** + bandeau « Pas de gyroscope : précision réduite (environ 3°) » |
 | 7 | Écran « Essai des capteurs » | **Retiré** une fois le viseur livré (ses calculs sont repris) |
 
@@ -73,7 +73,7 @@ retour à la fiche.
 - Source : gyroscope si disponible, sinon boussole + bandeau de précision réduite (décision 6).
 
 ### Étape 2 — Tracer
-- Tant que le doigt est posé sur **« Maintenir pour tracer »**, chaque lecture (≈ 30/s) est
+- Entre **« Démarrer le tracé »** et **« Arrêter le tracé »** (même bouton), chaque lecture (≈ 30/s) est
   enregistrée : azimut calé, hauteur, angle cumulé parcouru depuis le calage.
 - Profil par degré d'azimut : pour chaque degré touché, la **hauteur maximale** visée dans ce
   degré (prudent : un obstacle n'est jamais abaissé par une lecture plus basse) ; un degré
@@ -81,12 +81,15 @@ retour à la fiche.
 - Bandeau du bas : profil 0–360° déjà tracé, secteurs non couverts grisés, trait de la direction
   actuelle ; en haut à gauche, azimut et hauteur visés ; indication « téléphone trop incliné »
   si |hauteur| > 70° (l'azimut n'a plus de sens).
-- On peut lever le doigt, se repositionner et reprendre (secteur partiel possible).
+- On peut arrêter, se repositionner et reprendre (secteur partiel possible) ; « Refermer » et
+  « Terminer » arrêtent le tracé en cours.
 
 ### Étape 3 — Refermer (option) et terminer
-- **« Refermer »** : revisez la même référence, « Refermer » mesure l'écart final `e` (même
-  moyenne de 1 s). Chaque point est corrigé de `−e × t / T` (`t` : angle parcouru au moment du
-  point, `T` : angle total parcouru), puis le profil est recalculé. Message : « Tour refermé :
+- **« Refermer »** : revisez le point de départ du tracé (première lecture, azimut et hauteur
+  rappelés à l'écran), « Mesurer l'écart » mesure l'écart final `e` avec la lecture de départ
+  (même moyenne de 1 s ; hauteur à moins de 3°, sinon « Visée douteuse »). Aucun astre requis.
+  Chaque point est corrigé de `−e × (t − t₀) / (T − t₀)` (`t` : angle parcouru au moment du
+  point, `t₀` : au point de départ, `T` : angle total parcouru), puis le profil est recalculé. Message : « Tour refermé :
   écart de 1,1° corrigé ». Écart > 5° : « Relevé douteux (écart de 7°) : recommencez ou
   gardez-le en connaissance de cause ».
 - **« Terminer »** (refermé ou non) : profil des degrés couverts, simplifié (Ramer–Douglas–Peucker,

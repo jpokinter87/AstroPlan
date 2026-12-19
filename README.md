@@ -46,7 +46,7 @@
 <summary><strong>1. Sites d'observation & masque d'occultation d'horizon</strong></summary>
 
 - **Multi-sites** : enregistrez autant de lieux que souhaité (jardin, balcon, site nomade) avec latitude, longitude, altitude, fuseau horaire détecté automatiquement, classe de pollution lumineuse (**Bortle 1 à 9**) et **plancher d'altitude minimale utile** (ex. `20°`).
-- **Création facile d'un site** : bouton **« Ma position »** (GPS du navigateur), **recherche de ville** (nom → coordonnées et altitude), **choix sur une carte** OpenStreetMap, et qualité du ciel **décrite en mots** (Ville, Périurbain, Campagne, Ciel noir) qui règle la classe de Bortle.
+- **Création facile d'un site** : bouton **« Ma position »** (GPS du navigateur), **recherche de ville** (nom → coordonnées et altitude), **choix sur une carte** OpenStreetMap, et qualité du ciel **décrite en mots** (Ville, Périurbain, Campagne, Ciel noir) qui règle la classe de Bortle. Un nouveau site part sans coordonnées (enregistrement refusé tant que la position manque) et avec un horizon vide, sur le PC comme sur le téléphone.
 - **Site / horizon par défaut** : choisissez votre site par défaut en un clic et copiez l'horizon d'un site existant vers un autre.
 - **Éditeur SVG interactif** : cliquez sur le profil `0°–360°` pour ajouter un obstacle, glissez un point pour l'ajuster, clic droit pour le supprimer, ou éditez les couples `(azimut, hauteur)` au degré près dans le tableau.
 - **Extraction automatique depuis un panorama 360°** *(bouton « Depuis photo 360° »)* : importez une **Photo Sphère 360°×180°** (lecture automatique des métadonnées XMP `GPano`) ou un **panorama 360° smartphone** (projection cylindrique : l'échelle verticale est déduite du tour complet, sans réglage d'objectif ; recalage possible sur 1 point de hauteur connue ; **recadrage automatique à 360°** quand le panorama boucle au-delà d'un tour, ajustable à la main ; alerte si des obstacles dépassent le haut de la photo), importez de préférence la **photo originale** (une copie passée par WhatsApp ou une messagerie est recompressée et perd ses métadonnées), calez le Nord (ou S/E/O) en un clic, ajustez la détection automatique ciel/obstacles (ou retouchez directement à la souris sur la photo) et générez un profil simplifié avec marge de sécurité — traitement **100 % local dans le navigateur**, aucune photo envoyée ni stockée.
@@ -244,7 +244,7 @@ sur le téléphone, sans PC ni Internet sur le terrain.
 | :--- | :--- |
 | **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), courbe d'altitude au doigt, frise ajustable, cibles épinglées ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** pour limiter le programme à la fenêtre la plus dégagée ; bouton **« Sessions »** pour sauvegarder le programme et le rouvrir plus tard. |
 | **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, direction…), fiche, photo plein écran et **aperçu de cadrage** (bouton « Cadrage » de la fiche, aussi depuis *Ce soir*). |
-| **Réglages** | Sites (GPS, horizon au doigt ou importé), matériel, échange de configuration avec le PC, thème, journaux. |
+| **Réglages** | Sites (GPS, horizon au doigt, importé ou **relevé au viseur**), matériel, échange de configuration avec le PC, thème, journaux. |
 
 **Météo sans réseau** : chaque ouverture avec Internet télécharge la prévision des 7 nuits du
 site ; sur le terrain sans réseau, la dernière prévision reste affichée avec son heure
@@ -262,6 +262,18 @@ capteur se règle (Auto, Paysage, Portrait ou angle ASIAIR) et reste mémorisée
 et cette cible ; le programme de *Ce soir* la reprend. Les images du ciel des cibles du programme
 sont téléchargées dès qu'il est calculé avec Internet : sur le terrain, le cadrage s'affiche
 hors ligne.
+
+**Relever l'horizon au viseur** : dans la fiche d'un site, **« Relever au viseur »** ouvre la
+caméra du téléphone en plein écran, depuis l'emplacement du trépied. On cale d'abord l'azimut
+sur une référence (son ombre de jour, la Lune ou la Polaire de nuit, un repère dont on connaît
+l'azimut par temps couvert), puis on vise un point de départ net, on touche **« Démarrer le
+tracé »** et l'on suit avec la croix le haut des toits et des arbres en tournant sur soi,
+jusqu'à **« Arrêter le tracé »**. Le gyroscope suit la rotation, l'inclinaison donne la
+hauteur ; **« Refermer »** (en revisant le point de départ du tracé, sans astre) mesure et
+corrige la dérive du tour : les relevés refermés concordent à 1 ou 2° près en azimut. Les astres sont calculés depuis la position GPS
+du téléphone, reprise dans la fiche si le site n'en avait pas ou en est loin. Seuls les azimuts parcourus remplacent l'horizon
+de la fiche, à vérifier puis enregistrer. Sans gyroscope, la boussole prend le relais (précision
+réduite, environ 3°).
 
 Pas encore sur le téléphone : journal, exports.
 

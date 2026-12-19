@@ -138,7 +138,9 @@ vôtres.
 
 ## 4. Étape 1 : déclarer votre site d'observation
 
-Onglet **Sites & Horizons**, bouton **+ Nouveau**.
+Onglet **Sites & Horizons**, bouton **+ Nouveau**. Un nouveau site part **sans coordonnées et
+avec un horizon vide** : renseignez sa position (ci-dessous), sinon **Enregistrer** est refusé
+(« Position du site manquante »), puis donnez-lui son propre horizon.
 
 ![Sites & Horizons : coordonnées, recherche de ville, carte et qualité du ciel](images/manuel/site-configuration.png)
 
@@ -150,8 +152,8 @@ Trois façons de remplir latitude, longitude et altitude, au choix :
   demandera l'autorisation).
 - **Rechercher une ville** : tapez le nom, cliquez sur **Chercher**, puis choisissez la bonne
   ville dans la liste.
-- **Choisir sur la carte** : ouvre une carte ; cliquez à l'endroit exact où vous installez votre
-  matériel.
+- **Choisir sur la carte** : ouvre une carte (la France entière tant que le site n'a pas de
+  position) ; cliquez à l'endroit exact où vous installez votre matériel.
 
 Le fuseau horaire est détecté automatiquement à l'enregistrement.
 
@@ -472,7 +474,7 @@ L'application ne se trouve pas sur le Play Store. On l'installe depuis la page d
 |---|---|
 | **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. **Sessions** garde le programme pour plus tard (voir ci-dessous). |
 | **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer), ou **Cadrage** pour vérifier le cadrage (voir ci-dessous). |
-| **Réglages** | Sites (position GPS, horizon dessiné au doigt ou importé), matériel, échange de configuration, thème. |
+| **Réglages** | Sites (position GPS, horizon dessiné au doigt, importé ou relevé au viseur), matériel, échange de configuration, thème. |
 
 En haut de l'écran, touchez le site, le matériel ou la date pour en changer. Le bouton
 retour d'Android ferme la fiche ou la fenêtre ouverte.
@@ -534,6 +536,74 @@ capteur), le cadrage est fixe.
 de ses cibles sont téléchargées. Sur le terrain, leur cadrage s'affiche donc hors ligne. Pour
 une cible jamais vue, le cadre s'affiche sur fond noir avec « Image du ciel indisponible hors
 ligne ».
+
+### Relever l'horizon au viseur
+
+Sur place, le téléphone peut relever l'horizon réel du site (toits, haies, arbres) : il vise
+avec sa caméra, son inclinaison donne la hauteur et sa rotation l'azimut. Un **nouveau site**
+créé sur le téléphone part, comme sur le PC, sans coordonnées et avec un horizon vide : le
+viseur reprend alors la position GPS du téléphone.
+
+#### Avant de commencer
+
+- **Placez-vous à l'emplacement du trépied** et restez-y : tournez sur vous-même sans vous
+  déplacer. Quelques mètres plus loin, un toit proche n'a plus la même hauteur.
+- **Repérez un point de départ net** (pignon, cheminée, antenne) : le tracé commencera et
+  finira dessus, c'est lui qui sert à refermer le tour.
+- **Choisissez la référence de calage** selon le moment :
+
+| Situation | Référence | Comment viser |
+|---|---|---|
+| Jour, Soleil dégagé et assez haut | **Mon ombre** | dos au Soleil, le haut de l'ombre de votre tête |
+| Nuit, Lune levée | **Lune** | la Lune au centre de la croix |
+| Nuit claire | **Polaire** | l'étoile Polaire au centre de la croix |
+| Ciel couvert, Soleil caché, ou en complément | **Repère connu** | un clocher, une antenne, un angle de toit dont vous avez lu l'azimut sur une carte ; saisissez cet azimut |
+
+Le viseur ne propose que les références utilisables à cet instant. Les astres sont calculés
+depuis la **position GPS du téléphone** : si le site n'a pas encore de coordonnées, ou s'il est
+à plus de 5 km de vous, le viseur le signale et la position GPS est reprise dans la fiche en
+terminant. Sans GPS, il utilise les coordonnées du site.
+
+#### Pas à pas
+
+1. **Réglages → Sites**, ouvrez le site, puis dans la section Horizon touchez **Relever au
+   viseur**. La caméra s'ouvre en plein écran (la première fois, Android demande l'autorisation).
+2. **Caler l'azimut** : choisissez la référence, visez-la, touchez **Caler** et ne bougez plus
+   pendant une seconde. Pour un astre, si la hauteur visée s'écarte de plus de 3° de la hauteur
+   calculée, l'application demande de recommencer.
+3. **Tracer** : visez le point de départ, touchez **Démarrer le tracé** (le bouton devient
+   rouge) et suivez avec la croix le haut des obstacles en tournant lentement sur vous-même ;
+   touchez **Arrêter le tracé** pour faire une pause. Le bandeau du bas montre le profil déjà
+   tracé. Vous pouvez vous replacer et reprendre ; un passage refait remplace le précédent. Un
+   geste trop brusque n'est pas enregistré.
+4. **Refermer** (conseillé après un tour complet) : arrêtez le tracé, touchez **Refermer**,
+   revisez le **point de départ du tracé** (le viseur rappelle son azimut et sa hauteur) et
+   touchez **Mesurer l'écart**. Aucun astre n'est nécessaire : cela marche même si le Soleil
+   s'est caché entre-temps. La dérive du tour est corrigée et affichée (« Tour refermé : écart
+   de 1,1° corrigé ») ; si la hauteur visée s'écarte de plus de 3° de celle du départ, visez à
+   nouveau ; au-delà de 5° d'écart, mieux vaut recommencer le relevé.
+5. **Terminer** : retour à la fiche du site. Seuls les azimuts parcourus remplacent l'horizon
+   existant (un tour complet remplace tout). Vérifiez le graphique, retouchez au doigt si
+   besoin, puis **Enregistrer**.
+
+**Retoucher le graphique** : un simple glissement sur le graphique fait défiler la fiche ; un
+**appui long** le passe en mode modification (graphique détouré) : glissez un point, touchez
+pour ajouter un obstacle, **Supprimer** retire le point choisi, puis **Terminer**.
+
+**Relever un seul secteur** : sans faire le tour, tracez seulement la partie à corriger (par
+exemple un arbre qui a poussé) et touchez **Terminer** sans refermer ; le reste de l'horizon
+est conservé.
+
+**Arbres sans feuilles** : décidez si vous suivez la cime des branches ou la masse plus dense,
+et gardez le même choix d'un relevé à l'autre (et avec une photo panoramique).
+
+**Précision attendue** (essais du 19/12/2026, jardin de Vauréal) : avec le calage et la
+fermeture, plusieurs relevés concordent entre eux et avec la photo panoramique à 1 ou 2° près en
+azimut ; un tour non refermé peut dériver de 5° ou plus.
+
+Le **✕** ou le bouton retour d'Android quittent le viseur sans rien changer (une confirmation
+est demandée si un tracé est en cours). Sans gyroscope, la boussole prend le relais : un bandeau
+signale une précision réduite (environ 3°).
 
 ### Mettre à jour
 

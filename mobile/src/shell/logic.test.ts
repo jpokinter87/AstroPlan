@@ -65,6 +65,7 @@ describe("bouton retour Android", () => {
     settingsView: home,
     targetOpen: false,
     photoOpen: false,
+    sightOpen: false,
   };
 
   it("ferme d'abord la feuille ouverte", () => {
@@ -89,6 +90,12 @@ describe("bouton retour Android", () => {
 
   it("ferme aussi la fiche ouverte depuis « Ce soir »", () => {
     expect(decideBack({ ...base, targetOpen: true })).toBe("close-target");
+  });
+
+  it("quitte le viseur d'horizon avant de remonter de la fiche du site", () => {
+    const state = { ...base, tab: "settings" as TabId, settingsView: { screen: "site", siteId: "a" } as const };
+    expect(decideBack({ ...state, sightOpen: true })).toBe("close-sight");
+    expect(decideBack(state)).toBe("settings-up");
   });
 
   it("ferme la Photo HD avant la fiche de la cible", () => {
