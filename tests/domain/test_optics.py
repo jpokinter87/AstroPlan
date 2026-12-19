@@ -291,3 +291,29 @@ def test_auto_orientation_puts_major_axis_on_long_side() -> None:
     assert framing.total_panels == 1
     assert framing.camera_pa_deg == 90.0
     assert framing.fill_ratio < 0.6
+
+
+def test_fixed_sensor_tight_uses_real_orientation() -> None:
+    """Audit m1 : capteur fixe portrait, objet Est-Ouest occupant 86 % de la largeur → TIGHT."""
+    s50 = Rig(
+        id="s50",
+        name="Seestar S50",
+        focal_length_mm=250.0,
+        aperture_mm=50.0,
+        sensor_width_mm=3.13,
+        sensor_height_mm=5.57,
+        pixel_size_um=2.9,
+        allow_camera_rotation=False,
+    )
+    target = Target(
+        id="T",
+        ra_deg=10.0,
+        dec_deg=40.0,
+        major_axis_arcmin=37.0,
+        minor_axis_arcmin=10.0,
+        position_angle_deg=90.0,
+        object_type=ObjectType.G,
+    )
+    framing = analyze_framing(target, s50)
+    assert framing.total_panels == 1
+    assert framing.status == FramingStatus.TIGHT

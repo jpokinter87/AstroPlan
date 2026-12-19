@@ -195,7 +195,9 @@ def analyze_framing(
     total_panels, fill_ratio, chosen_pa, rows, cols, eff_w, eff_h = best_choice
 
     target_pixels_major = (target.major_axis_arcmin * 60.0) / optics.pixel_scale_arcsec
-    raw_fill_single = max(major_deg / max(fov_w, fov_h), minor_deg / min(fov_w, fov_h))
+    # Occupation sans marge à l'orientation retenue (capteur fixe ou angle imposé compris)
+    raw_w, raw_h = _projected_ellipse_spans(major_deg, minor_deg, target_pa, chosen_pa)
+    raw_fill_single = max(raw_w / fov_w, raw_h / fov_h)
 
     if total_panels > 1:
         if total_panels > rig.max_mosaic_panels:
