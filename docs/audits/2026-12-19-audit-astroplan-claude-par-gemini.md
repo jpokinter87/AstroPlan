@@ -501,6 +501,15 @@ Contre-vérification effectuée sur `72f9bfa` (`v0.58.1`, incluant les correctif
 
 Vérifications sur `d268348` : `ruff format --check`, `ruff check`, `mypy src` OK ; `pytest -q tests` : 259 passed.
 
+### Contre-vérification finale des remarques R1 et R2 (auditeur, sur `67ae050` / `v0.58.2`)
+
+| ID | Verdict | Vérification effectuée |
+|---|---|---|
+| R1 | **CLOS** | Diff `d268348` relu et validé algébriquement : `tick = period / ceil(period / 15)` (sans dérive cumulative via `min_slot_min + n * tick`, tolérance `1e-6` dans `_best_subinterval`) garantit que `k` créneaux minimaux accolés (`k ∈ {2, 3, 4}`) tombent exactement sur la grille. Rejeu `m1_scan.py` : **`0` échec faisable sur 108** ; test supplémentaire sur fenêtres exactement tendues (`2×45`, `3×45`, `4×45`, `3×60`, `4×60`, `4×37` min) : `3 plans` dans chaque cas. |
+| R2 | **CLOS** | Diff `49f633c` relu (`Field(default=None, ge=0.0, lt=180.0, allow_inf_nan=False)` sur `CustomSlotSpec.camera_pa_deg`). Rejeu direct sur `POST /api/planner/evaluate` : `1e309`, `NaN`, `-1`, `180` → `HTTP 422` ; `45.5` → `HTTP 200`. |
+
+Non-régression sur `67ae050` : `ruff format --check` (80 fichiers), `ruff check`, `mypy src` (43 fichiers) OK ; `pytest -q` : **`259 passed, 22 warnings`**. Audit intégralement clos (22/22 constats + 2/2 remarques clos).
+
 ## Annexes
 
 ### A. Fichiers lus
