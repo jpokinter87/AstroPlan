@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import subprocess
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -138,6 +139,9 @@ def test_updater_diff_after_pull_npm_ci_and_build_failure(
             return subprocess.CompletedProcess(cmd, 0, "ok", "")
         return real_run(cmd, *args, **kwargs)
 
+    old_head = real_run(
+        ["git", "rev-parse", "HEAD"], cwd=work, capture_output=True, text=True, check=True
+    ).stdout.strip()
     monkeypatch.setattr("astroplan.services.updater.subprocess.run", fake_run)
     svc = UpdateService(project_root=work)
     res = svc.apply_update()
@@ -145,3 +149,37 @@ def test_updater_diff_after_pull_npm_ci_and_build_failure(
     assert ["npm", "run", "build"] in npm_calls
     assert res.success is False
     assert "vite build failed" in res.message_fr or "build" in res.message_fr.lower()
+
+    # m11 : le dépôt revient sur l'ancien commit, la mise à jour reste donc proposée et rejouable.
+    head = real_run(
+        ["git", "rev-parse", "HEAD"], cwd=work, capture_output=True, text=True, check=True
+    ).stdout.strip()
+    assert head == old_head
+    assert (work / "frontend" / "app.ts").read_text() == "export const v = 1;\n"
+    assert "rétabli" in res.message_fr
+
+
+def test_updater_refuses_a_second_update_while_one_is_running(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """m11 : deux clics sur MAJ ne lancent pas deux git pull / npm build en parallèle."""
+    svc = UpdateService(project_root=tmp_path)
+    entered = threading.Event()
+    release = threading.Event()
+
+    def slow_git(args: list[str], timeout: float = 10.0) -> subprocess.CompletedProcess[str]:
+        entered.set()
+        release.wait(5)
+        return subprocess.CompletedProcess(["git", *args], 1, "", "stop")
+
+    monkeypatch.setattr(svc, "_run_git", slow_git)
+    first = threading.Thread(target=svc.apply_update)
+    first.start()
+    assert entered.wait(5)
+    try:
+        second = svc.apply_update()
+    finally:
+        release.set()
+        first.join(5)
+    assert second.success is False
+    assert "déjà en cours" in second.message_fr

@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import threading
 import time
 import tomllib
 from enum import StrEnum
@@ -80,6 +81,7 @@ class UpdateService:
         self.project_root = (project_root or Path(__file__).resolve().parents[3]).resolve()
         self.cache_ttl_sec = cache_ttl_sec
         self._cached: tuple[float, VersionInfo] | None = None
+        self._apply_lock = threading.Lock()
 
     def _run_git(self, args: list[str], timeout: float = 10.0) -> subprocess.CompletedProcess[str]:
         return subprocess.run(
@@ -224,7 +226,24 @@ class UpdateService:
         return info
 
     def apply_update(self) -> UpdateApplyResult:
-        """Applique une mise à jour locale propre (git pull --ff-only + uv sync + build UI)."""
+        """Applique une mise à jour locale propre (git pull --ff-only + uv sync + build UI).
+
+        Une seule à la fois (m11) : un second appel pendant la première est refusé.
+        """
+        if not self._apply_lock.acquire(blocking=False):
+            ver = self._get_local_version()
+            return UpdateApplyResult(
+                success=False,
+                old_version=ver,
+                new_version=ver,
+                message_fr="Une mise à jour est déjà en cours : patientez quelques instants.",
+            )
+        try:
+            return self._apply_update_locked()
+        finally:
+            self._apply_lock.release()
+
+    def _apply_update_locked(self) -> UpdateApplyResult:
         old_ver = self._get_local_version()
         steps: list[str] = []
 
@@ -280,11 +299,22 @@ class UpdateService:
         new_ver = self._get_local_version()
 
         def _fail(msg: str) -> UpdateApplyResult:
+            # m11 : sans retour arrière, HEAD resterait sur la nouvelle version et la
+            # mise à jour inachevée (dépendances, interface) ne serait plus proposée.
             self._cached = None
+            version_after = new_ver
+            if old_sha and new_sha and old_sha != new_sha:
+                reset = self._run_git(["reset", "--hard", old_sha], timeout=30.0)
+                if reset.returncode == 0:
+                    version_after = old_ver
+                    msg += " Version précédente rétablie : la mise à jour peut être relancée."
+                else:
+                    err = reset.stderr.strip() or f"code {reset.returncode}"
+                    msg += f" Retour à la version précédente impossible : {err}"
             return UpdateApplyResult(
                 success=False,
                 old_version=old_ver,
-                new_version=new_ver,
+                new_version=version_after,
                 steps=steps,
                 message_fr=msg,
             )
