@@ -452,9 +452,45 @@ L'audit met toutefois en évidence **1 défaut critique** et **6 défauts majeur
 
 ## 8. Contre-vérification (à remplir par l'auditeur, round 2)
 
+Contre-vérification effectuée sur `72f9bfa` (`v0.58.1`, incluant les correctifs `cee4f92` à `1e392ae`).
+
 | ID | Verdict (CLOS / ROUVERT / MAINTENU) | Vérification effectuée |
 |---|---|---|
-| | | |
+| C1 | **CLOS** | Diff `cee4f92` relu (`optics.py:93-94`, signe `dx_deg` inversé + tests contre Astropy et ordre P1/P2). Script `01_mosaic_optics.py` rejoué : erreur `0,0001°` contre Astropy sur PA 0°/35°/90°/125°, et `0,00° (0,0′)` entre aperçu visuel et tableau J2000 sur M42, NGC7000, M31 et IC1805. |
+| M1 | **CLOS** | Diff `5bd004b` relu et validé mathématiquement : `k = 4` + sélection récursive `_pick_pairs` (profondeur 2, ≤ 7 paires/masque) garantissant sans perte la meilleure paire disjointe pour toute exclusion de 2 cibles. Script `02` rejoué : cas minimal 4 cibles → `3 plans`. Précision de l'auteur sur le « cas réel » du rapport (Lyon, 15/07/2026, 4×60 min) **vérifiée et reconnue** (`m1_nuit.py` : nuit astronomique de `229 min < 255 min`, cas effectivement infaisable par durée de nuit ; la seconde cause dans `_keep_top_pairs` identifiée par l'auteur était également réelle). |
+| M2 | **CLOS** | Diff `f9f7ccc` relu (`key = (total, fill)`). Script `01` rejoué : `45′×8′` et `55′×15′` (PA=0°) sur capteur paysage choisissent désormais `PA=90°` (`fill=0,513` et `0,626`). |
+| M3 | **CLOS** | Diff `a1937ae` relu (`allow_inf_nan=False`, bornes `[0, 180)` sur `Orientation.camera_pa_deg`, `Database.transaction()` thread-local). Rejeu `m3_rejeu.py` (`422 / 400 / 400`, puis `200 / 200`) et vérifications complémentaires sur `Site`, `HorizonPoint`, `Rig` (`reducer_factor`, `mosaic_overlap_pct`) et `ObservationProject` (`goal_hours`) : tous rejettent `NaN` et `1e309` en `422`. Note résiduelle hors périmètre SQLite : voir `R2`. |
+| M4 | **CLOS** | Diff `9edb485` relu (`AwareDatetime` sur `CustomSlotSpec` et `PlannedSlot`). Script `03` rejoué : `HTTP 422` sur `/api/planner/evaluate` et `/api/exports/pdf` avec dates naïves. |
+| M5 | **CLOS** | Diff `77d5e2f` relu (`it.target.curated_rank is not None, -(it.target.curated_rank or 0)`). Script `03` rejoué : les 211 cibles curatées visibles de rang ≥ 1000 démarrent à l'index `639` (`ARP141`), avant les 315 cibles non curatées (à partir de `850`). |
+| M6 | **CLOS** | Diff `f7ec0bd` relu (`key={idx}` dans `SitesPage.tsx` et `SiteEditor.tsx`) et tests jsdom passés (PC + mobile) vérifiant le maintien du focus lors de la saisie multi-chiffres. |
+| m1 | **CLOS** | Diff `7fae6b1` relu (`raw_fill_single` calculé via `_projected_ellipse_spans` à `chosen_pa`). Script `01` rejoué : Seestar S50 + cible `37′×10′` à PA=90° retourne désormais `TIGHT`. |
+| m2 | **CLOS** | Diff `e7e8bd3` relu (`except OSError:` dans `SkyPreviewService.fetch_cutout`). Rejeu direct confirmé : PNG corrompu retourne `SkyPreviewResult(image_bytes=None, from_cache=False, offline_fallback=True)` sans exception. |
+| m3 | **CLOS** | Diff `55c5d4b` relu (`workViewGeometry` dans `panoramaHorizon.ts` prenant en compte le recadrage `trim` — amélioration pertinente par rapport à `naturalWidth` seul). Vérifié via Node : `12000×1000` plein → `focal=1,9099`, `15000×1000` plein → `2,3873`, `12000×1000` recadré 50 % → `0,9549`. |
+| m4 | **CLOS** | Diff `91a60b2` relu (`camera_pa_by_target=c.rigs.camera_pa_map(rig.id)` dans `evaluate_plan` et résolution dans `evaluate_custom_plan`). Script `03` rejoué : `42,0°` retourné quand le champ est omis. |
+| m5 | **CLOS** | Diff `ee30ab1` relu (`_SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}")` dans `ConfigBundle` + assainissement `re.sub` dans `sites.py:116`). Script `03` rejoué : `import-config -> HTTP 400`, `export-hrz -> HTTP 404`. |
+| m6 | **CLOS** | Diff `37cff90` relu (arrondi avant décomposition en dixièmes côté Python et secondes côté TS). Rejeu direct Python (`01h 00m 00.0s`, `00h 00m 00.0s`, `+11° 00' 00.0"`) et script `05` TS (`01h 00m 00s`, `00h 00m 00s`, `05h 36m 00s`). |
+| m7 | **CLOS** | Diff `1ff2c99` relu (copie non triée `drag.pts` pendant le glisser, tri au `handlePointerUp`, aligné sur mobile) + test jsdom passé. |
+| m8 | **CLOS** | Diff `e1eb6fc` relu (`request.ts` : `callApp` détruit `fn`, `app`, `headers` et `result` dans `finally` ; `syncScheduler` annule le timer et sérialise les sauvegardes ; `syncToDisk` résout toujours, donc la chaîne ne peut pas se bloquer) + 4 tests unitaires passés. Précision sur `FinalizationRegistry` prise en note. |
+| m9 | **CLOS** | Diff `4ccf6a6` relu (`twilightMode` propagé à `TargetsPage` et `TargetScreen`, `isSmartTelescope` transmis à `TouchAltitudeChart` sur Soirée et Fiche, libellé « culmination ») + tests jsdom passés. |
+| m10 | **CLOS** | Diff `0070930` relu (`storage/files.py:write_bytes_atomic` avec `tempfile.mkstemp` dans `path.parent` et suppression sur erreur, utilisé par `weather.py`, `sky_preview.py` et `target_image.py`) + test concurrent passé. |
+| m11 | **CLOS** | Diff `f4c97cc` relu (`_apply_lock` non bloquant + `git reset --hard <old_sha>` en cas d'échec post-pull) + tests unitaires passés. Limite documentée (`frontend/dist` non versionné) claire et acceptable. |
+| I1 | **CLOS** | Diff `1e392ae` relu (`THIRD_PARTY_LICENSES.md` + lien dans `README.md`). Précision vérifiée : `README.md:412` créditait effectivement déjà OpenNGC (CC-BY-SA-4.0) et Stellarium ; la redistribution des dérivés OpenNGC sous CC-BY-SA-4.0 est désormais explicitement documentée tout en respectant le choix du propriétaire sur la licence du code. |
+| I2 | **CLOS** | Diff `3d02d26` relu (`Image.Resampling.LANCZOS` sur les 5 occurrences dans `scripts/build_android_icons.py`). Décision de ne pas étendre `mypy` à `tests/`/`scripts/` en CI dans ce lot cohérente. |
+| I3 | **CLOS** | Diff `4a34b78` relu (`.catch(...)` + affichage d'alerte sur `CatalogPage.tsx`, `JournalPage.tsx` et `SitesPage.tsx`) + tests jsdom passés. |
+| I4 | **CLOS** | Diff `649ec24` relu (`aimSamples.current = null`, `setAiming(null)`, `stroke.current = null`, `setTracing(false)` au changement de source capteur dans `HorizonSight.tsx`) + tests jsdom passés. Gravité réelle effectivement plus élevée qu'« Info » comme précisé par l'auteur. |
+
+### Contrôles de non-régression (round 3 sur `72f9bfa`)
+- `uv run --extra dev ruff format --check src tests scripts` : **PASS** (80 fichiers).
+- `uv run --extra dev ruff check src tests scripts` : **PASS**.
+- `uv run --extra dev mypy src` : **PASS** (43 fichiers).
+- `uv run --extra dev pytest -q` : **PASS** (`257 passed, 22 warnings`).
+- `cd frontend && npm test && npm run build` : **PASS** (`118 passed`, build Vite OK).
+- `cd mobile && npm test && npx tsc --noEmit` : **PASS** (`21 test files, 118 passed`, `tsc` OK).
+- Précision astronomique (`04_astro_accuracy_vs_astropy.py`) : inchangée et conforme.
+
+### Suivi des remarques nouvelles (hors constats clos)
+- **R1 (Mineur · CONFIRMÉ · ouvert, relevé par l'auteur)** : vérifié indépendamment (`m1_scan.py` : 3 échecs faisables sur 108, tous sur Lyon `2026-07-09`, nuit de `208 min` avec `4 × 45 min + 3 × 5 min = 195 min` mais pas de grille de 15 min exigeant `215 min`). Limite préexistante laissée à l'arbitrage du propriétaire.
+- **R2 (Info · CONFIRMÉ · ouvert, relevé en contre-vérification)** : `CustomSlotSpec.camera_pa_deg: float | None = None` (`src/astroplan/domain/planner.py:76`) ne porte pas `Field(default=None, ge=0.0, lt=180.0, allow_inf_nan=False)`, si bien que `POST /api/planner/evaluate` avec `"camera_pa_deg": 1e309` renvoie `HTTP 500` (sans persistance ni corruption SQLite ; à traiter à l'occasion).
 
 ## Annexes
 
