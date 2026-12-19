@@ -785,6 +785,33 @@ def test_non_finite_numbers_are_rejected(tmp_path: Path) -> None:
     assert client.post("/api/journal/logs", content=log, headers=headers).status_code == 422
 
 
+def test_custom_slot_camera_pa_is_validated(tmp_path: Path) -> None:
+    """Audit R2 : un angle capteur infini ou hors [0, 180) donne 422 (et non 500)."""
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1)
+    slot = client.post("/api/planner/plan", json=body).json()["plans"][0]["slots"][0]
+    for pa in ("1e309", "180", "-1"):
+        raw = json.dumps(
+            {
+                "site_id": body["site_id"],
+                "rig_id": body["rig_id"],
+                "night_date": body["night_date"],
+                "slots": [
+                    {
+                        "target_id": slot["target"]["id"],
+                        "start_utc": slot["start_utc"],
+                        "end_utc": slot["end_utc"],
+                        "camera_pa_deg": 0,
+                    }
+                ],
+            }
+        ).replace('"camera_pa_deg": 0', f'"camera_pa_deg": {pa}')
+        res = client.post(
+            "/api/planner/evaluate", content=raw, headers={"content-type": "application/json"}
+        )
+        assert res.status_code == 422, (pa, res.status_code)
+
+
 def test_naive_datetimes_are_rejected_with_422(tmp_path: Path) -> None:
     """Audit M4 : une date sans fuseau donne 422 (et non 500) sur evaluate et l'export PDF."""
     client = _make_client(tmp_path)

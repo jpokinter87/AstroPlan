@@ -73,7 +73,7 @@ class CustomSlotSpec(BaseModel):
     target_id: str
     start_utc: AwareDatetime
     end_utc: AwareDatetime
-    camera_pa_deg: float | None = None
+    camera_pa_deg: float | None = Field(default=None, ge=0.0, lt=180.0, allow_inf_nan=False)
 
 
 class PlanResponse(BaseModel):
