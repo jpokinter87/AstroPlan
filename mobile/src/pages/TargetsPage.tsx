@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
-import type { CatalogTonightResponse, ObjectType, Site, TargetSeason } from "@shared/types/astro";
+import type { CatalogTonightResponse, ObjectType, Site, TargetSeason, TwilightMode } from "@shared/types/astro";
 import { formatDuration } from "@shared/utils/format";
 import { reportProblem } from "../shell/problems";
 import { extraFilterCount, filterItems, type TargetFilters } from "./targets/filters";
@@ -12,13 +12,14 @@ export function TargetsPage(props: {
   site: Site | null;
   rigId: string;
   nightDate: string;
+  twilightMode: TwilightMode;
   filters: TargetFilters;
   onFilters: (patch: Partial<TargetFilters>) => void;
   onMoreFilters: () => void;
   onOpen: (targetId: string) => void;
   pinnedTargetIds: string[];
 }) {
-  const { site, rigId, nightDate, filters } = props;
+  const { site, rigId, nightDate, twilightMode, filters } = props;
   const siteId = site?.id ?? "";
   const [data, setData] = useState<CatalogTonightResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -42,6 +43,7 @@ export function TargetsPage(props: {
         siteId,
         rigId,
         nightDate,
+        twilightMode,
         q: query,
         objectTypes: types ? (types.split(",") as ObjectType[]) : undefined,
         curatedOnly,
@@ -63,7 +65,7 @@ export function TargetsPage(props: {
     return () => {
       cancelled = true;
     };
-  }, [siteId, rigId, nightDate, query, types, curatedOnly, visibleOnly, attempt]);
+  }, [siteId, rigId, nightDate, twilightMode, query, types, curatedOnly, visibleOnly, attempt]);
 
   // Saisons (12 mois, tout le catalogue) : calculées seulement si le filtre Saison sert.
   const year = Number(nightDate.slice(0, 4));
@@ -73,7 +75,7 @@ export function TargetsPage(props: {
     let cancelled = false;
     setSeasons(null);
     api
-      .getSeason(siteId, year)
+      .getSeason(siteId, year, twilightMode)
       .then((res) => {
         if (!cancelled) setSeasons(res);
       })
@@ -81,7 +83,7 @@ export function TargetsPage(props: {
     return () => {
       cancelled = true;
     };
-  }, [needSeasons, siteId, year]);
+  }, [needSeasons, siteId, year, twilightMode]);
 
   const bortle = site?.bortle_class ?? 9;
   const items = filterItems(data?.items ?? [], filters, { seasons, bortle, nightDate });

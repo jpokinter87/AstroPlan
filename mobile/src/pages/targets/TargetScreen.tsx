@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
-import type { Site, Target, TargetNightDetail, TargetSeason } from "@shared/types/astro";
+import type { Site, Target, TargetNightDetail, TargetSeason, TwilightMode } from "@shared/types/astro";
 import {
   fitsSky,
   formatDuration,
@@ -24,6 +24,9 @@ export function TargetScreen(props: {
   site: Site;
   rigId: string;
   nightDate: string;
+  twilightMode: TwilightMode;
+  /** Alt-azimutal sans retournement : « culmination » plutôt que « méridien ». */
+  isSmartTelescope: boolean;
   pinned: boolean;
   onTogglePin: () => void;
   onPhoto: (target: Target) => void;
@@ -32,7 +35,7 @@ export function TargetScreen(props: {
   refresh: number;
   onBack: () => void;
 }) {
-  const { targetId, site, rigId, nightDate } = props;
+  const { targetId, site, rigId, nightDate, twilightMode, isSmartTelescope } = props;
   const [detail, setDetail] = useState<TargetNightDetail | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [season, setSeason] = useState<TargetSeason | null>(null);
@@ -44,7 +47,7 @@ export function TargetScreen(props: {
     setDetail(null);
     setFailed(null);
     api
-      .getTargetDetail(targetId, site.id, rigId, nightDate)
+      .getTargetDetail(targetId, site.id, rigId, nightDate, twilightMode)
       .then((d) => {
         if (!cancelled) setDetail(d);
       })
@@ -54,14 +57,14 @@ export function TargetScreen(props: {
     return () => {
       cancelled = true;
     };
-  }, [targetId, site.id, rigId, nightDate, props.refresh]);
+  }, [targetId, site.id, rigId, nightDate, twilightMode, props.refresh]);
 
   // Saisons de tout le catalogue (mises en cache par le moteur après le premier calcul).
   useEffect(() => {
     let cancelled = false;
     setSeason(null);
     api
-      .getSeason(site.id, year)
+      .getSeason(site.id, year, twilightMode)
       .then((all) => {
         if (!cancelled) setSeason(all[targetId] ?? null);
       })
@@ -69,7 +72,7 @@ export function TargetScreen(props: {
     return () => {
       cancelled = true;
     };
-  }, [targetId, site.id, year]);
+  }, [targetId, site.id, year, twilightMode]);
 
   const t = detail?.target;
   return (
@@ -126,7 +129,8 @@ export function TargetScreen(props: {
             {detail.visibility.total_visible_minutes > 0 ? (
               <>
                 Visible <strong>{formatDuration(detail.visibility.total_visible_minutes)}</strong>{" "}
-                · max {detail.visibility.max_altitude_deg.toFixed(0)}° · méridien{" "}
+                · max {detail.visibility.max_altitude_deg.toFixed(0)}° ·{" "}
+                {isSmartTelescope ? "culmination" : "méridien"}{" "}
                 {formatLocalTime(detail.visibility.transit_utc, site.timezone)}
               </>
             ) : (
@@ -154,6 +158,7 @@ export function TargetScreen(props: {
             nightBounds={detail.night_bounds}
             moon={detail.moon}
             curves={[{ id: t.id, label: t.id, visibility: detail.visibility }]}
+            isSmartTelescope={isSmartTelescope}
           />
 
           <h2 className="m-section-title">Ce qu'il faut</h2>

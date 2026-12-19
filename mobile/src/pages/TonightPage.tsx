@@ -27,6 +27,8 @@ import { planSkyPaths, prefetchSkyImages } from "./tonight/prefetch";
 export function TonightPage(props: {
   site: Site | null;
   rigId: string;
+  /** Alt-azimutal sans retournement : « culmination » plutôt que « méridien ». */
+  isSmartTelescope: boolean;
   nightDate: string;
   options: PlanOptions;
   onOptions: (patch: Partial<PlanOptions>) => void;
@@ -46,7 +48,7 @@ export function TonightPage(props: {
   /** Change quand un angle mémorisé a changé : le programme est recalculé. */
   refresh: number;
 }) {
-  const { site, rigId, nightDate, options, pinnedTargetIds, session } = props;
+  const { site, rigId, isSmartTelescope, nightDate, options, pinnedTargetIds, session } = props;
   const siteId = site?.id ?? "";
   const [resp, setResp] = useState<PlanResponse | null>(null);
   const [planIdx, setPlanIdx] = useState(0);
@@ -350,6 +352,7 @@ export function TonightPage(props: {
                   moon={resp.moon}
                   curves={chartCurves}
                   slots={plan.slots}
+                  isSmartTelescope={isSmartTelescope}
                 />
               )}
               <ul className="m-list m-targets">

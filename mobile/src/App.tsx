@@ -157,6 +157,7 @@ export function App() {
   const activeSite = sites.find((s) => s.id === selection.siteId) ?? null;
   const weather = useWeather(selection.siteId, nightDate, planOptions.twilightMode);
   const activeRig = rigs.find((r) => r.rig.id === selection.rigId) ?? null;
+  const isSmartTelescope = activeRig?.rig.category === "smart_telescope";
   const targetShown = openTargetId !== null && tab === targetTab && activeSite !== null;
 
   // Thème comme sur le PC : réévalué chaque minute (mode Auto) avec le site actif.
@@ -305,6 +306,8 @@ export function App() {
             site={activeSite}
             rigId={selection.rigId}
             nightDate={nightDate}
+            twilightMode={planOptions.twilightMode}
+            isSmartTelescope={isSmartTelescope}
             pinned={pinnedTargetIds.includes(openTargetId)}
             onTogglePin={() => togglePin(openTargetId)}
             onPhoto={setPhotoTarget}
@@ -319,6 +322,7 @@ export function App() {
             <TonightPage
               site={activeSite}
               rigId={selection.rigId}
+              isSmartTelescope={isSmartTelescope}
               nightDate={nightDate}
               options={planOptions}
               onOptions={(patch) => setPlanOptions((o) => ({ ...o, ...patch }))}
@@ -343,6 +347,7 @@ export function App() {
               site={activeSite}
               rigId={selection.rigId}
               nightDate={nightDate}
+              twilightMode={planOptions.twilightMode}
               filters={targetFilters}
               onFilters={(patch) => setTargetFilters((f) => ({ ...f, ...patch }))}
               onMoreFilters={() => setSheet("filters")}
