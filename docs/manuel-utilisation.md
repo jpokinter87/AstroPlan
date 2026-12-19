@@ -213,6 +213,13 @@ arbres, toits et murs**.
     azimuts et les hauteurs (en degrés) peuvent être en lignes (une ligne « Azimut », une ligne
     « Hauteur ») ou en colonnes (un point par ligne), avec ou sans titres. Les cases vides sont
     ignorées ; dans un `.csv`, la virgule décimale (`12,5`) est acceptée.
+- **Simplifier** un horizon trop chargé en points (relevé au viseur, fichier importé) : choisissez
+  la finesse (**Haute précision**, **Équilibrée** recommandée, **Compacte**) puis cliquez
+  **Simplifier**. Les petits pics isolés de 1 ou 2° (tremblement, bruit) sont effacés, les vraies
+  marches (toit, haie) sont gardées, et les points qui n'apportent rien sont retirés ; le message
+  indique le nombre de points avant et après. Rien n'est changé tant que vous n'avez pas
+  enregistré : pour annuler, n'enregistrez pas. Un obstacle très étroit (poteau de moins de 3°)
+  peut disparaître : rehaussez-le à la main si besoin.
 
 ![Le masque d'horizon : chaque point est un obstacle ; la ligne pointillée est l'altitude minimale utile](images/manuel/site-horizon.png)
 
@@ -582,13 +589,19 @@ terminant. Sans GPS, il utilise les coordonnées du site.
    s'est caché entre-temps. La dérive du tour est corrigée et affichée (« Tour refermé : écart
    de 1,1° corrigé ») ; si la hauteur visée s'écarte de plus de 3° de celle du départ, visez à
    nouveau ; au-delà de 5° d'écart, mieux vaut recommencer le relevé.
-5. **Terminer** : retour à la fiche du site. Seuls les azimuts parcourus remplacent l'horizon
-   existant (un tour complet remplace tout). Vérifiez le graphique, retouchez au doigt si
+5. **Terminer** : retour à la fiche du site. Le relevé est lissé : les à-coups de la main
+   (pics ou creux isolés de 1 ou 2°) sont effacés. Seuls les azimuts parcourus remplacent
+   l'horizon existant (un tour complet remplace tout). Vérifiez le graphique, retouchez au doigt si
    besoin, puis **Enregistrer**.
 
 **Retoucher le graphique** : un simple glissement sur le graphique fait défiler la fiche ; un
 **appui long** le passe en mode modification (graphique détouré) : glissez un point, touchez
 pour ajouter un obstacle, **Supprimer** retire le point choisi, puis **Terminer**.
+
+**Simplifier l'horizon** : sous les boutons d'horizon, choisissez la finesse (**Fine**,
+**Équilibrée**, **Compacte**) puis touchez **Simplifier** : les points qui n'apportent rien sont
+retirés (« Horizon simplifié : 39 → 23 points »). Vérifiez le graphique puis **Enregistrer** ;
+sans enregistrement, rien n'est changé.
 
 **Relever un seul secteur** : sans faire le tour, tracez seulement la partie à corriger (par
 exemple un arbre qui a poussé) et touchez **Terminer** sans refermer ; le reste de l'horizon

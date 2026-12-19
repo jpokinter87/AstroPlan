@@ -50,6 +50,7 @@
 - **Site / horizon par défaut** : choisissez votre site par défaut en un clic et copiez l'horizon d'un site existant vers un autre.
 - **Éditeur SVG interactif** : cliquez sur le profil `0°–360°` pour ajouter un obstacle, glissez un point pour l'ajuster, clic droit pour le supprimer, ou éditez les couples `(azimut, hauteur)` au degré près dans le tableau.
 - **Extraction automatique depuis un panorama 360°** *(bouton « Depuis photo 360° »)* : importez une **Photo Sphère 360°×180°** (lecture automatique des métadonnées XMP `GPano`) ou un **panorama 360° smartphone** (projection cylindrique : l'échelle verticale est déduite du tour complet, sans réglage d'objectif ; recalage possible sur 1 point de hauteur connue ; **recadrage automatique à 360°** quand le panorama boucle au-delà d'un tour, ajustable à la main ; alerte si des obstacles dépassent le haut de la photo), importez de préférence la **photo originale** (une copie passée par WhatsApp ou une messagerie est recompressée et perd ses métadonnées), calez le Nord (ou S/E/O) en un clic, ajustez la détection automatique ciel/obstacles (ou retouchez directement à la souris sur la photo) et générez un profil simplifié avec marge de sécurité — traitement **100 % local dans le navigateur**, aucune photo envoyée ni stockée.
+- **Simplifier un horizon** *(bouton « Simplifier », sur le PC et le téléphone)* : efface les petits pics isolés (tremblement de la main, bruit d'une photo) sans adoucir les vraies marches, puis retire les points superflus ; finesse au choix (Haute précision, Équilibrée, Compacte), à enregistrer ensuite.
 - **Import / Export `.hrz`** : compatible directement avec les fichiers d'horizon de **Stellarium**, **N.I.N.A.** et **KStars**.
 - **Import d'un relevé en tableur** (`.csv`, `.xlsx`) : azimuts et hauteurs en lignes ou en colonnes, avec ou sans titres, virgule décimale acceptée.
 - **Échanger la configuration** *(page Sites, « Exporter… » / « Importer… »)* : un fichier `astroplan-config-AAAAMMJJ.json` emporte vos sites (horizons compris), votre matériel, les orientations du capteur mémorisées et vos choix par défaut vers un autre AstroPlan (autre PC, téléphone Android). L'import affiche d'abord ce qui sera ajouté ou modifié et demande confirmation ; il fusionne par identifiant et **ne supprime rien**.
@@ -271,7 +272,7 @@ tracé »** et l'on suit avec la croix le haut des toits et des arbres en tourna
 jusqu'à **« Arrêter le tracé »**. Le gyroscope suit la rotation, l'inclinaison donne la
 hauteur ; **« Refermer »** (en revisant le point de départ du tracé, sans astre) mesure et
 corrige la dérive du tour : les relevés refermés concordent à 1 ou 2° près en azimut. Les astres sont calculés depuis la position GPS
-du téléphone, reprise dans la fiche si le site n'en avait pas ou en est loin. Seuls les azimuts parcourus remplacent l'horizon
+du téléphone, reprise dans la fiche si le site n'en avait pas ou en est loin. Le relevé est lissé (les à-coups de la main sont effacés). Seuls les azimuts parcourus remplacent l'horizon
 de la fiche, à vérifier puis enregistrer. Sans gyroscope, la boussole prend le relais (précision
 réduite, environ 3°).
 

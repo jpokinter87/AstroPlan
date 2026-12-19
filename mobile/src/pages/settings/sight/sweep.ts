@@ -3,6 +3,7 @@
  * tour (dérive répartie selon l'angle parcouru), simplification et fusion avec l'horizon du site.
  */
 import type { HorizonPoint } from "@shared/types/astro";
+import { MEDIAN_HALF_WIDTH_DEG, medianFilter } from "@shared/utils/horizonSimplify";
 import { simplifyHorizonRdp } from "@shared/utils/panoramaHorizon";
 import { moonPosition, normAzDeg, polarisPosition, sunPosition, type AltAz } from "@shared/utils/skyPosition";
 import { azDiffDeg, type Pointing } from "./pointing";
@@ -15,7 +16,8 @@ const SHADOW_SUN_ABOVE_DEG = 10;
  * un arbre ou un toit à quelques mètres dépasse 70° (essais du 19/12, profil tronqué à 70°).
  */
 export const TILT_LIMIT_DEG = 85;
-const SIMPLIFY_EPSILON_DEG = 1;
+/** Tolérance « Équilibrée », comme le panorama et le bouton « Simplifier ». */
+const SIMPLIFY_EPSILON_DEG = 1.5;
 /** Trou d'un trait comblé au plus (degrés) ; au-delà, le secteur reste non couvert. */
 const MAX_FILLED_GAP_DEG = 3;
 /** Au-delà (geste brusque), une lecture n'est pas tracée : valeur à régler sur le terrain. */
@@ -127,7 +129,10 @@ export function sweepProfile(sweep: Sweep): Map<number, number> {
   return new Map([...bins].map(([bin, v]) => [bin, v.altDeg]));
 }
 
-/** Points d'horizon des degrés couverts (simplifiés, arrondis à 0,5°, dans [0, 90]). */
+/**
+ * Points d'horizon des degrés couverts : à-coups de tremblement filtrés (médiane sur 5°),
+ * arrondis à 0,5°, dans [0, 90], puis simplifiés.
+ */
 export function finishSweep(sweep: Sweep): { points: HorizonPoint[]; coveredDegrees: number[] } {
   const profile = sweepProfile(sweep);
   const covered = [...profile.keys()].sort((a, b) => a - b);
@@ -135,11 +140,12 @@ export function finishSweep(sweep: Sweep): { points: HorizonPoint[]; coveredDegr
   // Secteurs d'un seul tenant, chacun simplifié à part (ses bords restent exacts).
   const starts = covered.length === 360 ? [0] : covered.filter((d) => !profile.has((d + 359) % 360));
   for (const start of starts) {
-    const run: HorizonPoint[] = [];
-    for (let k = 0; k < 360 && profile.has((start + k) % 360); k++) {
-      const alt = Math.min(90, Math.max(0, profile.get((start + k) % 360)!));
-      run.push({ azimuth_deg: start + k, altitude_deg: Math.round(alt * 2) / 2 });
-    }
+    const alts: number[] = [];
+    for (let k = 0; k < 360 && profile.has((start + k) % 360); k++) alts.push(profile.get((start + k) % 360)!);
+    const run = medianFilter(alts, MEDIAN_HALF_WIDTH_DEG, alts.length === 360).map((alt, k) => ({
+      azimuth_deg: start + k,
+      altitude_deg: Math.round(Math.min(90, Math.max(0, alt)) * 2) / 2,
+    }));
     for (const p of simplifyHorizonRdp(run, SIMPLIFY_EPSILON_DEG)) {
       points.push({ azimuth_deg: p.azimuth_deg % 360, altitude_deg: p.altitude_deg });
     }

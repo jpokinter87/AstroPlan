@@ -6,6 +6,7 @@ import { NumberInput } from "../components/NumberInput";
 import { PanoramaHorizonModal } from "../components/PanoramaHorizonModal";
 import { SiteMap } from "../components/SiteMap";
 import type { GeocodeResult, HorizonPoint, ImportReport, Site } from "../types/astro";
+import { simplifyHorizon } from "../utils/horizonSimplify";
 import { describeImportReport } from "../utils/configExchange";
 import { SKY_CHOICES, SKY_LEVEL_LABELS, skyLevelForBortle } from "../utils/format";
 
@@ -38,6 +39,7 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
   const [cityQuery, setCityQuery] = useState("");
   const [cityResults, setCityResults] = useState<GeocodeResult[] | null>(null);
   const [showPanoModal, setShowPanoModal] = useState(false);
+  const [finesseDeg, setFinesseDeg] = useState(1.5);
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -85,6 +87,14 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible de changer le site par défaut.");
     }
+  };
+
+  const handleSimplifyHorizon = () => {
+    const before = form.horizon_points.length;
+    const pts = simplifyHorizon(form.horizon_points, finesseDeg);
+    setForm({ ...form, horizon_points: pts });
+    setError(null);
+    setMessage(`Horizon simplifié : ${before} → ${pts.length} points. Pense à enregistrer.`);
   };
 
   const handleCopyHorizonFrom = (sourceSiteId: string) => {
@@ -611,6 +621,28 @@ export function SitesPage({ sites, onRefresh, onRefreshRigs }: SitesPageProps) {
               >
                 Horizon plat (0°)
               </button>
+              {form.horizon_points.length >= 3 && (
+                <>
+                  <select
+                    aria-label="Finesse de simplification"
+                    value={finesseDeg}
+                    onChange={(e) => setFinesseDeg(Number(e.target.value))}
+                    style={{ fontSize: "0.78rem", padding: "0.3rem 0.55rem" }}
+                  >
+                    <option value={0.8}>Haute précision (plus de points)</option>
+                    <option value={1.5}>Équilibrée (recommandé)</option>
+                    <option value={2.5}>Compacte (moins de points)</option>
+                  </select>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    onClick={handleSimplifyHorizon}
+                    title="Efface les petits pics isolés (tremblement, bruit) et retire les points superflus"
+                  >
+                    Simplifier
+                  </button>
+                </>
+              )}
             </div>
           </div>
 

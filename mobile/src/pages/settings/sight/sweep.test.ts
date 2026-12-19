@@ -156,6 +156,20 @@ describe("fin du relevé", () => {
       { azimuth_deg: 121, altitude_deg: 0 },
     ]);
   });
+  it("efface les à-coups de tremblement (pics isolés de 1 à 2°) et garde la marche", () => {
+    const points: [number, number][] = [];
+    for (let az = 0; az <= 60; az++) {
+      const alt = az < 30 ? 20 : 45;
+      points.push([az, az === 10 || az === 41 || az === 42 ? alt - 6 : alt]);
+    }
+    const r = finishSweep(trace(emptySweep, 1, points));
+    expect(r.points).toEqual([
+      { azimuth_deg: 0, altitude_deg: 20 },
+      { azimuth_deg: 29, altitude_deg: 20 },
+      { azimuth_deg: 30, altitude_deg: 45 },
+      { azimuth_deg: 60, altitude_deg: 45 },
+    ]);
+  });
   it("un secteur à cheval sur le Nord reste d'un seul tenant", () => {
     const points: [number, number][] = [];
     for (let az = 350; az <= 370; az++) points.push([az % 360, 3]);

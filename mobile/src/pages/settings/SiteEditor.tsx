@@ -3,11 +3,20 @@ import { Geolocation } from "@capacitor/geolocation";
 import { api } from "@shared/api/client";
 import { NumberInput } from "@shared/components/NumberInput";
 import type { GeocodeResult, HorizonPoint, Site } from "@shared/types/astro";
+import { simplifyHorizon } from "@shared/utils/horizonSimplify";
 import { SKY_CHOICES, SKY_LEVEL_LABELS, skyLevelForBortle } from "@shared/utils/format";
 import { HorizonChart } from "./HorizonChart";
 import { HorizonSight, type SightResult } from "./sight/HorizonSight";
 import { mergeHorizon } from "./sight/sweep";
+import { Chips } from "../../shell/Chips";
 import { SubHeader } from "./SubHeader";
+
+/** Tolérances de simplification (°), mêmes valeurs que le panorama du PC. */
+const FINESSES = [
+  [0.8, "Fine"],
+  [1.5, "Équilibrée"],
+  [2.5, "Compacte"],
+] as const;
 
 type Note = { kind: "ok" | "error"; text: string } | null;
 
@@ -53,6 +62,7 @@ export function SiteEditor(props: {
   const [copyOpen, setCopyOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [sightOpen, setSightOpen] = useState(false);
+  const [finesseDeg, setFinesseDeg] = useState(1.5);
 
   const set = (patch: Partial<Site>) => setForm((f) => ({ ...f, ...patch }));
   // Nouvelle position : le fuseau est recalculé par le moteur à l'enregistrement.
@@ -172,6 +182,13 @@ export function SiteEditor(props: {
         result.position ? ", position GPS reprise" : ""
       }. Vérifiez-le puis enregistrez.`,
     });
+  };
+
+  const simplify = () => {
+    const before = form.horizon_points.length;
+    const pts = simplifyHorizon(form.horizon_points, finesseDeg);
+    set({ horizon_points: pts });
+    setNote({ kind: "ok", text: `Horizon simplifié : ${before} → ${pts.length} points. Pensez à enregistrer.` });
   };
 
   const updatePoint = (idx: number, patch: Partial<HorizonPoint>) =>
@@ -338,6 +355,19 @@ export function SiteEditor(props: {
         </button>
       </div>
       <p className="m-muted">Fichiers .hrz (Stellarium, N.I.N.A.), .csv ou .xlsx.</p>
+      {form.horizon_points.length >= 3 && (
+        <>
+          <Chips
+            label="Simplifier l'horizon (moins de points)"
+            options={FINESSES}
+            value={finesseDeg}
+            onPick={setFinesseDeg}
+          />
+          <button type="button" className="m-btn" onClick={simplify}>
+            Simplifier
+          </button>
+        </>
+      )}
       {copyOpen && (
         <ul className="m-list">
           {others.map((s) => (
