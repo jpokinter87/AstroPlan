@@ -4,16 +4,15 @@
  */
 import tzlookup from "@photostructure/tz-lookup";
 import type { PyodideAPI } from "pyodide";
-import type { PyProxy } from "pyodide/ffi";
 import { bootPython, type LoadPyodide, type Manifest } from "./boot";
 import type { EngineMessage, EngineRequest } from "./protocol";
+import { callApp, syncScheduler } from "./request";
 
 const BASE_URL = new URL("/pyodide/", self.location.origin).href;
 const SYNC_DELAY_MS = 2000;
 const started = performance.now();
 const queue: EngineRequest[] = [];
 let py: PyodideAPI | null = null;
-let syncTimer: ReturnType<typeof setTimeout> | null = null;
 let onDemandWheels: string[] = [];
 let onDemandLoaded: Promise<void> | null = null;
 
@@ -34,6 +33,7 @@ function syncToDisk(py: PyodideAPI): Promise<void> {
     });
   });
 }
+const sync = syncScheduler(() => (py ? syncToDisk(py) : Promise.resolve()), SYNC_DELAY_MS);
 
 /** openpyxl n'est chargé qu'au premier import d'un fichier d'horizon. */
 function needsOnDemand(py: PyodideAPI, path: string): Promise<void> | null {
@@ -51,21 +51,12 @@ function needsOnDemand(py: PyodideAPI, path: string): Promise<void> | null {
 async function handle(py: PyodideAPI, req: EngineRequest): Promise<void> {
   try {
     await needsOnDemand(py, req.path);
-    const fn = py.globals.get("handle_js_request") as PyProxy & ((...a: unknown[]) => Promise<PyProxy>);
-    const result = await fn(py.globals.get("_app"), req.method, req.path, py.toPy(req.headers), req.body);
-    const [status, headers, body, writes] = result.toJs({ create_pyproxies: false }) as [
-      number,
-      [string, string][],
-      Uint8Array,
-      boolean,
-    ];
-    result.destroy();
+    const [status, headers, body, writes] = await callApp(py, req);
     if (writes) {
-      await syncToDisk(py); // une écriture ne doit pas se perdre si Android coupe l'application
+      await sync.now(); // une écriture ne doit pas se perdre si Android coupe l'application
     } else {
       // Les lectures peuvent remplir le cache d'images : sauvegarde différée.
-      if (syncTimer) clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => void syncToDisk(py), SYNC_DELAY_MS);
+      sync.later();
     }
     post({ kind: "response", id: req.id, status, headers, body }, [body.buffer]);
   } catch (err) {
