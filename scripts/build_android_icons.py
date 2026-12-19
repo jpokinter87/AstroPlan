@@ -34,18 +34,18 @@ def full_bleed(logo: Image.Image, size: int) -> Image.Image:
     for y in range(pad):
         padded.paste(padded.crop((0, pad, w, pad + 1)), (0, y))
         padded.paste(padded.crop((0, pad + 415, w, pad + 416)), (0, w - 1 - y))
-    return padded.resize((size, size), Image.LANCZOS)
+    return padded.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def round_icon(square: Image.Image, size: int) -> Image.Image:
     # Le cercle visible correspond aux 72 dp centraux du calque de 108 dp.
     margin = square.width * 18 // 108
     crop = square.crop((margin, margin, square.width - margin, square.width - margin))
-    big = crop.resize((size * 4, size * 4), Image.LANCZOS).convert("RGBA")
+    big = crop.resize((size * 4, size * 4), Image.Resampling.LANCZOS).convert("RGBA")
     mask = Image.new("L", big.size, 0)
     ImageDraw.Draw(mask).ellipse((0, 0, big.width - 1, big.height - 1), fill=255)
     big.putalpha(mask)
-    return big.resize((size, size), Image.LANCZOS)
+    return big.resize((size, size), Image.Resampling.LANCZOS)
 
 
 def main() -> None:
@@ -54,9 +54,9 @@ def main() -> None:
     for name, factor in DENSITIES.items():
         folder = RES / f"mipmap-{name}"
         icon = round(48 * factor)
-        logo.resize((icon, icon), Image.LANCZOS).save(folder / "ic_launcher.png")
+        logo.resize((icon, icon), Image.Resampling.LANCZOS).save(folder / "ic_launcher.png")
         round_icon(master, icon).save(folder / "ic_launcher_round.png")
-        master.resize((round(108 * factor),) * 2, Image.LANCZOS).save(
+        master.resize((round(108 * factor),) * 2, Image.Resampling.LANCZOS).save(
             folder / "ic_launcher_foreground.png"
         )
     (RES / "values/ic_launcher_background.xml").write_text(
