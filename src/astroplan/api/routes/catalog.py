@@ -179,7 +179,9 @@ def catalog_tonight(
     items.sort(
         key=lambda it: (
             it.total_visible_minutes > 0,
-            -(it.target.curated_rank or 999),
+            # Curatées d'abord (par rang croissant, sans plafond), puis les autres
+            it.target.curated_rank is not None,
+            -(it.target.curated_rank or 0),
             it.total_visible_minutes,
         ),
         reverse=True,

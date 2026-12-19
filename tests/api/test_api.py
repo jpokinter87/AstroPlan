@@ -819,3 +819,26 @@ def test_naive_datetimes_are_rejected_with_422(tmp_path: Path) -> None:
         },
     )
     assert res.status_code == 422
+
+
+def test_tonight_lists_every_curated_target_before_the_others(tmp_path: Path) -> None:
+    """Audit M5 : les cibles curatées de rang ≥ 1000 restent devant les non curatées."""
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+    res = client.get(
+        "/api/catalog/tonight",
+        params={
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "night_date": "2026-12-19",
+            "curated_only": "false",
+        },
+    )
+    assert res.status_code == 200
+    ranks = [it["target"]["curated_rank"] for it in res.json()["items"]]
+    assert any(r is not None and r >= 1000 for r in ranks)
+    first_free = ranks.index(None)
+    assert all(r is None for r in ranks[first_free:])
+    curated = ranks[:first_free]
+    assert curated == sorted(curated)
