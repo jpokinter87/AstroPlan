@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from enum import StrEnum
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 
 class RigCategory(StrEnum):
@@ -247,8 +247,8 @@ class ScoreBreakdown(BaseModel):
 
 class PlannedSlot(BaseModel):
     target: Target
-    start_utc: datetime
-    end_utc: datetime
+    start_utc: AwareDatetime
+    end_utc: AwareDatetime
     duration_minutes: float
     max_altitude_deg: float
     mean_altitude_deg: float

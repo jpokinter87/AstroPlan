@@ -783,3 +783,39 @@ def test_non_finite_numbers_are_rejected(tmp_path: Path) -> None:
         ' "sub_exposure_sec": 1e309, "total_minutes": 10}'
     )
     assert client.post("/api/journal/logs", content=log, headers=headers).status_code == 422
+
+
+def test_naive_datetimes_are_rejected_with_422(tmp_path: Path) -> None:
+    """Audit M4 : une date sans fuseau donne 422 (et non 500) sur evaluate et l'export PDF."""
+    client = _make_client(tmp_path)
+    body = _plan_body(client, target_count=1)
+    plan = client.post("/api/planner/plan", json=body).json()["plans"][0]
+    slot = plan["slots"][0]
+    naive_start = datetime.fromisoformat(slot["start_utc"]).replace(tzinfo=None).isoformat()
+    res = client.post(
+        "/api/planner/evaluate",
+        json={
+            "site_id": body["site_id"],
+            "rig_id": body["rig_id"],
+            "night_date": body["night_date"],
+            "slots": [
+                {
+                    "target_id": slot["target"]["id"],
+                    "start_utc": naive_start,
+                    "end_utc": slot["end_utc"],
+                }
+            ],
+        },
+    )
+    assert res.status_code == 422
+    slot["start_utc"] = naive_start
+    res = client.post(
+        "/api/exports/pdf",
+        json={
+            "site_id": body["site_id"],
+            "rig_id": body["rig_id"],
+            "night_date": body["night_date"],
+            "plan": plan,
+        },
+    )
+    assert res.status_code == 422

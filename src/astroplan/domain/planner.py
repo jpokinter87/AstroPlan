@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from pydantic import BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field
 
 from astroplan.domain.astronomy import (
     compute_moon_ephemeris,
@@ -71,8 +71,8 @@ class PlanRequest(BaseModel):
 
 class CustomSlotSpec(BaseModel):
     target_id: str
-    start_utc: datetime
-    end_utc: datetime
+    start_utc: AwareDatetime
+    end_utc: AwareDatetime
     camera_pa_deg: float | None = None
 
 
