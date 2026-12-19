@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -233,7 +234,7 @@ def _best_subinterval(
         s = max(iv_s, win_start_min)
         e = min(iv_e, win_end_min)
         dur = e - s
-        if dur >= min_slot_min and dur > best_dur:
+        if dur >= min_slot_min - 1e-6 and dur > best_dur:
             i0 = max(0, round(s / cand.step_minutes))
             i1 = min(len(cand.alt_samples), max(i0 + 1, round(e / cand.step_minutes) + 1))
             seg = cand.alt_samples[i0:i1]
@@ -418,7 +419,7 @@ def _optimize_schedule(
     pinned_ids: set[str],
     excluded_ids: set[str],
 ) -> list[tuple[_CandidateData, float, float, float, float]] | None:
-    """Recherche heuristique (grille 15 min + top-K par fenêtre) pour 1 à 4 cibles sur la nuit."""
+    """Recherche heuristique (grille ≤ 15 min + top-K par fenêtre) pour 1 à 4 cibles sur la nuit."""
     active = [c for c in pool if c.target.id not in excluded_ids]
     if len(active) < target_count:
         return None
@@ -438,13 +439,16 @@ def _optimize_schedule(
             return None
         return [(best_1[1], best_1[2], best_1[3], best_1[4], best_1[5])]
 
-    # Discrétisation en pas de 15 minutes
-    tick = 15.0
+    # Discrétisation en pas d'au plus 15 minutes, choisi pour que (créneau + transition) en
+    # soit un multiple : des créneaux minimaux accolés tombent alors exactement sur la grille
+    # (sinon 4 x 45 min + 3 x 5 min = 195 min exigeaient 215 min de nuit, audit R1).
+    period = min_slot_min + transition_min
+    tick = period / math.ceil(period / 15.0)
     ticks: list[float] = []
-    t = min_slot_min
-    while t <= night_dur - min_slot_min:
-        ticks.append(t)
-        t += tick
+    n = 0
+    while min_slot_min + n * tick <= night_dur - min_slot_min + 1e-6:
+        ticks.append(min_slot_min + n * tick)
+        n += 1
     if not ticks:
         return None
 

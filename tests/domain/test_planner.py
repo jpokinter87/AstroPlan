@@ -369,3 +369,56 @@ def test_four_targets_when_three_targets_dominate_every_window() -> None:
         ids = [sl.target.id for sl in plan.slots]
         assert len(ids) == 4
         assert len(set(ids)) == 4
+
+
+def test_short_night_fits_back_to_back_slots() -> None:
+    """Audit R1 : 4 x 45 min + 3 x 5 min = 195 min tiennent dans une nuit de 208 min.
+
+    Même chose en mode 3 (3 x 60 min + 2 x 5 min = 190 min).
+    """
+    site = Site(
+        id="lyon",
+        name="Lyon",
+        latitude_deg=45.75,
+        longitude_deg=4.85,
+        horizon_points=[HorizonPoint(azimuth_deg=0.0, altitude_deg=20.0)],
+    )
+    rig = Rig(
+        id="s50",
+        name="Seestar S50",
+        focal_length_mm=250.0,
+        aperture_mm=50.0,
+        sensor_width_mm=3.13,
+        sensor_height_mm=5.57,
+        pixel_size_um=2.9,
+        allow_camera_rotation=False,
+    )
+    targets = [
+        Target(
+            id=f"T{i}",
+            object_type=ObjectType.HII,
+            ra_deg=270.0,
+            dec_deg=65.0,
+            major_axis_arcmin=30.0,
+            minor_axis_arcmin=25.0,
+            magnitude=7.0,
+            curated_rank=i,
+        )
+        for i in range(1, 7)
+    ]
+    for count, slot_min in ((4, 45), (3, 60)):
+        resp = plan_night(
+            PlanRequest(
+                site=site,
+                rig=rig,
+                night_date=date(2026, 7, 9),
+                target_count=count,
+                min_slot_minutes=slot_min,
+            ),
+            targets,
+        )
+        needed = count * slot_min + (count - 1) * 5
+        assert needed <= resp.night_bounds.duration_minutes < needed + 20
+        assert resp.plans, (count, slot_min, resp.night_bounds.duration_minutes)
+        for plan in resp.plans:
+            assert len({sl.target.id for sl in plan.slots}) == count
