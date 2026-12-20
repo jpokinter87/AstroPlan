@@ -45,9 +45,10 @@ def inline(text: str, keep_bold: bool = True) -> str:
 
 
 class ManualPDF(FPDF):
-    def __init__(self, version: str) -> None:
+    def __init__(self, version: str, title: str = "Manuel d'utilisation") -> None:
         super().__init__(format="A4")
         self.version = version
+        self.title_text = title
         self._in_table = False
         self.alias_nb_pages()
         self.set_margins(20, 15, 20)
@@ -62,7 +63,7 @@ class ManualPDF(FPDF):
         if self.page_no() > 1:
             self.set_font("DejaVu", "", 7)
             self.set_text_color(120, 120, 120)
-            self.cell(0, 5, f"AstroPlan v{self.version} — Manuel d'utilisation", align="C")
+            self.cell(0, 5, f"AstroPlan v{self.version} — {self.title_text}", align="C")
             self.ln(8)
 
     def footer(self) -> None:
@@ -80,7 +81,7 @@ class ManualPDF(FPDF):
         self.ln(4)
         self.set_font("DejaVu", "B", 18)
         self.set_text_color(70, 70, 70)
-        self.cell(0, 12, "Manuel d'utilisation", align="C", new_x="LMARGIN", new_y="NEXT")
+        self.cell(0, 12, self.title_text, align="C", new_x="LMARGIN", new_y="NEXT")
         self.ln(20)
         self.set_font("DejaVu", "", 11)
         self.set_text_color(90, 90, 90)
@@ -298,11 +299,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--src", type=Path, default=ROOT / "docs" / "manuel-utilisation.md")
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "manuel-utilisation.pdf")
+    parser.add_argument("--title", default="Manuel d'utilisation")
     args = parser.parse_args()
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
         "version"
     ]
-    pdf = ManualPDF(version)
+    pdf = ManualPDF(version, args.title)
     render(args.src.read_text(encoding="utf-8"), pdf, args.src.parent)
     pdf.output(str(args.out))
     print(f"{args.out.relative_to(ROOT)} : {pdf.page_no()} pages (v{version})")
