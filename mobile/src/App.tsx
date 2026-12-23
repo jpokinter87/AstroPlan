@@ -148,7 +148,9 @@ export function App() {
       .then(() => {
         setBootSteps((s) => finishSteps(s, sinceBoot()));
         setBoot({ phase: "ready" });
-        void checkForUpdate(__APP_VERSION__).then(setUpdate);
+        // La version web est toujours à jour : l'APK n'est proposé que sur Android.
+        if (native) void checkForUpdate(__APP_VERSION__).then(setUpdate);
+        else void navigator.storage?.persist?.(); // limite l'effacement des données par iOS
       })
       .catch((err: unknown) => setBoot({ phase: "failed", message: String(err) }));
     return () => progress.removeEventListener("step", onStep);

@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+/// <reference types="vite/client" />
 /**
  * Worker qui héberge AstroPlan (Python) : un seul fil, données persistées dans IndexedDB.
  */
@@ -8,7 +9,7 @@ import { bootPython, type LoadPyodide, type Manifest } from "./boot";
 import type { EngineMessage, EngineRequest } from "./protocol";
 import { callApp, syncScheduler } from "./request";
 
-const BASE_URL = new URL("/pyodide/", self.location.origin).href;
+const BASE_URL = new URL(`${import.meta.env.BASE_URL}pyodide/`, self.location.origin).href;
 const SYNC_DELAY_MS = 2000;
 const started = performance.now();
 const queue: EngineRequest[] = [];

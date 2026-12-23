@@ -1,0 +1,11 @@
+{
+  "name": "AstroPlan",
+  "short_name": "AstroPlan",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1a1612",
+  "theme_color": "#1a1612",
+  "icons": [{ "src": "img/apple-touch-icon.png", "sizes": "512x512", "type": "image/png" }]
+}
