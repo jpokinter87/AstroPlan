@@ -25,7 +25,7 @@ même sans Internet. Ce manuel vous guide pas à pas, de l'installation à votre
 8. [Choisir ses cibles dans le Catalogue](#8-choisir-ses-cibles-dans-le-catalogue)
 9. [Suivre ses projets dans le Journal](#9-suivre-ses-projets-dans-le-journal)
 10. [Sur le terrain](#10-sur-le-terrain)
-11. [AstroPlan sur le téléphone (Android)](#11-astroplan-sur-le-téléphone-android)
+11. [AstroPlan sur le téléphone (Android)](#11-astroplan-sur-le-téléphone-android), dont [Relever l'horizon au viseur](#relever-lhorizon-au-viseur)
 12. [En cas de problème](#12-en-cas-de-problème)
 13. [Petit lexique](#13-petit-lexique)
 
@@ -205,6 +205,12 @@ arbres, toits et murs**.
     bleu ou couvert), permet de **retoucher la courbe directement à la souris sur la photo**, puis
     génère un profil simplifié avec marge de sécurité (`+2°` par défaut). La photo est traitée
     uniquement dans votre navigateur (jamais envoyée ni stockée).
+- **Sur place, avec le viseur du téléphone Android** : la caméra du téléphone suit le haut de vos
+  obstacles pendant que vous tournez sur vous-même à l'emplacement du trépied, sans photo ni
+  relevé à la main. Le pas à pas est au chapitre 11,
+  [Relever l'horizon au viseur](#relever-lhorizon-au-viseur). Pour utiliser ensuite cet horizon
+  sur le PC, exportez la configuration du téléphone et importez-la sur le PC (voir
+  [Recopier sa configuration sur un autre appareil](#recopier-sa-configuration-sur-un-autre-appareil)).
 - **Manuel sur le graphique** : **cliquez** pour ajouter un obstacle, **glissez** un point pour
   l'ajuster, **clic droit** pour le supprimer.
 - **Importer un fichier** avec **Importer horizon** :
@@ -565,7 +571,7 @@ viseur reprend alors la position GPS du téléphone.
   finira dessus, c'est lui qui sert à refermer le tour.
 - **Choisissez la référence de calage** selon le moment :
 
-| Situation | Référence | Comment viser |
+| Situation | Calage | Comment viser |
 |---|---|---|
 | Jour, Soleil dégagé et assez haut | **Mon ombre** | dos au Soleil, le haut de l'ombre de votre tête |
 | Nuit, Lune levée | **Lune** | la Lune au centre de la croix |
@@ -600,6 +606,8 @@ terminant. Sans GPS, il utilise les coordonnées du site.
    l'horizon existant (un tour complet remplace tout). Vérifiez le graphique, retouchez au doigt si
    besoin, puis **Enregistrer**.
 
+![À gauche, le viseur après la fermeture du tour ; à droite, l'horizon relevé dans la fiche du site](images/manuel/viseur-horizon.jpg)
+
 **Retoucher le graphique** : un simple glissement sur le graphique fait défiler la fiche ; un
 **appui long** le passe en mode modification (graphique détouré) : glissez un point, touchez
 pour ajouter un obstacle, **Supprimer** retire le point choisi, puis **Terminer**.
@@ -616,7 +624,7 @@ est conservé.
 **Arbres sans feuilles** : décidez si vous suivez la cime des branches ou la masse plus dense,
 et gardez le même choix d'un relevé à l'autre (et avec une photo panoramique).
 
-**Précision attendue** (essais du 19/12/2026, jardin de Vauréal) : avec le calage et la
+**Précision attendue** (essais du 19/12/2026) : avec le calage et la
 fermeture, plusieurs relevés concordent entre eux et avec la photo panoramique à 1 ou 2° près en
 azimut ; un tour non refermé peut dériver de 5° ou plus.
 

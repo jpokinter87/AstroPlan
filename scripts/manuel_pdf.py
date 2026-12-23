@@ -4,7 +4,7 @@ Usage (depuis la racine du dépôt) :
     uv run --with fpdf2 python scripts/manuel_pdf.py
 
 fpdf2 n'est pas une dépendance d'AstroPlan : `--with fpdf2` le fournit le temps de la commande.
-Le Markdown pris en charge est celui du manuel : titres `##`/`###`, paragraphes, listes
+Le Markdown pris en charge est celui du manuel : titres `##`/`###`/`####`, paragraphes, listes
 (à puces ou numérotées, imbriquées), tableaux, blocs de code, citations `>`, gras, liens et
 images seules sur leur ligne `![légende](chemin)` (captures : scripts/captures_manuel.py).
 """
@@ -104,6 +104,13 @@ class ManualPDF(FPDF):
         self.set_font("DejaVu", "B", 12)
         self.set_text_color(50, 50, 50)
         self.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
+        self.ln(1)
+
+    def h3(self, text: str) -> None:
+        self.ln(2)
+        self.set_font("DejaVu", "B", 10)
+        self.set_text_color(50, 50, 50)
+        self.cell(0, 6, text, new_x="LMARGIN", new_y="NEXT")
         self.ln(1)
 
     def body(self, text: str) -> None:
@@ -257,6 +264,10 @@ def render(markdown: str, pdf: ManualPDF, base_dir: Path) -> None:
         elif stripped.startswith("### "):
             flush()
             pdf.h2(inline(stripped[4:], keep_bold=False))
+            i += 1
+        elif stripped.startswith("#### "):
+            flush()
+            pdf.h3(inline(stripped[5:], keep_bold=False))
             i += 1
         elif stripped.startswith(">"):
             flush()

@@ -1,6 +1,6 @@
 # Simplification des horizons (viseur et bouton « Simplifier ») — conception
 
-*Cadré avec JP le 19/12/2026, après les relevés au viseur du jardin de Vauréal.*
+*Cadré avec JP le 19/12/2026, après les relevés au viseur du jardin.*
 
 ## Besoin
 
@@ -9,7 +9,7 @@ la simplification actuelle (Ramer-Douglas-Peucker, tolérance 1°) prend pour de
 
 1. un **lissage automatique** des relevés au viseur ;
 2. un **bouton « Simplifier »** avec une finesse réglable, applicable à **tout horizon déjà
-   enregistré**, sur le **téléphone et le PC** (le PC porte « jardin Vauréal »).
+   enregistré**, sur le **téléphone et le PC** (le PC porte « jardin »).
 
 ## Méthode (commune)
 
@@ -18,7 +18,7 @@ la simplification actuelle (Ramer-Douglas-Peucker, tolérance 1°) prend pour de
 2. Arrondi à 0,5°, puis **Ramer-Douglas-Peucker** existant (`simplifyHorizonRdp`, azimut pondéré
    0,25).
 
-Essai sur « jardin Vauréal » (39 points) : médiane 5° puis tolérance 0,8 / 1,5 / 2,5° →
+Essai sur « jardin » (39 points) : médiane 5° puis tolérance 0,8 / 1,5 / 2,5° →
 30 / 23 / 17 points.
 
 Limite assumée : un obstacle de moins de ~3° de large (poteau) peut disparaître ou baisser.
@@ -53,4 +53,4 @@ l'import de fichiers ni du panorama.
 - Tests : médiane (pic isolé effacé, marche conservée, bords), `simplifyHorizon` (horizon plat →
   peu de points, marche conservée, jonction 359°→0°), viseur (zigzag de tremblement effacé).
 - Vérifications habituelles vertes (mobile, frontend, Python inchangé).
-- Captures : bouton sur le PC et sur le téléphone ; « jardin Vauréal » simplifié par JP lui-même.
+- Captures : bouton sur le PC et sur le téléphone ; « jardin » simplifié par JP lui-même.

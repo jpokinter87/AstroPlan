@@ -10,7 +10,7 @@ photo ni réglage manuel du Nord ou de l'échelle verticale (les deux points pé
 « panorama 360° » du PC). Le téléphone vise avec sa caméra : l'inclinaison donne la hauteur, la
 rotation donne l'azimut.
 
-## Ce que les essais ont montré (Vauréal, 18/12/2026, référence : la Lune)
+## Ce que les essais ont montré (18/12/2026, référence : la Lune)
 
 | Mesure | Résultat |
 |---|---|

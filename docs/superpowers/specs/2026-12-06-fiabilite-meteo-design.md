@@ -2,7 +2,7 @@
 
 ## Besoin
 
-Nuit du 6 au 7/12/2026 à Vauréal : AstroPlan annonce un ciel couvert (87–100 % de nuages bas),
+Nuit du 6 au 7/12/2026 : AstroPlan annonce un ciel couvert (87–100 % de nuages bas),
 Clear Outside un ciel partiellement couvert (31–44 %). Diagnostic : Open-Meteo « best match »
 suit ici le modèle ICON (DWD), alors que Météo-France, ECMWF et GFS prévoient un ciel dégagé et
 UKMO un ciel mitigé. AstroPlan affiche un seul modèle sans dire qu'il est contredit.
