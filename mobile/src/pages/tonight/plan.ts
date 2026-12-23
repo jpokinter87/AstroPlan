@@ -20,6 +20,10 @@ export interface PlanOptions {
   excludeCompleted: boolean;
   /** Types cumulables ; liste vide = tous. */
   objectTypes: ObjectType[];
+  /** Constellations cumulables (abréviations IAU) ; liste vide = toutes. */
+  constellations: string[];
+  /** Privilégier les cibles les plus éloignées de la Lune. */
+  farFromMoon: boolean;
   /** Programme limité à la fenêtre la plus dégagée de la prévision (comme sur le PC). */
   clearWindowOnly: boolean;
 }
@@ -32,6 +36,8 @@ export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
   allowMosaics: true,
   excludeCompleted: false,
   objectTypes: [],
+  constellations: [],
+  farFromMoon: false,
   clearWindowOnly: false,
 };
 
@@ -54,11 +60,13 @@ export function changedOptionCount(options: PlanOptions): number {
     "twilightMode",
     "allowMosaics",
     "excludeCompleted",
+    "farFromMoon",
   ] as const;
   const suggested = withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount).minSlotMinutes;
   return (
     keys.filter((k) => options[k] !== DEFAULT_PLAN_OPTIONS[k]).length +
     (options.objectTypes.length > 0 ? 1 : 0) +
+    (options.constellations.length > 0 ? 1 : 0) +
     (options.minSlotMinutes !== suggested ? 1 : 0)
   );
 }

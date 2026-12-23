@@ -28,6 +28,8 @@ describe("TargetsPage (m9)", () => {
           visibleOnly: true,
           curatedOnly: true,
           objectTypes: [],
+          constellations: [],
+          sort: "default",
           season: "current",
         } as never}
         onFilters={() => undefined}

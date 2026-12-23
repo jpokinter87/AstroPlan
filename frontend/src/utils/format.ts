@@ -114,6 +114,28 @@ export function parseNumberInput(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+export type CatalogSort = "default" | "moon";
+
+/** Tri « loin de la Lune » : Lune couchée d'abord (aucune gêne), non visibles en dernier. */
+export function sortCatalogItems<
+  T extends { total_visible_minutes: number; min_moon_separation_deg: number | null },
+>(items: T[], sort: CatalogSort): T[] {
+  if (sort === "default") return items;
+  const rank = (i: T) => (i.total_visible_minutes > 0 ? (i.min_moon_separation_deg ?? 180) : -1);
+  return [...items].sort((a, b) => rank(b) - rank(a));
+}
+
+/** « Lune à 97° » pendant la visibilité de la cible, ou « sans Lune » ; vide si non visible. */
+export function moonDistanceLabel(item: {
+  total_visible_minutes: number;
+  min_moon_separation_deg: number | null;
+}): string {
+  if (item.total_visible_minutes <= 0) return "";
+  return item.min_moon_separation_deg === null
+    ? "sans Lune"
+    : `Lune à ${item.min_moon_separation_deg.toFixed(0)}°`;
+}
+
 export type MosaicFilter = "all" | "single" | "mosaic";
 
 /** Filtre de cadrage du catalogue : un seul champ (`single`), mosaïque (`mosaic`) ou tous. */

@@ -317,6 +317,10 @@ Toujours dans **Planifier** :
 3. Options utiles :
    - **Crépuscule** : *Astronomique* pour une vraie nuit noire (conseillé).
    - **Min / objet** : durée minimale consacrée à chaque objet.
+   - **Constellation** : limite le programme à une ou plusieurs constellations, par exemple
+     Céphée et Cassiopée.
+   - **Le plus loin possible de la Lune** : à cocher autour de la Pleine Lune ; AstroPlan
+     privilégie les cibles les plus éloignées d'elle. Leur score affiché ne change pas.
    - **Autoriser mosaïques** : décochez si vous ne voulez pas assembler plusieurs images.
    - **Planifier sur la fenêtre dégagée** : limite le programme aux heures sans nuages prévues.
 4. Cliquez sur **Planifier la soirée**.
@@ -363,6 +367,8 @@ les plus utiles pour débuter :
 | **Saison** | cibles bien placées ce mois-ci, ou un mois de votre choix |
 | **Direction** | cibles qui culminent dans une direction dégagée chez vous (ex. S) |
 | **Type d'objet** | galaxies, nébuleuses, amas… ; plusieurs types peuvent être cochés ensemble |
+| **Constellation** | une ou plusieurs constellations, par exemple Céphée et Cassiopée |
+| **Trier par** | *Le plus loin de la Lune* met en tête les cibles les moins gênées ; leur distance à la Lune s'affiche |
 
 Le badge **☾ Lune** signale une cible gênée par la Lune ce soir.
 
@@ -479,8 +485,8 @@ L'application ne se trouve pas sur le Play Store. On l'installe depuis la page d
 
 | Onglet | Ce qu'on y fait |
 |---|---|
-| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. **Sessions** garde le programme pour plus tard (voir ci-dessous). |
-| **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres. Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer), ou **Cadrage** pour vérifier le cadrage (voir ci-dessous). |
+| **Ce soir** | Choisir 1 à 4 cibles : le programme de la nuit se calcule tout seul. **Options** permet de choisir des constellations ou de s'éloigner le plus possible de la Lune. Le bandeau météo résume la nuit (voir ci-dessous). Touchez la courbe pour lire l'heure, la hauteur et la marge au-dessus de l'horizon ; faites glisser les poignées de la frise pour ajuster les créneaux. **Sessions** garde le programme pour plus tard (voir ci-dessous). |
+| **Cibles** | Tout le catalogue : recherche, puces Visibles, Débutant, Mon ciel, Saison, et plus de filtres (constellation, tri par distance à la Lune…). Une cible ouvre sa fiche ; touchez la photo pour la voir en grand (pincer pour zoomer), ou **Cadrage** pour vérifier le cadrage (voir ci-dessous). |
 | **Réglages** | Sites (position GPS, horizon dessiné au doigt, importé ou relevé au viseur), matériel, échange de configuration, thème. |
 
 En haut de l'écran, touchez le site, le matériel ou la date pour en changer. Le bouton

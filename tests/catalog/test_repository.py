@@ -127,3 +127,18 @@ def test_bundled_extended_catalog_has_ldn1221() -> None:
     assert target is not None
     assert target.extended
     assert target.constellation == "Cep"
+
+
+def test_search_filters_by_several_constellations() -> None:
+    repo = get_default_catalog()
+    found = repo.search("", curated_only=True, constellations=["Cep", "cas"], limit=500)
+    assert {t.constellation for t in found} == {"Cep", "Cas"}
+
+
+def test_serpens_halves_are_one_constellation() -> None:
+    """OpenNGC coupe le Serpent en Se1 (Tête) et Se2 (Queue) : une seule constellation, Ser."""
+    repo = get_default_catalog()
+    assert not {t.constellation for t in repo.list_all()} & {"Se1", "Se2"}
+    m5 = repo.get("M5")
+    assert m5 is not None
+    assert m5 in repo.search("", constellations=["Ser"], limit=500)

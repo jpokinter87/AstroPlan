@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from enum import StrEnum
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
 
 class RigCategory(StrEnum):
@@ -186,6 +186,12 @@ class Target(BaseModel):
     # Surcharges optionnelles du catalogue curé (sinon estimées, cf. domain/requirements.py).
     min_sky: SkyLevel | None = None
     integration_hours: tuple[float, float] | None = None
+
+    @field_validator("constellation")
+    @classmethod
+    def _merge_serpens(cls, value: str) -> str:
+        """OpenNGC coupe le Serpent en Se1 (Tête) et Se2 (Queue) : une seule constellation."""
+        return "Ser" if value in ("Se1", "Se2") else value
 
 
 class VisibilityInterval(BaseModel):

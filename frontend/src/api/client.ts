@@ -165,6 +165,7 @@ export const api = {
     twilightMode?: TwilightMode;
     q?: string;
     objectTypes?: ObjectType[];
+    constellations?: string[];
     curatedOnly?: boolean;
     visibleOnly?: boolean;
   }) => {
@@ -178,6 +179,7 @@ export const api = {
       visible_only: String(params.visibleOnly ?? true),
     });
     for (const ot of params.objectTypes ?? []) sp.append("object_type", ot);
+    for (const co of params.constellations ?? []) sp.append("constellation", co);
     return request<CatalogTonightResponse>(`/api/catalog/tonight?${sp.toString()}`);
   },
   getTargetDetail: (
@@ -238,6 +240,8 @@ export const api = {
     allow_mosaics: boolean;
     pinned_target_ids: string[];
     object_types: ObjectType[] | null;
+    constellations: string[] | null;
+    far_from_moon: boolean;
     exclude_completed: boolean;
     window_start_utc?: string;
     window_end_utc?: string;

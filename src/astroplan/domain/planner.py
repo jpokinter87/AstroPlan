@@ -50,6 +50,11 @@ NARROWBAND_FILTERS = {
 }
 
 
+# Poids de l'éloignement de la Lune (180° = tous les points) quand `far_from_moon` est demandé :
+# 10° de plus valent ~5,5 points, de quoi l'emporter sur les autres critères sans les ignorer.
+FAR_FROM_MOON_WEIGHT = 100.0
+
+
 class PlanRequest(BaseModel):
     site: Site
     rig: Rig
@@ -61,6 +66,10 @@ class PlanRequest(BaseModel):
     allow_mosaics: bool = True
     pinned_target_ids: list[str] = Field(default_factory=list)
     object_types: list[ObjectType] | None = None
+    # Abréviations IAU (« Cep », « Cas ») ; vide = tout le ciel
+    constellations: list[str] | None = None
+    # Privilégier les cibles les plus éloignées de la Lune (Pleine Lune)
+    far_from_moon: bool = False
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     # Fenêtre optionnelle (ex. fenêtre dégagée météo) à laquelle restreindre la planification
@@ -206,7 +215,9 @@ class _CandidateData:
     target: Target
     vis: TargetVisibility
     framing: FramingAnalysis
-    static_score: float  # framing + conditions + interest + journal (indépendant des bornes)
+    # framing + conditions + interest + journal (indépendant des bornes), + éloignement de la
+    # Lune si demandé : ce bonus oriente le choix, il n'entre pas dans la note affichée
+    static_score: float
     intervals_min: list[tuple[float, float]]  # intervalles [start_min, end_min] depuis night_start
     alt_samples: list[float]  # altitudes échantillonnées
     step_minutes: float
@@ -718,12 +729,15 @@ def _build_candidates(
     warnings: list[str] = []
     pinned_set = set(request.pinned_target_ids)
     type_filter = set(request.object_types) if request.object_types else None
+    const_filter = set(request.constellations) if request.constellations else None
 
     filtered_targets: list[Target] = []
     for t in targets:
         is_pinned = t.id in pinned_set
         if not is_pinned:
             if type_filter is not None and t.object_type not in type_filter:
+                continue
+            if const_filter is not None and t.constellation not in const_filter:
                 continue
             proj = project_statuses.get(t.id)
             if (
@@ -781,6 +795,10 @@ def _build_candidates(
             + 0.15 * _score_interest(t)
             + 0.05 * _score_journal(p_status)
         )
+        if request.far_from_moon:
+            # None : Lune couchée tant que la cible est visible, donc aucune gêne
+            sep = vis.min_moon_separation_deg
+            static += FAR_FROM_MOON_WEIGHT * (180.0 if sep is None else sep) / 180.0
         candidates.append(
             _CandidateData(
                 target=t,
@@ -922,6 +940,12 @@ def plan_night(
             "Aucun plan ne satisfait tous les critères pour cette nuit "
             "(vérifier la durée minimale par objet, l'horizon ou les cibles épinglées)."
         )
+        if request.constellations and len(candidates) < request.target_count:
+            warnings.append(
+                f"Cibles possibles dans les constellations choisies : {len(candidates)}, pour "
+                f"{request.target_count} demandée(s). Ajouter une constellation ou réduire le "
+                "nombre d'objets."
+            )
 
     return PlanResponse(
         night_bounds=display_bounds,

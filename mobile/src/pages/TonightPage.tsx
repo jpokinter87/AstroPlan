@@ -113,6 +113,8 @@ export function TonightPage(props: {
         allow_mosaics: options.allowMosaics,
         pinned_target_ids: pins ? pins.split(",") : [],
         object_types: options.objectTypes.length ? options.objectTypes : null,
+        constellations: options.constellations.length ? options.constellations : null,
+        far_from_moon: options.farFromMoon,
         exclude_completed: options.excludeCompleted,
         ...(winStart && winEnd ? { window_start_utc: winStart, window_end_utc: winEnd } : {}),
       })

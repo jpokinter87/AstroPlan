@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
 import type { Site, Target, TargetNightDetail, TargetSeason, TwilightMode } from "@shared/types/astro";
+import { constellationName } from "@shared/utils/constellations";
 import {
   fitsSky,
   formatDuration,
@@ -104,7 +105,7 @@ export function TargetScreen(props: {
           </div>
           <div className="m-target-badges">
             <span className="m-badge">{OBJECT_TYPE_LABELS[t.object_type]}</span>
-            {t.constellation && <span className="m-badge">{t.constellation}</span>}
+            {t.constellation && <span className="m-badge">{constellationName(t.constellation)}</span>}
             <span className="m-badge">
               {t.major_axis_arcmin.toFixed(0)}′ × {t.minor_axis_arcmin.toFixed(0)}′
             </span>

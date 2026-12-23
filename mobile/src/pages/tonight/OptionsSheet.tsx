@@ -1,5 +1,5 @@
 import type { TwilightMode } from "@shared/types/astro";
-import { Chips, TypeChips } from "../../shell/Chips";
+import { Chips, ConstellationChips, TypeChips } from "../../shell/Chips";
 import { Sheet } from "../../shell/Sheet";
 import { DEFAULT_PLAN_OPTIONS, withTargetCount, type PlanOptions } from "./plan";
 
@@ -56,6 +56,19 @@ export function OptionsSheet(props: {
         label="Type de cible (cumulable)"
         value={options.objectTypes}
         onChange={(objectTypes) => onOptions({ objectTypes })}
+      />
+      <Chips
+        label="Distance à la Lune"
+        options={[
+          ["any", "Indifférente"],
+          ["far", "Le plus loin possible"],
+        ]}
+        value={options.farFromMoon ? "far" : "any"}
+        onPick={(v) => onOptions({ farFromMoon: v === "far" })}
+      />
+      <ConstellationChips
+        value={options.constellations}
+        onChange={(constellations) => onOptions({ constellations })}
       />
       <div className="m-row">
         <button

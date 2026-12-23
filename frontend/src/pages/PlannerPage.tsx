@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
+import { ConstellationMultiSelect } from "../components/ConstellationMultiSelect";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightTimeline, type SlotTimeRange } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
@@ -86,6 +87,8 @@ export function PlannerPage({
   const [useClearWindow, setUseClearWindow] = useState<boolean>(false);
   const [excludeCompleted, setExcludeCompleted] = useState<boolean>(false);
   const [typeFilter, setTypeFilter] = useState<ObjectType[]>([]);
+  const [constellations, setConstellations] = useState<string[]>([]);
+  const [farFromMoon, setFarFromMoon] = useState<boolean>(false);
 
   const [pinQuery, setPinQuery] = useState("");
   const [pinMatches, setPinMatches] = useState<Target[]>([]);
@@ -197,6 +200,8 @@ export function PlannerPage({
         allow_mosaics: allowMosaics,
         pinned_target_ids: pinnedTargetIds,
         object_types: typeFilter.length ? typeFilter : null,
+        constellations: constellations.length ? constellations : null,
+        far_from_moon: farFromMoon,
         exclude_completed: excludeCompleted,
         ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
       });
@@ -524,6 +529,22 @@ export function PlannerPage({
               Type de cible
               <TypeMultiSelect value={typeFilter} onChange={setTypeFilter} />
             </div>
+            <div className="field" style={{ width: 200 }}>
+              Constellation
+              <ConstellationMultiSelect value={constellations} onChange={setConstellations} />
+            </div>
+            <label
+              className="row"
+              style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}
+              title="Privilégie les cibles les plus éloignées de la Lune : utile autour de la Pleine Lune"
+            >
+              <input
+                type="checkbox"
+                checked={farFromMoon}
+                onChange={(e) => setFarFromMoon(e.target.checked)}
+              />
+              Le plus loin possible de la Lune
+            </label>
             <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}>
               <input
                 type="checkbox"

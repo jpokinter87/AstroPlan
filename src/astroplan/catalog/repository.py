@@ -178,13 +178,13 @@ class CatalogRepository:
         query: str = "",
         object_types: Sequence[ObjectType] | None = None,
         curated_only: bool = False,
-        constellation: str | None = None,
+        constellations: Sequence[str] | None = None,
         limit: int = 100,
     ) -> list[Target]:
         q_norm = _normalize_text(query)
         q_code = _normalize_code(query) if query.strip() else ""
         type_set = set(object_types) if object_types else None
-        const_norm = _normalize_text(constellation) if constellation else None
+        const_set = {_normalize_text(c) for c in constellations} if constellations else None
 
         def matches(index: list[tuple[Target, str, set[str]]]) -> list[Target]:
             exact_matches: list[Target] = []
@@ -195,7 +195,7 @@ class CatalogRepository:
                     continue
                 if type_set is not None and target.object_type not in type_set:
                     continue
-                if const_norm and _normalize_text(target.constellation) != const_norm:
+                if const_set is not None and _normalize_text(target.constellation) not in const_set:
                     continue
 
                 if not q_norm:

@@ -90,7 +90,7 @@ def search_catalog(
     q: str = "",
     object_type: list[ObjectType] | None = Query(default=None),  # noqa: B008
     curated_only: bool = False,
-    constellation: str | None = None,
+    constellation: list[str] | None = Query(default=None),  # noqa: B008
     limit: int = Query(default=60, ge=1, le=500),
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> list[Target]:
@@ -98,7 +98,7 @@ def search_catalog(
         query=q,
         object_types=object_type,
         curated_only=curated_only,
-        constellation=constellation,
+        constellations=constellation,
         limit=limit,
     )
 
@@ -111,6 +111,7 @@ def catalog_tonight(
     twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL,
     q: str = "",
     object_type: list[ObjectType] | None = Query(default=None),  # noqa: B008
+    constellation: list[str] | None = Query(default=None),  # noqa: B008
     curated_only: bool = True,
     visible_only: bool = True,
     min_visible_minutes: float = Query(default=30.0, ge=0.0),
@@ -128,6 +129,7 @@ def catalog_tonight(
         query=q,
         object_types=object_type,
         curated_only=curated_only and not q.strip(),
+        constellations=constellation,
         limit=limit,
     )
     night_bounds = compute_night_bounds(site, night_date, twilight_mode)

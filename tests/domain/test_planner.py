@@ -422,3 +422,63 @@ def test_short_night_fits_back_to_back_slots() -> None:
         assert resp.plans, (count, slot_min, resp.night_bounds.duration_minutes)
         for plan in resp.plans:
             assert len({sl.target.id for sl in plan.slots}) == count
+
+
+def _full_moon_request(**kw: object) -> PlanRequest:
+    """Pleine Lune du 23/12/2026, haute toute la nuit (entre le Taureau et les Gémeaux)."""
+    return PlanRequest.model_validate(
+        {
+            "site": _site_france(),
+            "rig": _rig_redcat(),
+            "night_date": date(2026, 12, 23),
+            "target_count": 2,
+            "min_slot_minutes": 90,
+            **kw,
+        }
+    )
+
+
+def test_far_from_moon_moves_plan_away_from_the_moon() -> None:
+    """Retour de Serge : par Pleine Lune, viser « le plus loin possible de la Lune »."""
+    curated = get_default_catalog().list_curated()
+
+    def separations(far: bool) -> list[float]:
+        resp = plan_night(_full_moon_request(far_from_moon=far), curated)
+        return [
+            180.0 if sl.min_moon_separation_deg is None else sl.min_moon_separation_deg
+            for sl in resp.plans[0].slots
+        ]
+
+    default, far = separations(False), separations(True)
+    assert sum(far) > sum(default)
+    assert min(far) >= 80.0
+
+
+def test_far_from_moon_keeps_displayed_scores_intrinsic() -> None:
+    """Le critère change le choix des cibles, pas la note affichée d'une même cible."""
+    curated = get_default_catalog().list_curated()
+    pins = {"pinned_target_ids": ["M31"], "target_count": 1}
+    base = plan_night(_full_moon_request(**pins), curated).plans[0]
+    far = plan_night(_full_moon_request(**pins, far_from_moon=True), curated).plans[0]
+    assert far.slots[0].score == base.slots[0].score
+
+
+def test_constellation_filter_restricts_plan_but_keeps_pins() -> None:
+    curated = get_default_catalog().list_curated()
+    resp = plan_night(_full_moon_request(constellations=["Cep", "Cas"]), curated)
+    assert resp.plans
+    for plan in resp.plans:
+        assert {sl.target.constellation for sl in plan.slots} <= {"Cep", "Cas"}
+
+    pinned = plan_night(
+        _full_moon_request(constellations=["Cep"], pinned_target_ids=["M42"]), curated
+    ).plans[0]
+    assert {sl.target.constellation for sl in pinned.slots} == {"Cep", "Ori"}
+
+
+def test_constellation_without_enough_targets_is_explained() -> None:
+    """La Croix du Sud ne se lève jamais à Lyon : l'avertissement nomme la vraie cause."""
+    curated = get_default_catalog().list_curated()
+    resp = plan_night(_full_moon_request(constellations=["Cru"]), curated)
+    assert resp.plans == []
+    assert any("constellation" in w for w in resp.warnings_fr)

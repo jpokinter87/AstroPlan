@@ -896,3 +896,24 @@ def test_evaluate_uses_saved_camera_orientation(tmp_path: Path) -> None:
     )
     assert res.status_code == 200, res.text
     assert res.json()["plan"]["slots"][0]["framing"]["camera_pa_deg"] == 42.0
+
+
+def test_constellation_and_moon_criteria_in_api(tmp_path: Path) -> None:
+    """Retour de Serge : choisir ses constellations et s'éloigner de la Lune."""
+    client = _make_client(tmp_path)
+    ids = {
+        "site_id": client.get("/api/sites").json()[0]["id"],
+        "rig_id": client.get("/api/rigs").json()[0]["rig"]["id"],
+        "night_date": "2026-12-23",
+    }
+    tonight = client.get(
+        "/api/catalog/tonight", params={**ids, "constellation": ["Cep", "Cas"]}
+    ).json()
+    assert {i["target"]["constellation"] for i in tonight["items"]} == {"Cep", "Cas"}
+
+    res = client.post(
+        "/api/planner/plan", json={**ids, "constellations": ["Cas"], "far_from_moon": True}
+    )
+    assert res.status_code == 200
+    slots = res.json()["plans"][0]["slots"]
+    assert {s["target"]["constellation"] for s in slots} == {"Cas"}

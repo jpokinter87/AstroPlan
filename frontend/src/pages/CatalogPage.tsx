@@ -2,6 +2,7 @@ import { type CSSProperties, useEffect, useState } from "react";
 import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
+import { ConstellationMultiSelect } from "../components/ConstellationMultiSelect";
 import { MosaicPreview } from "../components/MosaicPreview";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { TypeMultiSelect } from "../components/TypeMultiSelect";
@@ -17,7 +18,9 @@ import type {
   TargetSeason,
   TwilightMode,
 } from "../types/astro";
+import { constellationName } from "../utils/constellations";
 import {
+  type CatalogSort,
   DIRECTIONS,
   type Direction,
   formatDecDms,
@@ -31,12 +34,14 @@ import {
   matchesMosaicFilter,
   matchesSeason,
   MONTH_NAMES_FR,
+  moonDistanceLabel,
   type MosaicFilter,
   OBJECT_TYPE_LABELS,
   PROJECT_STATUS_LABELS,
   SKY_LEVEL_LABELS,
   SKY_LEVELS,
   seasonSentence,
+  sortCatalogItems,
 } from "../utils/format";
 
 
@@ -75,6 +80,8 @@ export function CatalogPage({
   const [query, setQuery] = useState("");
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedTypes, setSelectedTypes] = useState<ObjectType[]>([]);
+  const [constellations, setConstellations] = useState<string[]>([]);
+  const [sort, setSort] = useState<CatalogSort>("default");
   const [visibleOnly, setVisibleOnly] = useState(true);
   const [curatedOnly, setCuratedOnly] = useState(true);
   const [mosaicFilter, setMosaicFilter] = useState<MosaicFilter>("all");
@@ -103,9 +110,10 @@ export function CatalogPage({
       matchesSeason(seasons, i.target.id, seasonMonth),
   );
   const bortle = activeSite?.bortle_class ?? 9;
-  const items = skyFitOnly
-    ? framedItems.filter((i) => fitsSky(i.requirements, bortle))
-    : framedItems;
+  const items = sortCatalogItems(
+    skyFitOnly ? framedItems.filter((i) => fitsSky(i.requirements, bortle)) : framedItems,
+    sort,
+  );
   const darkerSkyCount = framedItems.length - items.length;
   const activeRig = rigs.find((r) => r.rig.id === activeRigId)?.rig ?? rigs[0]?.rig;
 
@@ -122,6 +130,7 @@ export function CatalogPage({
         twilightMode,
         q: query,
         objectTypes: selectedTypes.length ? selectedTypes : undefined,
+        constellations,
         curatedOnly,
         visibleOnly,
       })
@@ -141,7 +150,7 @@ export function CatalogPage({
     return () => {
       cancelled = true;
     };
-  }, [activeSiteId, activeRigId, nightDate, twilightMode, query, selectedTypes, curatedOnly, visibleOnly]);
+  }, [activeSiteId, activeRigId, nightDate, twilightMode, query, selectedTypes, constellations, curatedOnly, visibleOnly]);
 
   useEffect(() => {
     if (!activeSiteId) return;
@@ -211,6 +220,8 @@ export function CatalogPage({
             {loading ? "..." : `${items.length} cible${items.length > 1 ? "s" : ""}`}
             {activeRig ? ` · ${activeRig.name}` : ""}
             {selectedTypes.length ? ` · ${selectedTypes.join(", ")}` : ""}
+            {constellations.length ? ` · ${constellations.map(constellationName).join(", ")}` : ""}
+            {sort === "moon" ? " · Loin de la Lune" : ""}
             {beginnerOnly ? " · Débutant" : ""}
             {skyFitOnly ? ` · Bortle ≤ ${bortle}` : ""}
           </span>
@@ -239,6 +250,17 @@ export function CatalogPage({
           Type d'objet
           <TypeMultiSelect value={selectedTypes} onChange={setSelectedTypes} />
         </div>
+        <div className="field" style={{ width: 200 }}>
+          Constellation
+          <ConstellationMultiSelect value={constellations} onChange={setConstellations} />
+        </div>
+        <label className="field" style={{ width: 250 }}>
+          Trier par
+          <select value={sort} onChange={(e) => setSort(e.target.value as CatalogSort)}>
+            <option value="default">Sélection AstroPlan</option>
+            <option value="moon">Le plus loin de la Lune</option>
+          </select>
+        </label>
         <label className="field" style={{ width: 200 }}>
           Cadrage
           <select
@@ -363,6 +385,9 @@ export function CatalogPage({
                     {item.framing.total_panels > 1
                       ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
                       : ""}
+                    {sort === "moon" && moonDistanceLabel(item)
+                      ? ` · ${moonDistanceLabel(item)}`
+                      : ""}
                   </div>
                 </div>
                 <div className="col" style={{ gap: "0.25rem", alignItems: "flex-end" }}>
@@ -410,7 +435,7 @@ export function CatalogPage({
                         {OBJECT_TYPE_LABELS[detail.target.object_type]}
                       </span>
                       {detail.target.constellation && (
-                        <span className="badge">Constellation {detail.target.constellation}</span>
+                        <span className="badge">{constellationName(detail.target.constellation)}</span>
                       )}
                       <span className="badge mono">
                         {detail.target.major_axis_arcmin.toFixed(1)}' ×{" "}

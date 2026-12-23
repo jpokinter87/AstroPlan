@@ -11,6 +11,7 @@ import {
   matchesDirection,
   matchesMosaicFilter,
   matchesSeason,
+  moonDistanceLabel,
   normalizeMapClick,
   objectTypesLabel,
   paFromAsiairDeg,
@@ -19,6 +20,7 @@ import {
   sectorCrossings,
   SKY_CHOICES,
   skyLevelForBortle,
+  sortCatalogItems,
   todayIsoDate,
   toggleObjectType,
   formatRaHms,
@@ -240,5 +242,28 @@ describe("formatRaHms (m6 : pas de « 60s »)", () => {
     expect(formatRaHms(14.9999)).toBe("01h 00m 00s");
     expect(formatRaHms(359.9999)).toBe("00h 00m 00s");
     expect(formatRaHms(83.6331)).toBe("05h 34m 32s");
+  });
+});
+
+describe("tri du catalogue par distance à la Lune", () => {
+  const item = (id: string, sep: number | null, minutes = 120) => ({
+    id,
+    min_moon_separation_deg: sep,
+    total_visible_minutes: minutes,
+  });
+  const items = [item("près", 8.6), item("cachée", null, 0), item("loin", 106.4), item("couchée", null)];
+
+  it("met les plus éloignées d'abord et les non visibles à la fin", () => {
+    expect(sortCatalogItems(items, "moon").map((i) => i.id)).toEqual([
+      "couchée",
+      "loin",
+      "près",
+      "cachée",
+    ]);
+    expect(sortCatalogItems(items, "default")).toBe(items);
+  });
+
+  it("affiche la distance", () => {
+    expect(items.map(moonDistanceLabel)).toEqual(["Lune à 9°", "", "Lune à 106°", "sans Lune"]);
   });
 });

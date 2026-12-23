@@ -35,6 +35,8 @@ describe("changedOptionCount", () => {
     const opts = { ...DEFAULT_PLAN_OPTIONS, minSlotMinutes: 45, allowMosaics: false };
     expect(changedOptionCount(opts)).toBe(2);
     expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, objectTypes: ["RN", "DN"] })).toBe(1);
+    const serge = { ...DEFAULT_PLAN_OPTIONS, constellations: ["Cep", "Cas"], farFromMoon: true };
+    expect(changedOptionCount(serge)).toBe(2);
   });
 });
 

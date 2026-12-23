@@ -116,6 +116,8 @@ class ApiPlanRequest(BaseModel):
     pinned_target_ids: list[str] = Field(default_factory=list)
     pinned_free_targets: list[FreeTargetSpec] = Field(default_factory=list, max_length=4)
     object_types: list[ObjectType] | None = None
+    constellations: list[str] | None = None
+    far_from_moon: bool = False
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     window_start_utc: AwareDatetime | None = None
@@ -188,6 +190,8 @@ def generate_plan(
         allow_mosaics=req.allow_mosaics,
         pinned_target_ids=resolved_pins,
         object_types=req.object_types,
+        constellations=req.constellations,
+        far_from_moon=req.far_from_moon,
         exclude_completed=req.exclude_completed,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
         window_start_utc=req.window_start_utc,

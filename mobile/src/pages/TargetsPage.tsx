@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
 import type { CatalogTonightResponse, ObjectType, Site, TargetSeason, TwilightMode } from "@shared/types/astro";
-import { formatDuration } from "@shared/utils/format";
+import { formatDuration, moonDistanceLabel } from "@shared/utils/format";
 import { reportProblem } from "../shell/problems";
 import { extraFilterCount, filterItems, type TargetFilters } from "./targets/filters";
 import { Thumb } from "./targets/Thumb";
@@ -33,6 +33,7 @@ export function TargetsPage(props: {
 
   const { visibleOnly, curatedOnly, objectTypes } = filters;
   const types = objectTypes.join(",");
+  const constellations = filters.constellations.join(",");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!siteId || !rigId) return;
@@ -46,6 +47,7 @@ export function TargetsPage(props: {
         twilightMode,
         q: query,
         objectTypes: types ? (types.split(",") as ObjectType[]) : undefined,
+        constellations: constellations ? constellations.split(",") : undefined,
         curatedOnly,
         visibleOnly,
       })
@@ -65,7 +67,7 @@ export function TargetsPage(props: {
     return () => {
       cancelled = true;
     };
-  }, [siteId, rigId, nightDate, twilightMode, query, types, curatedOnly, visibleOnly, attempt]);
+  }, [siteId, rigId, nightDate, twilightMode, query, types, constellations, curatedOnly, visibleOnly, attempt]);
 
   // Saisons (12 mois, tout le catalogue) : calculées seulement si le filtre Saison sert.
   const year = Number(nightDate.slice(0, 4));
@@ -145,6 +147,9 @@ export function TargetsPage(props: {
                     : "Non visible"}
                   {item.framing.total_panels > 1
                     ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
+                    : ""}
+                  {filters.sort === "moon" && moonDistanceLabel(item)
+                    ? ` · ${moonDistanceLabel(item)}`
                     : ""}
                 </span>
                 <span className="m-target-badges">

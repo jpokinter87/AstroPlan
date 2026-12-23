@@ -57,9 +57,11 @@ describe("filtres des cibles", () => {
         direction: "N",
         season: 3,
         curatedOnly: false,
+        constellations: ["Cep", "Cas"],
+        sort: "moon",
         beginnerOnly: true, // puce rapide : non comptée
       }),
-    ).toBe(4);
+    ).toBe(6);
     expect(extraFilterCount({ ...DEFAULT_TARGET_FILTERS, season: "current" })).toBe(0);
   });
 });
