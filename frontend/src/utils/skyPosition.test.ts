@@ -18,12 +18,12 @@ describe("positions célestes (comparées à astropy)", () => {
     expect(Math.abs(p.altDeg - 17.666)).toBeLessThan(0.5);
     expect(azGap(p.azDeg, 182.728)).toBeLessThan(0.5);
   });
-  it("Lune à Vauréal le 18/12/2026 à 19 h 45 et 21 h UTC", () => {
-    const a = moonPosition(new Date("2026-12-18T19:45:00Z"), 49.03, 2.03);
-    expect(Math.abs(a.altDeg - 49.0)).toBeLessThan(0.5);
-    expect(azGap(a.azDeg, 199.5)).toBeLessThan(0.5);
-    const b = moonPosition(new Date("2026-12-18T21:00:00Z"), 49.03, 2.03);
-    expect(Math.abs(b.altDeg - 42.9)).toBeLessThan(0.5);
-    expect(azGap(b.azDeg, 224.1)).toBeLessThan(0.5);
+  it("Lune à Lyon le 18/12/2026 à 19 h 45 et 21 h UTC", () => {
+    const a = moonPosition(new Date("2026-12-18T19:45:00Z"), 45.764, 4.8357);
+    expect(Math.abs(a.altDeg - 51.34)).toBeLessThan(0.5);
+    expect(azGap(a.azDeg, 205.19)).toBeLessThan(0.5);
+    const b = moonPosition(new Date("2026-12-18T21:00:00Z"), 45.764, 4.8357);
+    expect(Math.abs(b.altDeg - 43.77)).toBeLessThan(0.5);
+    expect(azGap(b.azDeg, 229.75)).toBeLessThan(0.5);
   });
 });

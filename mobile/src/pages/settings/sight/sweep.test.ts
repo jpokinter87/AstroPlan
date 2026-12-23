@@ -23,7 +23,7 @@ function trace(sweep: Sweep, stroke: number | null, points: [number, number][]):
 
 describe("références de calage utilisables", () => {
   it("de nuit, Lune levée : Lune et Polaire, pas d'ombre", () => {
-    expect(kinds("2026-12-18T19:45:00Z", 49.03, 2.03)).toEqual(["moon", "polaris"]);
+    expect(kinds("2026-12-18T19:45:00Z", 45.764, 4.8357)).toEqual(["moon", "polaris"]);
   });
   it("de jour, Soleil haut : l'ombre vise l'opposé du Soleil, vers le bas", () => {
     const date = new Date("2026-12-21T12:00:00Z");

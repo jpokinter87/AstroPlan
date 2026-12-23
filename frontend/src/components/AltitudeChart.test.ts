@@ -43,7 +43,7 @@ describe("summarizeUnseenHorizon", () => {
     ).toBeNull();
   });
 
-  it("signale le mur Sud-OSO de Vauréal (65°) lorsque les cibles restent au Nord (<= 37°)", () => {
+  it("signale un mur Sud-OSO (65°) lorsque les cibles restent au Nord (<= 37°)", () => {
     const site = {
       min_useful_altitude_deg: 20,
       horizon_points: [

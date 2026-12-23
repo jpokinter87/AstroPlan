@@ -628,7 +628,7 @@ def _models_payload(day: str, per_model: dict[str, list[float | None]]) -> dict[
 
 def _winter_bounds() -> NightBounds:
     site = Site(
-        id="v", name="Vauréal", latitude_deg=49.03, longitude_deg=2.03, timezone="Europe/Paris"
+        id="s1", name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
     )
     return compute_night_bounds(site, date(2026, 12, 6))
 
