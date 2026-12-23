@@ -24,6 +24,8 @@ export interface PlanOptions {
   constellations: string[];
   /** Privilégier les cibles les plus éloignées de la Lune. */
   farFromMoon: boolean;
+  /** Privilégier les cibles dont le temps de pose conseillé tient dans leur créneau. */
+  fitExposure: boolean;
   /** Programme limité à la fenêtre la plus dégagée de la prévision (comme sur le PC). */
   clearWindowOnly: boolean;
 }
@@ -38,6 +40,7 @@ export const DEFAULT_PLAN_OPTIONS: PlanOptions = {
   objectTypes: [],
   constellations: [],
   farFromMoon: false,
+  fitExposure: false,
   clearWindowOnly: false,
 };
 
@@ -61,6 +64,7 @@ export function changedOptionCount(options: PlanOptions): number {
     "allowMosaics",
     "excludeCompleted",
     "farFromMoon",
+    "fitExposure",
   ] as const;
   const suggested = withTargetCount(DEFAULT_PLAN_OPTIONS, options.targetCount).minSlotMinutes;
   return (

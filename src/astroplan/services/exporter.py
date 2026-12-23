@@ -563,6 +563,15 @@ def export_session_pdf(
                 slot.filters.strategy_name,
             ],
         ]
+        if slot.exposure is not None:
+            slot_rows.append(
+                [
+                    "Pose conseillée",
+                    f"{slot.exposure.total_hours:g} h au total".replace(".", ","),
+                    "Déjà posé",
+                    f"{slot.logged_hours:.1f} h".replace(".", ","),
+                ]
+            )
         stbl = Table(slot_rows, colWidths=[32 * mm, 64 * mm, 32 * mm, 48 * mm])
         stbl.setStyle(
             TableStyle(

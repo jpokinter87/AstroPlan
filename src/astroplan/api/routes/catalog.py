@@ -14,8 +14,10 @@ from astroplan.domain.astronomy import (
     compute_night_bounds,
     compute_targets_visibility,
 )
+from astroplan.domain.exposure import advise_exposure
 from astroplan.domain.filters import recommend_filters
 from astroplan.domain.models import (
+    ExposureAdvice,
     FilterRecommendation,
     FramingAnalysis,
     MoonSummary,
@@ -52,6 +54,7 @@ class TargetNightDetail(BaseModel):
     night_bounds: NightBounds
     moon: MoonSummary
     requirements: TargetRequirements
+    exposure: ExposureAdvice
     project_status: ProjectStatus | None = None
     logged_hours: float = 0.0
 
@@ -66,6 +69,7 @@ class CatalogTonightItem(BaseModel):
     framing: FramingAnalysis
     filters: FilterRecommendation
     requirements: TargetRequirements
+    exposure: ExposureAdvice
     project_status: ProjectStatus | None = None
     logged_hours: float = 0.0
 
@@ -173,6 +177,9 @@ def catalog_tonight(
                 framing=framing,
                 filters=filters,
                 requirements=estimate_requirements(t),
+                exposure=advise_exposure(
+                    t, rig, site, moon, vis, framing, proj[1] if proj else 0.0
+                ),
                 project_status=proj[0] if proj else None,
                 logged_hours=proj[1] if proj else 0.0,
             )
@@ -371,6 +378,7 @@ def get_target_night_detail(
         night_bounds=night_bounds,
         moon=moon,
         requirements=estimate_requirements(target),
+        exposure=advise_exposure(target, rig, site, moon, vis, framing, proj[1] if proj else 0.0),
         project_status=proj[0] if proj else None,
         logged_hours=proj[1] if proj else 0.0,
     )

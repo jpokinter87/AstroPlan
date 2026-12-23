@@ -242,6 +242,7 @@ export const api = {
     object_types: ObjectType[] | null;
     constellations: string[] | null;
     far_from_moon: boolean;
+    fit_exposure: boolean;
     exclude_completed: boolean;
     window_start_utc?: string;
     window_end_utc?: string;

@@ -30,8 +30,11 @@ import {
   formatCardinal,
   formatDecDms,
   formatDuration,
+  formatExposureHours,
   formatLocalTime,
   formatRaHms,
+  moonlessHint,
+  slotExposureShare,
   FRAMING_STATUS_LABELS,
   OBJECT_TYPE_LABELS,
 } from "../utils/format";
@@ -89,6 +92,7 @@ export function PlannerPage({
   const [typeFilter, setTypeFilter] = useState<ObjectType[]>([]);
   const [constellations, setConstellations] = useState<string[]>([]);
   const [farFromMoon, setFarFromMoon] = useState<boolean>(false);
+  const [fitExposure, setFitExposure] = useState<boolean>(false);
 
   const [pinQuery, setPinQuery] = useState("");
   const [pinMatches, setPinMatches] = useState<Target[]>([]);
@@ -202,6 +206,7 @@ export function PlannerPage({
         object_types: typeFilter.length ? typeFilter : null,
         constellations: constellations.length ? constellations : null,
         far_from_moon: farFromMoon,
+        fit_exposure: fitExposure,
         exclude_completed: excludeCompleted,
         ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
       });
@@ -544,6 +549,18 @@ export function PlannerPage({
                 onChange={(e) => setFarFromMoon(e.target.checked)}
               />
               Le plus loin possible de la Lune
+            </label>
+            <label
+              className="row"
+              style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}
+              title="Privilégie les cibles dont le temps de pose conseillé tient dans leur créneau"
+            >
+              <input
+                type="checkbox"
+                checked={fitExposure}
+                onChange={(e) => setFitExposure(e.target.checked)}
+              />
+              Pose réalisable dans la nuit
             </label>
             <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}>
               <input
@@ -1007,6 +1024,23 @@ export function PlannerPage({
                   </div>
                 </div>
               </div>
+
+              {slot.exposure && (
+                <div className="stat-box">
+                  <div className="stat-label">Temps de pose conseillé (total, estimation)</div>
+                  <div style={{ marginTop: "0.2rem" }}>
+                    <strong className="mono">
+                      {formatExposureHours(slot.exposure.total_hours)}
+                    </strong>
+                    {slot.logged_hours > 0 && slot.exposure.remaining_hours > 0
+                      ? ` · reste ${formatExposureHours(slot.exposure.remaining_hours)}`
+                      : ""}{" "}
+                    · {slotExposureShare(slot)}
+                    {moonlessHint(slot.exposure) ? ` · ${moonlessHint(slot.exposure)}` : ""}
+                  </div>
+                  <div className="muted">{slot.exposure.rationale_fr}</div>
+                </div>
+              )}
 
               <div className="stat-box">
                 <div className="stat-label">Filtres conseillés</div>

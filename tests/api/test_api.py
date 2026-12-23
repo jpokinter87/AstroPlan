@@ -917,3 +917,40 @@ def test_constellation_and_moon_criteria_in_api(tmp_path: Path) -> None:
     assert res.status_code == 200
     slots = res.json()["plans"][0]["slots"]
     assert {s["target"]["constellation"] for s in slots} == {"Cas"}
+
+
+def test_exposure_advice_in_catalog_detail_plan_and_evaluate(tmp_path: Path) -> None:
+    """Temps de pose conseillé : catalogue, fiche (heures du journal déduites) et programme."""
+    client = _make_client(tmp_path)
+    ids = {
+        "site_id": client.get("/api/sites").json()[0]["id"],
+        "rig_id": client.get("/api/rigs").json()[0]["rig"]["id"],
+        "night_date": "2026-12-09",
+    }
+    items = client.get("/api/catalog/tonight", params=ids).json()["items"]
+    assert all(i["exposure"]["total_hours"] > 0 for i in items)
+
+    before = client.get("/api/catalog/M31/detail", params=ids).json()["exposure"]
+    client.post("/api/journal/projects", json={"target_id": "M31"})
+    client.post(
+        "/api/journal/logs",
+        json={
+            "target_id": "M31",
+            "session_date": "2026-12-01",
+            "exposure_count": 20,
+            "sub_exposure_sec": 180,
+            "total_minutes": 60,
+        },
+    )
+    after = client.get("/api/catalog/M31/detail", params=ids).json()["exposure"]
+    assert after["total_hours"] == before["total_hours"]
+    assert after["remaining_hours"] == before["remaining_hours"] - 1.0
+
+    payload = {**ids, "pinned_target_ids": ["M31"], "fit_exposure": True}
+    slot = client.post("/api/planner/plan", json=payload).json()["plans"][0]["slots"][0]
+    assert slot["exposure"]["remaining_hours"] == after["remaining_hours"]
+    spec = {k: slot[k] for k in ("start_utc", "end_utc")}
+    evaluated = client.post(
+        "/api/planner/evaluate", json={**ids, "slots": [{"target_id": "M31", **spec}]}
+    ).json()["plan"]["slots"][0]
+    assert evaluated["exposure"] == slot["exposure"]

@@ -259,6 +259,23 @@ export interface ScoreBreakdown {
   journal: number;
 }
 
+/** Temps de pose total conseillé et créneau à lui consacrer cette nuit. */
+export interface ExposureAdvice {
+  total_hours: number;
+  /** Même calcul sans Lune : objectif à viser sur plusieurs nuits. */
+  moonless_hours: number;
+  /** Total moins les heures déjà consignées au journal. */
+  remaining_hours: number;
+  /** `null` : cible non visible, ou temps conseillé déjà atteint. */
+  slot_start_utc: string | null;
+  slot_end_utc: string | null;
+  slot_minutes: number;
+  /** Part du temps restant réalisable cette nuit (0–100). */
+  tonight_pct: number;
+  nights: number | null;
+  rationale_fr: string;
+}
+
 export interface PlannedSlot {
   target: Target;
   start_utc: string;
@@ -275,6 +292,8 @@ export interface PlannedSlot {
   warnings_fr: string[];
   project_status: ProjectStatus | null;
   logged_hours: number;
+  /** Absent des sessions sauvegardées avant la v0.60.0. */
+  exposure?: ExposureAdvice | null;
 }
 
 export interface NightPlan {
@@ -347,6 +366,7 @@ export interface CatalogTonightItem {
   framing: FramingAnalysis;
   filters: FilterRecommendation;
   requirements: TargetRequirements;
+  exposure: ExposureAdvice;
   project_status: ProjectStatus | null;
   logged_hours: number;
 }
@@ -368,6 +388,7 @@ export interface TargetNightDetail {
   night_bounds: NightBounds;
   moon: MoonSummary;
   requirements: TargetRequirements;
+  exposure: ExposureAdvice;
   project_status: ProjectStatus | null;
   logged_hours: number;
 }

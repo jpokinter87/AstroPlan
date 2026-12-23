@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { TargetRequirements } from "../types/astro";
+import type { ExposureAdvice, TargetRequirements } from "../types/astro";
 import {
+  exposureLabel,
+  exposureTonight,
+  formatExposureHours,
+  moonlessHint,
+  slotExposureShare,
   ALL_OBJECT_TYPES,
   asiairAngleDeg,
   azimuthSector,
@@ -250,6 +255,7 @@ describe("tri du catalogue par distance à la Lune", () => {
     id,
     min_moon_separation_deg: sep,
     total_visible_minutes: minutes,
+    exposure: { tonight_pct: 0 },
   });
   const items = [item("près", 8.6), item("cachée", null, 0), item("loin", 106.4), item("couchée", null)];
 
@@ -265,5 +271,58 @@ describe("tri du catalogue par distance à la Lune", () => {
 
   it("affiche la distance", () => {
     expect(items.map(moonDistanceLabel)).toEqual(["Lune à 9°", "", "Lune à 106°", "sans Lune"]);
+  });
+});
+
+describe("temps de pose conseillé", () => {
+  const advice: ExposureAdvice = {
+    total_hours: 4.5,
+    moonless_hours: 4.5,
+    remaining_hours: 4.5,
+    slot_start_utc: "2026-12-09T20:00:00Z",
+    slot_end_utc: "2026-12-10T00:30:00Z",
+    slot_minutes: 270,
+    tonight_pct: 100,
+    nights: 1,
+    rationale_fr: "",
+  };
+  const long = { ...advice, total_hours: 12, remaining_hours: 12, tonight_pct: 37.5, nights: 3 };
+  const hidden = { ...advice, nights: null, slot_start_utc: null, slot_end_utc: null };
+
+  it("résume la durée et le nombre de nuits", () => {
+    expect(exposureLabel(advice)).toBe("Pose\u00a04\u00a0h\u00a030");
+    expect(exposureLabel(long)).toBe("Pose\u00a012\u00a0h\u00a0(3\u00a0nuits)");
+    expect(moonlessHint(advice)).toBeNull();
+    expect(moonlessHint(long)).toBe("Sans Lune : 4 h 30");
+    expect(formatExposureHours(100)).toBe("100 h ou plus");
+  });
+
+  it("dit ce que la nuit permet", () => {
+    const tz = "Europe/Paris";
+    expect(exposureTonight(advice, tz)).toBe(
+      "Créneau conseillé : 21:00 → 01:30 (4 h 30). Réalisable cette nuit.",
+    );
+    expect(exposureTonight(long, tz)).toMatch(/soit 38\u00a0% du temps : compter 3 nuits/);
+    expect(exposureTonight(hidden, tz)).toBe("Non visible cette nuit.");
+    expect(exposureTonight({ ...hidden, remaining_hours: 0 }, tz)).toMatch(/déjà atteint/);
+  });
+
+  it("compare un créneau du programme au temps restant", () => {
+    expect(slotExposureShare({ duration_minutes: 260, exposure: advice })).toBe("Ce créneau suffit");
+    expect(slotExposureShare({ duration_minutes: 135, exposure: advice })).toBe(
+      "Ce créneau en couvre 50\u00a0%",
+    );
+    expect(slotExposureShare({ duration_minutes: 135 })).toBeNull(); // ancienne session
+  });
+
+  it("trie par part réalisable, en gardant l'ordre de la sélection à égalité", () => {
+    const item = (id: string, tonight_pct: number) => ({
+      id,
+      total_visible_minutes: 60,
+      min_moon_separation_deg: null,
+      exposure: { tonight_pct },
+    });
+    const items = [item("a", 40), item("b", 100), item("c", 0), item("d", 100), item("e", 70)];
+    expect(sortCatalogItems(items, "exposure").map((i) => i.id)).toEqual(["b", "d", "e", "a", "c"]);
   });
 });

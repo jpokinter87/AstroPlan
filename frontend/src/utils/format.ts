@@ -1,4 +1,5 @@
 import type {
+  ExposureAdvice,
   FramingStatus,
   ObjectType,
   ProjectStatus,
@@ -114,15 +115,81 @@ export function parseNumberInput(raw: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export type CatalogSort = "default" | "moon";
+export type CatalogSort = "default" | "moon" | "exposure";
 
-/** Tri « loin de la Lune » : Lune couchée d'abord (aucune gêne), non visibles en dernier. */
+export const CATALOG_SORT_LABELS: Record<CatalogSort, string> = {
+  default: "Sélection AstroPlan",
+  moon: "Le plus loin de la Lune",
+  exposure: "Pose réalisable cette nuit",
+};
+
+/**
+ * Tri « loin de la Lune » : Lune couchée d'abord (aucune gêne), non visibles en dernier.
+ * Tri « pose réalisable » : cibles dont le temps de pose tient dans la nuit d'abord (dans
+ * l'ordre de la sélection), puis par part réalisable décroissante.
+ */
 export function sortCatalogItems<
-  T extends { total_visible_minutes: number; min_moon_separation_deg: number | null },
+  T extends {
+    total_visible_minutes: number;
+    min_moon_separation_deg: number | null;
+    exposure: { tonight_pct: number };
+  },
 >(items: T[], sort: CatalogSort): T[] {
   if (sort === "default") return items;
-  const rank = (i: T) => (i.total_visible_minutes > 0 ? (i.min_moon_separation_deg ?? 180) : -1);
+  const rank = (i: T) =>
+    sort === "exposure"
+      ? i.exposure.tonight_pct
+      : i.total_visible_minutes > 0
+        ? (i.min_moon_separation_deg ?? 180)
+        : -1;
   return [...items].sort((a, b) => rank(b) - rank(a));
+}
+
+/** Plafond du moteur (`MAX_TOTAL_HOURS`) : au-delà, le chiffre n'a plus de sens pratique. */
+const MAX_EXPOSURE_HOURS = 100;
+
+export function formatExposureHours(hours: number): string {
+  return hours >= MAX_EXPOSURE_HOURS ? "100 h ou plus" : formatDuration(hours * 60);
+}
+
+/** Temps de pose d'une ligne de liste, ex. « Pose 4 h 30 » ou « Pose 12 h (2 nuits) ». */
+export function exposureLabel(exposure: ExposureAdvice): string {
+  const nights = exposure.nights !== null && exposure.nights > 1 ? ` (${exposure.nights} nuits)` : "";
+  // Espaces insécables : la durée ne se coupe pas en fin de ligne
+  return `Pose ${formatExposureHours(exposure.total_hours)}${nights}`.replaceAll(" ", "\u00a0");
+}
+
+/** Ce que cette nuit permet, ex. « Créneau conseillé : 21:40 → 01:10 (3 h 30). ». */
+export function exposureTonight(exposure: ExposureAdvice, timeZone: string): string {
+  if (exposure.remaining_hours <= 0) return "Temps conseillé déjà atteint (journal).";
+  if (exposure.nights === null) return "Non visible cette nuit.";
+  const slot =
+    `Créneau conseillé : ${formatLocalTime(exposure.slot_start_utc, timeZone)} → ` +
+    `${formatLocalTime(exposure.slot_end_utc, timeZone)} (${formatDuration(exposure.slot_minutes)})`;
+  if (exposure.nights === 1) return `${slot}. Réalisable cette nuit.`;
+  return (
+    `${slot}, soit ${exposure.tonight_pct.toFixed(0)}\u00a0% du temps : ` +
+    `compter ${exposure.nights} nuits comme celle-ci.`
+  );
+}
+
+/** Rappel affiché quand la Lune allonge la pose, ex. « Sans Lune : 21 h ». */
+export function moonlessHint(exposure: ExposureAdvice): string | null {
+  return exposure.moonless_hours < exposure.total_hours
+    ? `Sans Lune : ${formatExposureHours(exposure.moonless_hours)}`
+    : null;
+}
+
+/** Part du temps de pose restant que couvre un créneau du programme. */
+export function slotExposureShare(slot: {
+  duration_minutes: number;
+  exposure?: ExposureAdvice | null;
+}): string | null {
+  if (!slot.exposure) return null;
+  const needed = slot.exposure.remaining_hours * 60;
+  if (needed <= 0) return "Temps conseillé déjà atteint (journal)";
+  const pct = Math.round((slot.duration_minutes / needed) * 100);
+  return pct >= 95 ? "Ce créneau suffit" : `Ce créneau en couvre ${pct}\u00a0%`;
 }
 
 /** « Lune à 97° » pendant la visibilité de la cible, ou « sans Lune » ; vide si non visible. */

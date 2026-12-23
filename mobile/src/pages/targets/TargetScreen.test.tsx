@@ -52,6 +52,17 @@ const DETAIL = {
     strategy_name: "RGB",
   },
   requirements: { integration_hours: [3, 6], max_bortle: 6, min_sky: "suburban", source: "catalog" },
+  exposure: {
+    total_hours: 12,
+    moonless_hours: 12,
+    remaining_hours: 12,
+    slot_start_utc: "2026-10-01T20:00:00Z",
+    slot_end_utc: "2026-10-02T01:00:00Z",
+    slot_minutes: 300,
+    tonight_pct: 41.7,
+    nights: 3,
+    rationale_fr: "Référence 3,9 h",
+  },
   night_bounds: {},
   framing: {},
   optics: {},
@@ -104,6 +115,13 @@ describe("TargetScreen (m9)", () => {
     expect(line.textContent).toMatch(/culmination/);
     expect(line.textContent).not.toMatch(/méridien/);
     await waitFor(() => expect(chartProps.at(-1)?.isSmartTelescope).toBe(true));
+  });
+
+  it("donne le temps de pose conseillé et le créneau de la nuit", async () => {
+    show({ isSmartTelescope: false });
+    await visibleLine();
+    expect(screen.getByText("12 h")).toBeTruthy();
+    expect(screen.getByText(/22:00 → 03:00 \(5 h\).*compter 3 nuits/)).toBeTruthy();
   });
 
   it("garde « méridien » pour une monture équatoriale", async () => {

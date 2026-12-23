@@ -327,6 +327,9 @@ Toujours dans **Planifier** :
      Céphée et Cassiopée.
    - **Le plus loin possible de la Lune** : à cocher autour de la Pleine Lune ; AstroPlan
      privilégie les cibles les plus éloignées d'elle. Leur score affiché ne change pas.
+   - **Pose réalisable dans la nuit** : AstroPlan privilégie les cibles que vous pouvez terminer
+     dans leur créneau (voir le *temps de pose conseillé*, chapitre 8). Leur score affiché ne
+     change pas.
    - **Autoriser mosaïques** : décochez si vous ne voulez pas assembler plusieurs images.
    - **Planifier sur la fenêtre dégagée** : limite le programme aux heures sans nuages prévues.
 4. Cliquez sur **Planifier la soirée**.
@@ -341,7 +344,8 @@ Lune proche…).
 ![Le programme de la nuit : frise des créneaux (poignées à glisser) et courbes d'altitude](images/manuel/programme-nuit.png)
 
 Sous le programme, **Détails des cibles planifiées** présente une fiche par objet : créneau,
-score, position, cadrage et filtres conseillés. La **miniature** en haut à droite montre l'objet ;
+score, position, cadrage, filtres et **temps de pose conseillé**, avec la part que couvre le
+créneau (« Ce créneau suffit » ou « Ce créneau en couvre 40 % »). La **miniature** en haut à droite montre l'objet ;
 cliquez dessus (ou sur **Photo HD**) pour l'agrandir.
 
 ![Les fiches des cibles planifiées, avec la miniature de chaque objet](images/manuel/fiches-cibles.png)
@@ -374,7 +378,7 @@ les plus utiles pour débuter :
 | **Direction** | cibles qui culminent dans une direction dégagée chez vous (ex. S) |
 | **Type d'objet** | galaxies, nébuleuses, amas… ; plusieurs types peuvent être cochés ensemble |
 | **Constellation** | une ou plusieurs constellations, par exemple Céphée et Cassiopée |
-| **Trier par** | *Le plus loin de la Lune* met en tête les cibles les moins gênées ; leur distance à la Lune s'affiche |
+| **Trier par** | *Le plus loin de la Lune* met en tête les cibles les moins gênées ; leur distance à la Lune s'affiche. *Pose réalisable cette nuit* met en tête les cibles que vous pouvez terminer cette nuit |
 
 Le badge **☾ Lune** signale une cible gênée par la Lune ce soir.
 
@@ -395,8 +399,20 @@ Les miniatures sont gardées sur le disque : elles restent visibles sans Interne
 Cliquez sur une cible pour ouvrir sa **fiche** :
 
 - **Ce qu'il faut** : ciel minimum (Ville → Ciel noir), compatible ou non avec votre site, et
-  **temps d'intégration** conseillé (temps de pose total). La mention « estimation » signale une
-  valeur calculée, à prendre comme ordre de grandeur.
+  filtres adaptés.
+- **Temps de pose conseillé** : temps total à cumuler sur l'objet, tous filtres confondus, pour
+  une image satisfaisante **avec votre matériel et sous votre ciel, cette nuit-là**. En dessous :
+  - le **créneau conseillé** : les heures où l'objet est au plus haut, sans la Lune si possible ;
+  - le **nombre de nuits** à prévoir si une seule ne suffit pas ;
+  - la durée **sans Lune**, quand la Lune allonge la pose ;
+  - le détail du calcul, par exemple « Référence 5,3 h · matériel ×1,0 · ciel Bortle 5 ×0,6 ·
+    Lune ×2,4 ». « ×2,4 » veut dire qu'il faut poser 2,4 fois plus longtemps. Pour une mosaïque,
+    la durée de chaque panneau est indiquée (« 4 panneaux de 1,0 h »).
+
+  Les heures déjà notées dans le Journal sont déduites. C'est une **estimation**, calée sur les
+  temps réels d'images prises au Seestar sous un ciel de banlieue (Bortle 6), à prendre comme
+  ordre de grandeur : un objet peut plaire avec moins, et gagne toujours à recevoir plus. Pour un
+  objet trop grand pour votre matériel, la durée vaut pour un seul champ.
 - **Saison favorable** : les 12 mois de l'année ; le mois idéal est en surbrillance, avec un
   conseil du type « Meilleure période : maintenant » ou « Revenir en mars ».
 - **Trajectoire** : courbe de hauteur pendant la nuit, avec les directions (E, SE, S…).
@@ -436,7 +452,8 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le compte :
 
 1. **Ajouter une cible au suivi** : tapez son nom (ex. M31). L'**objectif en heures** se remplit
-   avec le temps d'intégration conseillé ; modifiez-le si vous le souhaitez.
+   avec un temps d'intégration indicatif ; modifiez-le si vous le souhaitez. Depuis la fiche du
+   Catalogue, **+ Journal** reprend le temps de pose conseillé sans Lune, plus précis.
 2. Après chaque séance : **+ Logger des poses** (date, site, matériel, filtre utilisé, nombre de
    poses retenues et durée de chaque pose).
 3. La barre de progression montre où vous en êtes. Passez le projet en **Terminé** une fois

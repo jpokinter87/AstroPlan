@@ -66,6 +66,15 @@ export function OptionsSheet(props: {
         value={options.farFromMoon ? "far" : "any"}
         onPick={(v) => onOptions({ farFromMoon: v === "far" })}
       />
+      <Chips
+        label="Temps de pose conseillé"
+        options={[
+          ["any", "Indifférent"],
+          ["fit", "Réalisable dans la nuit"],
+        ]}
+        value={options.fitExposure ? "fit" : "any"}
+        onPick={(v) => onOptions({ fitExposure: v === "fit" })}
+      />
       <ConstellationChips
         value={options.constellations}
         onChange={(constellations) => onOptions({ constellations })}

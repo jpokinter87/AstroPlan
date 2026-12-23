@@ -14,6 +14,7 @@ from astroplan.domain.astronomy import (
     compute_night_bounds,
     compute_targets_visibility,
 )
+from astroplan.domain.exposure import NARROWBAND_FILTERS, advise_exposure
 from astroplan.domain.filters import (
     BROADBAND_FAINT_TYPES,
     NARROWBAND_TYPES,
@@ -21,7 +22,7 @@ from astroplan.domain.filters import (
     recommend_filters,
 )
 from astroplan.domain.models import (
-    FilterCode,
+    ExposureAdvice,
     FramingAnalysis,
     FramingStatus,
     MoonSummary,
@@ -41,18 +42,12 @@ from astroplan.domain.models import (
 )
 from astroplan.domain.optics import analyze_framing, compute_optics
 
-NARROWBAND_FILTERS = {
-    FilterCode.DUAL_HA_OIII,
-    FilterCode.DUAL_SII_OIII,
-    FilterCode.HA,
-    FilterCode.OIII,
-    FilterCode.SII,
-}
-
-
 # Poids de l'éloignement de la Lune (180° = tous les points) quand `far_from_moon` est demandé :
 # 10° de plus valent ~5,5 points, de quoi l'emporter sur les autres critères sans les ignorer.
 FAR_FROM_MOON_WEIGHT = 100.0
+# Poids de la part du temps de pose conseillé tenue dans le créneau, quand `fit_exposure` est
+# demandé. La part plafonne à 100 % : l'optimiseur donne alors le reste de la nuit aux autres.
+FIT_EXPOSURE_WEIGHT = 40.0
 
 
 class PlanRequest(BaseModel):
@@ -70,6 +65,8 @@ class PlanRequest(BaseModel):
     constellations: list[str] | None = None
     # Privilégier les cibles les plus éloignées de la Lune (Pleine Lune)
     far_from_moon: bool = False
+    # Privilégier les cibles dont le temps de pose conseillé tient dans leur créneau
+    fit_exposure: bool = False
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     # Fenêtre optionnelle (ex. fenêtre dégagée météo) à laquelle restreindre la planification
@@ -223,6 +220,13 @@ class _CandidateData:
     step_minutes: float
     project_status: ProjectStatus | None
     logged_hours: float
+    exposure: ExposureAdvice
+    # 0 si le critère n'est pas demandé ; comme `static_score`, hors de la note affichée
+    fit_weight: float = 0.0
+
+    def fit_bonus(self, slot_minutes: float) -> float:
+        needed = self.exposure.remaining_hours * 60.0
+        return self.fit_weight * min(1.0, slot_minutes / needed) if needed > 0.0 else 0.0
 
 
 def _sample_step_minutes(duration_minutes: float, sample_count: int) -> float:
@@ -285,7 +289,7 @@ def _eval_cand_on_window(
         elif per_panel < 45.0:
             frame_adj = -3.0
 
-    total = 0.35 * vis_score + cand.static_score + frame_adj
+    total = 0.35 * vis_score + cand.static_score + frame_adj + cand.fit_bonus(dur)
     return (total, s, e, mean_alt, max_alt)
 
 
@@ -374,6 +378,7 @@ def _build_planned_slot(
         warnings_fr=warnings,
         project_status=cand.project_status,
         logged_hours=round(cand.logged_hours, 2),
+        exposure=cand.exposure,
     )
 
 
@@ -410,7 +415,11 @@ def _select_diverse_pool(
     if len(selected) < max_pool:
         by_global = sorted(
             candidates,
-            key=lambda c: c.static_score + min(35.0, c.vis.total_visible_minutes / 8.0),
+            key=lambda c: (
+                c.static_score
+                + min(35.0, c.vis.total_visible_minutes / 8.0)
+                + c.fit_bonus(c.vis.total_visible_minutes)
+            ),
             reverse=True,
         )
         for c in by_global:
@@ -812,6 +821,8 @@ def _build_candidates(
                 ),
                 project_status=p_status,
                 logged_hours=p_hours,
+                exposure=advise_exposure(t, request.rig, request.site, moon, vis, framing, p_hours),
+                fit_weight=FIT_EXPOSURE_WEIGHT if request.fit_exposure else 0.0,
             )
         )
 
@@ -1017,16 +1028,19 @@ def evaluate_custom_plan(
             if spec.camera_pa_deg is not None
             else request.camera_pa_by_target.get(target.id)
         )
+        framing = analyze_framing(target, request.rig, custom_pa_deg=pa)
+        logged = proj[1] if proj else 0.0
         cand = _CandidateData(
             target=target,
             vis=vis,
-            framing=analyze_framing(target, request.rig, custom_pa_deg=pa),
+            framing=framing,
             static_score=0.0,
             intervals_min=[],
             alt_samples=vis.sample_altitudes_deg,
             step_minutes=real_step,
             project_status=proj[0] if proj else None,
-            logged_hours=proj[1] if proj else 0.0,
+            logged_hours=logged,
+            exposure=advise_exposure(target, request.rig, request.site, moon, vis, framing, logged),
         )
         slot = _build_planned_slot(
             cand,

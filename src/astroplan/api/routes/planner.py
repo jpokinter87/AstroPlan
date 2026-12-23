@@ -118,6 +118,7 @@ class ApiPlanRequest(BaseModel):
     object_types: list[ObjectType] | None = None
     constellations: list[str] | None = None
     far_from_moon: bool = False
+    fit_exposure: bool = False
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     window_start_utc: AwareDatetime | None = None
@@ -192,6 +193,7 @@ def generate_plan(
         object_types=req.object_types,
         constellations=req.constellations,
         far_from_moon=req.far_from_moon,
+        fit_exposure=req.fit_exposure,
         exclude_completed=req.exclude_completed,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
         window_start_utc=req.window_start_utc,

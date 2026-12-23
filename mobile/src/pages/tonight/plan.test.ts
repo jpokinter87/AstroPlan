@@ -37,6 +37,7 @@ describe("changedOptionCount", () => {
     expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, objectTypes: ["RN", "DN"] })).toBe(1);
     const serge = { ...DEFAULT_PLAN_OPTIONS, constellations: ["Cep", "Cas"], farFromMoon: true };
     expect(changedOptionCount(serge)).toBe(2);
+    expect(changedOptionCount({ ...DEFAULT_PLAN_OPTIONS, fitExposure: true })).toBe(1);
   });
 });
 

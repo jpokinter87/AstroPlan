@@ -20,21 +20,25 @@ import type {
 } from "../types/astro";
 import { constellationName } from "../utils/constellations";
 import {
+  CATALOG_SORT_LABELS,
   type CatalogSort,
   DIRECTIONS,
+  exposureLabel,
+  exposureTonight,
   type Direction,
   formatDecDms,
   formatDuration,
   formatLocalTime,
   formatRaHms,
   fitsSky,
-  formatHoursRange,
+  formatExposureHours,
   FRAMING_STATUS_LABELS,
   matchesDirection,
   matchesMosaicFilter,
   matchesSeason,
   MONTH_NAMES_FR,
   moonDistanceLabel,
+  moonlessHint,
   type MosaicFilter,
   OBJECT_TYPE_LABELS,
   PROJECT_STATUS_LABELS,
@@ -192,7 +196,7 @@ export function CatalogPage({
       const created = await api.createProject({
         target_id: targetId,
         status: "todo",
-        goal_hours: detail?.requirements.integration_hours[1] ?? 4,
+        goal_hours: detail?.exposure.moonless_hours ?? 4,
         notes: "",
       });
       setDetail((prev) =>
@@ -221,7 +225,7 @@ export function CatalogPage({
             {activeRig ? ` · ${activeRig.name}` : ""}
             {selectedTypes.length ? ` · ${selectedTypes.join(", ")}` : ""}
             {constellations.length ? ` · ${constellations.map(constellationName).join(", ")}` : ""}
-            {sort === "moon" ? " · Loin de la Lune" : ""}
+            {sort === "default" ? "" : ` · ${CATALOG_SORT_LABELS[sort]}`}
             {beginnerOnly ? " · Débutant" : ""}
             {skyFitOnly ? ` · Bortle ≤ ${bortle}` : ""}
           </span>
@@ -257,8 +261,11 @@ export function CatalogPage({
         <label className="field" style={{ width: 250 }}>
           Trier par
           <select value={sort} onChange={(e) => setSort(e.target.value as CatalogSort)}>
-            <option value="default">Sélection AstroPlan</option>
-            <option value="moon">Le plus loin de la Lune</option>
+            {Object.entries(CATALOG_SORT_LABELS).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </label>
         <label className="field" style={{ width: 200 }}>
@@ -382,6 +389,7 @@ export function CatalogPage({
                     {item.total_visible_minutes > 0
                       ? `${formatDuration(item.total_visible_minutes)} (max ${item.max_altitude_deg.toFixed(0)}°)`
                       : "Non visible"}
+                    {item.total_visible_minutes > 0 ? ` · ${exposureLabel(item.exposure)}` : ""}
                     {item.framing.total_panels > 1
                       ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
                       : ""}
@@ -538,6 +546,19 @@ export function CatalogPage({
                   <div className="alert">{detail.filters.moon_warning}</div>
                 )}
 
+                <div className="stat-box">
+                  <div className="stat-label">Temps de pose conseillé (total, estimation)</div>
+                  <div className="stat-value mono">
+                    {formatExposureHours(detail.exposure.total_hours)}
+                    {detail.logged_hours > 0 && detail.exposure.remaining_hours > 0
+                      ? ` · reste ${formatExposureHours(detail.exposure.remaining_hours)}`
+                      : ""}
+                  </div>
+                  <div>{exposureTonight(detail.exposure, activeSite.timezone)}</div>
+                  {moonlessHint(detail.exposure) && <div>{moonlessHint(detail.exposure)}.</div>}
+                  <div className="muted">{detail.exposure.rationale_fr}</div>
+                </div>
+
                 <div className="stat-box col" style={{ gap: "0.45rem" }}>
                   <div className="stat-label">Ce qu'il faut</div>
                   <div className="sky-scale" aria-label="Ciel minimum">
@@ -568,13 +589,7 @@ export function CatalogPage({
                   </div>
                   <div className="row" style={{ gap: "0.4rem" }}>
                     <span>
-                      Intégration conseillée :{" "}
-                      <strong className="mono">
-                        {formatHoursRange(detail.requirements.integration_hours)}
-                      </strong>
-                    </span>
-                    <span>
-                      · Filtres : <span className="mono">{detail.filters.ideal_filters.join(", ")}</span>
+                      Filtres : <span className="mono">{detail.filters.ideal_filters.join(", ")}</span>
                     </span>
                     {detail.requirements.source === "estimate" && (
                       <span className="badge">estimation</span>

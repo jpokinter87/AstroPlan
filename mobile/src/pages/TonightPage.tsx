@@ -9,7 +9,7 @@ import type {
   Site,
   TargetVisibility,
 } from "@shared/types/astro";
-import { formatDuration, formatLocalTime } from "@shared/utils/format";
+import { formatDuration, formatExposureHours, formatLocalTime, slotExposureShare } from "@shared/utils/format";
 import { sessionEvaluateRequest } from "@shared/utils/sessions";
 import {
   changedOptionCount,
@@ -115,6 +115,7 @@ export function TonightPage(props: {
         object_types: options.objectTypes.length ? options.objectTypes : null,
         constellations: options.constellations.length ? options.constellations : null,
         far_from_moon: options.farFromMoon,
+        fit_exposure: options.fitExposure,
         exclude_completed: options.excludeCompleted,
         ...(winStart && winEnd ? { window_start_utc: winStart, window_end_utc: winEnd } : {}),
       })
@@ -387,6 +388,12 @@ export function TonightPage(props: {
                               ? ` · Mosaïque ${slot.framing.rows}×${slot.framing.cols}`
                               : ""}
                           </span>
+                          {slot.exposure && (
+                            <span className="m-muted">
+                              Pose conseillée {formatExposureHours(slot.exposure.total_hours)} ·{" "}
+                              {slotExposureShare(slot)}
+                            </span>
+                          )}
                           <span className="m-target-badges">
                             <span className="m-badge">Score {slot.score.total.toFixed(0)}</span>
                             {pinnedTargetIds.includes(slot.target.id) && (

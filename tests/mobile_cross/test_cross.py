@@ -28,6 +28,8 @@ NODE = os.environ.get("ASTROPLAN_NODE") or shutil.which("node")
 # Écarts admis (lot 0) : astropy 7.2 dans Pyodide contre 8.x sur PC.
 TIME_TOLERANCE_S = 2.0
 NUMBER_TOLERANCE = 0.15
+# Bornes du créneau de pose : franchissements d'horizon, à la même tolérance que les durées (min)
+SLOT_TOLERANCE_S = NUMBER_TOLERANCE * 60
 
 
 def differences(pc: Any, mobile: Any, path: str = "") -> list[str]:
@@ -54,7 +56,8 @@ def differences(pc: Any, mobile: Any, path: str = "") -> list[str]:
             gap = abs((datetime.fromisoformat(pc) - datetime.fromisoformat(mobile)).total_seconds())
         except ValueError:
             return [f"{path}: {pc!r} contre {mobile!r}"]
-        return [] if gap <= TIME_TOLERANCE_S else [f"{path}: {pc} contre {mobile}"]
+        limit = SLOT_TOLERANCE_S if ".exposure.slot_" in path else TIME_TOLERANCE_S
+        return [] if gap <= limit else [f"{path}: {pc} contre {mobile}"]
     return [] if pc == mobile else [f"{path}: {pc!r} contre {mobile!r}"]
 
 

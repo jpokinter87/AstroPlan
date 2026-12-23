@@ -3,11 +3,13 @@ import { api } from "@shared/api/client";
 import type { Site, Target, TargetNightDetail, TargetSeason, TwilightMode } from "@shared/types/astro";
 import { constellationName } from "@shared/utils/constellations";
 import {
+  exposureTonight,
   fitsSky,
   formatDuration,
-  formatHoursRange,
+  formatExposureHours,
   formatLocalTime,
   MONTH_NAMES_FR,
+  moonlessHint,
   OBJECT_TYPE_LABELS,
   SKY_LEVEL_LABELS,
   SKY_LEVELS,
@@ -162,6 +164,20 @@ export function TargetScreen(props: {
             isSmartTelescope={isSmartTelescope}
           />
 
+          <h2 className="m-section-title">Temps de pose conseillé</h2>
+          <p className="m-target-text">
+            <strong>{formatExposureHours(detail.exposure.total_hours)}</strong> au total
+            (estimation)
+            {detail.logged_hours > 0 && detail.exposure.remaining_hours > 0
+              ? ` · reste ${formatExposureHours(detail.exposure.remaining_hours)}`
+              : ""}
+          </p>
+          <p className="m-target-text">{exposureTonight(detail.exposure, site.timezone)}</p>
+          {moonlessHint(detail.exposure) && (
+            <p className="m-target-text">{moonlessHint(detail.exposure)}.</p>
+          )}
+          <p className="m-muted">{detail.exposure.rationale_fr}</p>
+
           <h2 className="m-section-title">Ce qu'il faut</h2>
           <div className="sky-scale" aria-label="Ciel minimum">
             {SKY_LEVELS.map((lvl, i) => {
@@ -181,11 +197,6 @@ export function TargetScreen(props: {
               ? `compatible avec ${site.name}`
               : `ciel de ${site.name} trop lumineux`}{" "}
             (Bortle {site.bortle_class})
-          </p>
-          <p className="m-target-text">
-            Intégration conseillée :{" "}
-            <strong>{formatHoursRange(detail.requirements.integration_hours)}</strong>
-            {detail.requirements.source === "estimate" ? " (estimation)" : ""}
           </p>
           <p className="m-target-text">
             Filtres : {detail.filters.strategy_name} ({detail.filters.ideal_filters.join(", ")})

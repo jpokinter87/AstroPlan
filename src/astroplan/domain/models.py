@@ -251,6 +251,24 @@ class ScoreBreakdown(BaseModel):
     journal: float
 
 
+class ExposureAdvice(BaseModel):
+    """Temps de pose total conseillé et créneau à lui consacrer (cf. domain/exposure.py)."""
+
+    total_hours: float
+    # Même calcul sans Lune : objectif à viser sur plusieurs nuits
+    moonless_hours: float
+    # Total moins les heures déjà consignées au journal
+    remaining_hours: float
+    # Créneau conseillé cette nuit (None : cible non visible ou temps déjà atteint)
+    slot_start_utc: datetime | None = None
+    slot_end_utc: datetime | None = None
+    slot_minutes: float = 0.0
+    # Part du temps restant réalisable cette nuit, et nuits semblables nécessaires
+    tonight_pct: float = 0.0
+    nights: int | None = None
+    rationale_fr: str = ""
+
+
 class PlannedSlot(BaseModel):
     target: Target
     start_utc: AwareDatetime
@@ -267,6 +285,8 @@ class PlannedSlot(BaseModel):
     warnings_fr: list[str] = Field(default_factory=list)
     project_status: ProjectStatus | None = None
     logged_hours: float = 0.0
+    # Absent des sessions sauvegardées avant la v0.60.0
+    exposure: ExposureAdvice | None = None
 
 
 class NightPlan(BaseModel):

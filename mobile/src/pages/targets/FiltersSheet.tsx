@@ -1,4 +1,4 @@
-import { DIRECTIONS, MONTH_NAMES_FR } from "@shared/utils/format";
+import { CATALOG_SORT_LABELS, type CatalogSort, DIRECTIONS, MONTH_NAMES_FR } from "@shared/utils/format";
 import { Chips, ConstellationChips, TypeChips } from "../../shell/Chips";
 import { Sheet } from "../../shell/Sheet";
 import { DEFAULT_TARGET_FILTERS, type TargetFilters } from "./filters";
@@ -19,10 +19,7 @@ export function FiltersSheet(props: {
       />
       <Chips
         label="Trier par"
-        options={[
-          ["default", "Sélection AstroPlan"],
-          ["moon", "Le plus loin de la Lune"],
-        ]}
+        options={Object.entries(CATALOG_SORT_LABELS) as Array<[CatalogSort, string]>}
         value={filters.sort}
         onPick={(sort) => onFilters({ sort })}
       />

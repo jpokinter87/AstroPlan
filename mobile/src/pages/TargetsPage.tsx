@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@shared/api/client";
 import type { CatalogTonightResponse, ObjectType, Site, TargetSeason, TwilightMode } from "@shared/types/astro";
-import { formatDuration, moonDistanceLabel } from "@shared/utils/format";
+import { exposureLabel, formatDuration, moonDistanceLabel } from "@shared/utils/format";
 import { reportProblem } from "../shell/problems";
 import { extraFilterCount, filterItems, type TargetFilters } from "./targets/filters";
 import { Thumb } from "./targets/Thumb";
@@ -145,6 +145,7 @@ export function TargetsPage(props: {
                   {item.total_visible_minutes > 0
                     ? `${formatDuration(item.total_visible_minutes)} · max ${item.max_altitude_deg.toFixed(0)}°`
                     : "Non visible"}
+                  {item.total_visible_minutes > 0 ? ` · ${exposureLabel(item.exposure)}` : ""}
                   {item.framing.total_panels > 1
                     ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
                     : ""}
