@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.59.0** | 2026-12-23 | [planner] choix des constellations et critère « le plus loin possible de la Lune » (PC et téléphone) |
 | **0.58.2** | 2026-12-19 | [planner] suites de l'audit croisé Gemini : nuits courtes en mode 3 et 4 cibles (créneaux accolés), angle capteur d'un créneau personnalisé validé |
 | **0.58.1** | 2026-12-19 | [audit] corrections de l'audit croisé Gemini (coordonnées des panneaux de mosaïque, mode 4 cibles, validation de l'API, mobile) |
 | **0.58.0** | 2026-12-19 | [mobile] écran de démarrage animé (logo, titre, version, étapes du chargement) |
