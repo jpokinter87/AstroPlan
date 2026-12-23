@@ -1,6 +1,6 @@
 ---
 name: audit-croise
-description: "Audit de code profond et exhaustif d'une application écrite par une autre IA (ou un humain), produisant un rapport structuré, vérifié et contestable, puis un droit de réponse et une contre-vérification. À utiliser quand on demande d'auditer, de faire une revue complète / un « review profond », un audit croisé entre deux IA, une contre-expertise de code, ou de répondre à un rapport d'audit reçu. Indépendant du modèle : utilisable par n'importe quel agent capable de lire des fichiers et d'exécuter des commandes."
+description: "Audit de code profond et exhaustif d'une application écrite par une autre IA (ou un humain), produisant un rapport structuré, vérifié et contestable, puis un droit de réponse et une contre-vérification. À utiliser quand on demande un audit complet d'une application, un audit croisé entre deux IA, une contre-expertise de code, ou de répondre à un rapport d'audit reçu. Pas pour relire un diff, une branche ou une PR : une revue de code ordinaire suffit. Indépendant du modèle : utilisable par n'importe quel agent capable de lire des fichiers et d'exécuter des commandes."
 ---
 
 # Audit croisé entre IA
@@ -52,7 +52,11 @@ Ce fichier est autoportant. Les annexes détaillent :
 
 ## Déroulé
 
-### Phase 0 — Cadrage (5 % du temps)
+Les phases disent ce que l'audit doit couvrir, pas l'ordre à suivre : vérifie une hypothèse
+dès qu'elle apparaît, reviens en arrière, ajoute tes propres angles d'attaque. Les règles non
+négociables et l'autocontrôle final, eux, s'appliquent toujours.
+
+### Phase 0 — Cadrage
 - Identifie : auteur (IA A), auditeur (toi, IA B), dépôt, **SHA audité** (`git rev-parse HEAD`),
   date, périmètre (inclus / exclus) et ce que l'application est censée faire
   (README, spec, plans). Note la stack.
@@ -66,7 +70,7 @@ Ce fichier est autoportant. Les annexes détaillent :
 - Un outil vert n'exonère d'aucune lecture.
 
 ### Phase 2 — Lecture intégrale guidée
-- Lis **tout** le code applicatif (pas d'échantillonnage), dans l'ordre des dépendances :
+- Lis **tout** le code applicatif (pas d'échantillonnage). Ordre conseillé :
   config → modèles → domaine/métier → persistance → services externes → API → interface
   → outillage (CI, hooks, scripts de release).
 - Pour chaque fichier, applique la grille `references/checklist.md`. Note chaque soupçon

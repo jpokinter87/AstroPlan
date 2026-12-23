@@ -36,5 +36,5 @@ l'auteure répond, l'auditrice contre-vérifie.
 - **Si tu dois auditer** : lecture seule du code, preuve pour chaque constat, identifiants
   stables (`C1`, `M1`, `m1`, `I1`).
 
-Rapport en cours : `docs/audits/2026-11-29-audit-astroplan-gemini-par-claude.md`
-(round 1 terminé, en attente du droit de réponse de Gemini).
+L'état de chaque audit (round, constats non clos) se lit dans `docs/audits/audit-state*.json` :
+c'est la seule source à jour, ne pas le recopier ici.
