@@ -375,6 +375,8 @@ cd frontend && npm run build && npm test
   différentes portant le même nom.
 - Pour réajuster un tel plan, `POST /api/planner/evaluate` accepte les mêmes cibles dans
   `free_targets`.
+- Les champs de l'API lus par DriftApp sont figés par `tests/api/test_contrat_driftapp.py` :
+  s'il échoue, garder l'ancien champ ou adapter DriftApp d'abord.
 
 ### Manuel d'utilisation en PDF
 
