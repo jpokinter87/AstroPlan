@@ -256,6 +256,36 @@ def compute_moon_ephemeris(
     )
 
 
+def compute_next_new_moon_date(from_date: date, longitude_deg: float = 0.0) -> date:
+    """Retourne la date (soirée) de la prochaine Nouvelle Lune strictement après `from_date`.
+
+    Échantillonne 35 nuits consécutives à minuit solaire local via Astropy (100 % hors-ligne,
+    sans dépendance à tzdata) et retient le premier minimum local d'élongation Soleil–Lune :
+    si `from_date` est déjà la nuit de Nouvelle Lune, saute proprement à la lunaison suivante.
+    """
+    n_days = 35
+    lon_offset = timedelta(hours=longitude_deg / 15.0)
+    midnights_utc = [
+        datetime(d.year, d.month, d.day, 0, 0, tzinfo=UTC) + timedelta(days=1) - lon_offset
+        for d in (from_date + timedelta(days=i) for i in range(n_days))
+    ]
+    sample_times = Time(midnights_utc)
+    sun = get_body("sun", sample_times)
+    moon = get_body("moon", sample_times)
+    elong_deg = np.asarray(sun.separation(moon).deg, dtype=np.float64)
+
+    for i in range(1, n_days - 1):
+        if (
+            elong_deg[i] <= elong_deg[i - 1]
+            and elong_deg[i] <= elong_deg[i + 1]
+            and elong_deg[i] < 25.0
+        ):
+            return from_date + timedelta(days=i)
+
+    best_i = int(np.argmin(elong_deg[1:])) + 1
+    return from_date + timedelta(days=best_i)
+
+
 def _vectorized_altaz_from_cirs(
     ra_cirs_rad: NDArray[np.float64],
     dec_cirs_rad: NDArray[np.float64],

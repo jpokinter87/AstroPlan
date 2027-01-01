@@ -10,7 +10,11 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import AwareDatetime, BaseModel, Field, StringConstraints, model_validator
 
 from astroplan.api.deps import AppContainer, get_container
-from astroplan.domain.astronomy import compute_night_bounds, compute_targets_visibility
+from astroplan.domain.astronomy import (
+    compute_next_new_moon_date,
+    compute_night_bounds,
+    compute_targets_visibility,
+)
 from astroplan.domain.models import (
     NightPlan,
     ObjectType,
@@ -115,6 +119,7 @@ class ApiPlanRequest(BaseModel):
     allow_mosaics: bool = True
     pinned_target_ids: list[str] = Field(default_factory=list)
     pinned_free_targets: list[FreeTargetSpec] = Field(default_factory=list, max_length=4)
+    excluded_target_ids: list[str] = Field(default_factory=list)
     object_types: list[ObjectType] | None = None
     constellations: list[str] | None = None
     far_from_moon: bool = False
@@ -134,6 +139,7 @@ class ApiPlanRequest(BaseModel):
 class ApiPlanResponse(PlanResponse):
     curves_by_target: dict[str, TargetVisibility] = Field(default_factory=dict)
     night_summary: NightSummary
+    next_new_moon_date: date | None = None
 
 
 class ApiEvaluateRequest(BaseModel):
@@ -179,6 +185,11 @@ def generate_plan(
         resolved_pins.append(target.id)
     # Une cible épinglée deux fois ne doit pas évincer les suivantes (audit v0.26.0 M3)
     resolved_pins = list(dict.fromkeys(resolved_pins))
+    resolved_exclusions: list[str] = []
+    for raw_excl in req.excluded_target_ids:
+        found = c.catalog.get(raw_excl)
+        resolved_exclusions.append(found.id if found is not None else raw_excl.strip())
+    resolved_exclusions = list(dict.fromkeys(x for x in resolved_exclusions if x))
 
     plan_req = PlanRequest(
         site=site,
@@ -190,6 +201,7 @@ def generate_plan(
         transition_minutes=req.transition_minutes,
         allow_mosaics=req.allow_mosaics,
         pinned_target_ids=resolved_pins,
+        excluded_target_ids=resolved_exclusions,
         object_types=req.object_types,
         constellations=req.constellations,
         far_from_moon=req.far_from_moon,
@@ -218,6 +230,7 @@ def generate_plan(
         **resp.model_dump(),
         curves_by_target=curves,
         night_summary=summarize_night(resp.night_bounds, resp.moon),
+        next_new_moon_date=compute_next_new_moon_date(req.night_date, site.longitude_deg),
     )
 
 

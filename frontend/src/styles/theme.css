@@ -1209,6 +1209,53 @@ html[data-theme="day"] .modal-backdrop {
   pointer-events: none;
 }
 
+.timeline-now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--danger);
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.date-nav .btn {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.74rem;
+  min-height: 26px;
+}
+
+.live-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.84rem;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 .timeline-slot {
   position: absolute;
   top: 4px;

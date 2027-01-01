@@ -35,9 +35,11 @@ import {
   formatRaHms,
   moonlessHint,
   slotExposureShare,
+  todayIsoDate,
   FRAMING_STATUS_LABELS,
   OBJECT_TYPE_LABELS,
 } from "../utils/format";
+import { describeLiveNight, formatShortDateFr, shiftIsoDate } from "../utils/liveNight";
 import {
   defaultSessionName,
   missingSessionContext,
@@ -96,6 +98,13 @@ export function PlannerPage({
 
   const [pinQuery, setPinQuery] = useState("");
   const [pinMatches, setPinMatches] = useState<Target[]>([]);
+  const [excludedTargetIds, setExcludedTargetIds] = useState<string[]>([]);
+  const [addedJournalIds, setAddedJournalIds] = useState<string[]>([]);
+  const [replacingTargetId, setReplacingTargetId] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [debouncedMinSlot, setDebouncedMinSlot] = useState<number>(minSlotMinutes);
+  const [debouncedTransition, setDebouncedTransition] = useState<number>(transitionMinutes);
+  const skipNextAutoRunRef = useRef(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -142,6 +151,21 @@ export function PlannerPage({
   useEffect(() => {
     void loadSessions();
   }, []);
+
+  // Horloge à la minute pour le mode « En direct » (curseur Maintenant + prochain événement)
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Léger délai sur les champs numériques pour éviter un calcul à chaque chiffre tapé
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedMinSlot(minSlotMinutes);
+      setDebouncedTransition(transitionMinutes);
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [minSlotMinutes, transitionMinutes]);
 
   // Recherche rapide pour épingler une cible
   useEffect(() => {
@@ -199,10 +223,11 @@ export function PlannerPage({
         night_date: nightDate,
         target_count: count,
         twilight_mode: twilightMode,
-        min_slot_minutes: minSlotMinutes,
-        transition_minutes: transitionMinutes,
+        min_slot_minutes: debouncedMinSlot,
+        transition_minutes: debouncedTransition,
         allow_mosaics: allowMosaics,
         pinned_target_ids: pinnedTargetIds,
+        excluded_target_ids: excludedTargetIds,
         object_types: typeFilter.length ? typeFilter : null,
         constellations: constellations.length ? constellations : null,
         far_from_moon: farFromMoon,
@@ -223,14 +248,41 @@ export function PlannerPage({
     }
   };
 
-  // Recalcule automatiquement le plan dès que site, matériel, date, crépuscule ou nombre
-  // d'objets change ; avec la fenêtre dégagée, on attend la météo de la nouvelle nuit.
+  // Recalcule automatiquement le plan dès qu'un réglage change ; avec la fenêtre dégagée,
+  // on attend la météo de la nouvelle nuit.
   const planGateOpen = !useClearWindow || weatherReady;
+  const clearWindowStart = useClearWindow ? (clearWindow?.start ?? "") : "";
+  const clearWindowEnd = useClearWindow ? (clearWindow?.end ?? "") : "";
   useEffect(() => {
+    if (skipNextAutoRunRef.current) {
+      skipNextAutoRunRef.current = false;
+      return;
+    }
     if (activeSiteId && activeRigId && planGateOpen) {
       void runPlan();
     }
-  }, [activeSiteId, activeRigId, nightDate, twilightMode, targetCount, planGateOpen, runNonce]);
+  }, [
+    activeSiteId,
+    activeRigId,
+    nightDate,
+    twilightMode,
+    targetCount,
+    debouncedMinSlot,
+    debouncedTransition,
+    allowMosaics,
+    excludeCompleted,
+    farFromMoon,
+    fitExposure,
+    useClearWindow,
+    clearWindowStart,
+    clearWindowEnd,
+    typeFilter,
+    constellations,
+    pinnedTargetIds,
+    excludedTargetIds,
+    planGateOpen,
+    runNonce,
+  ]);
 
   // Toute action sur le site, le matériel, la date, le crépuscule, le nombre d'objets ou les
   // épingles ferme la session rouverte.
@@ -390,7 +442,115 @@ export function PlannerPage({
     setTargetCount(count);
     const suggestedMin = count >= 3 ? 60 : count === 2 ? 90 : 120;
     setMinSlotMinutes(suggestedMin);
+    setDebouncedMinSlot(suggestedMin);
   };
+
+  const handleTogglePinSafe = (targetId: string) => {
+    if (!pinnedTargetIds.includes(targetId) && excludedTargetIds.includes(targetId)) {
+      setExcludedTargetIds((prev) => prev.filter((id) => id !== targetId));
+    }
+    onTogglePin(targetId);
+  };
+
+  const handleExcludeTarget = (targetId: string) => {
+    if (pinnedTargetIds.includes(targetId)) {
+      onTogglePin(targetId);
+    }
+    setExcludedTargetIds((prev) => (prev.includes(targetId) ? prev : [...prev, targetId]));
+  };
+
+  const handleReplaceSlot = async (slotIdx: number) => {
+    if (!displayedPlan || !activeSiteId || !activeRigId) return;
+    const slot = displayedPlan.slots[slotIdx];
+    if (!slot) return;
+    const otherIds = displayedPlan.slots
+      .filter((_, i) => i !== slotIdx)
+      .map((sl) => sl.target.id);
+    const nextExcluded = excludedTargetIds.includes(slot.target.id)
+      ? excludedTargetIds
+      : [...excludedTargetIds, slot.target.id];
+
+    // Met à jour les exclusions sans déclencher un recalcul complet qui écraserait le remplacement
+    const willMutateState =
+      nextExcluded !== excludedTargetIds || pinnedTargetIds.includes(slot.target.id);
+    if (willMutateState) skipNextAutoRunRef.current = true;
+    if (pinnedTargetIds.includes(slot.target.id)) onTogglePin(slot.target.id);
+    if (nextExcluded !== excludedTargetIds) setExcludedTargetIds(nextExcluded);
+
+    const reqId = ++planReqIdRef.current;
+    const planWindow = useClearWindow ? clearWindow : null;
+    setReplacingTargetId(slot.target.id);
+    setError(null);
+    setSaveMsg(null);
+    try {
+      const res = await api.generatePlan({
+        site_id: activeSiteId,
+        rig_id: activeRigId,
+        night_date: nightDate,
+        target_count: displayedPlan.slots.length,
+        twilight_mode: twilightMode,
+        min_slot_minutes: minSlotMinutes,
+        transition_minutes: transitionMinutes,
+        allow_mosaics: allowMosaics,
+        pinned_target_ids: otherIds,
+        excluded_target_ids: nextExcluded,
+        object_types: typeFilter.length ? typeFilter : null,
+        constellations: constellations.length ? constellations : null,
+        far_from_moon: farFromMoon,
+        fit_exposure: fitExposure,
+        exclude_completed: excludeCompleted,
+        ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
+      });
+      if (reqId !== planReqIdRef.current) return;
+      if (res.plans.length > 0) {
+        setCustomPlan(res.plans[0]);
+        setCurves((prev) => ({ ...prev, ...res.curves_by_target }));
+      } else {
+        setError(
+          res.warnings_fr[0] ??
+            `Aucune cible de remplacement disponible en conservant ${otherIds.join(", ")}.`,
+        );
+      }
+    } catch (err) {
+      if (reqId !== planReqIdRef.current) return;
+      setError(err instanceof Error ? err.message : "Impossible de remplacer cette cible.");
+    } finally {
+      if (reqId === planReqIdRef.current) setReplacingTargetId(null);
+    }
+  };
+
+  const handleAddJournalSlot = async (slot: PlannedSlot) => {
+    setError(null);
+    try {
+      await api.createProject({
+        target_id: slot.target.id,
+        status: "todo",
+        goal_hours: slot.exposure?.moonless_hours ?? 4,
+        notes: "",
+      });
+      setAddedJournalIds((prev) => (prev.includes(slot.target.id) ? prev : [...prev, slot.target.id]));
+      setSaveMsg(`${slot.target.id} ajouté au journal d'observations.`);
+    } catch (err) {
+      setAddedJournalIds((prev) => (prev.includes(slot.target.id) ? prev : [...prev, slot.target.id]));
+      setSaveMsg(
+        err instanceof Error ? err.message : `${slot.target.id} est déjà dans le journal.`,
+      );
+    }
+  };
+
+  const todayIso = todayIsoDate();
+  const liveStatus =
+    planResp && displayedPlan && activeSite
+      ? describeLiveNight({
+          nowMs,
+          todayIso,
+          nightBounds: planResp.night_bounds,
+          slots: displayedPlan.slots,
+          moon: planResp.moon,
+          isSmartTelescope,
+          timezone: activeSite.timezone,
+        })
+      : null;
 
   const chartCurves =
     displayedPlan?.slots
@@ -446,19 +606,57 @@ export function PlannerPage({
               void runPlan();
             }}
           >
-            {loading ? "Calcul astronomique..." : "Planifier la soirée"}
+            {loading ? "Calcul astronomique..." : "Recalculer"}
           </button>
         }
       >
         <div className="grid-4">
-          <label className="field">
-            Date de la nuit (soirée du)
-            <input
-              type="date"
-              value={nightDate}
-              onChange={(e) => onChangeDate(e.target.value)}
-            />
-          </label>
+          <div className="field">
+            <label className="field" style={{ gap: "0.25rem" }}>
+              Date de la nuit (soirée du)
+              <input
+                type="date"
+                value={nightDate}
+                onChange={(e) => onChangeDate(e.target.value)}
+              />
+            </label>
+            <div className="date-nav">
+              <button
+                type="button"
+                className="btn btn-sm"
+                title="Nuit précédente"
+                onClick={() => onChangeDate(shiftIsoDate(nightDate, -1))}
+              >
+                ◀
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                disabled={nightDate === todayIso}
+                onClick={() => onChangeDate(todayIso)}
+              >
+                Ce soir
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm"
+                title="Nuit suivante"
+                onClick={() => onChangeDate(shiftIsoDate(nightDate, 1))}
+              >
+                ▶
+              </button>
+              {planResp?.next_new_moon_date && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  title={`Aller à la prochaine Nouvelle Lune (${formatShortDateFr(planResp.next_new_moon_date)})`}
+                  onClick={() => onChangeDate(planResp.next_new_moon_date!)}
+                >
+                  🌑 Nouvelle Lune
+                </button>
+              )}
+            </div>
+          </div>
           <label className="field">
             Site d'observation
             <select value={activeSiteId} onChange={(e) => onChangeSite(e.target.value)}>
@@ -629,7 +827,7 @@ export function PlannerPage({
                     className="list-item"
                     style={{ borderRadius: 0, border: "none", borderBottom: "1px solid var(--border)" }}
                     onClick={() => {
-                      if (!pinnedTargetIds.includes(t.id)) onTogglePin(t.id);
+                      if (!pinnedTargetIds.includes(t.id)) handleTogglePinSafe(t.id);
                       setPinQuery("");
                       setPinMatches([]);
                     }}
@@ -675,6 +873,43 @@ export function PlannerPage({
               Optionnel : épingle 1 à {targetCount} cible(s) pour forcer leur présence dans le
               planning.
             </span>
+          )}
+
+          {excludedTargetIds.length > 0 && (
+            <>
+              <span className="muted" style={{ marginLeft: "0.4rem" }}>
+                Exclues :
+              </span>
+              {excludedTargetIds.map((eid) => (
+                <span key={eid} className="badge badge-warning">
+                  ✕ {eid}
+                  <button
+                    type="button"
+                    title={`Réintégrer ${eid} dans les propositions`}
+                    onClick={() =>
+                      setExcludedTargetIds((prev) => prev.filter((id) => id !== eid))
+                    }
+                    style={{
+                      background: "none",
+                      border: "none",
+                      color: "inherit",
+                      cursor: "pointer",
+                      padding: 0,
+                      fontWeight: 700,
+                    }}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <button
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setExcludedTargetIds([])}
+              >
+                Effacer exclusions
+              </button>
+            </>
           )}
         </div>
       </CollapsibleSection>
@@ -909,10 +1144,31 @@ export function PlannerPage({
             </div>
           ))}
 
+          {liveStatus && (
+            <div className="live-banner" role="status">
+              {liveStatus.phase === "live" ? (
+                <>
+                  <span className="row" style={{ gap: "0.45rem" }}>
+                    <span className="live-dot" aria-hidden="true" />
+                    <strong>En direct</strong>
+                    <span>{liveStatus.statusFr}</span>
+                  </span>
+                  {liveStatus.nextEventFr && (
+                    <span className="muted mono">Prochain : {liveStatus.nextEventFr}</span>
+                  )}
+                </>
+              ) : (
+                <span className="muted mono">{liveStatus.headlineFr}</span>
+              )}
+            </div>
+          )}
+
           <NightTimeline
             nightBounds={planResp.night_bounds}
             timezone={activeSite.timezone}
             slots={displayedPlan.slots}
+            highlight={clearWindow}
+            nowMs={nowMs}
             onUpdateSlots={opened ? undefined : handleUpdateSlots}
           />
 
@@ -923,6 +1179,8 @@ export function PlannerPage({
             slots={displayedPlan.slots}
             curves={chartCurves}
             isSmartTelescope={isSmartTelescope}
+            nowMs={nowMs}
+            weatherHours={weather?.available ? weather.hours : undefined}
             height={270}
           />
         </CollapsibleSection>
@@ -965,7 +1223,7 @@ export function PlannerPage({
                       </span>
                     </div>
                   </div>
-                  <div className="row" style={{ gap: "0.4rem" }}>
+                  <div className="row" style={{ gap: "0.35rem" }}>
                     <button
                       type="button"
                       className="btn btn-sm"
@@ -981,6 +1239,52 @@ export function PlannerPage({
                     >
                       Cadrage / Mosaïque
                     </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${pinnedTargetIds.includes(slot.target.id) ? "btn-primary" : ""}`}
+                      onClick={() => handleTogglePinSafe(slot.target.id)}
+                      title={
+                        pinnedTargetIds.includes(slot.target.id)
+                          ? "Retirer des cibles épinglées"
+                          : "Épingler cette cible pour la garder dans le plan"
+                      }
+                    >
+                      {pinnedTargetIds.includes(slot.target.id) ? "★ Épinglée" : "☆ Épingler"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      disabled={
+                        Boolean(slot.project_status) || addedJournalIds.includes(slot.target.id)
+                      }
+                      onClick={() => void handleAddJournalSlot(slot)}
+                      title="Ajouter cette cible au journal d'observations"
+                    >
+                      {slot.project_status || addedJournalIds.includes(slot.target.id)
+                        ? "✓ Journal"
+                        : "+ Journal"}
+                    </button>
+                    {!opened && displayedPlan.slots.length > 1 && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        disabled={replacingTargetId !== null}
+                        onClick={() => void handleReplaceSlot(idx)}
+                        title="Remplacer uniquement cette cible en conservant les autres cibles du plan"
+                      >
+                        {replacingTargetId === slot.target.id ? "⏳" : "↻ Remplacer"}
+                      </button>
+                    )}
+                    {!opened && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() => handleExcludeTarget(slot.target.id)}
+                        title="Exclure cette cible pour cette soirée et recalculer"
+                      >
+                        ✕ Exclure
+                      </button>
+                    )}
                   </div>
                 </div>
                 <TargetThumbnail

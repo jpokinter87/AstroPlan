@@ -239,6 +239,7 @@ export const api = {
     transition_minutes: number;
     allow_mosaics: boolean;
     pinned_target_ids: string[];
+    excluded_target_ids?: string[];
     object_types: ObjectType[] | null;
     constellations: string[] | null;
     far_from_moon: boolean;

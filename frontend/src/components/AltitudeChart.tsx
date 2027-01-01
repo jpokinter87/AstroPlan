@@ -5,8 +5,11 @@ import type {
   PlannedSlot,
   Site,
   TargetVisibility,
+  WeatherHour,
 } from "../types/astro";
 import { formatCardinal, formatLocalTime, sectorCrossings } from "../utils/format";
+import { cloudCoverAt, cloudSegmentsForNight } from "../utils/liveNight";
+import type { WeatherLevel } from "../utils/weather";
 
 interface AltitudeChartProps {
   site: Site;
@@ -21,7 +24,18 @@ interface AltitudeChartProps {
   }>;
   isSmartTelescope?: boolean;
   height?: number;
+  /** Instant courant (ms) pour afficher le curseur « Maintenant » pendant la nuit. */
+  nowMs?: number | null;
+  /** Prévisions horaires pour dessiner le ruban nuageux sous l'axe du temps. */
+  weatherHours?: WeatherHour[];
 }
+
+const CLOUD_LEVEL_COLOR: Record<WeatherLevel, string> = {
+  good: "var(--success)",
+  mid: "var(--warning)",
+  bad: "var(--danger)",
+  na: "var(--border-strong)",
+};
 
 const SERIES_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
 
@@ -237,21 +251,26 @@ export function AltitudeChart({
   curves,
   isSmartTelescope = false,
   height = 260,
+  nowMs = null,
+  weatherHours,
 }: AltitudeChartProps) {
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  const tStart = new Date(nightBounds.night_start_utc).getTime();
+  const tEnd = new Date(nightBounds.night_end_utc).getTime();
+  const spanMs = Math.max(60_000, tEnd - tStart);
+  const cloudSegments = cloudSegmentsForNight(weatherHours, tStart, tEnd);
+  const hasCloudRibbon = cloudSegments.length > 0;
+  const showNow = nowMs !== null && nowMs >= tStart && nowMs <= tEnd;
 
   const W = 760;
   const H = height;
   const ml = 42;
   const mr = 18;
   const mt = 24;
-  const mb = 30;
+  const mb = hasCloudRibbon ? 40 : 30;
   const pw = W - ml - mr;
   const ph = H - mt - mb;
-
-  const tStart = new Date(nightBounds.night_start_utc).getTime();
-  const tEnd = new Date(nightBounds.night_end_utc).getTime();
-  const spanMs = Math.max(60_000, tEnd - tStart);
 
   const xOf = (iso: string) => {
     const ms = new Date(iso).getTime();
@@ -355,8 +374,9 @@ export function AltitudeChart({
     const effHor = Math.max(rawHor, site.min_useful_altitude_deg);
     const moonIdx = moon.sample_times_utc.length > 0 ? nearestSampleIndex(moon.sample_times_utc, ms) : -1;
     const moonAlt = moonIdx >= 0 ? (moon.sample_altitudes_deg[moonIdx] ?? -10) : -10;
+    const cloudPct = cloudCoverAt(weatherHours, ms);
     const x = xOf(iso);
-    return { iso, x, match, color, alt, az, rawHor, effHor, moonAlt };
+    return { iso, x, match, color, alt, az, rawHor, effHor, moonAlt, cloudPct };
   })();
 
   const singleCurveAzRange = (() => {
@@ -650,11 +670,66 @@ export function AltitudeChart({
           </g>
         ))}
 
+        {/* Ruban nuageux horaire sous l'axe 0° */}
+        {hasCloudRibbon && (
+          <g aria-label="Couverture nuageuse horaire">
+            {cloudSegments.map((seg, i) => {
+              const x0 = ml + seg.startFrac * pw;
+              const w = Math.max(1, (seg.endFrac - seg.startFrac) * pw);
+              return (
+                <rect
+                  key={i}
+                  x={x0}
+                  y={mt + ph + 4}
+                  width={w}
+                  height={7}
+                  fill={CLOUD_LEVEL_COLOR[seg.level]}
+                  opacity={0.78}
+                >
+                  <title>{`Nuages prévus : ${Math.round(seg.cloudPct)} %`}</title>
+                </rect>
+              );
+            })}
+          </g>
+        )}
+
+        {/* Curseur temps réel « Maintenant » */}
+        {showNow && nowMs !== null && (() => {
+          const xNow = ml + ((nowMs - tStart) / spanMs) * pw;
+          const labelLeft = xNow > ml + pw - 74;
+          return (
+            <g style={{ pointerEvents: "none" }} className="chart-now-cursor">
+              <line
+                x1={xNow}
+                y1={mt}
+                x2={xNow}
+                y2={mt + ph}
+                stroke="var(--danger)"
+                strokeWidth={1.6}
+                strokeDasharray="4 2"
+              />
+              <text
+                x={labelLeft ? xNow - 4 : xNow + 4}
+                y={mt + 11}
+                textAnchor={labelLeft ? "end" : "start"}
+                fill="var(--danger)"
+                fontSize={9.5}
+                fontWeight={700}
+                className="mono"
+              >
+                Maintenant
+              </text>
+            </g>
+          );
+        })()}
+
         {/* Survol interactif : curseur vertical, points cible/horizon et infobulle */}
         {hoverInfo && (() => {
           const tipW = 232;
-          const showMoon = hoverInfo.moonAlt >= 0;
-          const tipH = showMoon ? 82 : 68;
+          const extraLines: string[] = [];
+          if (hoverInfo.moonAlt >= 0) extraLines.push(`Lune : ${hoverInfo.moonAlt.toFixed(0)}°`);
+          if (hoverInfo.cloudPct !== null) extraLines.push(`Nuages : ${Math.round(hoverInfo.cloudPct)} %`);
+          const tipH = 68 + extraLines.length * 14;
           const flipLeft = hoverInfo.x > ml + pw * 0.56;
           const tipX = flipLeft
             ? Math.max(ml + 4, hoverInfo.x - tipW - 10)
@@ -720,11 +795,11 @@ export function AltitudeChart({
                 <text x={8} y={58} fill="var(--text-muted)" fontSize={10} className="mono">
                   {horizonLine}
                 </text>
-                {showMoon && (
-                  <text x={8} y={72} fill="var(--text-muted)" fontSize={10} className="mono">
-                    Lune : {hoverInfo.moonAlt.toFixed(0)}°
+                {extraLines.map((line, li) => (
+                  <text key={li} x={8} y={72 + li * 14} fill="var(--text-muted)" fontSize={10} className="mono">
+                    {line}
                   </text>
-                )}
+                ))}
               </g>
             </g>
           );
@@ -788,6 +863,24 @@ export function AltitudeChart({
               }}
             />
             Horizon dans l'axe de la cible ({site.name})
+          </span>
+        )}
+        {hasCloudRibbon && (
+          <span
+            className="row muted"
+            style={{ gap: "0.3rem" }}
+            title="Couverture nuageuse horaire prévue sous l'axe : vert ≤ 30 %, orange ≤ 60 %, rouge > 60 %"
+          >
+            <span
+              style={{
+                width: 16,
+                height: 6,
+                borderRadius: 2,
+                background: "linear-gradient(90deg, var(--success) 33%, var(--warning) 33% 66%, var(--danger) 66%)",
+                display: "inline-block",
+              }}
+            />
+            Nuages horaires
           </span>
         )}
         {sampleTimes.length > 1 && (

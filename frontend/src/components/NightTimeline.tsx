@@ -86,6 +86,8 @@ interface NightTimelineProps {
   onUpdateSlots?: (ranges: SlotTimeRange[]) => void | Promise<void>;
   /** Période soulignée sous les créneaux (ex. fenêtre la plus dégagée) ; ISO UTC. */
   highlight?: { start: string; end: string } | null;
+  /** Instant courant (ms) pour afficher le curseur vertical « Maintenant » pendant la nuit. */
+  nowMs?: number | null;
 }
 
 const SLOT_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
@@ -104,6 +106,7 @@ export function NightTimeline({
   slots,
   onUpdateSlots,
   highlight = null,
+  nowMs = null,
 }: NightTimelineProps) {
   const tStart = new Date(nightBounds.night_start_utc).getTime();
   const tEnd = new Date(nightBounds.night_end_utc).getTime();
@@ -269,6 +272,13 @@ export function NightTimeline({
               </div>
             );
           })}
+          {nowMs !== null && nowMs >= tStart && nowMs <= tEnd && (
+            <div
+              className="timeline-now"
+              style={{ left: `${pctOf(nowMs)}%` }}
+              title={`Maintenant (${formatMs(nowMs)})`}
+            />
+          )}
         </div>
 
         {/* Poignées de redimensionnement : bords externes + séparateurs entre sessions */}

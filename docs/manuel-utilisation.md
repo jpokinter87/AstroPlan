@@ -317,9 +317,8 @@ ne s'appuient pas sur le même modèle.
 
 Toujours dans **Planifier** :
 
-1. Vérifiez la **date**, le **site** et le **matériel**.
-2. Choisissez le **nombre d'objets** sur la nuit (1 à 4) : le programme se recalcule aussitôt.
-   Pour débuter, 1 ou 2 objets : plus de temps de pose par objet, de meilleures images.
+1. Vérifiez la **date** (des raccourcis **`◀` · `Ce soir` · `▶` · `🌑 Nouvelle Lune`** permettent de changer rapidement de nuit ou de sauter à la prochaine Nouvelle Lune), le **site** et le **matériel**.
+2. Choisissez le **nombre d'objets** sur la nuit (1 à 4) et vos options : tout réglage recalcule le programme automatiquement (le bouton **Recalculer** reste disponible pour forcer un rafraîchissement). Pour débuter, 1 ou 2 objets : plus de temps de pose par objet, de meilleures images.
 3. Options utiles :
    - **Crépuscule** : *Astronomique* pour une vraie nuit noire (conseillé).
    - **Min / objet** : durée minimale consacrée à chaque objet.
@@ -332,7 +331,6 @@ Toujours dans **Planifier** :
      change pas.
    - **Autoriser mosaïques** : décochez si vous ne voulez pas assembler plusieurs images.
    - **Planifier sur la fenêtre dégagée** : limite le programme aux heures sans nuages prévues.
-4. Cliquez sur **Planifier la soirée**.
 
 ![Paramètres de la soirée : date, site, matériel, nombre d'objets et options](images/manuel/parametres-soiree.png)
 
@@ -352,11 +350,10 @@ cliquez dessus (ou sur **Photo HD**) pour l'agrandir.
 
 Pour aller plus loin :
 
-- **Imposer une cible** : tapez-la dans **Épingler une cible** (ex. M31) ; elle sera forcément
-  dans le programme.
-- **Ajuster les créneaux à la souris** : saisissez la poignée de séparation entre deux sessions sur la frise et faites-la glisser vers la gauche ou la droite pour modifier simultanément les deux créneaux successifs (pas de 5 min, temps de transition conservé) ; vous pouvez aussi tirer le bord gauche ou droit de la frise. Le score est recalculé dès que vous relâchez la souris.
-- **La courbe d'altitude** : passez la souris dessus pour lire l'heure, la direction, la hauteur
-  de la cible et celle de l'obstacle de votre horizon.
+- **Imposer, écarter ou remplacer une cible** : tapez une cible dans **Épingler une cible** (ex. M31) ou cliquez sur **☆ Épingler** sur sa fiche pour la forcer dans le programme. Si une cible proposée ne vous convient pas, **↻ Remplacer** la remplace seule en conservant les autres cibles du soir, et **✕ Exclure** l'écarte pour la soirée (un badge réversible permet de la réintégrer). Le bouton **+ Journal** l'ajoute directement au suivi multi-nuits.
+- **Mode « En direct » sur le terrain** : pendant la nuit en cours, un bandeau indique la cible active et le **prochain événement** (méridien / culmination, changement de cible, lever ou coucher de la Lune, fin de nuit), et un curseur vertical **Maintenant** avance sur la frise et sur la courbe d'altitude. Avant le crépuscule, le bandeau affiche le compte à rebours jusqu'au début de la nuit utile.
+- **Ajuster les créneaux à la souris** : saisissez la poignée de séparation entre deux sessions sur la frise (la fenêtre dégagée y est soulignée en vert) et faites-la glisser vers la gauche ou la droite pour modifier simultanément les deux créneaux successifs (pas de 5 min, temps de transition conservé) ; vous pouvez aussi tirer le bord gauche ou droit de la frise. Le score est recalculé dès que vous relâchez la souris.
+- **La courbe d'altitude** : un **ruban nuageux horaire** (vert / orange / rouge) sous l'axe du temps permet de voir quelles cibles culminent sous les éclaircies. Passez la souris sur la courbe pour lire l'heure, la direction, la hauteur de la cible, celle de l'obstacle de votre horizon, la Lune et la couverture nuageuse prévue.
 - **Garder le programme** : **Sauvegarder** (il apparaît dans *Sessions sauvegardées*, en bas
   de la page), ou **Export PDF** pour une fiche à imprimer ou à emporter sur le terrain.
 - **Retrouver un programme sauvegardé** : dans *Sessions sauvegardées*, **Rouvrir** remet sa

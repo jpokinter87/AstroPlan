@@ -60,6 +60,7 @@ class PlanRequest(BaseModel):
     transition_minutes: int = Field(default=5, ge=0, le=60)
     allow_mosaics: bool = True
     pinned_target_ids: list[str] = Field(default_factory=list)
+    excluded_target_ids: list[str] = Field(default_factory=list)
     object_types: list[ObjectType] | None = None
     # Abréviations IAU (« Cep », « Cas ») ; vide = tout le ciel
     constellations: list[str] | None = None
@@ -737,6 +738,7 @@ def _build_candidates(
 ) -> tuple[list[_CandidateData], list[str]]:
     warnings: list[str] = []
     pinned_set = set(request.pinned_target_ids)
+    excluded_set = set(request.excluded_target_ids)
     type_filter = set(request.object_types) if request.object_types else None
     const_filter = set(request.constellations) if request.constellations else None
 
@@ -744,6 +746,8 @@ def _build_candidates(
     for t in targets:
         is_pinned = t.id in pinned_set
         if not is_pinned:
+            if t.id in excluded_set:
+                continue
             if type_filter is not None and t.object_type not in type_filter:
                 continue
             if const_filter is not None and t.constellation not in const_filter:

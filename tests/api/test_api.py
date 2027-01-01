@@ -954,3 +954,24 @@ def test_exposure_advice_in_catalog_detail_plan_and_evaluate(tmp_path: Path) -> 
         "/api/planner/evaluate", json={**ids, "slots": [{"target_id": "M31", **spec}]}
     ).json()["plan"]["slots"][0]
     assert evaluated["exposure"] == slot["exposure"]
+
+
+def test_plan_exclusions_and_next_new_moon_date(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    ids = {
+        "site_id": client.get("/api/sites").json()[0]["id"],
+        "rig_id": client.get("/api/rigs").json()[0]["rig"]["id"],
+        "night_date": "2026-11-24",
+        "target_count": 2,
+    }
+    first = client.post("/api/planner/plan", json=ids)
+    assert first.status_code == 200
+    data = first.json()
+    assert data["next_new_moon_date"] is not None
+    assert date.fromisoformat(data["next_new_moon_date"]) > date(2026, 11, 24)
+
+    rejected = data["plans"][0]["slots"][0]["target"]["id"]
+    second = client.post("/api/planner/plan", json={**ids, "excluded_target_ids": [rejected]})
+    assert second.status_code == 200
+    for plan in second.json()["plans"]:
+        assert rejected not in [sl["target"]["id"] for sl in plan["slots"]]

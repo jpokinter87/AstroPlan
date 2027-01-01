@@ -482,3 +482,50 @@ def test_constellation_without_enough_targets_is_explained() -> None:
     resp = plan_night(_full_moon_request(constellations=["Cru"]), curated)
     assert resp.plans == []
     assert any("constellation" in w for w in resp.warnings_fr)
+
+
+def test_excluded_target_ids_omits_target_unless_pinned() -> None:
+    curated = get_default_catalog().list_curated()
+    base = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 12, 15),
+            target_count=2,
+            min_slot_minutes=90,
+        ),
+        curated,
+    )
+    assert base.plans
+    rejected_id = base.plans[0].slots[0].target.id
+
+    without = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 12, 15),
+            target_count=2,
+            min_slot_minutes=90,
+            excluded_target_ids=[rejected_id],
+        ),
+        curated,
+    )
+    assert without.plans
+    for plan in without.plans:
+        assert rejected_id not in [sl.target.id for sl in plan.slots]
+
+    # Une cible épinglée prime sur l'exclusion
+    pinned = plan_night(
+        PlanRequest(
+            site=_site_france(),
+            rig=_rig_redcat(),
+            night_date=date(2026, 12, 15),
+            target_count=2,
+            min_slot_minutes=90,
+            pinned_target_ids=[rejected_id],
+            excluded_target_ids=[rejected_id],
+        ),
+        curated,
+    )
+    assert pinned.plans
+    assert rejected_id in [sl.target.id for sl in pinned.plans[0].slots]

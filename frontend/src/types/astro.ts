@@ -313,6 +313,7 @@ export interface PlanResponse {
   warnings_fr: string[];
   curves_by_target: Record<string, TargetVisibility>;
   night_summary: NightSummary;
+  next_new_moon_date?: string | null;
 }
 
 export type NightCategory = "DARK" | "PARTIAL" | "MOONLIT";

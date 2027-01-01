@@ -13,6 +13,7 @@ from astropy.time import Time
 
 from astroplan.domain.astronomy import (
     compute_moon_ephemeris,
+    compute_next_new_moon_date,
     compute_night_bounds,
     compute_targets_visibility,
 )
@@ -278,3 +279,19 @@ def test_best_azimuth_is_azimuth_at_max_visible_altitude() -> None:
 
     light = compute_targets_visibility(site, targets, bounds, step_minutes=5, include_samples=False)
     assert light["ORION"].best_azimuth_deg == orion.best_azimuth_deg
+
+
+def test_compute_next_new_moon_date_strictly_after_and_skips_current_lunation() -> None:
+    site = _lyon_site()
+    # 2026-11-24 est proche de la Pleine Lune ; la Nouvelle Lune suivante est vers le 9 déc 2026
+    first = compute_next_new_moon_date(date(2026, 11, 24), site.longitude_deg)
+    assert date(2026, 12, 7) <= first <= date(2026, 12, 10)
+    moon = compute_moon_ephemeris(site, compute_night_bounds(site, first))
+    assert moon.illumination_pct < 3.0
+
+    # Depuis la nuit de Nouvelle Lune elle-même, saute à la lunaison suivante (~29–30 jours)
+    following = compute_next_new_moon_date(first, site.longitude_deg)
+    delta_days = (following - first).days
+    assert 28 <= delta_days <= 31
+    moon_next = compute_moon_ephemeris(site, compute_night_bounds(site, following))
+    assert moon_next.illumination_pct < 3.0
