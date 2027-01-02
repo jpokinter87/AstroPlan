@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.62.0** | 2027-01-02 | [journal] autocomplétion catalogue, pont Planifier → Journal et import FITS par en-têtes |
 | **0.61.0** | 2027-01-01 | [planner] exclusions/remplacement, recalcul auto, raccourcis date, mode En direct et ruban nuageux |
 | **0.60.0** | 2026-12-23 | [planner] temps de pose conseillé, créneau dans la nuit et tri « Pose réalisable cette nuit » (PC et téléphone) |
 | **0.59.0** | 2026-12-23 | [planner] choix des constellations et critère « le plus loin possible de la Lune » (PC et téléphone) |
