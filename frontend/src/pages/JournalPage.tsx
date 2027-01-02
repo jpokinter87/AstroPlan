@@ -2,22 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
 import { NumberInput } from "../components/NumberInput";
 import type {
+  ChallengeCollection,
   FilterCode,
   FitsSessionCandidate,
   JournalLogDraft,
   ObservationProject,
   ParseFitsResponse,
   PresetsResponse,
+  ProjectSeasonAlert,
   ProjectStatus,
   RigWithOptics,
   Site,
   Target,
   TargetRequirements,
+  TwilightMode,
 } from "../types/astro";
 import { readFitsHeadersFromFiles } from "../utils/fitsHeader";
 import {
   formatDuration,
   formatHoursRange,
+  OBJECT_TYPE_LABELS,
   PROJECT_STATUS_LABELS,
   todayIsoDate,
 } from "../utils/format";
@@ -28,6 +32,10 @@ interface JournalPageProps {
   presets: PresetsResponse | null;
   activeSiteId?: string;
   activeRigId?: string;
+  nightDate?: string;
+  twilightMode?: TwilightMode;
+  pinnedTargetIds?: string[];
+  onPinToPlanner?: (targetId: string) => void;
   pendingDrafts?: JournalLogDraft[] | null;
   onClearPendingDrafts?: () => void;
 }
@@ -50,10 +58,20 @@ export function JournalPage({
   presets,
   activeSiteId,
   activeRigId,
+  nightDate,
+  twilightMode = "astronomical",
+  pinnedTargetIds = [],
+  onPinToPlanner,
   pendingDrafts = null,
   onClearPendingDrafts,
 }: JournalPageProps) {
+  const [viewMode, setViewMode] = useState<"projects" | "collections">("projects");
   const [projects, setProjects] = useState<ObservationProject[]>([]);
+  const [seasonAlerts, setSeasonAlerts] = useState<ProjectSeasonAlert[]>([]);
+  const [collections, setCollections] = useState<ChallengeCollection[]>([]);
+  const [collectionsLoading, setCollectionsLoading] = useState(false);
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>("debutant");
+  const [collectionFilter, setCollectionFilter] = useState<"all" | "remaining" | "tonight" | "completed">("all");
   const [statusFilter, setStatusFilter] = useState<ProjectStatus | "all">("all");
   const [newTargetId, setNewTargetId] = useState("");
   const [targetMatches, setTargetMatches] = useState<Target[]>([]);
@@ -104,6 +122,69 @@ export function JournalPage({
       setError(err instanceof Error ? err.message : "Impossible de charger le journal."),
     );
   }, []);
+
+  // Alertes « Fin de saison » pour les projets actifs
+  useEffect(() => {
+    if (!defaultSiteId || projects.length === 0 || !api.getJournalSeasonAlerts) {
+      setSeasonAlerts([]);
+      return;
+    }
+    let cancelled = false;
+    api
+      .getJournalSeasonAlerts(defaultSiteId, nightDate || todayIsoDate(), twilightMode)
+      .then((alerts) => {
+        if (!cancelled) setSeasonAlerts(alerts);
+      })
+      .catch(() => {
+        if (!cancelled) setSeasonAlerts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [defaultSiteId, nightDate, twilightMode, projects]);
+
+  // Collections / challenges (chargées à la demande dès l'ouverture de la vue Collections)
+  useEffect(() => {
+    if (viewMode !== "collections" || !api.getJournalCollections) return;
+    let cancelled = false;
+    setCollectionsLoading(true);
+    api
+      .getJournalCollections(defaultSiteId || undefined, nightDate || todayIsoDate(), twilightMode)
+      .then((cols) => {
+        if (!cancelled) {
+          setCollections(cols);
+          if (cols.length > 0 && !cols.some((c) => c.id === selectedCollectionId)) {
+            setSelectedCollectionId(cols[0].id);
+          }
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCollections([]);
+      })
+      .finally(() => {
+        if (!cancelled) setCollectionsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [viewMode, defaultSiteId, nightDate, twilightMode, projects]);
+
+  const handleQuickAddFromCollection = async (targetId: string) => {
+    setError(null);
+    setNotice(null);
+    try {
+      await api.createProject({
+        target_id: targetId,
+        status: "todo",
+        goal_hours: 4,
+        notes: "",
+      });
+      await load();
+      setNotice(`${targetId} ajouté au journal d'observations.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `Impossible d'ajouter ${targetId}.`);
+    }
+  };
 
   // Autocomplétion catalogue pour l'ajout d'une cible au suivi
   useEffect(() => {
@@ -385,6 +466,20 @@ export function JournalPage({
   const visible =
     statusFilter === "all" ? projects : projects.filter((p) => p.status === statusFilter);
   const selectedFitsCount = fitsRows.filter((r) => r.selected && r.target_id.trim()).length;
+  const alertByTarget = new Map(seasonAlerts.map((a) => [a.target_id.toUpperCase(), a]));
+  const urgentSeasonAlerts = seasonAlerts.filter(
+    (a) =>
+      a.status === "in_progress" &&
+      (a.urgency === "ending_this_month" || a.urgency === "ending_soon"),
+  );
+  const activeCollection =
+    collections.find((c) => c.id === selectedCollectionId) ?? collections[0] ?? null;
+  const filteredCollectionItems = (activeCollection?.items ?? []).filter((item) => {
+    if (collectionFilter === "completed") return item.status === "completed";
+    if (collectionFilter === "remaining") return item.status !== "completed";
+    if (collectionFilter === "tonight") return item.status !== "completed" && item.visible_tonight;
+    return true;
+  });
 
   return (
     <div className="col" style={{ gap: "1rem" }}>
@@ -395,6 +490,63 @@ export function JournalPage({
         </div>
       )}
 
+      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.6rem" }}>
+        <div className="segmented">
+          <button
+            type="button"
+            className={viewMode === "projects" ? "active" : ""}
+            onClick={() => setViewMode("projects")}
+          >
+            Mes projets ({projects.length})
+          </button>
+          <button
+            type="button"
+            className={viewMode === "collections" ? "active" : ""}
+            onClick={() => setViewMode("collections")}
+          >
+            Collections & challenges
+          </button>
+        </div>
+      </div>
+
+      {viewMode === "projects" && urgentSeasonAlerts.length > 0 && (
+        <div className="card col" style={{ gap: "0.5rem", borderColor: "var(--warning)" }}>
+          <strong style={{ fontSize: "0.95rem" }}>
+            Fin de saison sur vos projets En cours ({urgentSeasonAlerts.length})
+          </strong>
+          {urgentSeasonAlerts.map((a) => (
+            <div
+              key={a.target_id}
+              className="row"
+              style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.4rem" }}
+            >
+              <span>
+                <span
+                  className={`badge ${a.urgency === "ending_this_month" ? "badge-danger" : "badge-warning"}`}
+                  style={{ marginRight: "0.4rem" }}
+                >
+                  {a.urgency === "ending_this_month" ? "Dernier mois" : "Fin de saison"}
+                </span>
+                <strong>{a.target_id}</strong>
+                {a.common_name_fr ? ` — ${a.common_name_fr}` : ""} : {a.message_fr}
+                {a.remaining_hours > 0 ? ` (reste ~${a.remaining_hours.toFixed(1)} h)` : ""}
+              </span>
+              {onPinToPlanner && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={() => onPinToPlanner(a.target_id)}
+                >
+                  {pinnedTargetIds.includes(a.target_id) ? "★ Épinglée → Planifier" : "★ Épingler pour ce soir"}
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {viewMode === "projects" && (
+      <>
       <form className="card row" style={{ alignItems: "flex-end" }} onSubmit={(e) => void handleAddProject(e)}>
         <div className="field" style={{ flex: "1 1 220px", position: "relative" }}>
           <label className="field" style={{ gap: "0.25rem" }}>
@@ -524,10 +676,12 @@ export function JournalPage({
         </div>
       ) : (
         <div className="grid-2">
-          {visible.map((proj) => (
+          {visible.map((proj) => {
+            const alert = alertByTarget.get(proj.target_id.toUpperCase());
+            return (
             <div key={proj.target_id} className="card col">
               <div className="card-header" style={{ marginBottom: 0 }}>
-                <div className="row">
+                <div className="row" style={{ flexWrap: "wrap" }}>
                   <strong style={{ fontSize: "1.05rem" }}>{proj.target_id}</strong>
                   <select
                     value={proj.status}
@@ -539,8 +693,33 @@ export function JournalPage({
                     <option value="in_progress">En cours</option>
                     <option value="completed">Terminé</option>
                   </select>
+                  {alert && alert.urgency === "ending_this_month" && (
+                    <span className="badge badge-danger" title={alert.message_fr}>
+                      ⚠ Dernier mois
+                    </span>
+                  )}
+                  {alert && alert.urgency === "ending_soon" && (
+                    <span className="badge badge-warning" title={alert.message_fr}>
+                      ⏳ Fin de saison
+                    </span>
+                  )}
+                  {alert && alert.urgency === "off_season" && (
+                    <span className="badge" title={alert.message_fr}>
+                      Hors saison
+                    </span>
+                  )}
                 </div>
                 <div className="row">
+                  {onPinToPlanner && proj.status !== "completed" && (
+                    <button
+                      type="button"
+                      className="btn btn-sm"
+                      onClick={() => onPinToPlanner(proj.target_id)}
+                      title="Épingler cette cible dans Planifier"
+                    >
+                      ★ Planifier
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="btn btn-sm btn-primary"
@@ -557,6 +736,11 @@ export function JournalPage({
                   </button>
                 </div>
               </div>
+              {alert && alert.urgency !== "in_season" && (
+                <div className="muted" style={{ fontSize: "0.8rem" }}>
+                  {alert.message_fr}
+                </div>
+              )}
 
               <div className="row mono" style={{ justifyContent: "space-between", fontSize: "0.85rem" }}>
                 <span>
@@ -613,7 +797,180 @@ export function JournalPage({
                 </table>
               )}
             </div>
-          ))}
+          );
+          })}
+        </div>
+      )}
+      </>
+      )}
+
+      {viewMode === "collections" && (
+        <div className="col" style={{ gap: "1rem" }}>
+          {collectionsLoading && collections.length === 0 ? (
+            <div className="card muted">Calcul des collections et de la visibilité ce soir…</div>
+          ) : (
+            <>
+              <div className="grid-3">
+                {collections.map((col) => (
+                  <button
+                    key={col.id}
+                    type="button"
+                    className={`card col ${activeCollection?.id === col.id ? "list-item active" : ""}`}
+                    style={{
+                      textAlign: "left",
+                      cursor: "pointer",
+                      gap: "0.4rem",
+                      alignItems: "stretch",
+                    }}
+                    onClick={() => setSelectedCollectionId(col.id)}
+                  >
+                    <div className="row" style={{ justifyContent: "space-between" }}>
+                      <strong>{col.name_fr}</strong>
+                      <span className="badge badge-accent mono">{col.progress_pct.toFixed(0)} %</span>
+                    </div>
+                    <div className="muted" style={{ fontSize: "0.8rem" }}>
+                      {col.description_fr}
+                    </div>
+                    <div className="progress-track">
+                      <div className="progress-fill" style={{ width: `${col.progress_pct}%` }} />
+                    </div>
+                    <div className="row mono muted" style={{ justifyContent: "space-between", fontSize: "0.78rem" }}>
+                      <span>
+                        {col.completed_count}/{col.total_count} terminés
+                        {col.in_progress_count > 0 ? ` · ${col.in_progress_count} en cours` : ""}
+                      </span>
+                      {col.visible_tonight_remaining_count > 0 && (
+                        <span className="badge badge-success">
+                          {col.visible_tonight_remaining_count} visibles ce soir
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {activeCollection && (
+                <div className="card col" style={{ gap: "0.7rem" }}>
+                  <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+                    <div>
+                      <strong style={{ fontSize: "1.02rem" }}>{activeCollection.name_fr}</strong>
+                      <span className="muted" style={{ marginLeft: "0.5rem", fontSize: "0.84rem" }}>
+                        {activeCollection.completed_count} / {activeCollection.total_count} terminés
+                      </span>
+                    </div>
+                    <div className="segmented">
+                      {(
+                        [
+                          ["all", `Tous (${activeCollection.total_count})`],
+                          [
+                            "remaining",
+                            `Restants (${activeCollection.total_count - activeCollection.completed_count})`,
+                          ],
+                          [
+                            "tonight",
+                            `Visibles ce soir (${activeCollection.visible_tonight_remaining_count})`,
+                          ],
+                          ["completed", `Terminés (${activeCollection.completed_count})`],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          className={collectionFilter === key ? "active" : ""}
+                          onClick={() => setCollectionFilter(key)}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {filteredCollectionItems.length === 0 ? (
+                    <div className="muted">Aucun objet pour ce filtre dans cette collection.</div>
+                  ) : (
+                    <div style={{ overflowX: "auto" }}>
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th>Objet</th>
+                            <th>Type</th>
+                            <th>Const.</th>
+                            <th>Ce soir</th>
+                            <th>Journal</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredCollectionItems.map((item) => (
+                            <tr key={`${activeCollection.id}-${item.target_id}`}>
+                              <td>
+                                <strong className="mono">{item.label}</strong>
+                                {item.label !== item.target_id && (
+                                  <span className="muted mono"> ({item.target_id})</span>
+                                )}
+                                {item.common_name_fr ? ` — ${item.common_name_fr}` : ""}
+                              </td>
+                              <td>{OBJECT_TYPE_LABELS[item.object_type]}</td>
+                              <td className="mono">{item.constellation || "—"}</td>
+                              <td>
+                                {item.visible_tonight ? (
+                                  <span className="badge badge-success">Visible</span>
+                                ) : (
+                                  <span className="muted">—</span>
+                                )}
+                              </td>
+                              <td>
+                                {item.status ? (
+                                  <span
+                                    className={`badge ${
+                                      item.status === "completed"
+                                        ? "badge-success"
+                                        : item.status === "in_progress"
+                                          ? "badge-accent"
+                                          : ""
+                                    }`}
+                                  >
+                                    {PROJECT_STATUS_LABELS[item.status]}
+                                    {item.total_minutes > 0
+                                      ? ` (${formatDuration(item.total_minutes)})`
+                                      : ""}
+                                  </span>
+                                ) : (
+                                  <span className="muted">Non suivi</span>
+                                )}
+                              </td>
+                              <td>
+                                <div className="row" style={{ gap: "0.3rem" }}>
+                                  {!item.status && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm"
+                                      onClick={() => void handleQuickAddFromCollection(item.target_id)}
+                                    >
+                                      + Journal
+                                    </button>
+                                  )}
+                                  {onPinToPlanner && (
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-primary"
+                                      onClick={() => onPinToPlanner(item.target_id)}
+                                    >
+                                      ★ Planifier
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
 

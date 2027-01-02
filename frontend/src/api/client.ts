@@ -1,5 +1,6 @@
 import type {
   CatalogTonightResponse,
+  ChallengeCollection,
   FitsHeaderInput,
   FramingAnalysis,
   HorizonPoint,
@@ -13,6 +14,7 @@ import type {
   ParseFitsResponse,
   PlanResponse,
   PresetsResponse,
+  ProjectSeasonAlert,
   ProjectStatus,
   Rig,
   RigComparisonItem,
@@ -281,6 +283,7 @@ export const api = {
     constellations: string[] | null;
     far_from_moon: boolean;
     fit_exposure: boolean;
+    mixed_moon_strategy?: boolean;
     exclude_completed: boolean;
     window_start_utc?: string;
     window_end_utc?: string;
@@ -370,6 +373,25 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ files }),
     }),
+  getJournalSeasonAlerts: (
+    siteId: string,
+    referenceDate?: string,
+    twilightMode: TwilightMode = "astronomical",
+  ) => {
+    const sp = new URLSearchParams({ site_id: siteId, twilight_mode: twilightMode });
+    if (referenceDate) sp.set("reference_date", referenceDate);
+    return request<ProjectSeasonAlert[]>(`/api/journal/season-alerts?${sp.toString()}`);
+  },
+  getJournalCollections: (
+    siteId?: string,
+    nightDate?: string,
+    twilightMode: TwilightMode = "astronomical",
+  ) => {
+    const sp = new URLSearchParams({ twilight_mode: twilightMode });
+    if (siteId) sp.set("site_id", siteId);
+    if (nightDate) sp.set("night_date", nightDate);
+    return request<ChallengeCollection[]>(`/api/journal/collections?${sp.toString()}`);
+  },
 
   // System / Versioning / MAJ / Logs
   getHealth: () => request<{ status: string; version: string }>("/api/health"),

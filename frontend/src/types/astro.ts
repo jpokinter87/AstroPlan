@@ -232,6 +232,13 @@ export interface RigComparisonItem {
   recommended: boolean;
 }
 
+export interface FilterShare {
+  filter_code: FilterCode;
+  pct: number;
+  minutes?: number | null;
+  logged_minutes?: number;
+}
+
 export interface FilterRecommendation {
   strategy_name: string;
   ideal_filters: FilterCode[];
@@ -239,6 +246,8 @@ export interface FilterRecommendation {
   missing_filter_hint: string | null;
   moon_warning: string | null;
   rationale_fr: string;
+  filter_shares?: FilterShare[];
+  split_hint_fr?: string | null;
 }
 
 export interface VisibilityInterval {
@@ -370,6 +379,21 @@ export interface FamilyVerdict {
   verdict: FilterVerdict;
 }
 
+export interface MixedMoonPhase {
+  kind: "dark" | "moon";
+  start_utc: string;
+  end_utc: string;
+  duration_minutes: number;
+  label_fr: string;
+  recommended_filters_fr: string;
+  recommended_types_fr: string;
+}
+
+export interface MixedMoonStrategy {
+  summary_fr: string;
+  phases: MixedMoonPhase[];
+}
+
 export interface NightSummary {
   category: NightCategory;
   headline_fr: string;
@@ -381,6 +405,7 @@ export interface NightSummary {
   filter_verdicts: FamilyVerdict[];
   favored_types: ObjectType[];
   discouraged_types: ObjectType[];
+  mixed_strategy?: MixedMoonStrategy | null;
 }
 
 export interface SavedSession {
@@ -546,6 +571,44 @@ export interface JournalLogDraft {
   rig_id: string;
   filter_used: FilterCode;
   duration_minutes?: number;
+}
+
+export type SeasonUrgency = "ending_this_month" | "ending_soon" | "in_season" | "off_season";
+
+export interface ProjectSeasonAlert {
+  target_id: string;
+  common_name_fr: string;
+  status: ProjectStatus;
+  remaining_hours: number;
+  urgency: SeasonUrgency;
+  good_months: number[];
+  best_month: number | null;
+  next_good_month: number | null;
+  message_fr: string;
+}
+
+export interface CollectionItem {
+  target_id: string;
+  label: string;
+  common_name_fr: string;
+  object_type: ObjectType;
+  constellation: string;
+  status: ProjectStatus | null;
+  total_minutes: number;
+  visible_tonight: boolean;
+}
+
+export interface ChallengeCollection {
+  id: string;
+  name_fr: string;
+  description_fr: string;
+  total_count: number;
+  completed_count: number;
+  in_progress_count: number;
+  todo_count: number;
+  progress_pct: number;
+  visible_tonight_remaining_count: number;
+  items: CollectionItem[];
 }
 
 export interface FitsHeaderInput {

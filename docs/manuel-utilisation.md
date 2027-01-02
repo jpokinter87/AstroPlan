@@ -292,7 +292,10 @@ sans Lune, bande étroite sinon ». Cliquez sur **Détails** pour voir :
 
 - la frise de la nuit (crépuscule, nuit noire, Lune levée) ;
 - quels filtres conviennent ce soir (large bande, bi-bande, Hα, OIII) ;
-- les types d'objets conseillés ou déconseillés.
+- les types d'objets conseillés ou déconseillés ;
+- sur une nuit à Lune partielle (premier ou dernier quartier), une **stratégie mixte en deux
+  phases** (*Lune levée* → bande étroite / amas ; *sans Lune* → galaxies et objets faibles) avec
+  un bouton **Appliquer au plan**.
 
 ### La météo heure par heure
 
@@ -343,6 +346,11 @@ Toujours dans **Planifier** :
    - **Pose réalisable dans la nuit** : AstroPlan privilégie les cibles que vous pouvez terminer
      dans leur créneau (voir le *temps de pose conseillé*, chapitre 8). Leur score affiché ne
      change pas.
+   - **Stratégie mixte Lune / sans-Lune** : sur une nuit à Lune partielle (à partir de 2 objets),
+     aligne les nébuleuses en émission et amas pendant que la Lune est levée et réserve les heures
+     sans Lune aux galaxies et objets faibles. Chaque fiche affiche en outre une **répartition
+     conseillée par filtre** (ex. `Ha 40 % · OIII 35 % · SII 25 %` ou `Dual Ha/OIII 85 % · UV/IR
+     Cut 15 %`) et indique la couche en retard lorsque vous avez déjà consigné des poses au Journal.
    - **Autoriser mosaïques** : décochez si vous ne voulez pas assembler plusieurs images.
    - **Planifier sur la fenêtre dégagée** : limite le programme aux heures sans nuages prévues.
 
@@ -482,8 +490,21 @@ Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le c
 
 ![Un projet suivi dans le Journal : cumul, progression et séances enregistrées](images/manuel/journal.png)
 
-Le planificateur tient compte du journal : il favorise les projets *En cours* et peut masquer
-les *Terminés*.
+Le planificateur tient compte du journal : il favorise les projets *En cours*, peut masquer
+les *Terminés* et signale les projets *En cours* dont c'est le **dernier mois favorable** avec un
+bouton **★ Épingler** en un clic.
+
+### Alertes « Fin de saison » & Collections / challenges
+
+- **Alertes fin de saison** : en haut du Journal (et sur chaque carte projet), AstroPlan calcule
+  la fenêtre saisonnière réelle depuis votre site et votre horizon : un badge **⚠ Dernier mois**
+  ou **⏳ Fin de saison** vous avertit avant qu'un projet *En cours* ne disparaisse jusqu'à l'année
+  suivante, avec un bouton **★ Épingler pour ce soir**.
+- **Collections & challenges** *(bascule « Collections & challenges » en haut du Journal)* :
+  suivez automatiquement votre progression sur 5 parcours (**Débutant — Grands classiques**,
+  **Catalogue Messier**, **Catalogue Caldwell**, **Galaxies incontournables** et **Nébuleuses
+  Sharpless**). Filtrez les objets restants **Visibles ce soir** pour choisir votre prochaine
+  cible et l'ajouter au Journal ou l'épingler dans *Planifier* en un clic.
 
 ## 10. Sur le terrain
 

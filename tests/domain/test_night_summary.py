@@ -87,6 +87,10 @@ def test_moon_rising_mid_night_is_partial_with_ordered_segments() -> None:
     v = _verdicts(s.filter_verdicts)
     assert v[FilterFamily.BROADBAND] is FilterVerdict.OK
     assert v[FilterFamily.OIII] is FilterVerdict.NOT_IDEAL
+    # Stratégie mixte proposée (5 h sans Lune puis 5 h avec Lune à 70 %)
+    assert s.mixed_strategy is not None
+    assert [p.kind for p in s.mixed_strategy.phases] == ["dark", "moon"]
+    assert "sans Lune" in s.mixed_strategy.summary_fr
 
 
 def test_filter_verdict_thresholds() -> None:
@@ -119,4 +123,6 @@ def test_partial_moon_up_all_night_headline_promises_no_moon_free_hours() -> Non
 
 def test_mixed_nebulae_are_recommended_on_dark_nights() -> None:
     """Audit croisé m4 : les nébuleuses mixtes (M42, M20…) figurent dans les types conseillés."""
-    assert ObjectType.MIX in summarize_night(_night(), _moon(3.0, [-20.0] * 11)).favored_types
+    dark = summarize_night(_night(), _moon(3.0, [-20.0] * 11))
+    assert ObjectType.MIX in dark.favored_types
+    assert dark.mixed_strategy is None

@@ -20,6 +20,7 @@ import type {
   ObjectType,
   PlannedSlot,
   PlanResponse,
+  ProjectSeasonAlert,
   RigWithOptics,
   SavedSession,
   Site,
@@ -127,6 +128,8 @@ export function PlannerPage({
   const [constellations, setConstellations] = useState<string[]>([]);
   const [farFromMoon, setFarFromMoon] = useState<boolean>(false);
   const [fitExposure, setFitExposure] = useState<boolean>(false);
+  const [mixedMoonStrategy, setMixedMoonStrategy] = useState<boolean>(false);
+  const [seasonAlerts, setSeasonAlerts] = useState<ProjectSeasonAlert[]>([]);
 
   const [pinQuery, setPinQuery] = useState("");
   const [pinMatches, setPinMatches] = useState<Target[]>([]);
@@ -247,6 +250,26 @@ export function PlannerPage({
     };
   }, [activeSiteId, nightDate, twilightMode, includeAerosols]);
 
+  // Charge les alertes « Fin de saison » sur les projets En cours du journal
+  useEffect(() => {
+    if (!activeSiteId || !nightDate || !api.getJournalSeasonAlerts) {
+      setSeasonAlerts([]);
+      return;
+    }
+    let cancelled = false;
+    api
+      .getJournalSeasonAlerts(activeSiteId, nightDate, twilightMode)
+      .then((alerts) => {
+        if (!cancelled) setSeasonAlerts(alerts);
+      })
+      .catch(() => {
+        if (!cancelled) setSeasonAlerts([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeSiteId, nightDate, twilightMode]);
+
   const clearWindow =
     weather?.available && weather.clear_window_start_utc && weather.clear_window_end_utc
       ? { start: weather.clear_window_start_utc, end: weather.clear_window_end_utc }
@@ -279,6 +302,7 @@ export function PlannerPage({
         constellations: constellations.length ? constellations : null,
         far_from_moon: farFromMoon,
         fit_exposure: fitExposure,
+        mixed_moon_strategy: mixedMoonStrategy,
         exclude_completed: excludeCompleted,
         ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
       });
@@ -320,6 +344,7 @@ export function PlannerPage({
     excludeCompleted,
     farFromMoon,
     fitExposure,
+    mixedMoonStrategy,
     useClearWindow,
     clearWindowStart,
     clearWindowEnd,
@@ -562,6 +587,7 @@ export function PlannerPage({
         constellations: constellations.length ? constellations : null,
         far_from_moon: farFromMoon,
         fit_exposure: fitExposure,
+        mixed_moon_strategy: mixedMoonStrategy,
         exclude_completed: excludeCompleted,
         ...(planWindow ? { window_start_utc: planWindow.start, window_end_utc: planWindow.end } : {}),
       });
@@ -845,6 +871,23 @@ export function PlannerPage({
               />
               Pose réalisable dans la nuit
             </label>
+            <label
+              className="row"
+              style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}
+              title="Sur nuit à Lune partielle (≥ 2 cibles), place la bande étroite/amas sous la Lune et les galaxies/objets faibles pendant les heures sans Lune"
+            >
+              <input
+                type="checkbox"
+                checked={mixedMoonStrategy}
+                onChange={(e) => setMixedMoonStrategy(e.target.checked)}
+              />
+              Stratégie mixte Lune / sans-Lune
+              {planResp?.night_summary.mixed_strategy && (
+                <span className="badge badge-accent" style={{ fontSize: "0.7rem" }}>
+                  Nuit mixte
+                </span>
+              )}
+            </label>
             <label className="row" style={{ fontSize: "0.84rem", cursor: "pointer", minHeight: 38 }}>
               <input
                 type="checkbox"
@@ -1006,6 +1049,46 @@ export function PlannerPage({
           {w}
         </div>
       ))}
+
+      {(() => {
+        const plannedIds = new Set(displayedPlan?.slots.map((s) => s.target.id) ?? []);
+        const urgentEnding = seasonAlerts.filter(
+          (a) =>
+            a.status === "in_progress" &&
+            a.urgency === "ending_this_month" &&
+            !pinnedTargetIds.includes(a.target_id) &&
+            !plannedIds.has(a.target_id),
+        );
+        if (urgentEnding.length === 0) return null;
+        return (
+          <div className="alert row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+            <span>
+              <strong>Fin de saison (Journal) :</strong>{" "}
+              {urgentEnding
+                .map(
+                  (a) =>
+                    `${a.target_id}${a.common_name_fr ? ` (${a.common_name_fr})` : ""}${
+                      a.remaining_hours > 0 ? ` · reste ${a.remaining_hours.toFixed(1)} h` : ""
+                    }`,
+                )
+                .join(", ")}{" "}
+              — dernier mois favorable.
+            </span>
+            <div className="row" style={{ gap: "0.3rem" }}>
+              {urgentEnding.slice(0, 3).map((a) => (
+                <button
+                  key={a.target_id}
+                  type="button"
+                  className="btn btn-sm btn-primary"
+                  onClick={() => handleTogglePinSafe(a.target_id)}
+                >
+                  ★ Épingler {a.target_id}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Bandeau synthèse nuit, Lune et météo Open-Meteo */}
       {planResp && activeSite && (
@@ -1171,7 +1254,15 @@ export function PlannerPage({
           </CollapsibleSection>
 
           {planResp && (
-            <NightSummaryBanner summary={planResp.night_summary} timeZone={activeSite.timezone} />
+            <NightSummaryBanner
+              summary={planResp.night_summary}
+              timeZone={activeSite.timezone}
+              mixedStrategyActive={mixedMoonStrategy}
+              onActivateMixedStrategy={() => {
+                if (targetCount < 2) handleTargetCountClick(2);
+                setMixedMoonStrategy(true);
+              }}
+            />
           )}
 
           {weather?.available && weather.hours.length > 0 && (
@@ -1566,6 +1657,35 @@ export function PlannerPage({
                 <div className="muted" style={{ marginTop: "0.2rem" }}>
                   {slot.filters.rationale_fr}
                 </div>
+                {slot.filters.filter_shares && slot.filters.filter_shares.length > 0 && (
+                  <div className="row" style={{ marginTop: "0.35rem", flexWrap: "wrap", gap: "0.3rem" }}>
+                    <span className="muted" style={{ fontSize: "0.78rem" }}>
+                      Répartition conseillée :
+                    </span>
+                    {slot.filters.filter_shares.map((sh) => (
+                      <span
+                        key={sh.filter_code}
+                        className="badge mono"
+                        title={
+                          sh.logged_minutes && sh.logged_minutes > 0
+                            ? `${formatDuration(sh.logged_minutes)} déjà consignées au journal`
+                            : undefined
+                        }
+                      >
+                        {sh.filter_code} {sh.pct} %
+                        {sh.minutes != null ? ` (~${formatDuration(sh.minutes)})` : ""}
+                        {sh.logged_minutes && sh.logged_minutes > 0
+                          ? ` · ${formatDuration(sh.logged_minutes)} faits`
+                          : ""}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {slot.filters.split_hint_fr && (
+                  <div className="muted" style={{ marginTop: "0.2rem", fontSize: "0.82rem" }}>
+                    {slot.filters.split_hint_fr}
+                  </div>
+                )}
                 {slot.filters.missing_filter_hint && (
                   <div className="muted" style={{ marginTop: "0.15rem" }}>
                     {slot.filters.missing_filter_hint}

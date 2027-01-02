@@ -124,6 +124,7 @@ class ApiPlanRequest(BaseModel):
     constellations: list[str] | None = None
     far_from_moon: bool = False
     fit_exposure: bool = False
+    mixed_moon_strategy: bool = False
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     window_start_utc: AwareDatetime | None = None
@@ -206,12 +207,14 @@ def generate_plan(
         constellations=req.constellations,
         far_from_moon=req.far_from_moon,
         fit_exposure=req.fit_exposure,
+        mixed_moon_strategy=req.mixed_moon_strategy,
         exclude_completed=req.exclude_completed,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
         window_start_utc=req.window_start_utc,
         window_end_utc=req.window_end_utc,
         camera_pa_by_target=c.rigs.camera_pa_map(rig.id),
         framing_center_by_target=c.rigs.framing_center_map(rig.id),
+        logged_minutes_by_filter=c.journal.minutes_by_filter_map(),
     )
     resp = plan_night(plan_req, list(targets_map.values()), project_statuses=c.journal.status_map())
 
@@ -267,6 +270,7 @@ def evaluate_plan(
         meridian_flip_margin_min=req.meridian_flip_margin_min,
         camera_pa_by_target=c.rigs.camera_pa_map(rig.id),
         framing_center_by_target=c.rigs.framing_center_map(rig.id),
+        logged_minutes_by_filter=c.journal.minutes_by_filter_map(),
     )
     nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
     evaluated = evaluate_custom_plan(

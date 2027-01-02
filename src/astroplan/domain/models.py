@@ -176,6 +176,15 @@ class NearbyTarget(BaseModel):
     mid_dec_deg: float
 
 
+class FilterShare(BaseModel):
+    """Part recommandée d'un filtre sur un projet ou un créneau."""
+
+    filter_code: FilterCode
+    pct: int = Field(ge=1, le=100)
+    minutes: float | None = None
+    logged_minutes: float = 0.0
+
+
 class FilterRecommendation(BaseModel):
     strategy_name: str
     ideal_filters: list[FilterCode]
@@ -183,6 +192,8 @@ class FilterRecommendation(BaseModel):
     missing_filter_hint: str | None = None
     moon_warning: str | None = None
     rationale_fr: str
+    filter_shares: list[FilterShare] = Field(default_factory=list)
+    split_hint_fr: str | None = None
 
 
 class Target(BaseModel):

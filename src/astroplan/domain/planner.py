@@ -68,6 +68,8 @@ class PlanRequest(BaseModel):
     far_from_moon: bool = False
     # Privilégier les cibles dont le temps de pose conseillé tient dans leur créneau
     fit_exposure: bool = False
+    # Stratégie mixte sur nuit à Lune partielle : large bande sans Lune, bande étroite sous Lune
+    mixed_moon_strategy: bool = False
     exclude_completed: bool = False
     meridian_flip_margin_min: int = Field(default=10, ge=0, le=30)
     # Fenêtre optionnelle (ex. fenêtre dégagée météo) à laquelle restreindre la planification
@@ -77,6 +79,8 @@ class PlanRequest(BaseModel):
     camera_pa_by_target: dict[str, float] = Field(default_factory=dict)
     # Centre de cadrage décentré mémorisé par cible (AD, Déc J2000) ; absent = centré sur la cible
     framing_center_by_target: dict[str, tuple[float, float]] = Field(default_factory=dict)
+    # Minutes déjà consignées par cible et par filtre (guidage de répartition)
+    logged_minutes_by_filter: dict[str, dict[str, float]] = Field(default_factory=dict)
 
 
 class CustomSlotSpec(BaseModel):
@@ -228,10 +232,103 @@ class _CandidateData:
     exposure: ExposureAdvice
     # 0 si le critère n'est pas demandé ; comme `static_score`, hors de la note affichée
     fit_weight: float = 0.0
+    # Stratégie mixte Lune / sans-Lune : sommes préfixes des échantillons où la Lune est levée
+    moon_up_prefix: list[int] | None = None
+    moon_prefix_step_min: float = 5.0
 
     def fit_bonus(self, slot_minutes: float) -> float:
         needed = self.exposure.remaining_hours * 60.0
         return self.fit_weight * min(1.0, slot_minutes / needed) if needed > 0.0 else 0.0
+
+    def mixed_moon_bonus(self, s_min: float, e_min: float) -> float:
+        """Oriente large bande sur les heures sans Lune et bande étroite/amas sous la Lune."""
+        if not self.moon_up_prefix or len(self.moon_up_prefix) < 2:
+            return 0.0
+        n = len(self.moon_up_prefix) - 1
+        i0 = max(0, min(n - 1, round(s_min / self.moon_prefix_step_min)))
+        i1 = max(i0 + 1, min(n, round(e_min / self.moon_prefix_step_min) + 1))
+        moon_frac = (self.moon_up_prefix[i1] - self.moon_up_prefix[i0]) / (i1 - i0)
+        if self.target.object_type in BROADBAND_FAINT_TYPES or self.target.object_type == (
+            ObjectType.MIX
+        ):
+            return 28.0 * (1.0 - moon_frac) - 22.0 * moon_frac
+        return 20.0 * moon_frac
+
+
+def _build_moon_up_prefix(
+    night_bounds: NightBounds, moon: MoonSummary, step_minutes: float = 5.0
+) -> tuple[list[int] | None, float]:
+    """Sommes préfixes de présence lunaire si la nuit alterne phases avec et sans Lune."""
+    if (
+        moon.illumination_pct < 25.0
+        or len(moon.sample_times_utc) < 2
+        or night_bounds.duration_minutes <= 0.0
+    ):
+        return None, step_minutes
+    n_samples = max(2, int(round(night_bounds.duration_minutes / step_minutes)) + 1)
+    real_step = night_bounds.duration_minutes / (n_samples - 1)
+    m_times = [t.timestamp() for t in moon.sample_times_utc]
+    m_alts = moon.sample_altitudes_deg
+    t0 = night_bounds.night_start_utc.timestamp()
+
+    prefix = [0]
+    up_count = 0
+    j = 0
+    last_idx = len(m_times) - 1
+    for k in range(n_samples):
+        ts = t0 + k * real_step * 60.0
+        while j < last_idx - 1 and m_times[j + 1] < ts:
+            j += 1
+        t_a, t_b = m_times[j], m_times[j + 1]
+        if ts <= t_a:
+            alt = m_alts[j]
+        elif ts >= t_b or t_b <= t_a:
+            alt = m_alts[j + 1]
+        else:
+            frac = (ts - t_a) / (t_b - t_a)
+            alt = m_alts[j] + frac * (m_alts[j + 1] - m_alts[j])
+        is_up = 1 if alt > 0.0 else 0
+        up_count += is_up
+        prefix.append(prefix[-1] + is_up)
+
+    # N'activer le guidage mixte que s'il y a au moins 60 min avec Lune ET 60 min sans Lune
+    up_minutes = up_count * real_step
+    dark_minutes = (n_samples - up_count) * real_step
+    if up_minutes < 60.0 or dark_minutes < 60.0:
+        return None, real_step
+    return prefix, real_step
+
+
+def _slot_moon_up(
+    moon: MoonSummary, start_utc: datetime, end_utc: datetime, fallback: bool
+) -> bool:
+    """Vrai si la Lune passe au-dessus de 0° pendant le créneau `[start_utc, end_utc]`."""
+    if len(moon.sample_times_utc) < 2:
+        return fallback
+    t_s = start_utc.timestamp()
+    t_e = end_utc.timestamp()
+    m_times = [t.timestamp() for t in moon.sample_times_utc]
+    m_alts = moon.sample_altitudes_deg
+    # Vérifie les échantillons intérieurs + bornes interpolées
+    for ts, alt in zip(m_times, m_alts, strict=False):
+        if t_s <= ts <= t_e and alt > 0.0:
+            return True
+    for probe in (t_s, (t_s + t_e) / 2.0, t_e):
+        if probe <= m_times[0]:
+            if m_alts[0] > 0.0:
+                return True
+        elif probe >= m_times[-1]:
+            if m_alts[-1] > 0.0:
+                return True
+        else:
+            for idx in range(len(m_times) - 1):
+                if m_times[idx] <= probe <= m_times[idx + 1]:
+                    span = m_times[idx + 1] - m_times[idx]
+                    frac = (probe - m_times[idx]) / span if span > 0 else 0.0
+                    if m_alts[idx] + frac * (m_alts[idx + 1] - m_alts[idx]) > 0.0:
+                        return True
+                    break
+    return False
 
 
 def _sample_step_minutes(duration_minutes: float, sample_count: int) -> float:
@@ -294,7 +391,13 @@ def _eval_cand_on_window(
         elif per_panel < 45.0:
             frame_adj = -3.0
 
-    total = 0.35 * vis_score + cand.static_score + frame_adj + cand.fit_bonus(dur)
+    total = (
+        0.35 * vis_score
+        + cand.static_score
+        + frame_adj
+        + cand.fit_bonus(dur)
+        + cand.mixed_moon_bonus(s, e)
+    )
     return (total, s, e, mean_alt, max_alt)
 
 
@@ -322,14 +425,17 @@ def _build_planned_slot(
         center_ra_deg=center[0] if center else None,
         center_dec_deg=center[1] if center else None,
     )
+    slot_moon_up = _slot_moon_up(moon, start_utc, end_utc, cand.vis.moon_up_during_visibility)
     filters = recommend_filters(
         target_type=cand.target.object_type,
         sensor_type=request.rig.sensor_type,
         bortle_class=request.site.bortle_class,
         moon_illumination_pct=moon.illumination_pct,
         moon_separation_deg=cand.vis.min_moon_separation_deg,
-        moon_up=cand.vis.moon_up_during_visibility,
+        moon_up=slot_moon_up,
         owned_filters=request.rig.owned_filters,
+        slot_minutes=dur,
+        logged_minutes_by_filter=request.logged_minutes_by_filter.get(cand.target.id),
     )
     score = score_target_slot(
         target=cand.target,
@@ -775,6 +881,11 @@ def _build_candidates(
         step_minutes=5,
         include_samples=True,
     )
+    moon_prefix, moon_prefix_step = (
+        _build_moon_up_prefix(night_bounds, moon, step_minutes=5.0)
+        if request.mixed_moon_strategy
+        else (None, 5.0)
+    )
 
     candidates: list[_CandidateData] = []
     for t in filtered_targets:
@@ -839,6 +950,8 @@ def _build_candidates(
                 logged_hours=p_hours,
                 exposure=advise_exposure(t, request.rig, request.site, moon, vis, framing, p_hours),
                 fit_weight=FIT_EXPOSURE_WEIGHT if request.fit_exposure else 0.0,
+                moon_up_prefix=moon_prefix,
+                moon_prefix_step_min=moon_prefix_step,
             )
         )
 

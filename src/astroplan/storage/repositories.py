@@ -759,6 +759,11 @@ class JournalRepository:
         projects = self.list_projects()
         return {p.target_id: (p.status, round(p.total_minutes / 60.0, 2)) for p in projects}
 
+    def minutes_by_filter_map(self) -> dict[str, dict[str, float]]:
+        """Retourne `{target_id: {filter_code: minutes}}` pour guider la répartition par filtre."""
+        projects = self.list_projects()
+        return {p.target_id: dict(p.minutes_by_filter) for p in projects if p.minutes_by_filter}
+
 
 def seed_starter_data_if_empty(db: Database) -> None:
     """Crée un site et un rig d'exemple éditables au tout premier démarrage si la base est vide."""

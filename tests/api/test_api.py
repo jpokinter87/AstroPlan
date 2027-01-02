@@ -1064,3 +1064,58 @@ def test_advanced_framing_center_nearby_and_rig_comparison(tmp_path: Path) -> No
     assert client.delete(f"/api/rigs/{rig2_id}/framing-center/M81").status_code == 204
     cleared = client.get(f"/api/rigs/{rig2_id}/framing-center/M81").json()
     assert cleared["center_ra_deg"] is None
+
+
+def test_lot6_season_alerts_collections_and_mixed_moon_plan(tmp_path: Path) -> None:
+    """Lot 6 : routes /journal/season-alerts, /journal/collections et stratégie mixte."""
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+
+    # Créer un projet M42 En cours et M31 Terminé
+    assert (
+        client.post(
+            "/api/journal/projects",
+            json={"target_id": "M42", "status": "in_progress", "goal_hours": 6.0, "notes": ""},
+        ).status_code
+        == 201
+    )
+    assert (
+        client.post(
+            "/api/journal/projects",
+            json={"target_id": "M31", "status": "completed", "goal_hours": 4.0, "notes": ""},
+        ).status_code
+        == 201
+    )
+
+    alerts = client.get(
+        "/api/journal/season-alerts",
+        params={"site_id": site_id, "reference_date": "2026-12-15"},
+    )
+    assert alerts.status_code == 200
+    assert [a["target_id"] for a in alerts.json()] == ["M42"]
+
+    cols = client.get(
+        "/api/journal/collections",
+        params={"site_id": site_id, "night_date": "2026-12-15"},
+    )
+    assert cols.status_code == 200
+    by_id = {c["id"]: c for c in cols.json()}
+    assert by_id["messier"]["completed_count"] == 1
+    assert by_id["messier"]["in_progress_count"] == 1
+
+    # Plan avec stratégie mixte sur une nuit de premier quartier (17 déc. 2026)
+    plan_res = client.post(
+        "/api/planner/plan",
+        json={
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "night_date": "2026-12-17",
+            "target_count": 2,
+            "mixed_moon_strategy": True,
+        },
+    )
+    assert plan_res.status_code == 200
+    body = plan_res.json()
+    assert body["night_summary"]["mixed_strategy"] is not None
+    assert len(body["plans"]) >= 1

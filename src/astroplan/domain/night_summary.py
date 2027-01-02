@@ -74,6 +74,25 @@ class FamilyVerdict(BaseModel):
     verdict: FilterVerdict
 
 
+class MixedMoonPhase(BaseModel):
+    """Phase d'une nuit mixte (Lune levée vs sans Lune) avec conseils dédiés."""
+
+    kind: Literal["dark", "moon"]
+    start_utc: datetime
+    end_utc: datetime
+    duration_minutes: float
+    label_fr: str
+    recommended_filters_fr: str
+    recommended_types_fr: str
+
+
+class MixedMoonStrategy(BaseModel):
+    """Stratégie en deux temps lorsque la nuit alterne heures lunaires et heures noires."""
+
+    summary_fr: str
+    phases: list[MixedMoonPhase] = Field(default_factory=list)
+
+
 class NightSummary(BaseModel):
     category: NightCategory
     headline_fr: str
@@ -85,6 +104,7 @@ class NightSummary(BaseModel):
     filter_verdicts: list[FamilyVerdict] = Field(default_factory=list)
     favored_types: list[ObjectType] = Field(default_factory=list)
     discouraged_types: list[ObjectType] = Field(default_factory=list)
+    mixed_strategy: MixedMoonStrategy | None = None
 
 
 def _band(sev: float, ideal_max: float, ok_max: float | None) -> FilterVerdict:
@@ -142,6 +162,63 @@ def _moon_pieces(
     return pieces
 
 
+MIXED_MIN_ILLUMINATION_PCT = 25.0
+MIXED_MIN_PHASE_MINUTES = 60.0
+
+
+def _build_mixed_strategy(
+    pieces: list[tuple[datetime, datetime, bool]],
+    illumination_pct: float,
+) -> MixedMoonStrategy | None:
+    """Propose une stratégie en 2 phases si la nuit alterne ≥ 60 min avec Lune et ≥ 60 min sans."""
+    if illumination_pct < MIXED_MIN_ILLUMINATION_PCT:
+        return None
+    phases: list[MixedMoonPhase] = []
+    for s, e, up in pieces:
+        dur = round((e - s).total_seconds() / 60.0, 1)
+        if dur < MIXED_MIN_PHASE_MINUTES:
+            continue
+        if up:
+            phases.append(
+                MixedMoonPhase(
+                    kind="moon",
+                    start_utc=s,
+                    end_utc=e,
+                    duration_minutes=dur,
+                    label_fr=f"Lune levée ({illumination_pct:.0f} %)",
+                    recommended_filters_fr="Bande étroite (Ha / SII / Dual Ha-OIII)",
+                    recommended_types_fr="Nébuleuses en émission, rémanents, amas",
+                )
+            )
+        else:
+            phases.append(
+                MixedMoonPhase(
+                    kind="dark",
+                    start_utc=s,
+                    end_utc=e,
+                    duration_minutes=dur,
+                    label_fr="Nuit noire sans Lune",
+                    recommended_filters_fr="Large bande (L, RGB, UV/IR Cut) et OIII",
+                    recommended_types_fr="Galaxies, nébuleuses par réflexion et obscures",
+                )
+            )
+    kinds = {p.kind for p in phases}
+    if kinds != {"dark", "moon"}:
+        return None
+    first = phases[0]
+    if first.kind == "moon":
+        summary = (
+            "Nuit mixte : commencer en bande étroite / amas tant que la Lune est levée, "
+            "puis basculer sur les galaxies et objets faibles après son coucher."
+        )
+    else:
+        summary = (
+            "Nuit mixte : profiter des premières heures sans Lune pour les galaxies et "
+            "objets faibles, puis passer en bande étroite / amas après le lever de la Lune."
+        )
+    return MixedMoonStrategy(summary_fr=summary, phases=phases)
+
+
 def summarize_night(night_bounds: NightBounds, moon: MoonSummary) -> NightSummary:
     """Synthèse de la nuit : catégorie lunaire, frise, verdicts de filtres et types conseillés."""
     pieces = _moon_pieces(night_bounds, moon)
@@ -194,6 +271,7 @@ def summarize_night(night_bounds: NightBounds, moon: MoonSummary) -> NightSummar
         headline = PARTIAL_MOON_ALL_NIGHT_HEADLINE_FR
     else:
         headline = HEADLINES_FR[category]
+    mixed = _build_mixed_strategy(pieces, illum) if category is NightCategory.PARTIAL else None
     return NightSummary(
         category=category,
         headline_fr=headline,
@@ -205,4 +283,5 @@ def summarize_night(night_bounds: NightBounds, moon: MoonSummary) -> NightSummar
         filter_verdicts=filter_verdicts_for(severity),
         favored_types=favored,
         discouraged_types=discouraged,
+        mixed_strategy=mixed,
     )

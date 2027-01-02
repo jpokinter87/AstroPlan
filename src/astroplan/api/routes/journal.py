@@ -2,11 +2,24 @@
 
 from __future__ import annotations
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, Field
 
 from astroplan.api.deps import AppContainer, get_container
-from astroplan.domain.models import ObservationLog, ObservationProject, ProjectStatus
+from astroplan.domain.campaigns import (
+    ChallengeCollection,
+    ProjectSeasonAlert,
+    compute_collections,
+    compute_project_season_alerts,
+)
+from astroplan.domain.models import (
+    ObservationLog,
+    ObservationProject,
+    ProjectStatus,
+    TwilightMode,
+)
 from astroplan.services.fits_import import (
     FitsHeaderInput,
     ParseFitsResponse,
@@ -110,3 +123,38 @@ def parse_fits(
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> ParseFitsResponse:
     return parse_fits_headers(req.files, c.catalog, c.rigs.list_all())
+
+
+@router.get("/season-alerts", response_model=list[ProjectSeasonAlert])
+def get_season_alerts(
+    site_id: str,
+    reference_date: date | None = None,
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> list[ProjectSeasonAlert]:
+    site = c.sites.get(site_id)
+    if site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    ref = reference_date or date.today()
+    return compute_project_season_alerts(
+        c.journal.list_projects(), c.catalog, site, ref, twilight_mode
+    )
+
+
+@router.get("/collections", response_model=list[ChallengeCollection])
+def get_collections(
+    site_id: str | None = None,
+    night_date: date | None = None,
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> list[ChallengeCollection]:
+    site = c.sites.get(site_id) if site_id else None
+    if site_id and site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return compute_collections(
+        c.catalog,
+        c.journal.list_projects(),
+        site=site,
+        night_date=night_date,
+        twilight_mode=twilight_mode,
+    )

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from astroplan.domain.models import (
     FilterCode,
     FilterRecommendation,
+    FilterShare,
     ObjectType,
     SensorType,
 )
@@ -38,6 +39,121 @@ def compute_moon_severity(
     return min(1.0, round(illum_factor * sep_factor, 3))
 
 
+def compute_filter_split(
+    target_type: ObjectType,
+    sensor_type: SensorType,
+    owned_filters: Sequence[FilterCode],
+    severity: float,
+    high_pl: bool,
+    slot_minutes: float | None = None,
+    logged_minutes_by_filter: Mapping[str, float] | None = None,
+) -> tuple[list[FilterShare], str | None]:
+    """Répartition conseillée du temps entre filtres + couche prioritaire si journal renseigné."""
+    owned = set(owned_filters)
+    ratios: list[tuple[FilterCode, int]] = []
+    hint: str | None = None
+
+    if sensor_type == SensorType.MONO:
+        if target_type in NARROWBAND_TYPES:
+            has_sii = FilterCode.SII in owned or not owned
+            if severity >= 0.35:
+                if has_sii:
+                    ratios = [(FilterCode.HA, 60), (FilterCode.SII, 40)]
+                    hint = "Sous Lune, concentrer sur Ha/SII et reporter OIII aux heures sans Lune."
+                else:
+                    ratios = [(FilterCode.HA, 100)]
+                    hint = "Sous Lune, privilégier Ha et reporter OIII aux heures sans Lune."
+            elif has_sii:
+                ratios = [(FilterCode.HA, 40), (FilterCode.OIII, 35), (FilterCode.SII, 25)]
+            else:
+                ratios = [(FilterCode.HA, 55), (FilterCode.OIII, 45)]
+        elif target_type == ObjectType.MIX:
+            if severity >= 0.45:
+                ratios = [(FilterCode.HA, 100)]
+                hint = "Sous forte Lune, concentrer sur Ha et garder LRGB pour les nuits noires."
+            else:
+                ratios = [
+                    (FilterCode.L, 35),
+                    (FilterCode.HA, 25),
+                    (FilterCode.R, 14),
+                    (FilterCode.G, 13),
+                    (FilterCode.B, 13),
+                ]
+        elif target_type in BROADBAND_FAINT_TYPES:
+            if target_type == ObjectType.G and FilterCode.HA in owned:
+                ratios = [
+                    (FilterCode.L, 40),
+                    (FilterCode.R, 15),
+                    (FilterCode.G, 15),
+                    (FilterCode.B, 15),
+                    (FilterCode.HA, 15),
+                ]
+            else:
+                ratios = [
+                    (FilterCode.L, 50),
+                    (FilterCode.R, 17),
+                    (FilterCode.G, 16),
+                    (FilterCode.B, 17),
+                ]
+        else:  # Amas
+            if FilterCode.L in owned or not owned:
+                ratios = [
+                    (FilterCode.L, 40),
+                    (FilterCode.R, 20),
+                    (FilterCode.G, 20),
+                    (FilterCode.B, 20),
+                ]
+            else:
+                ratios = [(FilterCode.R, 34), (FilterCode.G, 33), (FilterCode.B, 33)]
+    else:  # OSC
+        if target_type in NARROWBAND_TYPES:
+            if FilterCode.DUAL_HA_OIII in owned and FilterCode.DUAL_SII_OIII in owned:
+                ratios = [(FilterCode.DUAL_HA_OIII, 65), (FilterCode.DUAL_SII_OIII, 35)]
+                hint = "Palette SHO couleur : combiner Dual Ha/OIII et Dual SII/OIII."
+            elif (
+                FilterCode.DUAL_HA_OIII in owned
+                and FilterCode.UV_IR_CUT in owned
+                and severity < 0.35
+            ):
+                ratios = [(FilterCode.DUAL_HA_OIII, 85), (FilterCode.UV_IR_CUT, 15)]
+                hint = "15 % en UV/IR Cut pour des couleurs d'étoiles naturelles."
+        elif target_type == ObjectType.MIX and severity < 0.45:
+            bb = (
+                FilterCode.L_PRO
+                if (high_pl and FilterCode.L_PRO in owned)
+                else FilterCode.UV_IR_CUT
+            )
+            if FilterCode.DUAL_HA_OIII in owned and bb in owned:
+                ratios = [(bb, 65), (FilterCode.DUAL_HA_OIII, 35)]
+                hint = "Large bande pour la réflexion + Dual Ha/OIII pour les filaments Hα."
+
+    if len(ratios) < 2:
+        return [], hint
+
+    logged = logged_minutes_by_filter or {}
+    shares: list[FilterShare] = []
+    for code, pct in ratios:
+        mins = round(slot_minutes * pct / 100.0, 0) if slot_minutes is not None else None
+        logged_min = round(float(logged.get(code.value, 0.0)), 1)
+        shares.append(
+            FilterShare(filter_code=code, pct=pct, minutes=mins, logged_minutes=logged_min)
+        )
+
+    total_logged = sum(s.logged_minutes for s in shares)
+    if total_logged > 0.0:
+        # Couche la plus en retard par rapport à sa part cible
+        lagging = max(shares, key=lambda s: (s.pct / 100.0) - (s.logged_minutes / total_logged))
+        actual_pct = round((lagging.logged_minutes / total_logged) * 100.0)
+        if actual_pct + 8 < lagging.pct:
+            lag_txt = (
+                f"Couche en retard au journal : {lagging.filter_code.value} "
+                f"({lagging.logged_minutes:.0f} min consignées, {actual_pct} % vs {lagging.pct} %)."
+            )
+            hint = f"{lag_txt} {hint}".strip() if hint else lag_txt
+
+    return shares, hint
+
+
 def recommend_filters(
     target_type: ObjectType,
     sensor_type: SensorType,
@@ -46,6 +162,8 @@ def recommend_filters(
     moon_separation_deg: float | None = None,
     moon_up: bool = False,
     owned_filters: Sequence[FilterCode] = (),
+    slot_minutes: float | None = None,
+    logged_minutes_by_filter: Mapping[str, float] | None = None,
 ) -> FilterRecommendation:
     """Recommande la stratégie de filtres optimale et indique la correspondance matériel."""
     owned_set = set(owned_filters)
@@ -189,6 +307,16 @@ def recommend_filters(
             "Ajoute tes filtres dans la configuration du rig pour voir les correspondances."
         )
 
+    shares, split_hint = compute_filter_split(
+        target_type=target_type,
+        sensor_type=sensor_type,
+        owned_filters=owned_filters,
+        severity=severity,
+        high_pl=high_pl,
+        slot_minutes=slot_minutes,
+        logged_minutes_by_filter=logged_minutes_by_filter,
+    )
+
     return FilterRecommendation(
         strategy_name=strategy,
         ideal_filters=ideal,
@@ -196,4 +324,6 @@ def recommend_filters(
         missing_filter_hint=missing_hint,
         moon_warning=moon_warning,
         rationale_fr=rationale,
+        filter_shares=shares,
+        split_hint_fr=split_hint,
     )

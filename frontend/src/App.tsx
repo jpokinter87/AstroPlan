@@ -194,6 +194,11 @@ export function App() {
     setTab("journal");
   };
 
+  const handlePinFromJournal = (targetId: string) => {
+    setPinnedTargetIds((prev) => (prev.includes(targetId) ? prev : [...prev, targetId]));
+    setTab("planner");
+  };
+
   const handleApplyUpdate = async () => {
     setUpdating(true);
     setUpdateError(null);
@@ -476,6 +481,10 @@ export function App() {
             presets={presets}
             activeSiteId={activeSiteId}
             activeRigId={activeRigId}
+            nightDate={nightDate}
+            twilightMode={twilightMode}
+            pinnedTargetIds={pinnedTargetIds}
+            onPinToPlanner={handlePinFromJournal}
             pendingDrafts={pendingJournalDrafts}
             onClearPendingDrafts={() => setPendingJournalDrafts(null)}
           />
