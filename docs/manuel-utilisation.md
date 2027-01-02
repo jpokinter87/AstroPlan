@@ -256,7 +256,10 @@ Onglet **Matériel**, bouton **+ Nouveau** (ou modifiez le matériel d'exemple).
    smartscope (Seestar, Dwarf, Vespera, Draco). Tout se remplit tout seul.
 2. Vérifiez les valeurs : focale, diamètre, réducteur éventuel, taille du capteur.
 3. Cochez vos **filtres possédés** : AstroPlan s'en sert pour ses conseils.
-4. **Enregistrer**.
+4. *(Optionnel)* Indiquez un **Vent / rafales max (km/h)** propre à ce matériel (par exemple
+   `15–20 km/h` pour un Newton ou un SCT à longue focale, `25–30 km/h` pour une lunette courte).
+   Laissé vide, AstroPlan applique des seuils génériques.
+5. **Enregistrer**.
 
 ![Matériel : préréglages rapides, paramètres optiques et filtres possédés](images/manuel/materiel.png)
 
@@ -274,9 +277,10 @@ mémorisé automatiquement sur chaque bloc de l'application) :
 
 ### Les 7 prochaines nuits
 
-Pour chaque nuit : la couverture nuageuse prévue, l'illumination de la Lune et le nombre
-d'**heures sans Lune**. La **meilleure nuit** est mise en avant. **Cliquez sur une nuit** pour
-la sélectionner : tout le reste de la page se recalcule pour cette date.
+Pour chaque nuit : la couverture nuageuse prévue, l'illumination de la Lune, le nombre
+d'**heures sans Lune** et, si vous avez défini une limite de vent sur votre matériel, un badge
+signalant les nuits trop venteuses. La **meilleure nuit** est mise en avant. **Cliquez sur une
+nuit** pour la sélectionner : tout le reste de la page se recalcule pour cette date.
 
 Sans Internet, AstroPlan reprend la dernière prévision téléchargée, même de la veille. S'il n'en
 a aucune, la météo est absente mais la Lune et la durée de nuit noire restent affichées.
@@ -294,7 +298,17 @@ sans Lune, bande étroite sinon ». Cliquez sur **Détails** pour voir :
 
 Une grille colorée (vert = favorable, rouge = défavorable) : nuages bas, moyens et hauts,
 température, écart au point de rosée (risque de **buée** s'il est faible), visibilité, rafales
-de vent, risque de pluie. AstroPlan indique la **fenêtre la plus dégagée** de la nuit.
+de vent (colorées selon le **seuil de vent max** de votre matériel s'il est renseigné), risque
+de pluie et **jet-stream en altitude (250–300 hPa)**. AstroPlan met aussi en évidence :
+
+- la **fenêtre la plus dégagée** de la nuit ;
+- l'**indicateur de *seeing*** déduit du jet-stream (calme ≤ 70 km/h, modéré ≤ 125 km/h,
+  turbulent au-delà, avec un rappel si votre échantillonnage est fin à longue focale) ;
+- l'**amplitude thermique nocturne (`ΔT`)** : dès `4 °C` d'écart dans la nuit, un badge conseille
+  de **refaire la mise au point** en cours de séance ;
+- en option (case **« Aérosols / poussières (CAMS, J+5) »**), l'**épaisseur optique des aérosols
+  (AOD)** et les **poussières (`µg/m³`)** via Open-Meteo Air Quality, utiles pour repérer brumes
+  d'altitude et poussières sahariennes (repli propre hors ligne ou au-delà de J+5).
 
 ### La prévision est-elle fiable ?
 

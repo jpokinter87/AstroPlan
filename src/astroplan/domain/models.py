@@ -119,6 +119,7 @@ class Rig(BaseModel):
     owned_filters: list[FilterCode] = Field(default_factory=list)
     mosaic_overlap_pct: float = Field(default=15.0, ge=5.0, le=50.0)
     max_mosaic_panels: int = Field(default=4, ge=1, le=9)
+    max_wind_kmh: float | None = Field(default=None, ge=5.0, le=120.0, allow_inf_nan=False)
     is_default: bool = False
 
 

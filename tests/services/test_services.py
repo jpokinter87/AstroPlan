@@ -35,6 +35,7 @@ from astroplan.services.exporter import (
 )
 from astroplan.services.sky_preview import HIPS2FITS_URL, SkyPreviewService
 from astroplan.services.weather import (
+    AIR_QUALITY_URL,
     MODELS_PARAM,
     OPEN_METEO_URL,
     WeatherHour,
@@ -701,3 +702,132 @@ async def test_night_weather_includes_model_spread_and_survives_its_failure(
         fc2 = await svc2.get_night_weather(site, bounds)
     assert fc2.available is True
     assert fc2.models == [] and fc2.agreement_fr is None
+
+
+def test_weather_jet_stream_and_thermal_delta_and_gusts(tmp_path: Path) -> None:
+    svc = WeatherService(cache_dir=tmp_path / "weather")
+    site = Site(
+        id="s1", name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
+    )
+    bounds = compute_night_bounds(site, date(2026, 12, 6))
+
+    # 1. Jet-stream fort + chute de température >= 4°C -> alerte mise au point
+    payload_turbulent = {
+        "timezone": "Europe/Paris",
+        "hourly": {
+            "time": ["2026-12-06T21:00", "2026-12-06T22:00", "2026-12-06T23:00"],
+            "cloud_cover": [5, 10, 5],
+            "temperature_2m": [10.0, 7.5, 5.2],
+            "wind_speed_10m": [12.0, 15.0, 11.0],
+            "wind_gusts_10m": [22.0, 31.0, 24.0],
+            "wind_speed_250hPa": [140.0, 155.0, 130.0],
+            "wind_speed_300hPa": [120.0, 160.0, 125.0],
+        },
+    }
+    fc = svc.parse_hourly(payload_turbulent, bounds, False, timezone=site.timezone)
+    assert fc.available is True
+    assert fc.max_gusts_kmh == pytest.approx(31.0)
+    # Prend le max entre 250 et 300 hPa par heure -> [140, 160, 130] -> moy 143.3, max 160
+    assert [h.jet_stream_kmh for h in fc.hours] == [140.0, 160.0, 130.0]
+    assert fc.mean_jet_stream_kmh == pytest.approx(143.3)
+    assert fc.max_jet_stream_kmh == pytest.approx(160.0)
+    assert fc.seeing_hint_fr == "Turbulent (jet-stream fort)"
+    assert fc.temp_min_c == pytest.approx(5.2)
+    assert fc.temp_max_c == pytest.approx(10.0)
+    assert fc.temp_delta_c == pytest.approx(4.8)
+    assert fc.temp_max_drop_per_hour_c == pytest.approx(2.5)
+    assert fc.focus_drift_risk is True
+
+    # 2. Jet-stream calme + faible amplitude thermique -> pas d'alerte MAP
+    payload_calm = {
+        "timezone": "Europe/Paris",
+        "hourly": {
+            "time": ["2026-12-06T21:00", "2026-12-06T22:00"],
+            "cloud_cover": [0, 0],
+            "temperature_2m": [8.0, 6.5],
+            "wind_speed_250hPa": [45.0, 55.0],
+        },
+    }
+    fc_calm = svc.parse_hourly(payload_calm, bounds, False, timezone=site.timezone)
+    assert fc_calm.seeing_hint_fr == "Bon (jet calme)"
+    assert fc_calm.temp_delta_c == pytest.approx(1.5)
+    assert fc_calm.focus_drift_risk is False
+
+
+@pytest.mark.asyncio
+async def test_weather_aerosols_optional_cache_and_offline_fallback(tmp_path: Path) -> None:
+    site = Site(
+        id="s1", name="Lyon", latitude_deg=45.764, longitude_deg=4.8357, timezone="Europe/Paris"
+    )
+    today = date.today()
+    bounds = compute_night_bounds(site, today)
+    d0 = today.isoformat()
+    main = {
+        "timezone": "Europe/Paris",
+        "hourly": {
+            "time": [f"{d0}T22:00", f"{d0}T23:00"],
+            "cloud_cover": [5, 10],
+            "temperature_2m": [9.0, 8.0],
+        },
+    }
+    aq = {
+        "timezone": "Europe/Paris",
+        "hourly": {
+            "time": [f"{d0}T22:00", f"{d0}T23:00"],
+            "aerosol_optical_depth": [0.42, 0.38],
+            "dust": [45.0, 62.0],
+        },
+    }
+
+    svc = WeatherService(cache_dir=tmp_path / "aq1")
+    with respx.mock:
+        respx.get(OPEN_METEO_URL, params__contains={"models": MODELS_PARAM}).mock(
+            return_value=httpx.Response(200, json={"hourly": {"time": []}})
+        )
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=main))
+        aq_route = respx.get(AIR_QUALITY_URL).mock(return_value=httpx.Response(200, json=aq))
+
+        fc = await svc.get_night_weather(site, bounds, include_aerosols=True)
+        assert fc.available is True
+        assert fc.mean_aod == pytest.approx(0.4)
+        assert fc.max_dust_ug_m3 == pytest.approx(62.0)
+        assert fc.transparency_hint_fr == "Transparence dégradée (brume / poussières)"
+        assert [h.aerosol_optical_depth for h in fc.hours] == [0.42, 0.38]
+        assert [h.dust_ug_m3 for h in fc.hours] == [45.0, 62.0]
+        assert aq_route.call_count == 1
+
+        # Cache hit sur AQ également
+        fc_cached = await svc.get_night_weather(site, bounds, include_aerosols=True)
+        assert fc_cached.mean_aod == pytest.approx(0.4)
+        assert aq_route.call_count == 1
+
+    # Repli propre si Air Quality échoue
+    svc2 = WeatherService(cache_dir=tmp_path / "aq2")
+    with respx.mock:
+        respx.get(OPEN_METEO_URL, params__contains={"models": MODELS_PARAM}).mock(
+            return_value=httpx.Response(200, json={"hourly": {"time": []}})
+        )
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=main))
+        respx.get(AIR_QUALITY_URL).mock(side_effect=httpx.ConnectError("aq down"))
+        fc_fallback = await svc2.get_night_weather(site, bounds, include_aerosols=True)
+    assert fc_fallback.available is True
+    assert fc_fallback.mean_aod is None
+    assert fc_fallback.transparency_hint_fr is None
+
+    # Au-delà de J+5 : aucun appel à Air Quality même si include_aerosols=True
+    future_date = today + timedelta(days=8)
+    future_bounds = compute_night_bounds(site, future_date)
+    d_fut = future_date.isoformat()
+    main_fut = {
+        "timezone": "Europe/Paris",
+        "hourly": {"time": [f"{d_fut}T22:00"], "cloud_cover": [10]},
+    }
+    svc3 = WeatherService(cache_dir=tmp_path / "aq3")
+    with respx.mock:
+        respx.get(OPEN_METEO_URL, params__contains={"models": MODELS_PARAM}).mock(
+            return_value=httpx.Response(200, json={"hourly": {"time": []}})
+        )
+        respx.get(OPEN_METEO_URL).mock(return_value=httpx.Response(200, json=main_fut))
+        fc_fut = await svc3.get_night_weather(site, future_bounds, include_aerosols=True)
+    assert fc_fut.available is True
+    assert fc_fut.mean_aod is None

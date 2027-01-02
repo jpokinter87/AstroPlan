@@ -20,11 +20,23 @@ from astroplan.domain.models import NightBounds, Site
 from astroplan.storage.files import write_bytes_atomic
 
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+AIR_QUALITY_URL = "https://air-quality-api.open-meteo.com/v1/air-quality"
 
 # Fenêtre dégagée (calibrage initial) : heure « claire » si couverture totale ≤ seuil,
 # fenêtre retenue seulement si elle dure au moins CLEAR_WINDOW_MIN_MINUTES dans la nuit.
 CLEAR_SKY_MAX_CLOUD_PCT = 30.0
 CLEAR_WINDOW_MIN_MINUTES = 60.0
+
+# Seuils météo astronomique enrichie (jet-stream 250–300 hPa, amplitude thermique ΔT, aérosols)
+JET_GOOD_MAX_KMH = 70.0
+JET_MID_MAX_KMH = 125.0
+FOCUS_DRIFT_MIN_DELTA_C = 4.0
+AOD_GOOD_MAX = 0.15
+AOD_MID_MAX = 0.35
+DUST_GOOD_MAX_UG_M3 = 20.0
+DUST_MID_MAX_UG_M3 = 50.0
+# Open-Meteo Air Quality (CAMS) couvre environ J-2 à J+5
+AIR_QUALITY_MAX_FUTURE_DAYS = 5
 
 # Modèles comparés pour l'indicateur de fiabilité (identifiants Open-Meteo, libellés FR)
 WEATHER_MODELS: list[tuple[str, str]] = [
@@ -54,8 +66,11 @@ class WeatherHour(BaseModel):
     dew_risk: bool = False
     wind_kmh: float | None = None
     gusts_kmh: float | None = None
+    jet_stream_kmh: float | None = None
     visibility_km: float | None = None
     rain_probability_pct: float | None = None
+    aerosol_optical_depth: float | None = None
+    dust_ug_m3: float | None = None
 
 
 class ModelCloud(BaseModel):
@@ -76,7 +91,22 @@ class WeatherForecast(BaseModel):
     rating_fr: str = ""
     mean_cloud_cover_pct: float | None = None
     max_wind_kmh: float | None = None
+    max_gusts_kmh: float | None = None
     dew_risk_any: bool = False
+    # Jet-stream (250–300 hPa) -> indicateur de seeing
+    mean_jet_stream_kmh: float | None = None
+    max_jet_stream_kmh: float | None = None
+    seeing_hint_fr: str | None = None
+    # Amplitude thermique nocturne -> dérive de mise au point
+    temp_min_c: float | None = None
+    temp_max_c: float | None = None
+    temp_delta_c: float | None = None
+    temp_max_drop_per_hour_c: float | None = None
+    focus_drift_risk: bool = False
+    # Aérosols / poussières (Open-Meteo Air Quality, optionnel)
+    mean_aod: float | None = None
+    max_dust_ug_m3: float | None = None
+    transparency_hint_fr: str | None = None
     message_fr: str | None = None
     hours: list[WeatherHour] = Field(default_factory=list)
     clear_window_start_utc: datetime | None = None
@@ -307,6 +337,8 @@ class WeatherService:
                     "dew_point_2m",
                     "wind_speed_10m",
                     "wind_gusts_10m",
+                    "wind_speed_250hPa",
+                    "wind_speed_300hPa",
                     "visibility",
                     "precipitation_probability",
                 ]
@@ -347,10 +379,40 @@ class WeatherService:
             await asyncio.to_thread(self._write_cache_raw, snapshot, fetched.payload)
         return fetched
 
+    async def _fetch_air_quality_payload(
+        self,
+        site: Site,
+        start: date,
+        end: date,
+        cache_path: Path,
+    ) -> FetchedPayload | None:
+        """Prévisions horaires Open-Meteo Air Quality (AOD, poussières) : cache ou réseau."""
+        cached = await asyncio.to_thread(self._read_cache_raw, cache_path, self.ttl_seconds)
+        if cached is not None:
+            return cached
+        params = {
+            "latitude": f"{site.latitude_deg:.4f}",
+            "longitude": f"{site.longitude_deg:.4f}",
+            "start_date": start.isoformat(),
+            "end_date": end.isoformat(),
+            "timezone": site.timezone or "UTC",
+            "hourly": "aerosol_optical_depth,dust",
+        }
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
+                resp = await client.get(AIR_QUALITY_URL, params=params)
+                resp.raise_for_status()
+                payload: dict[str, Any] = resp.json()
+        except (httpx.HTTPError, ValueError):
+            return await asyncio.to_thread(self._read_cache_raw, cache_path, None)
+        await asyncio.to_thread(self._write_cache_raw, cache_path, payload)
+        return FetchedPayload(payload, False, datetime.now(UTC), False)
+
     async def get_night_weather(
         self,
         site: Site,
         night_bounds: NightBounds,
+        include_aerosols: bool = False,
     ) -> WeatherForecast:
         today = date.today()
         delta_days = (night_bounds.night_date - today).days
@@ -367,22 +429,48 @@ class WeatherService:
             site.latitude_deg, site.longitude_deg, night_bounds.night_date, site.timezone
         )
         end = night_bounds.night_date + timedelta(days=1)
-        fetched, fetched_models = await asyncio.gather(
-            self._fetch_payload(
-                site,
-                night_bounds.night_date,
-                end,
-                cache_path,
-                fallback=self._site_snapshot_path(site),
-            ),
-            self._fetch_payload(
-                site,
-                night_bounds.night_date,
-                end,
-                cache_path.with_name(cache_path.stem + "_models.json"),
-                models=MODELS_PARAM,
-            ),
-        )
+        fetch_aq = include_aerosols and delta_days <= AIR_QUALITY_MAX_FUTURE_DAYS
+        if fetch_aq:
+            fetched, fetched_models, fetched_aq = await asyncio.gather(
+                self._fetch_payload(
+                    site,
+                    night_bounds.night_date,
+                    end,
+                    cache_path,
+                    fallback=self._site_snapshot_path(site),
+                ),
+                self._fetch_payload(
+                    site,
+                    night_bounds.night_date,
+                    end,
+                    cache_path.with_name(cache_path.stem + "_models.json"),
+                    models=MODELS_PARAM,
+                ),
+                self._fetch_air_quality_payload(
+                    site,
+                    night_bounds.night_date,
+                    end,
+                    cache_path.with_name(cache_path.stem + "_aq.json"),
+                ),
+            )
+        else:
+            fetched, fetched_models = await asyncio.gather(
+                self._fetch_payload(
+                    site,
+                    night_bounds.night_date,
+                    end,
+                    cache_path,
+                    fallback=self._site_snapshot_path(site),
+                ),
+                self._fetch_payload(
+                    site,
+                    night_bounds.night_date,
+                    end,
+                    cache_path.with_name(cache_path.stem + "_models.json"),
+                    models=MODELS_PARAM,
+                ),
+            )
+            fetched_aq = None
         if fetched is None:
             return WeatherForecast(
                 available=False,
@@ -395,6 +483,8 @@ class WeatherService:
             forecast = forecast.model_copy(
                 update={"fetched_at_utc": fetched.fetched_at, "stale": fetched.stale}
             )
+        if fetched_aq is not None and forecast.available:
+            forecast = merge_air_quality(forecast, fetched_aq.payload, night_bounds, site.timezone)
         spread = (
             summarize_models(fetched_models.payload, night_bounds, site.timezone)
             if fetched_models is not None and forecast.available
@@ -439,6 +529,8 @@ class WeatherService:
         dews = hourly.get("dew_point_2m", [])
         winds = hourly.get("wind_speed_10m", [])
         gusts = hourly.get("wind_gusts_10m", [])
+        jet250 = hourly.get("wind_speed_250hPa", [])
+        jet300 = hourly.get("wind_speed_300hPa", [])
         visibs = hourly.get("visibility", [])
         rains = hourly.get("precipitation_probability", [])
 
@@ -452,6 +544,8 @@ class WeatherService:
             dew = float(dews[i]) if i < len(dews) and dews[i] is not None else None
             spread = round(temp - dew, 1) if temp is not None and dew is not None else None
             dew_risk = spread is not None and spread < 3.0
+            j_vals = [v for v in (value(jet250, i), value(jet300, i)) if v is not None]
+            jet_kmh = round(max(j_vals), 1) if j_vals else None
 
             hours.append(
                 WeatherHour(
@@ -476,6 +570,7 @@ class WeatherService:
                     if i < len(winds) and winds[i] is not None
                     else None,
                     gusts_kmh=value(gusts, i),
+                    jet_stream_kmh=jet_kmh,
                     visibility_km=(
                         round(v / 1000.0, 1) if (v := value(visibs, i)) is not None else None
                     ),
@@ -490,8 +585,27 @@ class WeatherService:
 
         valid_clouds = [h.cloud_cover_pct for h in hours if h.cloud_cover_pct is not None]
         valid_winds = [h.wind_kmh for h in hours if h.wind_kmh is not None]
+        valid_gusts = [h.gusts_kmh for h in hours if h.gusts_kmh is not None]
+        valid_jets = [h.jet_stream_kmh for h in hours if h.jet_stream_kmh is not None]
+        valid_temps = [h.temperature_c for h in hours if h.temperature_c is not None]
         max_wind = round(max(valid_winds), 1) if valid_winds else None
+        max_gusts = round(max(valid_gusts), 1) if valid_gusts else None
         dew_any = any(h.dew_risk for h in hours)
+
+        mean_jet = round(sum(valid_jets) / len(valid_jets), 1) if valid_jets else None
+        max_jet = round(max(valid_jets), 1) if valid_jets else None
+        seeing_hint = _seeing_hint(mean_jet)
+
+        temp_min = round(min(valid_temps), 1) if valid_temps else None
+        temp_max = round(max(valid_temps), 1) if valid_temps else None
+        temp_delta: float | None = None
+        temp_max_drop: float | None = None
+        focus_drift_risk = False
+        if len(valid_temps) >= 2 and temp_min is not None and temp_max is not None:
+            temp_delta = round(temp_max - temp_min, 1)
+            drops = [a - b for a, b in zip(valid_temps, valid_temps[1:], strict=False) if a > b]
+            temp_max_drop = round(max(drops), 1) if drops else 0.0
+            focus_drift_risk = temp_delta >= FOCUS_DRIFT_MIN_DELTA_C
 
         if not valid_clouds:
             return WeatherForecast(
@@ -500,7 +614,16 @@ class WeatherService:
                 rating_fr="Indisponible (couverture nuageuse manquante)",
                 mean_cloud_cover_pct=None,
                 max_wind_kmh=max_wind,
+                max_gusts_kmh=max_gusts,
                 dew_risk_any=dew_any,
+                mean_jet_stream_kmh=mean_jet,
+                max_jet_stream_kmh=max_jet,
+                seeing_hint_fr=seeing_hint,
+                temp_min_c=temp_min,
+                temp_max_c=temp_max,
+                temp_delta_c=temp_delta,
+                temp_max_drop_per_hour_c=temp_max_drop,
+                focus_drift_risk=focus_drift_risk,
                 message_fr="Données de couverture nuageuse manquantes pour cette nuit.",
                 hours=hours,
             )
@@ -523,8 +646,103 @@ class WeatherService:
             rating_fr=rating,
             mean_cloud_cover_pct=mean_cloud,
             max_wind_kmh=max_wind,
+            max_gusts_kmh=max_gusts,
             dew_risk_any=dew_any,
+            mean_jet_stream_kmh=mean_jet,
+            max_jet_stream_kmh=max_jet,
+            seeing_hint_fr=seeing_hint,
+            temp_min_c=temp_min,
+            temp_max_c=temp_max,
+            temp_delta_c=temp_delta,
+            temp_max_drop_per_hour_c=temp_max_drop,
+            focus_drift_risk=focus_drift_risk,
             hours=hours,
             clear_window_start_utc=window[0] if window else None,
             clear_window_end_utc=window[1] if window else None,
         )
+
+
+def _seeing_hint(mean_jet_kmh: float | None) -> str | None:
+    if mean_jet_kmh is None:
+        return None
+    if mean_jet_kmh <= JET_GOOD_MAX_KMH:
+        return "Bon (jet calme)"
+    if mean_jet_kmh <= JET_MID_MAX_KMH:
+        return "Moyen (jet modéré)"
+    return "Turbulent (jet-stream fort)"
+
+
+def merge_air_quality(
+    forecast: WeatherForecast,
+    payload: dict[str, Any],
+    night_bounds: NightBounds,
+    timezone: str = "UTC",
+) -> WeatherForecast:
+    """Fusionne AOD et poussières Open-Meteo Air Quality dans les heures nocturnes existantes."""
+    hourly = payload.get("hourly")
+    if not isinstance(hourly, dict) or not hourly.get("time"):
+        return forecast
+
+    aod_series = hourly.get("aerosol_optical_depth", [])
+    dust_series = hourly.get("dust", [])
+
+    by_utc: dict[datetime, tuple[float | None, float | None]] = {}
+    by_local: dict[str, tuple[float | None, float | None]] = {}
+    for i, t_str, dt_utc in _night_hours(payload, night_bounds, timezone):
+        aod = (
+            round(float(aod_series[i]), 2)
+            if i < len(aod_series) and aod_series[i] is not None
+            else None
+        )
+        dust = (
+            round(float(dust_series[i]), 1)
+            if i < len(dust_series) and dust_series[i] is not None
+            else None
+        )
+        by_utc[dt_utc] = (aod, dust)
+        by_local[t_str[:16]] = (aod, dust)
+
+    if not by_utc:
+        return forecast
+
+    updated_hours: list[WeatherHour] = []
+    valid_aod: list[float] = []
+    valid_dust: list[float] = []
+    for h in forecast.hours:
+        pair = by_utc.get(h.time_utc) if h.time_utc is not None else by_local.get(h.time_local[:16])
+        if pair is None:
+            updated_hours.append(h)
+            continue
+        aod_v, dust_v = pair
+        if aod_v is not None:
+            valid_aod.append(aod_v)
+        if dust_v is not None:
+            valid_dust.append(dust_v)
+        updated_hours.append(
+            h.model_copy(update={"aerosol_optical_depth": aod_v, "dust_ug_m3": dust_v})
+        )
+
+    if not valid_aod and not valid_dust:
+        return forecast
+
+    mean_aod = round(sum(valid_aod) / len(valid_aod), 2) if valid_aod else None
+    max_dust = round(max(valid_dust), 1) if valid_dust else None
+    if (mean_aod is not None and mean_aod > AOD_MID_MAX) or (
+        max_dust is not None and max_dust > DUST_MID_MAX_UG_M3
+    ):
+        hint = "Transparence dégradée (brume / poussières)"
+    elif (mean_aod is not None and mean_aod > AOD_GOOD_MAX) or (
+        max_dust is not None and max_dust > DUST_GOOD_MAX_UG_M3
+    ):
+        hint = "Transparence moyenne (voile léger)"
+    else:
+        hint = "Bonne transparence"
+
+    return forecast.model_copy(
+        update={
+            "hours": updated_hours,
+            "mean_aod": mean_aod,
+            "max_dust_ug_m3": max_dust,
+            "transparency_hint_fr": hint,
+        }
+    )

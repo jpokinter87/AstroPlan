@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { NightCategory, TwilightMode, WeekAhead } from "../types/astro";
 import { formatDuration, todayIsoDate } from "../utils/format";
-import { cloudIcon } from "../utils/weather";
+import { checkRigWindLimit, cloudIcon } from "../utils/weather";
 
 interface WeekAheadListProps {
   siteId: string;
@@ -10,6 +10,7 @@ interface WeekAheadListProps {
   selectedDate: string;
   onSelectDate: (d: string) => void;
   embedded?: boolean;
+  rigMaxWindKmh?: number | null;
 }
 
 const MOON_ICONS: Record<NightCategory, string> = { DARK: "●", PARTIAL: "◐", MOONLIT: "○" };
@@ -30,6 +31,7 @@ export function WeekAheadList({
   selectedDate,
   onSelectDate,
   embedded = false,
+  rigMaxWindKmh,
 }: WeekAheadListProps) {
   const [week, setWeek] = useState<WeekAhead | null>(null);
   const today = todayIsoDate();
@@ -70,6 +72,7 @@ export function WeekAheadList({
       )}
       {week.nights.map((n) => {
         const isBest = n.night_date === week.best_night_date;
+        const windCheck = checkRigWindLimit(n.max_wind_kmh, n.max_gusts_kmh, rigMaxWindKmh);
         return (
           <button
             key={n.night_date}
@@ -88,6 +91,15 @@ export function WeekAheadList({
               {isBest && (
                 <span className="badge badge-success" style={{ marginLeft: "0.5rem" }}>
                   Meilleure nuit
+                </span>
+              )}
+              {windCheck.exceeded && windCheck.peakKmh !== null && (
+                <span
+                  className="badge badge-warning"
+                  style={{ marginLeft: "0.4rem" }}
+                  title={`Rafales/vent max ${Math.round(windCheck.peakKmh)} km/h > limite rig (${Math.round(rigMaxWindKmh ?? 0)} km/h)`}
+                >
+                  Vent {Math.round(windCheck.peakKmh)} km/h
                 </span>
               )}
             </span>

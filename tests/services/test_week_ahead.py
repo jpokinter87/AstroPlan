@@ -23,14 +23,24 @@ SITE = Site(
 
 def _payload(start: date) -> dict[str, object]:
     """8 jours horaires ; nuit i (soirée start+i) couverte à 12 × i %."""
-    times, clouds = [], []
+    times, clouds, winds, gusts = [], [], [], []
     t = datetime(start.year, start.month, start.day)
     for h in range(8 * 24):
         cur = t + timedelta(hours=h)
         night_index = (cur - timedelta(hours=12)).date().toordinal() - start.toordinal()
         times.append(cur.strftime("%Y-%m-%dT%H:%M"))
         clouds.append(min(100, 12 * max(0, night_index)))
-    return {"timezone": "Europe/Paris", "hourly": {"time": times, "cloud_cover": clouds}}
+        winds.append(10.0 + 2.0 * max(0, night_index))
+        gusts.append(18.0 + 3.0 * max(0, night_index))
+    return {
+        "timezone": "Europe/Paris",
+        "hourly": {
+            "time": times,
+            "cloud_cover": clouds,
+            "wind_speed_10m": winds,
+            "wind_gusts_10m": gusts,
+        },
+    }
 
 
 @pytest.mark.asyncio
@@ -50,6 +60,8 @@ async def test_week_ahead_one_call_seven_nights_and_cache(tmp_path: Path) -> Non
     assert clouds == sorted(clouds)  # nuits de plus en plus couvertes
     assert week.best_night_date == start
     assert all(n.moon_free_dark_minutes <= n.night_bounds.duration_minutes for n in week.nights)
+    assert week.nights[0].max_wind_kmh == pytest.approx(10.0)
+    assert week.nights[0].max_gusts_kmh == pytest.approx(18.0)
     assert again.nights[3].mean_cloud_cover_pct == week.nights[3].mean_cloud_cover_pct
 
 

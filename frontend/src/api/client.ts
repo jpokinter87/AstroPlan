@@ -324,9 +324,16 @@ export const api = {
     request<WeekAhead>(
       `/api/weather/week?site_id=${siteId}&start_date=${startDate}&twilight_mode=${twilightMode}`,
     ),
-  getWeather: (siteId: string, nightDate: string, twilightMode: TwilightMode = "astronomical") =>
+  getWeather: (
+    siteId: string,
+    nightDate: string,
+    twilightMode: TwilightMode = "astronomical",
+    includeAerosols = false,
+  ) =>
     request<WeatherForecast>(
-      `/api/weather?site_id=${siteId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
+      `/api/weather?site_id=${siteId}&night_date=${nightDate}&twilight_mode=${twilightMode}${
+        includeAerosols ? "&include_aerosols=true" : ""
+      }`,
     ),
 
   // Journal

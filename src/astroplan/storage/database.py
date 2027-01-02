@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS rigs (
     owned_filters_json TEXT NOT NULL DEFAULT '[]',
     mosaic_overlap_pct REAL NOT NULL DEFAULT 15.0,
     max_mosaic_panels INTEGER NOT NULL DEFAULT 4,
+    max_wind_kmh REAL,
     is_default INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL
 );
@@ -148,6 +149,10 @@ class Database:
     def init_schema(self) -> None:
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            # Migration douce : ajouter max_wind_kmh aux bases créées avant la v0.65.0
+            rig_cols = {row["name"] for row in conn.execute("PRAGMA table_info(rigs)").fetchall()}
+            if "max_wind_kmh" not in rig_cols:
+                conn.execute("ALTER TABLE rigs ADD COLUMN max_wind_kmh REAL")
             current_ver = int(conn.execute("PRAGMA user_version").fetchone()[0])
             if current_ver < SCHEMA_VERSION:
                 conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")

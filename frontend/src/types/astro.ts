@@ -85,6 +85,7 @@ export interface Rig {
   owned_filters: FilterCode[];
   mosaic_overlap_pct: number;
   max_mosaic_panels: number;
+  max_wind_kmh?: number | null;
   is_default: boolean;
 }
 
@@ -446,8 +447,11 @@ export interface WeatherHour {
   dew_risk: boolean;
   wind_kmh: number | null;
   gusts_kmh: number | null;
+  jet_stream_kmh?: number | null;
   visibility_km: number | null;
   rain_probability_pct: number | null;
+  aerosol_optical_depth?: number | null;
+  dust_ug_m3?: number | null;
 }
 
 export interface WeatherForecast {
@@ -456,7 +460,19 @@ export interface WeatherForecast {
   rating_fr: string;
   mean_cloud_cover_pct: number | null;
   max_wind_kmh: number | null;
+  max_gusts_kmh?: number | null;
   dew_risk_any: boolean;
+  mean_jet_stream_kmh?: number | null;
+  max_jet_stream_kmh?: number | null;
+  seeing_hint_fr?: string | null;
+  temp_min_c?: number | null;
+  temp_max_c?: number | null;
+  temp_delta_c?: number | null;
+  temp_max_drop_per_hour_c?: number | null;
+  focus_drift_risk?: boolean;
+  mean_aod?: number | null;
+  max_dust_ug_m3?: number | null;
+  transparency_hint_fr?: string | null;
   message_fr: string | null;
   hours: WeatherHour[];
   clear_window_start_utc: string | null;
@@ -483,6 +499,8 @@ export interface WeekNight {
   moon_free_dark_minutes: number;
   category: NightCategory;
   mean_cloud_cover_pct: number | null;
+  max_wind_kmh?: number | null;
+  max_gusts_kmh?: number | null;
   rating_fr: string;
   clear_window_start_utc: string | null;
   clear_window_end_utc: string | null;

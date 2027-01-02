@@ -22,6 +22,8 @@ class WeekNight(BaseModel):
     moon_free_dark_minutes: float
     category: NightCategory
     mean_cloud_cover_pct: float | None = None
+    max_wind_kmh: float | None = None
+    max_gusts_kmh: float | None = None
     rating_fr: str = ""
     clear_window_start_utc: datetime | None = None
     clear_window_end_utc: datetime | None = None
@@ -81,6 +83,8 @@ async def compute_week_ahead(
                 nights[i] = night.model_copy(
                     update={
                         "mean_cloud_cover_pct": fc.mean_cloud_cover_pct,
+                        "max_wind_kmh": fc.max_wind_kmh,
+                        "max_gusts_kmh": fc.max_gusts_kmh,
                         "rating_fr": fc.rating_fr,
                         "clear_window_start_utc": fc.clear_window_start_utc,
                         "clear_window_end_utc": fc.clear_window_end_utc,

@@ -49,7 +49,12 @@ import {
   sessionEvaluateRequest,
   sessionTargetIds,
 } from "../utils/sessions";
-import { modelAgreementLevel } from "../utils/weather";
+import {
+  checkRigWindLimit,
+  modelAgreementLevel,
+  seeingBadgeClass,
+  transparencyBadgeClass,
+} from "../utils/weather";
 
 const REOPEN_TITLE = {
   ok: "Afficher le programme sauvegardé",
@@ -59,6 +64,7 @@ const REOPEN_TITLE = {
 
 type ChartViewMode = "altitude" | "allsky" | "both";
 const CHART_VIEW_KEY = "astroplan.plannerChartView";
+const AEROSOLS_KEY = "astroplan.weatherIncludeAerosols";
 
 function loadChartViewMode(): ChartViewMode {
   try {
@@ -68,6 +74,14 @@ function loadChartViewMode(): ChartViewMode {
     // ignore
   }
   return "altitude";
+}
+
+function loadIncludeAerosols(): boolean {
+  try {
+    return window.localStorage.getItem(AEROSOLS_KEY) === "true";
+  } catch {
+    return false;
+  }
 }
 
 interface PlannerPageProps {
@@ -121,6 +135,7 @@ export function PlannerPage({
   const [replacingTargetId, setReplacingTargetId] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [chartView, setChartView] = useState<ChartViewMode>(loadChartViewMode);
+  const [includeAerosols, setIncludeAerosols] = useState<boolean>(loadIncludeAerosols);
   const [debouncedMinSlot, setDebouncedMinSlot] = useState<number>(minSlotMinutes);
   const [debouncedTransition, setDebouncedTransition] = useState<number>(transitionMinutes);
   const skipNextAutoRunRef = useRef(false);
@@ -202,7 +217,16 @@ export function PlannerPage({
     return () => clearTimeout(timer);
   }, [pinQuery]);
 
-  // Charge la météo pour le site & la date
+  const handleToggleAerosols = (enabled: boolean) => {
+    setIncludeAerosols(enabled);
+    try {
+      window.localStorage.setItem(AEROSOLS_KEY, String(enabled));
+    } catch {
+      // ignore
+    }
+  };
+
+  // Charge la météo pour le site & la date (sans invalider le plan lors de la bascule aérosols)
   const weatherKey = `${activeSiteId}|${nightDate}|${twilightMode}`;
   const weatherReady = weatherState?.key === weatherKey;
   const weather = weatherReady ? weatherState.data : null;
@@ -211,7 +235,7 @@ export function PlannerPage({
     let cancelled = false;
     const key = `${activeSiteId}|${nightDate}|${twilightMode}`;
     api
-      .getWeather(activeSiteId, nightDate, twilightMode)
+      .getWeather(activeSiteId, nightDate, twilightMode, includeAerosols)
       .then((w) => {
         if (!cancelled) setWeatherState({ key, data: w });
       })
@@ -221,7 +245,7 @@ export function PlannerPage({
     return () => {
       cancelled = true;
     };
-  }, [activeSiteId, nightDate, twilightMode]);
+  }, [activeSiteId, nightDate, twilightMode, includeAerosols]);
 
   const clearWindow =
     weather?.available && weather.clear_window_start_utc && weather.clear_window_end_utc
@@ -1023,21 +1047,73 @@ export function PlannerPage({
           <div className="stat-box">
             <div className="stat-label">Météo nocturne (Open-Meteo)</div>
             {weather?.available ? (
-              <>
-                <div className="stat-value" style={{ fontSize: "0.95rem" }}>
-                  {weather.rating_fr}
-                </div>
-                <div className="row" style={{ marginTop: "0.2rem" }}>
-                  <span className="muted mono">
-                    Nuages moy. {weather.mean_cloud_cover_pct?.toFixed(0)} % · Vent max{" "}
-                    {weather.max_wind_kmh?.toFixed(0)} km/h
-                  </span>
-                  {weather.dew_risk_any && (
-                    <span className="badge badge-warning">Risque buée</span>
-                  )}
-                  <ModelAgreement weather={weather} badgeOnly />
-                </div>
-              </>
+              (() => {
+                const rigMaxWind = activeRigEntry?.rig.max_wind_kmh ?? null;
+                const windCheck = checkRigWindLimit(
+                  weather.max_wind_kmh,
+                  weather.max_gusts_kmh,
+                  rigMaxWind,
+                );
+                const fineScale = planResp.optics.pixel_scale_arcsec < 1.5;
+                return (
+                  <>
+                    <div className="stat-value" style={{ fontSize: "0.95rem" }}>
+                      {weather.rating_fr}
+                    </div>
+                    <div className="row" style={{ marginTop: "0.2rem", flexWrap: "wrap", gap: "0.3rem" }}>
+                      <span className="muted mono">
+                        Nuages moy. {weather.mean_cloud_cover_pct?.toFixed(0)} % · Vent max{" "}
+                        {weather.max_wind_kmh?.toFixed(0) ?? "—"} km/h
+                        {weather.max_gusts_kmh != null
+                          ? ` (raf. ${weather.max_gusts_kmh.toFixed(0)})`
+                          : ""}
+                      </span>
+                      {windCheck.exceeded && rigMaxWind != null && windCheck.peakKmh !== null && (
+                        <span
+                          className="badge badge-danger"
+                          title={`Limite configurée sur ${activeRigEntry?.rig.name ?? "ce rig"} : ${Math.round(rigMaxWind)} km/h`}
+                        >
+                          Vent &gt; rig ({Math.round(windCheck.peakKmh)}/{Math.round(rigMaxWind)})
+                        </span>
+                      )}
+                      {weather.dew_risk_any && (
+                        <span className="badge badge-warning">Risque buée</span>
+                      )}
+                      {weather.focus_drift_risk && weather.temp_delta_c != null && (
+                        <span
+                          className="badge badge-warning"
+                          title={`Variation thermique nocturne de ${weather.temp_delta_c.toFixed(1)} °C : prévoir une retouche de mise au point`}
+                        >
+                          ΔT {weather.temp_delta_c.toFixed(1)} °C · MAP
+                        </span>
+                      )}
+                      {weather.seeing_hint_fr && weather.mean_jet_stream_kmh != null && (
+                        <span
+                          className={`badge ${seeingBadgeClass(weather.mean_jet_stream_kmh)}`}
+                          title={`Jet-stream 250–300 hPa : moy. ${weather.mean_jet_stream_kmh.toFixed(0)} km/h${
+                            fineScale && weather.mean_jet_stream_kmh > 125
+                              ? " — échantillonnage fin (< 1,5\"/px), seeing exigeant"
+                              : ""
+                          }`}
+                        >
+                          Jet {Math.round(weather.mean_jet_stream_kmh)} km/h
+                          {fineScale && weather.mean_jet_stream_kmh > 125 ? " · longue focale" : ""}
+                        </span>
+                      )}
+                      {weather.transparency_hint_fr && (
+                        <span
+                          className={`badge ${transparencyBadgeClass(weather.mean_aod, weather.max_dust_ug_m3)}`}
+                        >
+                          {weather.mean_aod != null
+                            ? `AOD ${weather.mean_aod.toFixed(2)}`
+                            : weather.transparency_hint_fr}
+                        </span>
+                      )}
+                      <ModelAgreement weather={weather} badgeOnly />
+                    </div>
+                  </>
+                );
+              })()
             ) : (
               <div className="muted" style={{ marginTop: "0.25rem" }}>
                 {weather?.message_fr ?? "Prévisions non chargées."}
@@ -1090,6 +1166,7 @@ export function PlannerPage({
               selectedDate={nightDate}
               onSelectDate={onChangeDate}
               embedded={true}
+              rigMaxWindKmh={activeRigEntry?.rig.max_wind_kmh ?? null}
             />
           </CollapsibleSection>
 
@@ -1119,6 +1196,10 @@ export function PlannerPage({
                 timeZone={activeSite.timezone}
                 embedded={true}
                 aside={<ModelAgreement weather={weather} />}
+                rigName={activeRigEntry?.rig.name}
+                rigMaxWindKmh={activeRigEntry?.rig.max_wind_kmh ?? null}
+                includeAerosols={includeAerosols}
+                onToggleAerosols={handleToggleAerosols}
               />
             </CollapsibleSection>
           )}

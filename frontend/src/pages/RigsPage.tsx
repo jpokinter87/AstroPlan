@@ -33,6 +33,7 @@ export const EMPTY_RIG: Rig = {
   owned_filters: ["UV_IR_CUT", "DUAL_HA_OIII"],
   mosaic_overlap_pct: 15,
   max_mosaic_panels: 4,
+  max_wind_kmh: null,
   is_default: false,
 };
 
@@ -174,6 +175,7 @@ export function RigsPage({
                 {optics.effective_focal_length_mm.toFixed(0)} mm · f/{optics.f_ratio.toFixed(1)} ·{" "}
                 {optics.fov_width_deg.toFixed(2)}°×{optics.fov_height_deg.toFixed(2)}° ·{" "}
                 {rig.sensor_type}
+                {rig.max_wind_kmh != null ? ` · Vent ≤ ${Math.round(rig.max_wind_kmh)} km/h` : ""}
               </div>
             </div>
             <div className="row" style={{ gap: "0.3rem" }}>
@@ -388,6 +390,31 @@ export function RigsPage({
                 max={9}
                 value={form.max_mosaic_panels}
                 onChange={(v) => setForm({ ...form, max_mosaic_panels: v })}
+              />
+            </label>
+            <label
+              className="field"
+              title="Seuil d'alerte vent/rafales dans la météo nocturne (ex. 15–20 km/h Newton/SCT, 25–30 km/h lunette ; vide = seuils génériques)"
+            >
+              Vent / rafales max (km/h, optionnel)
+              <input
+                type="number"
+                min={5}
+                max={120}
+                step={1}
+                placeholder="Auto (30)"
+                value={form.max_wind_kmh ?? ""}
+                onChange={(e) => {
+                  const raw = e.target.value.trim();
+                  if (!raw) {
+                    setForm({ ...form, max_wind_kmh: null });
+                    return;
+                  }
+                  const parsed = Number(raw);
+                  if (Number.isFinite(parsed)) {
+                    setForm({ ...form, max_wind_kmh: parsed });
+                  }
+                }}
               />
             </label>
             <div className="col" style={{ justifyContent: "center" }}>

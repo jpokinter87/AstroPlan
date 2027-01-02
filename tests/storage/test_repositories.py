@@ -325,3 +325,72 @@ def test_rig_camera_pa_per_target_saved_cleared_and_cascaded(tmp_path: Path) -> 
     # La suppression du rig efface ses orientations mémorisées
     repo.delete(rig.id)
     assert repo.camera_pa_map(rig.id) == {}
+
+
+def test_rig_max_wind_kmh_persisted_and_migrated_from_legacy_db(tmp_path: Path) -> None:
+    import sqlite3
+
+    db_path = tmp_path / "legacy.db"
+    # Simuler une base antérieure à la v0.65.0 sans la colonne max_wind_kmh
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        """
+        CREATE TABLE rigs (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL DEFAULT 'refractor',
+            focal_length_mm REAL NOT NULL,
+            aperture_mm REAL NOT NULL,
+            reducer_factor REAL NOT NULL DEFAULT 1.0,
+            camera_name TEXT NOT NULL DEFAULT '',
+            sensor_width_mm REAL NOT NULL,
+            sensor_height_mm REAL NOT NULL,
+            pixel_size_um REAL NOT NULL,
+            sensor_type TEXT NOT NULL DEFAULT 'OSC',
+            allow_camera_rotation INTEGER NOT NULL DEFAULT 1,
+            owned_filters_json TEXT NOT NULL DEFAULT '[]',
+            mosaic_overlap_pct REAL NOT NULL DEFAULT 15.0,
+            max_mosaic_panels INTEGER NOT NULL DEFAULT 4,
+            is_default INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        INSERT INTO rigs (
+            id, name, focal_length_mm, aperture_mm, sensor_width_mm,
+            sensor_height_mm, pixel_size_um, is_default, created_at
+        ) VALUES ('oldrig', 'Newton 200', 1000, 200, 23.5, 15.7, 3.76, 1, '2026-01-01T00:00:00Z')
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    repo = RigRepository(Database(db_path))
+    legacy = repo.get("oldrig")
+    assert legacy is not None
+    assert legacy.max_wind_kmh is None
+
+    updated = repo.update("oldrig", legacy.model_copy(update={"max_wind_kmh": 18.0}))
+    assert updated is not None
+    assert updated.max_wind_kmh == 18.0
+
+    # Effacer la limite revient à None
+    cleared = repo.update("oldrig", updated.model_copy(update={"max_wind_kmh": None}))
+    assert cleared is not None
+    assert cleared.max_wind_kmh is None
+
+    # Création directe avec max_wind_kmh
+    created = repo.create(
+        Rig(
+            name="Lunette 80",
+            focal_length_mm=400.0,
+            aperture_mm=80.0,
+            sensor_width_mm=11.31,
+            sensor_height_mm=11.31,
+            pixel_size_um=3.76,
+            max_wind_kmh=28.0,
+        )
+    )
+    assert created.max_wind_kmh == 28.0

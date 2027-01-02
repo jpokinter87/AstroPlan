@@ -502,10 +502,25 @@ def export_session_pdf(
             else "n/d"
         )
         wind_txt = f"{weather.max_wind_kmh:.0f} km/h" if weather.max_wind_kmh is not None else "n/d"
+        extras: list[str] = []
+        if weather.max_gusts_kmh is not None:
+            extras.append(f"Rafales {weather.max_gusts_kmh:.0f} km/h")
+        if rig.max_wind_kmh is not None:
+            peak_wind = max(weather.max_gusts_kmh or 0.0, weather.max_wind_kmh or 0.0)
+            if peak_wind > rig.max_wind_kmh:
+                extras.append(f"Vent > limite rig ({rig.max_wind_kmh:.0f} km/h) !")
+        if weather.seeing_hint_fr and weather.mean_jet_stream_kmh is not None:
+            extras.append(
+                f"Seeing {weather.seeing_hint_fr} (jet {weather.mean_jet_stream_kmh:.0f} km/h)"
+            )
+        if weather.focus_drift_risk and weather.temp_delta_c is not None:
+            extras.append(f"ΔT {weather.temp_delta_c:.1f} °C (MAP à surveiller)")
+        extra_txt = ("\n" + " — ".join(extras)) if extras else ""
         meta_rows.append(
             [
                 "Météo nocturne",
-                f"{weather.rating_fr} — Nuages moy. {cloud_txt} — Vent max {wind_txt}{dew_txt}",
+                f"{weather.rating_fr} — Nuages moy. {cloud_txt} — Vent max {wind_txt}"
+                f"{dew_txt}{extra_txt}",
             ]
         )
     meta_table = Table(meta_rows, colWidths=[38 * mm, 138 * mm])

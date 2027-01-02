@@ -256,6 +256,7 @@ class RigRepository:
             owned_filters=filters,
             mosaic_overlap_pct=row["mosaic_overlap_pct"],
             max_mosaic_panels=row["max_mosaic_panels"],
+            max_wind_kmh=(float(row["max_wind_kmh"]) if row["max_wind_kmh"] is not None else None),
             is_default=bool(row["is_default"]),
         )
 
@@ -285,8 +286,8 @@ class RigRepository:
                     id, name, category, focal_length_mm, aperture_mm, reducer_factor,
                     camera_name, sensor_width_mm, sensor_height_mm, pixel_size_um,
                     sensor_type, allow_camera_rotation, owned_filters_json,
-                    mosaic_overlap_pct, max_mosaic_panels, is_default, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    mosaic_overlap_pct, max_mosaic_panels, max_wind_kmh, is_default, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     rig_id,
@@ -304,6 +305,7 @@ class RigRepository:
                     filters_json,
                     rig.mosaic_overlap_pct,
                     rig.max_mosaic_panels,
+                    rig.max_wind_kmh,
                     int(rig.is_default),
                     _now_iso(),
                 ),
@@ -326,7 +328,7 @@ class RigRepository:
                     reducer_factor = ?, camera_name = ?, sensor_width_mm = ?,
                     sensor_height_mm = ?, pixel_size_um = ?, sensor_type = ?,
                     allow_camera_rotation = ?, owned_filters_json = ?,
-                    mosaic_overlap_pct = ?, max_mosaic_panels = ?, is_default = ?
+                    mosaic_overlap_pct = ?, max_mosaic_panels = ?, max_wind_kmh = ?, is_default = ?
                 WHERE id = ?
                 """,
                 (
@@ -344,6 +346,7 @@ class RigRepository:
                     filters_json,
                     rig.mosaic_overlap_pct,
                     rig.max_mosaic_panels,
+                    rig.max_wind_kmh,
                     int(rig.is_default),
                     rig_id,
                 ),
@@ -368,8 +371,8 @@ class RigRepository:
                     id, name, category, focal_length_mm, aperture_mm, reducer_factor,
                     camera_name, sensor_width_mm, sensor_height_mm, pixel_size_um,
                     sensor_type, allow_camera_rotation, owned_filters_json,
-                    mosaic_overlap_pct, max_mosaic_panels, is_default, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
+                    mosaic_overlap_pct, max_mosaic_panels, max_wind_kmh, is_default, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)
                 ON CONFLICT (id) DO UPDATE SET
                     name = excluded.name, category = excluded.category,
                     focal_length_mm = excluded.focal_length_mm,
@@ -381,7 +384,8 @@ class RigRepository:
                     allow_camera_rotation = excluded.allow_camera_rotation,
                     owned_filters_json = excluded.owned_filters_json,
                     mosaic_overlap_pct = excluded.mosaic_overlap_pct,
-                    max_mosaic_panels = excluded.max_mosaic_panels
+                    max_mosaic_panels = excluded.max_mosaic_panels,
+                    max_wind_kmh = excluded.max_wind_kmh
                 """,
                 (
                     rig.id,
@@ -399,6 +403,7 @@ class RigRepository:
                     filters_json,
                     rig.mosaic_overlap_pct,
                     rig.max_mosaic_panels,
+                    rig.max_wind_kmh,
                     _now_iso(),
                 ),
             )
