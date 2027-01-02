@@ -1003,3 +1003,64 @@ def test_journal_parse_fits_endpoint(tmp_path: Path) -> None:
     assert body["sessions"][0]["filter_used"] == "DUAL_HA_OIII"
     assert body["sessions"][0]["exposure_count"] == 1
     assert body["sessions"][0]["sub_exposure_sec"] == 60.0
+
+
+def test_advanced_framing_center_nearby_and_rig_comparison(tmp_path: Path) -> None:
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig1_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+
+    # Ajoute un 2e rig (Seestar S50, sans rotation) pour tester comparateur et décentrage smartscope
+    rig2 = client.post(
+        "/api/rigs",
+        json={
+            "name": "ZWO Seestar S50",
+            "category": "smart_telescope",
+            "focal_length_mm": 250.0,
+            "aperture_mm": 50.0,
+            "camera_name": "IMX462",
+            "sensor_width_mm": 3.13,
+            "sensor_height_mm": 5.57,
+            "pixel_size_um": 2.9,
+            "sensor_type": "OSC",
+            "allow_camera_rotation": False,
+        },
+    ).json()["rig"]
+    rig2_id = rig2["id"]
+
+    # Voisins autour de M81 : M82 doit ressortir à ~37'
+    nearby = client.get("/api/catalog/M81/nearby", params={"radius_deg": 1.5}).json()
+    m82 = next((n for n in nearby if n["id"] == "M82"), None)
+    assert m82 is not None
+    assert 30.0 <= m82["separation_arcmin"] <= 45.0
+
+    # Décentrage mémorisé sur le milieu M81/M82 (fonctionne même sans rotation capteur)
+    put_res = client.put(
+        f"/api/rigs/{rig2_id}/framing-center/M81",
+        json={"center_ra_deg": m82["mid_ra_deg"], "center_dec_deg": m82["mid_dec_deg"]},
+    )
+    assert put_res.status_code == 200
+    saved = client.get(f"/api/rigs/{rig2_id}/framing-center/M81").json()
+    assert saved["center_ra_deg"] == m82["mid_ra_deg"]
+
+    # Repris dans le détail cible et le panneau P1
+    detail = client.get(
+        "/api/catalog/M81/detail",
+        params={"site_id": site_id, "rig_id": rig2_id, "night_date": "2026-12-15"},
+    ).json()
+    assert detail["framing"]["center_ra_deg"] == m82["mid_ra_deg"]
+    assert detail["framing"]["panels"][0]["ra_deg"] == m82["mid_ra_deg"]
+
+    # Comparateur multi-rigs : 2 lignes, exactement 1 recommandée
+    comp = client.get(
+        "/api/catalog/M81/rig-comparison",
+        params={"site_id": site_id, "night_date": "2026-12-15"},
+    ).json()
+    assert len(comp) == 2
+    assert {r["rig_id"] for r in comp} == {rig1_id, rig2_id}
+    assert sum(1 for r in comp if r["recommended"]) == 1
+
+    # Réinitialisation du centre
+    assert client.delete(f"/api/rigs/{rig2_id}/framing-center/M81").status_code == 204
+    cleared = client.get(f"/api/rigs/{rig2_id}/framing-center/M81").json()
+    assert cleared["center_ra_deg"] is None

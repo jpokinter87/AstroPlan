@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { ConstellationMultiSelect } from "../components/ConstellationMultiSelect";
-import { MosaicPreview } from "../components/MosaicPreview";
+import { MosaicPreview, type CustomFramingCenter } from "../components/MosaicPreview";
 import { NightTimeline, type SlotTimeRange } from "../components/NightTimeline";
 import { NightSummaryBanner } from "../components/NightSummaryBanner";
 import { TargetImageModal } from "../components/TargetImageModal";
@@ -136,8 +136,12 @@ export function PlannerPage({
 
   // Modal aperçu cadrage / mosaïque
   const [previewSlot, setPreviewSlot] = useState<PlannedSlot | null>(null);
-  // Orientation changée dans l'aperçu ouvert : appliquée au plan affiché à la fermeture
+  // Orientation ou centre changé dans l'aperçu ouvert : appliqué au plan affiché à la fermeture
   const paOverrideRef = useRef<{ targetId: string; pa: number | null } | null>(null);
+  const centerOverrideRef = useRef<{
+    targetId: string;
+    center: CustomFramingCenter | null;
+  } | null>(null);
   const planReqIdRef = useRef(0);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
@@ -348,6 +352,8 @@ export function PlannerPage({
       start_utc: string;
       end_utc: string;
       camera_pa_deg: number | null;
+      center_ra_deg?: number | null;
+      center_dec_deg?: number | null;
     }>,
   ) => {
     if (!activeSiteId || !activeRigId) return;
@@ -381,17 +387,32 @@ export function PlannerPage({
   };
 
   const closePreview = () => {
-    const override = paOverrideRef.current;
+    const paOverride = paOverrideRef.current;
+    const centerOverride = centerOverrideRef.current;
     paOverrideRef.current = null;
+    centerOverrideRef.current = null;
     setPreviewSlot(null);
-    if (!override || !displayedPlan) return;
+    if ((!paOverride && !centerOverride) || !displayedPlan) return;
     void reevaluateSlots(
-      displayedPlan.slots.map((sl) => ({
-        target_id: sl.target.id,
-        start_utc: sl.start_utc,
-        end_utc: sl.end_utc,
-        camera_pa_deg: sl.target.id === override.targetId ? override.pa : sl.framing.camera_pa_deg,
-      })),
+      displayedPlan.slots.map((sl) => {
+        const useCenter =
+          centerOverride && sl.target.id === centerOverride.targetId
+            ? centerOverride.center
+            : sl.framing.center_ra_deg != null && sl.framing.center_dec_deg != null
+              ? { raDeg: sl.framing.center_ra_deg, decDeg: sl.framing.center_dec_deg }
+              : null;
+        return {
+          target_id: sl.target.id,
+          start_utc: sl.start_utc,
+          end_utc: sl.end_utc,
+          camera_pa_deg:
+            paOverride && sl.target.id === paOverride.targetId
+              ? paOverride.pa
+              : sl.framing.camera_pa_deg,
+          center_ra_deg: useCenter?.raDeg ?? null,
+          center_dec_deg: useCenter?.decDeg ?? null,
+        };
+      }),
     );
   };
 
@@ -1341,7 +1362,16 @@ export function PlannerPage({
                     {isSmartTelescope ? "Position & Culmination" : "Position & Méridien"}
                   </div>
                   <div className="mono" style={{ fontSize: "0.82rem", marginTop: "0.2rem" }}>
-                    AD {formatRaHms(slot.target.ra_deg)} · Déc {formatDecDms(slot.target.dec_deg)}
+                    {slot.framing.center_ra_deg != null && slot.framing.center_dec_deg != null ? (
+                      <span title="Centre de cadrage décentré (J2000)">
+                        Centre AD {formatRaHms(slot.framing.center_ra_deg)} · Déc{" "}
+                        {formatDecDms(slot.framing.center_dec_deg)}
+                      </span>
+                    ) : (
+                      <>
+                        AD {formatRaHms(slot.target.ra_deg)} · Déc {formatDecDms(slot.target.dec_deg)}
+                      </>
+                    )}
                   </div>
                   <div className="muted mono">
                     Alt max {slot.max_altitude_deg.toFixed(0)}° (moy {slot.mean_altitude_deg.toFixed(0)}°) ·{" "}
@@ -1516,6 +1546,9 @@ export function PlannerPage({
               slotMinutes={previewSlot.duration_minutes}
               onOrientationChange={(pa) => {
                 paOverrideRef.current = { targetId: previewSlot.target.id, pa };
+              }}
+              onCenterChange={(center) => {
+                centerOverrideRef.current = { targetId: previewSlot.target.id, center };
               }}
             />
           </div>

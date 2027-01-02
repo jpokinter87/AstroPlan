@@ -153,6 +153,26 @@ class FramingAnalysis(BaseModel):
     minutes_per_panel: float | None = None
     panels: list[MosaicPanel] = Field(default_factory=list)
     note_fr: str = ""
+    center_ra_deg: float | None = None
+    center_dec_deg: float | None = None
+
+
+class NearbyTarget(BaseModel):
+    """Objet du catalogue situé à proximité d'une cible dans le plan tangent du ciel."""
+
+    id: str
+    common_name_fr: str = ""
+    object_type: ObjectType
+    ra_deg: float
+    dec_deg: float
+    major_axis_arcmin: float
+    minor_axis_arcmin: float
+    position_angle_deg: float | None = None
+    separation_arcmin: float
+    xi_deg: float
+    eta_deg: float
+    mid_ra_deg: float
+    mid_dec_deg: float
 
 
 class FilterRecommendation(BaseModel):

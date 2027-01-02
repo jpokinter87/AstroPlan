@@ -75,6 +75,8 @@ class PlanRequest(BaseModel):
     window_end_utc: datetime | None = None
     # Angle du capteur mémorisé par cible (rigs rotatifs) ; cible absente = choix automatique
     camera_pa_by_target: dict[str, float] = Field(default_factory=dict)
+    # Centre de cadrage décentré mémorisé par cible (AD, Déc J2000) ; absent = centré sur la cible
+    framing_center_by_target: dict[str, tuple[float, float]] = Field(default_factory=dict)
 
 
 class CustomSlotSpec(BaseModel):
@@ -82,6 +84,8 @@ class CustomSlotSpec(BaseModel):
     start_utc: AwareDatetime
     end_utc: AwareDatetime
     camera_pa_deg: float | None = Field(default=None, ge=0.0, lt=180.0, allow_inf_nan=False)
+    center_ra_deg: float | None = Field(default=None, ge=0.0, lt=360.0, allow_inf_nan=False)
+    center_dec_deg: float | None = Field(default=None, ge=-90.0, le=90.0, allow_inf_nan=False)
 
 
 class PlanResponse(BaseModel):
@@ -309,11 +313,14 @@ def _build_planned_slot(
     end_utc = night_bounds.night_start_utc + timedelta(minutes=e_min)
     dur = round(e_min - s_min, 1)
 
+    center = request.framing_center_by_target.get(cand.target.id)
     framing = analyze_framing(
         cand.target,
         request.rig,
         slot_minutes=dur,
         custom_pa_deg=custom_pa_deg,
+        center_ra_deg=center[0] if center else None,
+        center_dec_deg=center[1] if center else None,
     )
     filters = recommend_filters(
         target_type=cand.target.object_type,
@@ -789,8 +796,13 @@ def _build_candidates(
                 )
             continue
 
+        center = request.framing_center_by_target.get(t.id)
         framing = analyze_framing(
-            t, request.rig, custom_pa_deg=request.camera_pa_by_target.get(t.id)
+            t,
+            request.rig,
+            custom_pa_deg=request.camera_pa_by_target.get(t.id),
+            center_ra_deg=center[0] if center else None,
+            center_dec_deg=center[1] if center else None,
         )
         if not is_pinned:
             if not request.allow_mosaics and framing.total_panels > 1:
@@ -1026,13 +1038,42 @@ def evaluate_custom_plan(
         max_alt = max(seg) if seg else vis.max_altitude_deg
 
         proj = statuses.get(target.id)
-        # Angle du créneau, sinon celui mémorisé pour ce rig et cette cible
+        # Angle et centre du créneau, sinon ceux mémorisés pour ce rig et cette cible
         pa = (
             spec.camera_pa_deg
             if spec.camera_pa_deg is not None
             else request.camera_pa_by_target.get(target.id)
         )
-        framing = analyze_framing(target, request.rig, custom_pa_deg=pa)
+        saved_center = request.framing_center_by_target.get(target.id)
+        c_ra = (
+            spec.center_ra_deg
+            if spec.center_ra_deg is not None and spec.center_dec_deg is not None
+            else (saved_center[0] if saved_center else None)
+        )
+        c_dec = (
+            spec.center_dec_deg
+            if spec.center_ra_deg is not None and spec.center_dec_deg is not None
+            else (saved_center[1] if saved_center else None)
+        )
+        framing = analyze_framing(
+            target,
+            request.rig,
+            custom_pa_deg=pa,
+            center_ra_deg=c_ra,
+            center_dec_deg=c_dec,
+        )
+        slot_req = (
+            request.model_copy(
+                update={
+                    "framing_center_by_target": {
+                        **request.framing_center_by_target,
+                        target.id: (c_ra, c_dec),
+                    }
+                }
+            )
+            if c_ra is not None and c_dec is not None
+            else request
+        )
         logged = proj[1] if proj else 0.0
         cand = _CandidateData(
             target=target,
@@ -1052,7 +1093,7 @@ def evaluate_custom_plan(
             e_min,
             mean_alt,
             max_alt,
-            request,
+            slot_req,
             night_bounds,
             moon,
             custom_pa_deg=pa,

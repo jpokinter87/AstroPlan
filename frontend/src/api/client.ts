@@ -4,6 +4,7 @@ import type {
   FramingAnalysis,
   HorizonPoint,
   ImportReport,
+  NearbyTarget,
   NightPlan,
   ObjectType,
   ObservationLog,
@@ -14,6 +15,7 @@ import type {
   PresetsResponse,
   ProjectStatus,
   Rig,
+  RigComparisonItem,
   RigWithOptics,
   SavedSession,
   Site,
@@ -209,11 +211,26 @@ export const api = {
     rig_id: string;
     custom_pa_deg?: number | null;
     slot_minutes?: number | null;
+    center_ra_deg?: number | null;
+    center_dec_deg?: number | null;
   }) =>
     request<FramingAnalysis>("/api/catalog/framing", {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getNearbyTargets: (targetId: string, radiusDeg = 2.0, limit = 12) =>
+    request<NearbyTarget[]>(
+      `/api/catalog/${encodeURIComponent(targetId)}/nearby?radius_deg=${radiusDeg.toFixed(3)}&limit=${limit}`,
+    ),
+  getRigComparison: (
+    targetId: string,
+    siteId: string,
+    nightDate: string,
+    twilightMode: TwilightMode = "astronomical",
+  ) =>
+    request<RigComparisonItem[]>(
+      `/api/catalog/${encodeURIComponent(targetId)}/rig-comparison?site_id=${siteId}&night_date=${nightDate}&twilight_mode=${twilightMode}`,
+    ),
   // Orientation du capteur mémorisée par rig + cible (null = Auto)
   getOrientation: (rigId: string, targetId: string) =>
     request<{ camera_pa_deg: number | null }>(
@@ -227,6 +244,24 @@ export const api = {
   clearOrientation: (rigId: string, targetId: string) =>
     request<void>(
       `/api/rigs/${encodeURIComponent(rigId)}/orientations/${encodeURIComponent(targetId)}`,
+      { method: "DELETE" },
+    ),
+  // Centre de cadrage décentré mémorisé par rig + cible (null = centré sur la cible)
+  getFramingCenter: (rigId: string, targetId: string) =>
+    request<{ center_ra_deg: number | null; center_dec_deg: number | null }>(
+      `/api/rigs/${encodeURIComponent(rigId)}/framing-center/${encodeURIComponent(targetId)}`,
+    ),
+  saveFramingCenter: (rigId: string, targetId: string, centerRaDeg: number, centerDecDeg: number) =>
+    request<{ center_ra_deg: number; center_dec_deg: number }>(
+      `/api/rigs/${encodeURIComponent(rigId)}/framing-center/${encodeURIComponent(targetId)}`,
+      {
+        method: "PUT",
+        body: JSON.stringify({ center_ra_deg: centerRaDeg, center_dec_deg: centerDecDeg }),
+      },
+    ),
+  clearFramingCenter: (rigId: string, targetId: string) =>
+    request<void>(
+      `/api/rigs/${encodeURIComponent(rigId)}/framing-center/${encodeURIComponent(targetId)}`,
       { method: "DELETE" },
     ),
 
@@ -265,6 +300,8 @@ export const api = {
       start_utc: string;
       end_utc: string;
       camera_pa_deg?: number | null;
+      center_ra_deg?: number | null;
+      center_dec_deg?: number | null;
     }>;
   }) =>
     request<{ plan: NightPlan; curves_by_target: Record<string, TargetVisibility> }>(

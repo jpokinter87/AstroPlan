@@ -11,6 +11,7 @@ import { TargetThumbnail } from "../components/TargetThumbnail";
 import type {
   CatalogTonightResponse,
   ObjectType,
+  RigComparisonItem,
   RigWithOptics,
   Site,
   Target,
@@ -98,6 +99,7 @@ export function CatalogPage({
   const [data, setData] = useState<CatalogTonightResponse | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [detail, setDetail] = useState<TargetNightDetail | null>(null);
+  const [rigComparison, setRigComparison] = useState<RigComparisonItem[]>([]);
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
   const [hdTarget, setHdTarget] = useState<Target | null>(null);
 
@@ -190,6 +192,25 @@ export function CatalogPage({
       cancelled = true;
     };
   }, [selectedId, activeSiteId, activeRigId, nightDate, twilightMode]);
+
+  useEffect(() => {
+    if (!selectedId || !activeSiteId || rigs.length < 2) {
+      setRigComparison([]);
+      return;
+    }
+    let cancelled = false;
+    api
+      .getRigComparison(selectedId, activeSiteId, nightDate, twilightMode)
+      .then((rows) => {
+        if (!cancelled) setRigComparison(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setRigComparison([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedId, activeSiteId, nightDate, twilightMode, rigs.length]);
 
   const handleAddJournal = async (targetId: string) => {
     try {
@@ -666,6 +687,92 @@ export function CatalogPage({
                   />
                 </div>
               </div>
+
+              {rigComparison.length >= 2 && (
+                <div className="card col">
+                  <div className="card-header" style={{ marginBottom: 0 }}>
+                    <h3 className="card-title">
+                      Quel matériel choisir pour {detail.target.id} ?
+                    </h3>
+                    <span className="muted" style={{ fontSize: "0.8rem" }}>
+                      Comparaison de vos {rigComparison.length} rigs pour cette nuit
+                    </span>
+                  </div>
+                  <div style={{ overflowX: "auto" }}>
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>Matériel</th>
+                          <th>Champ</th>
+                          <th>Cadrage</th>
+                          <th>Taille objet</th>
+                          <th>Pose conseillée</th>
+                          <th>Filtres</th>
+                          <th />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {rigComparison.map((r) => {
+                          const isCurrent = r.rig_id === activeRigId;
+                          return (
+                            <tr key={r.rig_id}>
+                              <td>
+                                <strong>{r.rig_name}</strong>{" "}
+                                {r.recommended && (
+                                  <span className="badge badge-success">Conseillé</span>
+                                )}{" "}
+                                {isCurrent && <span className="badge badge-accent">Actif</span>}
+                              </td>
+                              <td className="mono">
+                                {r.fov_width_deg.toFixed(2)}°×{r.fov_height_deg.toFixed(2)}°
+                              </td>
+                              <td>
+                                {FRAMING_STATUS_LABELS[r.framing_status]}
+                                {r.total_panels > 1 && (
+                                  <span className="muted mono">
+                                    {" "}
+                                    ({r.rows}×{r.cols})
+                                  </span>
+                                )}
+                              </td>
+                              <td className="mono">{Math.round(r.target_pixels_major)} px</td>
+                              <td className="mono">
+                                {formatExposureHours(r.exposure_total_hours)}
+                                {r.tonight_pct > 0 && (
+                                  <span className="muted"> ({Math.round(r.tonight_pct)} % ce soir)</span>
+                                )}
+                              </td>
+                              <td>
+                                <span
+                                  className={r.has_recommended_filter ? "" : "muted"}
+                                  title={
+                                    r.has_recommended_filter
+                                      ? "Filtre adapté possédé sur ce rig"
+                                      : "Filtre conseillé non déclaré sur ce rig"
+                                  }
+                                >
+                                  {r.has_recommended_filter ? "✓ " : ""}
+                                  {r.filter_strategy_name}
+                                </span>
+                              </td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="btn btn-sm"
+                                  disabled={isCurrent}
+                                  onClick={() => onChangeRig(r.rig_id)}
+                                >
+                                  {isCurrent ? "Actif" : "Activer"}
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

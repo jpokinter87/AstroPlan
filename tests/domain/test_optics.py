@@ -5,7 +5,12 @@ from __future__ import annotations
 import pytest
 
 from astroplan.domain.models import FramingStatus, ObjectType, Rig, SensorType, Target
-from astroplan.domain.optics import analyze_framing, asiair_angle_deg, compute_optics
+from astroplan.domain.optics import (
+    analyze_framing,
+    asiair_angle_deg,
+    compute_optics,
+    find_nearby_targets,
+)
 
 
 def _redcat51_asi533() -> Rig:
@@ -317,3 +322,55 @@ def test_fixed_sensor_tight_uses_real_orientation() -> None:
     framing = analyze_framing(target, s50)
     assert framing.total_panels == 1
     assert framing.status == FramingStatus.TIGHT
+
+
+def test_custom_framing_center_shifts_all_panels() -> None:
+    m81 = Target(
+        id="M81",
+        ra_deg=148.888,
+        dec_deg=69.065,
+        major_axis_arcmin=26.9,
+        minor_axis_arcmin=14.1,
+        object_type=ObjectType.G,
+    )
+    shifted = analyze_framing(m81, _redcat51_asi533(), center_ra_deg=148.95, center_dec_deg=69.37)
+    assert shifted.center_ra_deg == pytest.approx(148.95, abs=1e-4)
+    assert shifted.center_dec_deg == pytest.approx(69.37, abs=1e-4)
+    assert shifted.panels[0].ra_deg == pytest.approx(148.95, abs=1e-4)
+    assert shifted.panels[0].dec_deg == pytest.approx(69.37, abs=1e-4)
+
+
+def test_find_nearby_targets_computes_gnomonic_offset_and_midpoint() -> None:
+    m81 = Target(
+        id="M81",
+        ra_deg=148.888,
+        dec_deg=69.065,
+        major_axis_arcmin=26.9,
+        minor_axis_arcmin=14.1,
+        object_type=ObjectType.G,
+        curated_rank=5,
+    )
+    m82 = Target(
+        id="M82",
+        ra_deg=148.968,
+        dec_deg=69.680,
+        major_axis_arcmin=11.2,
+        minor_axis_arcmin=4.3,
+        object_type=ObjectType.G,
+        curated_rank=6,
+    )
+    far = Target(
+        id="M42",
+        ra_deg=83.822,
+        dec_deg=-5.391,
+        major_axis_arcmin=85.0,
+        minor_axis_arcmin=60.0,
+        object_type=ObjectType.MIX,
+        curated_rank=1,
+    )
+    nearby = find_nearby_targets(m81, [m81, m82, far], radius_deg=1.5)
+    assert [n.id for n in nearby] == ["M82"]
+    n = nearby[0]
+    assert n.separation_arcmin == pytest.approx(36.9, abs=0.5)
+    assert n.eta_deg > 0.5  # M82 est au Nord de M81
+    assert n.mid_dec_deg == pytest.approx((m81.dec_deg + m82.dec_deg) / 2.0, abs=0.02)

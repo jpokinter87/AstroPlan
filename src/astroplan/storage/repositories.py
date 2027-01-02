@@ -458,6 +458,54 @@ class RigRepository:
             )
             return cur.rowcount > 0
 
+    def get_framing_center(self, rig_id: str, target_id: str) -> tuple[float, float] | None:
+        """Centre de cadrage décentré (AD, Déc J2000) pour un rig + cible, ou None."""
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT center_ra_deg, center_dec_deg FROM framing_centers "
+                "WHERE rig_id = ? AND target_id = ?",
+                (rig_id, target_id),
+            ).fetchone()
+            return (float(row["center_ra_deg"]), float(row["center_dec_deg"])) if row else None
+
+    def framing_center_map(self, rig_id: str) -> dict[str, tuple[float, float]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT target_id, center_ra_deg, center_dec_deg FROM framing_centers "
+                "WHERE rig_id = ?",
+                (rig_id,),
+            ).fetchall()
+            return {
+                r["target_id"]: (float(r["center_ra_deg"]), float(r["center_dec_deg"]))
+                for r in rows
+            }
+
+    def set_framing_center(
+        self, rig_id: str, target_id: str, center_ra_deg: float, center_dec_deg: float
+    ) -> None:
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO framing_centers (
+                    rig_id, target_id, center_ra_deg, center_dec_deg, updated_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (rig_id, target_id) DO UPDATE SET
+                    center_ra_deg = excluded.center_ra_deg,
+                    center_dec_deg = excluded.center_dec_deg,
+                    updated_at = excluded.updated_at
+                """,
+                (rig_id, target_id, center_ra_deg % 360.0, center_dec_deg, _now_iso()),
+            )
+
+    def clear_framing_center(self, rig_id: str, target_id: str) -> bool:
+        with self.db.connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM framing_centers WHERE rig_id = ? AND target_id = ?",
+                (rig_id, target_id),
+            )
+            return cur.rowcount > 0
+
 
 class SessionRepository:
     def __init__(self, db: Database) -> None:

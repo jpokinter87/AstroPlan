@@ -211,6 +211,7 @@ def generate_plan(
         window_start_utc=req.window_start_utc,
         window_end_utc=req.window_end_utc,
         camera_pa_by_target=c.rigs.camera_pa_map(rig.id),
+        framing_center_by_target=c.rigs.framing_center_map(rig.id),
     )
     resp = plan_night(plan_req, list(targets_map.values()), project_statuses=c.journal.status_map())
 
@@ -265,6 +266,7 @@ def evaluate_plan(
         transition_minutes=req.transition_minutes,
         meridian_flip_margin_min=req.meridian_flip_margin_min,
         camera_pa_by_target=c.rigs.camera_pa_map(rig.id),
+        framing_center_by_target=c.rigs.framing_center_map(rig.id),
     )
     nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
     evaluated = evaluate_custom_plan(

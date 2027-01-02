@@ -192,6 +192,43 @@ export interface FramingAnalysis {
   minutes_per_panel: number | null;
   panels: MosaicPanel[];
   note_fr: string;
+  center_ra_deg?: number | null;
+  center_dec_deg?: number | null;
+}
+
+export interface NearbyTarget {
+  id: string;
+  common_name_fr: string;
+  object_type: ObjectType;
+  ra_deg: number;
+  dec_deg: number;
+  major_axis_arcmin: number;
+  minor_axis_arcmin: number;
+  position_angle_deg: number | null;
+  separation_arcmin: number;
+  xi_deg: number;
+  eta_deg: number;
+  mid_ra_deg: number;
+  mid_dec_deg: number;
+}
+
+export interface RigComparisonItem {
+  rig_id: string;
+  rig_name: string;
+  category: RigCategory;
+  fov_width_deg: number;
+  fov_height_deg: number;
+  pixel_scale_arcsec: number;
+  framing_status: FramingStatus;
+  rows: number;
+  cols: number;
+  total_panels: number;
+  target_pixels_major: number;
+  exposure_total_hours: number;
+  tonight_pct: number;
+  filter_strategy_name: string;
+  has_recommended_filter: boolean;
+  recommended: boolean;
 }
 
 export interface FilterRecommendation {

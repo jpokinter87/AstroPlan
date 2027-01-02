@@ -53,6 +53,17 @@ CREATE TABLE IF NOT EXISTS framing_orientations (
     FOREIGN KEY (rig_id) REFERENCES rigs(id) ON DELETE CASCADE
 );
 
+-- Centre de cadrage décentré choisi pour une cible avec un rig donné (absent = centré sur la cible)
+CREATE TABLE IF NOT EXISTS framing_centers (
+    rig_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    center_ra_deg REAL NOT NULL,
+    center_dec_deg REAL NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (rig_id, target_id),
+    FOREIGN KEY (rig_id) REFERENCES rigs(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS saved_sessions (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,

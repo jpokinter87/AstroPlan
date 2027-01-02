@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { FramingAnalysis, OpticsSummary, Target } from "../types/astro";
-import { framingLayout, orientationPresets, skyFieldDeg, skyPreviewPath } from "./framing";
+import {
+  framingLayout,
+  isPointInFrame,
+  orientationPresets,
+  radecToTangentDeg,
+  skyFieldDeg,
+  skyPreviewPath,
+  tangentDegToRadec,
+} from "./framing";
 
 const target = {
   id: "M31",
@@ -83,5 +91,25 @@ describe("orientationPresets", () => {
     expect(orientationPresets(optics)).toEqual({ landscapePa: 0, portraitPa: 90 });
     const tall = { ...optics, fov_width_deg: 1, fov_height_deg: 2 };
     expect(orientationPresets(tall)).toEqual({ landscapePa: 90, portraitPa: 0 });
+  });
+});
+
+describe("projection gnomonique & inclusion dans le cadre", () => {
+  it("aller-retour AD/Déc ⇄ plan tangent précis y compris à haute déclinaison (M81/M82)", () => {
+    const tan = radecToTangentDeg(148.888, 69.065, 148.968, 69.68);
+    expect(tan).not.toBeNull();
+    expect(tan!.etaDeg).toBeCloseTo(0.615, 2);
+    const back = tangentDegToRadec(148.888, 69.065, tan!.xiDeg, tan!.etaDeg);
+    expect(back.raDeg).toBeCloseTo(148.968, 3);
+    expect(back.decDeg).toBeCloseTo(69.68, 3);
+  });
+
+  it("détecte si un voisin tombe dans le cadre selon le décentrage et la rotation", () => {
+    // Cadre 2°×1° à PA 0° centré en (0, 0) : un point à (0, 0.7°) est hors champ en hauteur
+    expect(isPointInFrame(0, 0.7, 0, 0, 2, 1, 0)).toBe(false);
+    // Décentré de +0.35° au Nord : le point à 0.7° entre dans le champ
+    expect(isPointInFrame(0, 0.7, 0, 0.35, 2, 1, 0)).toBe(true);
+    // Ou cadre tourné de 90° (grand côté Nord–Sud) : entre même sans décentrer
+    expect(isPointInFrame(0, 0.7, 0, 0, 2, 1, 90)).toBe(true);
   });
 });

@@ -415,6 +415,16 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 - **Trajectoire** : courbe de hauteur pendant la nuit, avec les directions (E, SE, S…).
 - **Aperçu cadrage & mosaïque** : l'objet sur une vraie photo du ciel, avec le cadre de votre
   capteur. Molette pour zoomer, cliquer-glisser pour se déplacer.
+  - **Objets voisins & décentrage libre** : les objets du catalogue proches de la cible sont
+    signalés sur l'image et listés sous l'aperçu (badge **Dans le champ** si le capteur les couvre
+    déjà). Cliquez sur **Centrer duo** pour placer le cadre à mi-chemin entre deux objets (ex.
+    M81 + M82), ou activez **✥ Décentrer** pour glisser librement le cadre à la souris (y compris
+    sur un smartscope sans rotateur). Les coordonnées J2000 du centre réel sont affichées (avec
+    **Copier AD/Déc**), **mémorisées pour ce rig et cette cible** et reprises dans *Planifier* et
+    les exports CSV/PDF (**Recentrer** revient sur l'objet).
+- **Quel matériel choisir ?** *(si vous avez enregistré au moins 2 rigs)* : un tableau compare
+  tous vos rigs pour cette cible (champ, cadrage/mosaïque, taille en pixels, pose conseillée,
+  filtres adaptés, badge **Conseillé**) avec un bouton **Activer** en un clic.
 - **Orientation du capteur** (rigs perso et DWARFLAB Draco, quand la rotation est possible) :
   **Auto** (angle optimal calculé), **Paysage** (grand côté Est–Ouest), **Portrait** (grand côté
   Nord–Sud) ou un angle précis au curseur. AstroPlan retient ce choix pour cette cible avec ce

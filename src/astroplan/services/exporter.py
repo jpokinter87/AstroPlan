@@ -150,6 +150,16 @@ def export_session_csv(
         panels = slot.framing.panels or []
         grid_str = f"{slot.framing.rows}x{slot.framing.cols}"
         if len(panels) <= 1:
+            ra_val = (
+                slot.framing.center_ra_deg
+                if slot.framing.center_ra_deg is not None
+                else slot.target.ra_deg
+            )
+            dec_val = (
+                slot.framing.center_dec_deg
+                if slot.framing.center_dec_deg is not None
+                else slot.target.dec_deg
+            )
             writer.writerow(
                 [
                     idx,
@@ -157,10 +167,10 @@ def export_session_csv(
                     "P1",
                     _csv_safe(slot.target.common_name_fr),
                     slot.target.object_type.value,
-                    f"{slot.target.ra_deg:.5f}",
-                    f"{slot.target.dec_deg:.5f}",
-                    format_ra_hms(slot.target.ra_deg),
-                    format_dec_dms(slot.target.dec_deg),
+                    f"{ra_val:.5f}",
+                    f"{dec_val:.5f}",
+                    format_ra_hms(ra_val),
+                    format_dec_dms(dec_val),
                     f"{slot.framing.camera_pa_deg:.1f}",
                     f"{asiair_angle_deg(slot.framing.camera_pa_deg):.1f}",
                     _fmt_local_hm(slot.start_utc, site.timezone),
@@ -540,6 +550,19 @@ def export_session_pdf(
         if t.description_fr:
             story.append(Paragraph(xml_escape(t.description_fr), body_style))
 
+        has_custom_center = (
+            slot.framing.center_ra_deg is not None and slot.framing.center_dec_deg is not None
+        )
+        coord_ra = (
+            slot.framing.center_ra_deg
+            if has_custom_center and slot.framing.center_ra_deg is not None
+            else t.ra_deg
+        )
+        coord_dec = (
+            slot.framing.center_dec_deg
+            if has_custom_center and slot.framing.center_dec_deg is not None
+            else t.dec_deg
+        )
         slot_rows = [
             [
                 "Créneau local",
@@ -549,8 +572,8 @@ def export_session_pdf(
                 f"{slot.max_altitude_deg:.0f}° / {slot.mean_altitude_deg:.0f}°",
             ],
             [
-                "Coordonnées J2000",
-                f"AD {format_ra_hms(t.ra_deg)} | Déc {format_dec_dms(t.dec_deg)}",
+                "Centre cadrage J2000" if has_custom_center else "Coordonnées J2000",
+                f"AD {format_ra_hms(coord_ra)} | Déc {format_dec_dms(coord_dec)}",
                 "Culmination" if rig.category.value == "smart_telescope" else "Méridien (transit)",
                 f"{_fmt_local_hm(slot.transit_utc, site.timezone)}"
                 + (" (Flip dans le créneau)" if slot.meridian_flip_in_slot else ""),

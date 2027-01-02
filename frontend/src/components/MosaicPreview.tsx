@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
-import type { FramingAnalysis, OpticsSummary, Target } from "../types/astro";
+import type { FramingAnalysis, NearbyTarget, OpticsSummary, Target } from "../types/astro";
 import {
   FRAMING_STATUS_LABELS,
+  OBJECT_TYPE_LABELS,
   asiairAngleDeg,
   formatDecDms,
   formatRaHms,
@@ -10,10 +11,18 @@ import {
 } from "../utils/format";
 import {
   framingLayout,
+  isPointInFrame,
   orientationPresets,
+  radecToTangentDeg,
   skyFieldDeg,
   skyPreviewPath,
+  tangentDegToRadec,
 } from "../utils/framing";
+
+export interface CustomFramingCenter {
+  raDeg: number;
+  decDeg: number;
+}
 
 interface MosaicPreviewProps {
   target: Target;
@@ -24,6 +33,8 @@ interface MosaicPreviewProps {
   slotMinutes?: number | null;
   /** Appelé dès que l'utilisateur change l'orientation (null = Auto). */
   onOrientationChange?: (paDeg: number | null) => void;
+  /** Appelé dès que l'utilisateur décentre ou recentre le cadre (null = centré sur la cible). */
+  onCenterChange?: (center: CustomFramingCenter | null) => void;
 }
 
 const MIN_ZOOM = 1;
@@ -37,17 +48,38 @@ export function MosaicPreview({
   allowCameraRotation = true,
   slotMinutes = null,
   onOrientationChange,
+  onCenterChange,
 }: MosaicPreviewProps) {
   const [framing, setFraming] = useState<FramingAnalysis>(initialFraming);
   const [paDeg, setPaDeg] = useState<number>(Math.round(initialFraming.camera_pa_deg));
   const [showMosaic, setShowMosaic] = useState(true);
   const [imgFailed, setImgFailed] = useState(false);
 
-  // Zoom (roulette) + déplacement (pan) dans l'aperçu
+  // Décentrage du cadre (AD/Déc J2000) + voisins détectés dans le champ
+  const [customCenter, setCustomCenter] = useState<CustomFramingCenter | null>(() =>
+    initialFraming.center_ra_deg != null && initialFraming.center_dec_deg != null
+      ? { raDeg: initialFraming.center_ra_deg, decDeg: initialFraming.center_dec_deg }
+      : null,
+  );
+  const [moveFrameMode, setMoveFrameMode] = useState(false);
+  const [nearby, setNearby] = useState<NearbyTarget[]>([]);
+  const [copiedCenter, setCopiedCenter] = useState(false);
+
+  // Zoom (roulette) + déplacement (pan ou glissement du cadre) dans l'aperçu
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
-  const dragOriginRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const dragOriginRef = useRef<{
+    mode: "pan" | "frame";
+    x: number;
+    y: number;
+    panX: number;
+    panY: number;
+    xiDeg: number;
+    etaDeg: number;
+    rectWidth: number;
+  } | null>(null);
+  const liveCenterRef = useRef<CustomFramingCenter | null>(customCenter);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const paReqIdRef = useRef(0);
   // Angle mémorisé pour ce rig + cible : null = Auto, undefined = en cours de lecture
@@ -58,6 +90,13 @@ export function MosaicPreview({
     paReqIdRef.current += 1;
     setFraming(initialFraming);
     setPaDeg(Math.round(initialFraming.camera_pa_deg));
+    const initCenter =
+      initialFraming.center_ra_deg != null && initialFraming.center_dec_deg != null
+        ? { raDeg: initialFraming.center_ra_deg, decDeg: initialFraming.center_dec_deg }
+        : null;
+    setCustomCenter(initCenter);
+    liveCenterRef.current = initCenter;
+    setMoveFrameMode(false);
     setShowMosaic(true);
     setImgFailed(false);
     setZoom(1);
@@ -72,6 +111,17 @@ export function MosaicPreview({
         .then((r) => setSavedPa(r.camera_pa_deg))
         .catch(() => setSavedPa(null));
     }
+    api
+      .getFramingCenter(rigId, target.id)
+      .then((r) => {
+        const next =
+          r.center_ra_deg != null && r.center_dec_deg != null
+            ? { raDeg: r.center_ra_deg, decDeg: r.center_dec_deg }
+            : null;
+        setCustomCenter(next);
+        liveCenterRef.current = next;
+      })
+      .catch(() => undefined);
     // Un enregistrement différé encore en attente part avant de changer de cible ou de fermer
     return () => {
       const pending = pendingSaveRef.current;
@@ -82,6 +132,25 @@ export function MosaicPreview({
       }
     };
   }, [target.id, rigId, allowCameraRotation]);
+
+  const skyFovDeg = skyFieldDeg(target, framing, optics);
+
+  // Charge les objets du catalogue voisins dans l'aperçu courant
+  useEffect(() => {
+    let cancelled = false;
+    const radius = Math.min(8, Math.max(0.6, skyFovDeg * 0.65));
+    api
+      .getNearbyTargets(target.id, radius, 12)
+      .then((list) => {
+        if (!cancelled) setNearby(list);
+      })
+      .catch(() => {
+        if (!cancelled) setNearby([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [target.id, Math.round(skyFovDeg * 10)]);
 
   // Listener natif non-passif pour empêcher le scroll de page pendant le zoom roulette
   useEffect(() => {
@@ -128,26 +197,10 @@ export function MosaicPreview({
     setPan({ x: 0, y: 0 });
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (zoom <= 1) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDragging(true);
-    dragOriginRef.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging || !dragOriginRef.current) return;
-    const dx = (e.clientX - dragOriginRef.current.x) / zoom;
-    const dy = (e.clientY - dragOriginRef.current.y) / zoom;
-    setPan(clampPan(dragOriginRef.current.panX + dx, dragOriginRef.current.panY + dy, zoom));
-  };
-
-  const handlePointerUp = () => {
-    setDragging(false);
-    dragOriginRef.current = null;
-  };
-
-  const handlePaChange = async (nextPa: number | null) => {
+  const refreshFramingPreview = async (
+    nextPa: number | null,
+    nextCenter: CustomFramingCenter | null,
+  ) => {
     const reqId = ++paReqIdRef.current;
     if (nextPa !== null) setPaDeg(nextPa);
     try {
@@ -156,6 +209,8 @@ export function MosaicPreview({
         rig_id: rigId,
         custom_pa_deg: nextPa,
         slot_minutes: slotMinutes,
+        center_ra_deg: nextCenter?.raDeg ?? null,
+        center_dec_deg: nextCenter?.decDeg ?? null,
       });
       if (reqId !== paReqIdRef.current) return;
       setFraming(updated);
@@ -165,11 +220,85 @@ export function MosaicPreview({
     }
   };
 
+  const applyCustomCenter = (nextCenter: CustomFramingCenter | null) => {
+    setCustomCenter(nextCenter);
+    liveCenterRef.current = nextCenter;
+    const paArg = allowCameraRotation ? (savedPa === undefined ? paDeg : savedPa) : null;
+    void refreshFramingPreview(paArg, nextCenter);
+    onCenterChange?.(nextCenter);
+    const op =
+      nextCenter === null
+        ? api.clearFramingCenter(rigId, target.id)
+        : api.saveFramingCenter(rigId, target.id, nextCenter.raDeg, nextCenter.decDeg);
+    op.catch(() => undefined);
+  };
+
+  const S = 440;
+  const { pxPerDeg, panelW, panelH, hasMosaic, mosaicActive, panels, objMajPx, objMinPx, objPa } =
+    framingLayout(target, framing, optics, skyFovDeg, S, showMosaic);
+  const strokeScale = 1 / Math.sqrt(zoom);
+
+  const centerTangent = customCenter
+    ? (radecToTangentDeg(target.ra_deg, target.dec_deg, customCenter.raDeg, customCenter.decDeg) ?? {
+        xiDeg: 0,
+        etaDeg: 0,
+      })
+    : { xiDeg: 0, etaDeg: 0 };
+  const frameCx = S / 2 - centerTangent.xiDeg * pxPerDeg;
+  const frameCy = S / 2 - centerTangent.etaDeg * pxPerDeg;
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const mode: "pan" | "frame" | null = moveFrameMode ? "frame" : zoom > 1 ? "pan" : null;
+    if (!mode) return;
+    const rectWidth = viewportRef.current?.getBoundingClientRect().width ?? S;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    dragOriginRef.current = {
+      mode,
+      x: e.clientX,
+      y: e.clientY,
+      panX: pan.x,
+      panY: pan.y,
+      xiDeg: centerTangent.xiDeg,
+      etaDeg: centerTangent.etaDeg,
+      rectWidth,
+    };
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const origin = dragOriginRef.current;
+    if (!dragging || !origin) return;
+    if (origin.mode === "pan") {
+      const dx = (e.clientX - origin.x) / zoom;
+      const dy = (e.clientY - origin.y) / zoom;
+      setPan(clampPan(origin.panX + dx, origin.panY + dy, zoom));
+      return;
+    }
+    const svgScale = S / Math.max(1, origin.rectWidth * zoom);
+    const dSvgX = (e.clientX - origin.x) * svgScale;
+    const dSvgY = (e.clientY - origin.y) * svgScale;
+    const maxShift = skyFovDeg * 0.45;
+    const nextXi = Math.max(-maxShift, Math.min(maxShift, origin.xiDeg - dSvgX / pxPerDeg));
+    const nextEta = Math.max(-maxShift, Math.min(maxShift, origin.etaDeg - dSvgY / pxPerDeg));
+    const next = tangentDegToRadec(target.ra_deg, target.dec_deg, nextXi, nextEta);
+    setCustomCenter(next);
+    liveCenterRef.current = next;
+  };
+
+  const handlePointerUp = () => {
+    const origin = dragOriginRef.current;
+    setDragging(false);
+    dragOriginRef.current = null;
+    if (origin?.mode === "frame" && liveCenterRef.current) {
+      applyCustomCenter(liveCenterRef.current);
+    }
+  };
+
   const { landscapePa, portraitPa } = orientationPresets(optics);
 
   // Choix d'orientation : aperçu immédiat, mémorisation (différée pour le curseur)
   const applyOrientation = (nextPa: number | null, saveDelayMs = 0) => {
-    void handlePaChange(nextPa);
+    void refreshFramingPreview(nextPa, customCenter);
     setSavedPa(nextPa);
     onOrientationChange?.(nextPa);
     const pending = pendingSaveRef.current;
@@ -187,13 +316,19 @@ export function MosaicPreview({
     pendingSaveRef.current = { timer: window.setTimeout(run, saveDelayMs), run };
   };
 
-  const skyFovDeg = skyFieldDeg(target, framing, optics);
   const skyUrl = skyPreviewPath(target, skyFovDeg);
+  const effW = mosaicActive ? framing.effective_fov_width_deg : optics.fov_width_deg;
+  const effH = mosaicActive ? framing.effective_fov_height_deg : optics.fov_height_deg;
 
-  const S = 440;
-  const { panelW, panelH, hasMosaic, mosaicActive, panels, objMajPx, objMinPx, objPa } =
-    framingLayout(target, framing, optics, skyFovDeg, S, showMosaic);
-  const strokeScale = 1 / Math.sqrt(zoom);
+  const copyCenterCoords = () => {
+    const ra = customCenter?.raDeg ?? target.ra_deg;
+    const dec = customCenter?.decDeg ?? target.dec_deg;
+    const text = `AD ${formatRaHms(ra)}  Déc ${formatDecDms(dec)}`;
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopiedCenter(true);
+      window.setTimeout(() => setCopiedCenter(false), 1800);
+    }).catch(() => undefined);
+  };
 
   return (
     <div className="col">
@@ -213,9 +348,9 @@ export function MosaicPreview({
             <span className="badge mono">~{Math.round(framing.minutes_per_panel)} min/panneau</span>
           )}
         </div>
-        <div className="row" style={{ gap: "0.3rem" }}>
+        <div className="row" style={{ gap: "0.3rem", flexWrap: "wrap" }}>
           {hasMosaic && (
-            <div className="row" style={{ gap: "0.2rem", marginRight: "0.25rem" }}>
+            <div className="row" style={{ gap: "0.2rem", marginRight: "0.2rem" }}>
               <button
                 type="button"
                 className={`btn btn-sm ${mosaicActive ? "btn-primary" : ""}`}
@@ -233,6 +368,24 @@ export function MosaicPreview({
                 Champ natif
               </button>
             </div>
+          )}
+          <button
+            type="button"
+            className={`btn btn-sm ${moveFrameMode ? "btn-primary" : ""}`}
+            onClick={() => setMoveFrameMode((m) => !m)}
+            title="Activer pour déplacer librement le cadre du capteur à la souris"
+          >
+            ✥ Décentrer
+          </button>
+          {customCenter && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => applyCustomCenter(null)}
+              title="Revenir au centrage sur la cible"
+            >
+              Recentrer
+            </button>
           )}
           <button
             type="button"
@@ -278,13 +431,25 @@ export function MosaicPreview({
           margin: "0 auto",
           borderRadius: 10,
           overflow: "hidden",
-          border: "1px solid var(--border-strong)",
+          border: `1px solid ${moveFrameMode ? "var(--accent)" : "var(--border-strong)"}`,
           background: "var(--chart-bg)",
-          cursor: zoom > 1 ? (dragging ? "grabbing" : "grab") : "zoom-in",
+          cursor: moveFrameMode
+            ? dragging
+              ? "grabbing"
+              : "move"
+            : zoom > 1
+              ? dragging
+                ? "grabbing"
+                : "grab"
+              : "zoom-in",
           userSelect: "none",
           touchAction: "none",
         }}
-        title="Molette pour zoomer (1× à 8×), cliquer-glisser pour déplacer, double-clic pour réinitialiser"
+        title={
+          moveFrameMode
+            ? "Cliquer-glisser pour décentrer le cadre du capteur"
+            : "Molette pour zoomer (1× à 8×), cliquer-glisser pour déplacer, double-clic pour réinitialiser"
+        }
       >
         <div
           style={{
@@ -345,7 +510,49 @@ export function MosaicPreview({
               </g>
             )}
 
-            {/* Ellipse réelle de l'objet */}
+            {/* Objets voisins détectés dans le champ DSS2 */}
+            {nearby.map((n) => {
+              const nx = S / 2 - n.xi_deg * pxPerDeg;
+              const ny = S / 2 - n.eta_deg * pxPerDeg;
+              if (nx < 8 || nx > S - 8 || ny < 8 || ny > S - 8) return null;
+              const r = Math.max(3.5 * strokeScale, ((n.major_axis_arcmin / 60) * pxPerDeg) / 2);
+              const inFrame = isPointInFrame(
+                n.xi_deg,
+                n.eta_deg,
+                centerTangent.xiDeg,
+                centerTangent.etaDeg,
+                effW,
+                effH,
+                framing.camera_pa_deg,
+              );
+              return (
+                <g key={n.id} style={{ pointerEvents: "none" }}>
+                  <circle
+                    cx={nx}
+                    cy={ny}
+                    r={r}
+                    fill="none"
+                    stroke={inFrame ? "var(--success)" : "var(--chart-2)"}
+                    strokeWidth={1.1 * strokeScale}
+                    strokeDasharray={`${3 * strokeScale} ${2 * strokeScale}`}
+                    opacity={0.85}
+                  />
+                  <text
+                    x={nx}
+                    y={ny - r - 3 * strokeScale}
+                    textAnchor="middle"
+                    fill={inFrame ? "var(--success)" : "var(--chart-2)"}
+                    fontSize={9.5 * strokeScale}
+                    fontWeight={600}
+                    className="mono"
+                  >
+                    {n.id}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Ellipse réelle de la cible principale */}
             <ellipse
               cx={S / 2}
               cy={S / 2}
@@ -358,8 +565,8 @@ export function MosaicPreview({
               strokeDasharray={`${4 * strokeScale} ${3 * strokeScale}`}
             />
 
-            {/* Grille FOV / Mosaïque orientée selon PA caméra */}
-            <g transform={`translate(${S / 2}, ${S / 2}) rotate(${-framing.camera_pa_deg})`}>
+            {/* Grille FOV / Mosaïque orientée selon PA caméra et centrée sur le centre retenu */}
+            <g transform={`translate(${frameCx}, ${frameCy}) rotate(${-framing.camera_pa_deg})`}>
               {panels.map(({ label, cx, cy }) => (
                 <g key={label}>
                   <rect
@@ -386,6 +593,13 @@ export function MosaicPreview({
                   )}
                 </g>
               ))}
+              {/* Croix au centre réel si décentré */}
+              {customCenter && (
+                <g stroke="var(--mosaic-stroke)" strokeWidth={1.1 * strokeScale} opacity={0.9}>
+                  <line x1={-6 * strokeScale} y1={0} x2={6 * strokeScale} y2={0} />
+                  <line x1={0} y1={-6 * strokeScale} x2={0} y2={6 * strokeScale} />
+                </g>
+              )}
             </g>
           </svg>
         </div>
@@ -425,9 +639,79 @@ export function MosaicPreview({
       </div>
 
       <div className="muted" style={{ textAlign: "center", fontSize: "0.78rem" }}>
-        Molette de la souris pour zoomer (1×–8×) · Cliquer-glisser pour explorer · Double-clic pour
-        réinitialiser
+        {moveFrameMode
+          ? "Mode Décentrer actif : glissez dans l'image pour composer votre cadrage (mémorisé pour ce rig)."
+          : "Molette pour zoomer (1×–8×) · Cliquer-glisser pour explorer · « ✥ Décentrer » pour déplacer le cadre"}
       </div>
+
+      {/* Coordonnées du centre personnalisé (même en 1×1) */}
+      {customCenter && (
+        <div
+          className="stat-box row"
+          style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.4rem" }}
+        >
+          <div className="mono" style={{ fontSize: "0.8rem" }}>
+            <span className="muted">Centre cadrage J2000 : </span>
+            <strong>
+              AD {formatRaHms(customCenter.raDeg)} · Déc {formatDecDms(customCenter.decDeg)}
+            </strong>
+          </div>
+          <button type="button" className="btn btn-sm" onClick={copyCenterCoords}>
+            {copiedCenter ? "Copié ✓" : "Copier AD/Déc"}
+          </button>
+        </div>
+      )}
+
+      {/* Objets voisins détectés dans le champ / à portée */}
+      {nearby.length > 0 && (
+        <div className="stat-box col" style={{ gap: "0.35rem" }}>
+          <div className="stat-label">Objets voisins dans le champ / à portée ({nearby.length})</div>
+          <div className="col" style={{ gap: "0.25rem" }}>
+            {nearby.slice(0, 6).map((n) => {
+              const inFrame = isPointInFrame(
+                n.xi_deg,
+                n.eta_deg,
+                centerTangent.xiDeg,
+                centerTangent.etaDeg,
+                effW,
+                effH,
+                framing.camera_pa_deg,
+              );
+              return (
+                <div
+                  key={n.id}
+                  className="row"
+                  style={{
+                    justifyContent: "space-between",
+                    fontSize: "0.8rem",
+                    gap: "0.4rem",
+                    flexWrap: "wrap",
+                  }}
+                >
+                  <span className="row" style={{ gap: "0.35rem" }}>
+                    <strong className="mono">{n.id}</strong>
+                    {n.common_name_fr && <span className="muted">{n.common_name_fr}</span>}
+                    <span className="muted mono">
+                      ({OBJECT_TYPE_LABELS[n.object_type]} · {n.separation_arcmin.toFixed(0)}′)
+                    </span>
+                    {inFrame && <span className="badge badge-success">Dans le champ</span>}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    title={`Centrer le cadre à mi-chemin entre ${target.id} et ${n.id}`}
+                    onClick={() =>
+                      applyCustomCenter({ raDeg: n.mid_ra_deg, decDeg: n.mid_dec_deg })
+                    }
+                  >
+                    Centrer duo
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Orientation du capteur mémorisée par rig + cible (masquée si le rig ne tourne pas) */}
       {allowCameraRotation ? (

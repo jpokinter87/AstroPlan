@@ -20,17 +20,20 @@ from astroplan.domain.models import (
     ExposureAdvice,
     FilterRecommendation,
     FramingAnalysis,
+    FramingStatus,
     MoonSummary,
+    NearbyTarget,
     NightBounds,
     ObjectType,
     OpticsSummary,
     ProjectStatus,
+    RigCategory,
     Target,
     TargetVisibility,
     TwilightMode,
 )
 from astroplan.domain.night_summary import NightSummary, summarize_night
-from astroplan.domain.optics import analyze_framing, compute_optics
+from astroplan.domain.optics import analyze_framing, compute_optics, find_nearby_targets
 from astroplan.domain.requirements import TargetRequirements, estimate_requirements
 from astroplan.domain.season import TargetSeason, compute_season
 from astroplan.services.target_image import (
@@ -87,6 +90,36 @@ class FramingPreviewRequest(BaseModel):
     rig_id: str
     custom_pa_deg: float | None = Field(default=None, ge=0.0, lt=360.0)
     slot_minutes: float | None = Field(default=None, gt=0.0)
+    center_ra_deg: float | None = Field(default=None, ge=0.0, lt=360.0, allow_inf_nan=False)
+    center_dec_deg: float | None = Field(default=None, ge=-90.0, le=90.0, allow_inf_nan=False)
+
+
+class RigComparisonItem(BaseModel):
+    rig_id: str
+    rig_name: str
+    category: RigCategory
+    fov_width_deg: float
+    fov_height_deg: float
+    pixel_scale_arcsec: float
+    framing_status: FramingStatus
+    rows: int
+    cols: int
+    total_panels: int
+    target_pixels_major: float
+    exposure_total_hours: float
+    tonight_pct: float
+    filter_strategy_name: str
+    has_recommended_filter: bool
+    recommended: bool = False
+
+
+_RIG_STATUS_RANK: dict[FramingStatus, int] = {
+    FramingStatus.OPTIMAL: 0,
+    FramingStatus.TIGHT: 1,
+    FramingStatus.MOSAIC_REQUIRED: 2,
+    FramingStatus.TOO_SMALL: 3,
+    FramingStatus.MOSAIC_TOO_LARGE: 4,
+}
 
 
 @router.get("/search", response_model=list[Target])
@@ -144,17 +177,21 @@ def catalog_tonight(
     )
     statuses = c.journal.status_map()
     saved_pas = c.rigs.camera_pa_map(rig.id)
+    saved_centers = c.rigs.framing_center_map(rig.id)
 
     items: list[CatalogTonightItem] = []
     for t in targets:
         vis = vis_map[t.id]
         if visible_only and vis.total_visible_minutes < min_visible_minutes:
             continue
+        center = saved_centers.get(t.id)
         framing = analyze_framing(
             t,
             rig,
             slot_minutes=vis.total_visible_minutes or None,
             custom_pa_deg=saved_pas.get(t.id),
+            center_ra_deg=center[0] if center else None,
+            center_dec_deg=center[1] if center else None,
         )
         filters = recommend_filters(
             target_type=t.object_type,
@@ -270,6 +307,8 @@ def preview_framing(
         rig,
         slot_minutes=req.slot_minutes,
         custom_pa_deg=req.custom_pa_deg,
+        center_ra_deg=req.center_ra_deg,
+        center_dec_deg=req.center_dec_deg,
     )
 
 
@@ -353,11 +392,14 @@ def get_target_night_detail(
     vis = compute_targets_visibility(site, [target], night_bounds, step_minutes=5)[target.id]
     if custom_pa_deg is None:
         custom_pa_deg = c.rigs.get_camera_pa(rig.id, target.id)
+    saved_center = c.rigs.get_framing_center(rig.id, target.id)
     framing = analyze_framing(
         target,
         rig,
         slot_minutes=vis.total_visible_minutes or None,
         custom_pa_deg=custom_pa_deg,
+        center_ra_deg=saved_center[0] if saved_center else None,
+        center_dec_deg=saved_center[1] if saved_center else None,
     )
     filters = recommend_filters(
         target_type=target.object_type,
@@ -414,3 +456,99 @@ async def get_target_thumbnail(
         media_type=content_type,
         headers={"X-AstroPlan-Thumb-Source": source, "Cache-Control": "public, max-age=86400"},
     )
+
+
+@router.get("/{target_id}/nearby", response_model=list[NearbyTarget])
+def get_nearby_targets(
+    target_id: str,
+    radius_deg: float = Query(default=2.0, gt=0.05, le=10.0),
+    limit: int = Query(default=12, ge=1, le=30),
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> list[NearbyTarget]:
+    """Objets proches de `target_id` (curatés en priorité) pour le cadrage multi-cibles."""
+    target = c.catalog.get(target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+    return find_nearby_targets(target, c.catalog.list_all(), radius_deg=radius_deg, limit=limit)
+
+
+@router.get("/{target_id}/rig-comparison", response_model=list[RigComparisonItem])
+def compare_rigs_for_target(
+    target_id: str,
+    site_id: str,
+    night_date: date,
+    twilight_mode: TwilightMode = TwilightMode.ASTRONOMICAL,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> list[RigComparisonItem]:
+    """Compare tous les rigs enregistrés pour cette cible, ce site et cette nuit."""
+    target = c.catalog.get(target_id)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+    site = c.sites.get(site_id)
+    if site is None:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+
+    all_rigs = c.rigs.list_all()
+    if not all_rigs:
+        return []
+
+    night_bounds = compute_night_bounds(site, night_date, twilight_mode)
+    moon = compute_moon_ephemeris(site, night_bounds)
+    vis = compute_targets_visibility(site, [target], night_bounds, step_minutes=10)[target.id]
+    proj = c.journal.status_map().get(target.id)
+    logged_hours = proj[1] if proj else 0.0
+
+    rows: list[RigComparisonItem] = []
+    for rig in all_rigs:
+        optics = compute_optics(rig)
+        saved_pa = c.rigs.get_camera_pa(rig.id, target.id)
+        saved_center = c.rigs.get_framing_center(rig.id, target.id)
+        framing = analyze_framing(
+            target,
+            rig,
+            slot_minutes=vis.total_visible_minutes or None,
+            custom_pa_deg=saved_pa,
+            center_ra_deg=saved_center[0] if saved_center else None,
+            center_dec_deg=saved_center[1] if saved_center else None,
+        )
+        filters = recommend_filters(
+            target_type=target.object_type,
+            sensor_type=rig.sensor_type,
+            bortle_class=site.bortle_class,
+            moon_illumination_pct=moon.illumination_pct,
+            moon_separation_deg=vis.min_moon_separation_deg,
+            moon_up=vis.moon_up_during_visibility,
+            owned_filters=rig.owned_filters,
+        )
+        exposure = advise_exposure(target, rig, site, moon, vis, framing, logged_hours)
+        rows.append(
+            RigComparisonItem(
+                rig_id=rig.id,
+                rig_name=rig.name,
+                category=rig.category,
+                fov_width_deg=optics.fov_width_deg,
+                fov_height_deg=optics.fov_height_deg,
+                pixel_scale_arcsec=optics.pixel_scale_arcsec,
+                framing_status=framing.status,
+                rows=framing.rows,
+                cols=framing.cols,
+                total_panels=framing.total_panels,
+                target_pixels_major=framing.target_pixels_major,
+                exposure_total_hours=exposure.total_hours,
+                tonight_pct=exposure.tonight_pct,
+                filter_strategy_name=filters.strategy_name,
+                has_recommended_filter=bool(filters.matched_owned_filters),
+            )
+        )
+
+    best = min(
+        rows,
+        key=lambda r: (
+            _RIG_STATUS_RANK[r.framing_status],
+            r.total_panels,
+            -r.tonight_pct,
+            r.exposure_total_hours,
+        ),
+    )
+    best.recommended = True
+    return rows

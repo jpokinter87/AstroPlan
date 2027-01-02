@@ -123,3 +123,50 @@ def clear_orientation(
 ) -> Response:
     c.rigs.clear_camera_pa(rig_id, target_id)
     return Response(status_code=204)
+
+
+class FramingCenter(BaseModel):
+    """Centre de cadrage J2000 décentré mémorisé (None = centré sur la cible)."""
+
+    center_ra_deg: float | None = Field(default=None, ge=0.0, lt=360.0, allow_inf_nan=False)
+    center_dec_deg: float | None = Field(default=None, ge=-90.0, le=90.0, allow_inf_nan=False)
+
+
+@router.get("/{rig_id}/framing-center/{target_id}", response_model=FramingCenter)
+def get_framing_center(
+    rig_id: str,
+    target_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> FramingCenter:
+    saved = c.rigs.get_framing_center(rig_id, target_id)
+    if saved is None:
+        return FramingCenter()
+    return FramingCenter(center_ra_deg=saved[0], center_dec_deg=saved[1])
+
+
+@router.put("/{rig_id}/framing-center/{target_id}", response_model=FramingCenter)
+def set_framing_center(
+    rig_id: str,
+    target_id: str,
+    body: FramingCenter,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> FramingCenter:
+    if c.rigs.get(rig_id) is None:
+        raise HTTPException(status_code=404, detail="Rig introuvable.")
+    if body.center_ra_deg is None or body.center_dec_deg is None:
+        raise HTTPException(
+            status_code=422,
+            detail="center_ra_deg et center_dec_deg requis (DELETE pour recentrer).",
+        )
+    c.rigs.set_framing_center(rig_id, target_id, body.center_ra_deg, body.center_dec_deg)
+    return body
+
+
+@router.delete("/{rig_id}/framing-center/{target_id}", status_code=204)
+def clear_framing_center(
+    rig_id: str,
+    target_id: str,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> Response:
+    c.rigs.clear_framing_center(rig_id, target_id)
+    return Response(status_code=204)

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 from astroplan.domain.models import (
     FramingAnalysis,
     FramingStatus,
     MosaicPanel,
+    NearbyTarget,
     OpticsSummary,
     Rig,
     Target,
@@ -115,7 +117,8 @@ def _gnomonic_offset_to_radec(
 
 
 def _build_mosaic_panels(
-    target: Target,
+    center_ra_deg: float,
+    center_dec_deg: float,
     rows: int,
     cols: int,
     fov_w_deg: float,
@@ -133,7 +136,7 @@ def _build_mosaic_panels(
         for c in range(cols):
             dx = (c - (cols - 1) / 2.0) * step_w
             ra, dec = _gnomonic_offset_to_radec(
-                target.ra_deg, target.dec_deg, dx, dy, camera_pa_deg
+                center_ra_deg, center_dec_deg, dx, dy, camera_pa_deg
             )
             panels.append(
                 MosaicPanel(
@@ -148,12 +151,98 @@ def _build_mosaic_panels(
     return panels
 
 
+def _radec_to_gnomonic_deg(
+    ra0_deg: float,
+    dec0_deg: float,
+    ra_deg: float,
+    dec_deg: float,
+) -> tuple[float, float, float] | None:
+    """Projette `(ra_deg, dec_deg)` sur le plan tangent centré en `(ra0_deg, dec0_deg)`.
+
+    Retourne `(xi_deg, eta_deg, sep_deg)` avec `xi > 0` vers l'Est (+AD) et `eta > 0` vers
+    le Nord (+Déc), ou `None` si le point est dans l'hémisphère opposé.
+    """
+    ra0 = math.radians(ra0_deg)
+    dec0 = math.radians(dec0_deg)
+    ra = math.radians(ra_deg)
+    dec = math.radians(dec_deg)
+    dra = ra - ra0
+    sin_dec0, cos_dec0 = math.sin(dec0), math.cos(dec0)
+    sin_dec, cos_dec = math.sin(dec), math.cos(dec)
+    cos_c = sin_dec0 * sin_dec + cos_dec0 * cos_dec * math.cos(dra)
+    if cos_c <= 0.05:
+        return None
+    xi = (cos_dec * math.sin(dra)) / cos_c
+    eta = (cos_dec0 * sin_dec - sin_dec0 * cos_dec * math.cos(dra)) / cos_c
+    sep = math.acos(max(-1.0, min(1.0, cos_c)))
+    return math.degrees(xi), math.degrees(eta), math.degrees(sep)
+
+
+def find_nearby_targets(
+    target: Target,
+    catalog_targets: Sequence[Target],
+    radius_deg: float,
+    limit: int = 12,
+) -> list[NearbyTarget]:
+    """Trouve les objets du catalogue voisins de `target` dans `radius_deg` degrés."""
+    if radius_deg <= 0.0:
+        return []
+    cos_dec = max(0.05, math.cos(math.radians(target.dec_deg)))
+    ra_window = min(180.0, radius_deg / cos_dec + 0.5)
+
+    matches: list[tuple[bool, float, NearbyTarget]] = []
+    for cand in catalog_targets:
+        if cand.id == target.id:
+            continue
+        if abs(cand.dec_deg - target.dec_deg) > radius_deg + 0.1:
+            continue
+        dra = abs(((cand.ra_deg - target.ra_deg + 180.0) % 360.0) - 180.0)
+        if dra > ra_window:
+            continue
+        proj = _radec_to_gnomonic_deg(target.ra_deg, target.dec_deg, cand.ra_deg, cand.dec_deg)
+        if proj is None:
+            continue
+        xi_deg, eta_deg, sep_deg = proj
+        if sep_deg > radius_deg or sep_deg < 1e-4:
+            continue
+        # Point milieu exact sur la sphère dans le plan tangent (PA = 0° : dx = -xi, dy = eta)
+        mid_ra, mid_dec = _gnomonic_offset_to_radec(
+            target.ra_deg, target.dec_deg, -xi_deg / 2.0, eta_deg / 2.0, 0.0
+        )
+        matches.append(
+            (
+                cand.curated_rank is None,
+                sep_deg,
+                NearbyTarget(
+                    id=cand.id,
+                    common_name_fr=cand.common_name_fr,
+                    object_type=cand.object_type,
+                    ra_deg=cand.ra_deg,
+                    dec_deg=cand.dec_deg,
+                    major_axis_arcmin=cand.major_axis_arcmin,
+                    minor_axis_arcmin=cand.minor_axis_arcmin,
+                    position_angle_deg=cand.position_angle_deg,
+                    separation_arcmin=round(sep_deg * 60.0, 1),
+                    xi_deg=round(xi_deg, 4),
+                    eta_deg=round(eta_deg, 4),
+                    mid_ra_deg=round(mid_ra, 5),
+                    mid_dec_deg=round(mid_dec, 5),
+                ),
+            )
+        )
+
+    matches.sort(key=lambda item: (item[0], item[1]))
+    return [item[2] for item in matches[:limit]]
+
+
 def analyze_framing(
     target: Target,
     rig: Rig,
     slot_minutes: float | None = None,
     custom_pa_deg: float | None = None,
     framing_margin: float = 1.15,
+    center_ra_deg: float | None = None,
+    center_dec_deg: float | None = None,
 ) -> FramingAnalysis:
     """Analyse le cadrage d'un objet pour un rig et calcule la mosaïque si nécessaire."""
     optics = compute_optics(rig)
@@ -225,9 +314,20 @@ def analyze_framing(
         status = FramingStatus.OPTIMAL
         note = "Cadrage optimal en 1 seul panneau."
 
+    has_custom_center = center_ra_deg is not None and center_dec_deg is not None
+    eff_center_ra = (
+        center_ra_deg % 360.0 if has_custom_center and center_ra_deg is not None else target.ra_deg
+    )
+    eff_center_dec = (
+        max(-90.0, min(90.0, center_dec_deg))
+        if has_custom_center and center_dec_deg is not None
+        else target.dec_deg
+    )
+
     panels = (
         _build_mosaic_panels(
-            target=target,
+            center_ra_deg=eff_center_ra,
+            center_dec_deg=eff_center_dec,
             rows=rows,
             cols=cols,
             fov_w_deg=fov_w,
@@ -254,4 +354,6 @@ def analyze_framing(
         minutes_per_panel=minutes_per_panel,
         panels=panels,
         note_fr=note,
+        center_ra_deg=round(eff_center_ra, 5) if has_custom_center else None,
+        center_dec_deg=round(eff_center_dec, 5) if has_custom_center else None,
     )
