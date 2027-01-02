@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.68.0** | 2027-01-02 | [mobile] Lot M1 — exclusions/remplacement, Nouvelle Lune, mode En direct et ruban nuageux |
 | **0.67.0** | 2027-01-02 | [comets] cibles personnalisées (AD/Déc) et comètes brillantes (MPC Soft00Cmt + calcul orbital hors-ligne) |
 | **0.66.0** | 2027-01-02 | [campaigns] campagnes multi-nuits (alertes fin de saison, stratégie mixte Lune, ratios filtres, collections) |
 | **0.65.0** | 2027-01-02 | [weather] météo astro enrichie (jet-stream, ΔT mise au point, aérosols CAMS, vent max par rig) |
