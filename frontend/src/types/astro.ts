@@ -273,6 +273,7 @@ export interface MoonSummary {
   max_altitude_deg: number;
   sample_times_utc: string[];
   sample_altitudes_deg: number[];
+  sample_azimuths_deg?: number[];
 }
 
 export interface NightBounds {

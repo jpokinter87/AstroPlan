@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { api } from "../api/client";
+import { AllSkyChart } from "../components/AllSkyChart";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { ConstellationMultiSelect } from "../components/ConstellationMultiSelect";
@@ -102,6 +103,7 @@ export function CatalogPage({
   const [rigComparison, setRigComparison] = useState<RigComparisonItem[]>([]);
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
   const [hdTarget, setHdTarget] = useState<Target | null>(null);
+  const [skyChartMode, setSkyChartMode] = useState<"altitude" | "allsky">("altitude");
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
   const year = Number(nightDate.slice(0, 4));
@@ -657,20 +659,54 @@ export function CatalogPage({
 
               <div className="grid-2">
                 <div className="card col">
-                  <h3 className="card-title">Trajectoire & occultation d'horizon</h3>
-                  <AltitudeChart
-                    site={activeSite}
-                    nightBounds={detail.night_bounds}
-                    moon={detail.moon}
-                    curves={[
-                      {
-                        id: detail.target.id,
-                        label: detail.target.id,
-                        visibility: detail.visibility,
-                      },
-                    ]}
-                    height={250}
-                  />
+                  <div className="card-header" style={{ marginBottom: 0 }}>
+                    <h3 className="card-title">Trajectoire & occultation d'horizon</h3>
+                    <div className="segmented">
+                      <button
+                        type="button"
+                        className={skyChartMode === "altitude" ? "active" : ""}
+                        onClick={() => setSkyChartMode("altitude")}
+                      >
+                        Courbe
+                      </button>
+                      <button
+                        type="button"
+                        className={skyChartMode === "allsky" ? "active" : ""}
+                        onClick={() => setSkyChartMode("allsky")}
+                      >
+                        Ciel 360°
+                      </button>
+                    </div>
+                  </div>
+                  {skyChartMode === "altitude" ? (
+                    <AltitudeChart
+                      site={activeSite}
+                      nightBounds={detail.night_bounds}
+                      moon={detail.moon}
+                      curves={[
+                        {
+                          id: detail.target.id,
+                          label: detail.target.id,
+                          visibility: detail.visibility,
+                        },
+                      ]}
+                      height={250}
+                    />
+                  ) : (
+                    <AllSkyChart
+                      site={activeSite}
+                      nightBounds={detail.night_bounds}
+                      moon={detail.moon}
+                      curves={[
+                        {
+                          id: detail.target.id,
+                          label: detail.target.id,
+                          visibility: detail.visibility,
+                        },
+                      ]}
+                      compact={true}
+                    />
+                  )}
                 </div>
 
                 <div className="card col">

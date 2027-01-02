@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api/client";
+import { AllSkyChart } from "../components/AllSkyChart";
 import { AltitudeChart } from "../components/AltitudeChart";
 import { CollapsibleSection } from "../components/CollapsibleSection";
 import { ConstellationMultiSelect } from "../components/ConstellationMultiSelect";
@@ -56,6 +57,19 @@ const REOPEN_TITLE = {
   rig: "Le matériel de cette session a été supprimé.",
 } as const;
 
+type ChartViewMode = "altitude" | "allsky" | "both";
+const CHART_VIEW_KEY = "astroplan.plannerChartView";
+
+function loadChartViewMode(): ChartViewMode {
+  try {
+    const raw = window.localStorage.getItem(CHART_VIEW_KEY);
+    if (raw === "altitude" || raw === "allsky" || raw === "both") return raw;
+  } catch {
+    // ignore
+  }
+  return "altitude";
+}
+
 interface PlannerPageProps {
   sites: Site[];
   rigs: RigWithOptics[];
@@ -106,6 +120,7 @@ export function PlannerPage({
   const [addedJournalIds, setAddedJournalIds] = useState<string[]>([]);
   const [replacingTargetId, setReplacingTargetId] = useState<string | null>(null);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [chartView, setChartView] = useState<ChartViewMode>(loadChartViewMode);
   const [debouncedMinSlot, setDebouncedMinSlot] = useState<number>(minSlotMinutes);
   const [debouncedTransition, setDebouncedTransition] = useState<number>(transitionMinutes);
   const skipNextAutoRunRef = useRef(false);
@@ -1218,17 +1233,59 @@ export function PlannerPage({
             onUpdateSlots={opened ? undefined : handleUpdateSlots}
           />
 
-          <AltitudeChart
-            site={activeSite}
-            nightBounds={planResp.night_bounds}
-            moon={planResp.moon}
-            slots={displayedPlan.slots}
-            curves={chartCurves}
-            isSmartTelescope={isSmartTelescope}
-            nowMs={nowMs}
-            weatherHours={weather?.available ? weather.hours : undefined}
-            height={270}
-          />
+          <div className="row" style={{ justifyContent: "flex-end" }}>
+            <div className="segmented" role="group" aria-label="Vue des trajectoires">
+              {(
+                [
+                  ["altitude", "Courbe d'altitude"],
+                  ["allsky", "Ciel entier 360°"],
+                  ["both", "Les deux"],
+                ] as const
+              ).map(([mode, label]) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={chartView === mode ? "active" : ""}
+                  onClick={() => {
+                    setChartView(mode);
+                    try {
+                      window.localStorage.setItem(CHART_VIEW_KEY, mode);
+                    } catch {
+                      // ignore
+                    }
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {(chartView === "altitude" || chartView === "both") && (
+            <AltitudeChart
+              site={activeSite}
+              nightBounds={planResp.night_bounds}
+              moon={planResp.moon}
+              slots={displayedPlan.slots}
+              curves={chartCurves}
+              isSmartTelescope={isSmartTelescope}
+              nowMs={nowMs}
+              weatherHours={weather?.available ? weather.hours : undefined}
+              height={270}
+            />
+          )}
+
+          {(chartView === "allsky" || chartView === "both") && (
+            <AllSkyChart
+              site={activeSite}
+              nightBounds={planResp.night_bounds}
+              moon={planResp.moon}
+              slots={displayedPlan.slots}
+              curves={chartCurves}
+              isSmartTelescope={isSmartTelescope}
+              nowMs={nowMs}
+            />
+          )}
         </CollapsibleSection>
       )}
 

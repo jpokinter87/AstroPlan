@@ -248,6 +248,7 @@ class MoonSummary(BaseModel):
     max_altitude_deg: float
     sample_times_utc: list[datetime] = Field(default_factory=list)
     sample_altitudes_deg: list[float] = Field(default_factory=list)
+    sample_azimuths_deg: list[float] = Field(default_factory=list)
 
 
 class NightBounds(BaseModel):

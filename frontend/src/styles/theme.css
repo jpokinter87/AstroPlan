@@ -1274,6 +1274,31 @@ html[data-theme="day"] .modal-backdrop {
   background: var(--accent-soft);
 }
 
+.allsky-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) minmax(240px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.allsky-svg-wrap {
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.allsky-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 780px) {
+  .allsky-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
 .timeline-slot {
   position: absolute;
   top: 4px;

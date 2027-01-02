@@ -212,6 +212,7 @@ def compute_moon_ephemeris(
     moon_gcrs = get_body("moon", sample_times, location=location)
     moon_altaz = moon_gcrs.transform_to(frame)
     moon_alts = np.asarray(moon_altaz.alt.deg, dtype=np.float64)
+    moon_azs = np.asarray(moon_altaz.az.deg, dtype=np.float64) % 360.0
 
     mid_time = Time(night_bounds.night_start_utc + timedelta(minutes=duration_min / 2.0))
     sun_mid = get_body("sun", mid_time, location=location)
@@ -253,6 +254,7 @@ def compute_moon_ephemeris(
         max_altitude_deg=round(float(np.max(moon_alts)), 1),
         sample_times_utc=[_to_utc_datetime(t) for t in sample_times],
         sample_altitudes_deg=[round(float(a), 2) for a in moon_alts],
+        sample_azimuths_deg=[round(float(a), 2) % 360.0 for a in moon_azs],
     )
 
 

@@ -75,6 +75,8 @@ def test_moon_ephemeris_reasonable_values() -> None:
     assert 0.0 <= moon.illumination_pct <= 100.0
     assert moon.illumination_pct > 90.0
     assert len(moon.sample_times_utc) == len(moon.sample_altitudes_deg)
+    assert len(moon.sample_azimuths_deg) == len(moon.sample_times_utc)
+    assert all(0.0 <= az < 360.0 for az in moon.sample_azimuths_deg)
     assert moon.phase_name_fr in {
         "Pleine Lune",
         "Gibbeuse croissante",
