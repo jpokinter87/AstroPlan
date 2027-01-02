@@ -498,7 +498,7 @@ bouton **★ Épingler** en un clic.
 
 - **Alertes fin de saison** : en haut du Journal (et sur chaque carte projet), AstroPlan calcule
   la fenêtre saisonnière réelle depuis votre site et votre horizon : un badge **⚠ Dernier mois**
-  ou **⏳ Fin de saison** vous avertit avant qu'un projet *En cours* ne disparaisse jusqu'à l'année
+  ou **Fin de saison** vous avertit avant qu'un projet *En cours* ne disparaisse jusqu'à l'année
   suivante, avec un bouton **★ Épingler pour ce soir**.
 - **Collections & challenges** *(bascule « Collections & challenges » en haut du Journal)* :
   suivez automatiquement votre progression sur 5 parcours (**Débutant — Grands classiques**,
