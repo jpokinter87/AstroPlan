@@ -24,6 +24,7 @@ OBJECT_TYPE_LABELS_FR: dict[ObjectType, str] = {
     ObjectType.GCL: "Amas globulaire",
     ObjectType.OCL: "Amas ouvert",
     ObjectType.MIX: "Nébuleuse mixte (émission & réflexion)",
+    ObjectType.COMET: "Comète",
 }
 
 

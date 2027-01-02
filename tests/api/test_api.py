@@ -1119,3 +1119,112 @@ def test_lot6_season_alerts_collections_and_mixed_moon_plan(tmp_path: Path) -> N
     body = plan_res.json()
     assert body["night_summary"]["mixed_strategy"] is not None
     assert len(body["plans"]) >= 1
+
+
+def test_lot7_custom_targets_and_comets_end_to_end(tmp_path: Path) -> None:
+    """Lot 7 : CRUD cibles perso, sync MPC + import texte, éphémérides, détail et planification."""
+    import httpx
+    import respx
+
+    from astroplan.domain.comets import MPC_COMETS_URL
+
+    client = _make_client(tmp_path)
+    site_id = client.get("/api/sites").json()[0]["id"]
+    rig_id = client.get("/api/rigs").json()[0]["rig"]["id"]
+
+    # 1. Cible personnalisée (circumpolaire pour être garantie visible)
+    created = client.post(
+        "/api/custom-targets",
+        json={
+            "name": "Calamar Ou4 perso",
+            "object_type": "HII",
+            "constellation": "Cep",
+            "ra_deg": 317.95,
+            "dec_deg": 60.15,
+            "major_axis_arcmin": 70.0,
+            "minor_axis_arcmin": 20.0,
+            "notes": "Test OIII long",
+        },
+    )
+    assert created.status_code == 201
+    ct = created.json()
+    ct_id = ct["id"]
+    assert ct_id.startswith("PERSO_")
+    assert len(client.get("/api/custom-targets").json()) == 1
+
+    # Mise à jour + recherche + détail + épinglage au planificateur
+    upd = client.put(
+        f"/api/custom-targets/{ct_id}",
+        json={**ct, "name": "Calamar Ou4 (maj)"},
+    )
+    assert upd.status_code == 200 and upd.json()["name"] == "Calamar Ou4 (maj)"
+
+    search = client.get("/api/catalog/search", params={"q": "Calamar"}).json()
+    assert any(t["id"] == ct_id for t in search)
+
+    detail = client.get(
+        f"/api/catalog/{ct_id}/detail",
+        params={"site_id": site_id, "rig_id": rig_id, "night_date": "2026-12-15"},
+    )
+    assert detail.status_code == 200
+    assert detail.json()["target"]["id"] == ct_id
+
+    plan_ct = client.post(
+        "/api/planner/plan",
+        json={
+            "site_id": site_id,
+            "rig_id": rig_id,
+            "night_date": "2026-12-15",
+            "target_count": 1,
+            "pinned_target_ids": [ct_id],
+        },
+    )
+    assert plan_ct.status_code == 200
+    assert plan_ct.json()["plans"][0]["slots"][0]["target"]["id"] == ct_id
+
+    # 2. Comètes : sync MPC mocké + repli hors-ligne + liste + détail + planification
+    mpc_line = (
+        "0012P         2024 04 21.1458  0.780792  0.954524  198.9866  255.8555"
+        "   74.1912  20240417   5.0  4.0  12P/Pons-Brooks"
+        "                                          MPC 171234\n"
+    )
+    with respx.mock:
+        respx.get(MPC_COMETS_URL).mock(side_effect=httpx.ConnectError("offline"))
+        assert client.post("/api/comets/sync-mpc", json={}).status_code == 503
+
+    with respx.mock:
+        respx.get(MPC_COMETS_URL).mock(return_value=httpx.Response(200, text=mpc_line))
+        sync_res = client.post("/api/comets/sync-mpc", json={})
+        assert sync_res.status_code == 200
+        assert sync_res.json()["imported_count"] == 1
+
+    comets_res = client.get(
+        "/api/comets",
+        params={
+            "site_id": site_id,
+            "night_date": "2024-03-25",
+            "max_magnitude": 10.0,
+        },
+    )
+    assert comets_res.status_code == 200
+    comets_body = comets_res.json()
+    assert comets_body["total_stored"] == 1
+    assert len(comets_body["items"]) == 1
+    c_item = comets_body["items"][0]
+    assert c_item["comet"]["id"] == "COMET_12P"
+    assert c_item["ephemeris"]["magnitude"] <= 7.0
+
+    c_detail = client.get(
+        "/api/catalog/COMET_12P/detail",
+        params={"site_id": site_id, "rig_id": rig_id, "night_date": "2024-03-25"},
+    )
+    assert c_detail.status_code == 200
+    assert c_detail.json()["target"]["object_type"] == "COMET"
+
+    # Import texte hors-ligne
+    imp = client.post("/api/comets/import-text", json={"text": mpc_line})
+    assert imp.status_code == 200 and imp.json()["imported_count"] == 1
+
+    # Suppression propre
+    assert client.delete(f"/api/custom-targets/{ct_id}").status_code == 204
+    assert client.delete("/api/comets/COMET_12P").status_code == 204

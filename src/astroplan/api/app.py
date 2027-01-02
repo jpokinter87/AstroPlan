@@ -19,6 +19,7 @@ from astroplan import __version__
 from astroplan.api.deps import AppContainer
 from astroplan.api.routes import (
     catalog,
+    custom,
     exports,
     journal,
     planner,
@@ -165,6 +166,7 @@ def create_app(
     api.include_router(sites.router)
     api.include_router(rigs.router)
     api.include_router(catalog.router)
+    api.include_router(custom.router)
     api.include_router(planner.router)
     api.include_router(journal.router)
     api.include_router(weather.router)

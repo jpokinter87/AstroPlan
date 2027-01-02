@@ -47,7 +47,8 @@ class ObjectType(StrEnum):
     G = "G"  # Galaxie
     GCL = "GCl"  # Amas globulaire
     OCL = "OCl"  # Amas ouvert
-    MIX = "MIX"  # Nébuleuse mixte (émission + réflexion)
+    MIX = "MIX"  # Nébuleuse mixte (émission & réflexion)
+    COMET = "COMET"  # Comète (éphéméride orbitale calculée hors-ligne)
 
 
 class Difficulty(StrEnum):

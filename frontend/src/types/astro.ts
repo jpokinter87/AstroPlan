@@ -23,7 +23,17 @@ export type FilterCode =
   | "SII"
   | "NONE";
 
-export type ObjectType = "HII" | "SNR" | "PN" | "RN" | "DN" | "G" | "GCl" | "OCl" | "MIX";
+export type ObjectType =
+  | "HII"
+  | "SNR"
+  | "PN"
+  | "RN"
+  | "DN"
+  | "G"
+  | "GCl"
+  | "OCl"
+  | "MIX"
+  | "COMET";
 
 export type FramingStatus =
   | "TOO_SMALL"
@@ -700,4 +710,68 @@ export interface TargetReferenceImage {
   recommended_survey: SkySurveyId;
   aladin_url: string;
   offline: boolean;
+}
+
+export interface CustomTarget {
+  id: string;
+  name: string;
+  object_type: ObjectType;
+  constellation: string;
+  ra_deg: number;
+  dec_deg: number;
+  major_axis_arcmin: number;
+  minor_axis_arcmin: number;
+  position_angle_deg: number | null;
+  magnitude: number | null;
+  notes: string;
+  created_at: string;
+}
+
+export interface CometElements {
+  id: string;
+  designation: string;
+  name: string;
+  perihelion_year: number;
+  perihelion_month: number;
+  perihelion_day: number;
+  q_au: number;
+  eccentricity: number;
+  arg_perihelion_deg: number;
+  asc_node_deg: number;
+  inclination_deg: number;
+  abs_mag: number;
+  slope_param: number;
+  updated_at: string;
+}
+
+export interface CometEphemeris {
+  ra_deg: number;
+  dec_deg: number;
+  r_au: number;
+  delta_au: number;
+  elongation_deg: number;
+  magnitude: number;
+  motion_arcsec_min: number;
+}
+
+export interface CometTonightItem {
+  comet: CometElements;
+  ephemeris: CometEphemeris;
+  target: Target;
+  total_visible_minutes: number;
+  max_altitude_deg: number;
+  best_azimuth_deg: number | null;
+  transit_utc: string | null;
+}
+
+export interface CometsNightResponse {
+  total_stored: number;
+  updated_at: string | null;
+  items: CometTonightItem[];
+}
+
+export interface CometSyncResponse {
+  imported_count: number;
+  updated_at: string;
+  message_fr: string;
 }

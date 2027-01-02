@@ -56,7 +56,7 @@ def create_project(
     req: CreateProjectRequest,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> ObservationProject:
-    target = c.catalog.get(req.target_id)
+    target = c.resolve_target(req.target_id)
     resolved_id = target.id if target else req.target_id.strip().upper()
     if c.journal.get_project(resolved_id) is not None:
         raise HTTPException(
@@ -102,7 +102,7 @@ def add_log(
     log: ObservationLog,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> ObservationProject:
-    target = c.catalog.get(log.target_id)
+    target = c.resolve_target(log.target_id)
     resolved = log.model_copy(update={"target_id": target.id if target else log.target_id.upper()})
     return c.journal.add_log(resolved)
 

@@ -1,6 +1,9 @@
 import type {
   CatalogTonightResponse,
   ChallengeCollection,
+  CometsNightResponse,
+  CometSyncResponse,
+  CustomTarget,
   FitsHeaderInput,
   FramingAnalysis,
   HorizonPoint,
@@ -392,6 +395,52 @@ export const api = {
     if (nightDate) sp.set("night_date", nightDate);
     return request<ChallengeCollection[]>(`/api/journal/collections?${sp.toString()}`);
   },
+
+  // Cibles personnalisées & Comètes
+  listCustomTargets: () => request<CustomTarget[]>("/api/custom-targets"),
+  createCustomTarget: (payload: Omit<CustomTarget, "id" | "created_at">) =>
+    request<CustomTarget>("/api/custom-targets", {
+      method: "POST",
+      body: JSON.stringify({ ...payload, id: "", created_at: "" }),
+    }),
+  updateCustomTarget: (id: string, payload: Omit<CustomTarget, "id" | "created_at">) =>
+    request<CustomTarget>(`/api/custom-targets/${encodeURIComponent(id)}`, {
+      method: "PUT",
+      body: JSON.stringify({ ...payload, id, created_at: "" }),
+    }),
+  deleteCustomTarget: (id: string) =>
+    request<void>(`/api/custom-targets/${encodeURIComponent(id)}`, { method: "DELETE" }),
+
+  listComets: (params: {
+    siteId: string;
+    nightDate: string;
+    twilightMode?: TwilightMode;
+    maxMagnitude?: number;
+    visibleOnly?: boolean;
+    q?: string;
+  }) => {
+    const sp = new URLSearchParams({
+      site_id: params.siteId,
+      night_date: params.nightDate,
+      twilight_mode: params.twilightMode ?? "astronomical",
+      max_magnitude: String(params.maxMagnitude ?? 14),
+      visible_only: String(params.visibleOnly ?? false),
+      q: params.q ?? "",
+    });
+    return request<CometsNightResponse>(`/api/comets?${sp.toString()}`);
+  },
+  syncCometsMpc: () =>
+    request<CometSyncResponse>("/api/comets/sync-mpc", {
+      method: "POST",
+      body: "{}",
+    }),
+  importCometsText: (text: string, replaceExisting = false) =>
+    request<CometSyncResponse>("/api/comets/import-text", {
+      method: "POST",
+      body: JSON.stringify({ text, replace_existing: replaceExisting }),
+    }),
+  deleteComet: (cometId: string) =>
+    request<void>(`/api/comets/${encodeURIComponent(cometId)}`, { method: "DELETE" }),
 
   // System / Versioning / MAJ / Logs
   getHealth: () => request<{ status: string; version: string }>("/api/health"),

@@ -131,13 +131,40 @@ def search_catalog(
     limit: int = Query(default=60, ge=1, le=500),
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> list[Target]:
-    return c.catalog.search(
+    base = c.catalog.search(
         query=q,
         object_types=object_type,
         curated_only=curated_only,
         constellations=constellation,
         limit=limit,
     )
+    q_low = q.strip().lower()
+    extras: list[Target] = []
+    if q_low or (object_type and ObjectType.COMET in object_type):
+        for ct in c.custom_targets.list_all():
+            if object_type and ct.object_type not in object_type:
+                continue
+            if constellation and ct.constellation not in constellation:
+                continue
+            if not q_low or q_low in ct.id.lower() or q_low in ct.name.lower():
+                extras.append(ct.to_target())
+        if not constellation and (not object_type or ObjectType.COMET in object_type):
+            for cm in c.comets.list_all():
+                if (
+                    not q_low
+                    or q_low in cm.id.lower()
+                    or q_low in cm.designation.lower()
+                    or q_low in cm.name.lower()
+                ):
+                    resolved = c.resolve_target(cm.id)
+                    if resolved is not None:
+                        extras.append(resolved)
+                if len(extras) >= 15:
+                    break
+    if not extras:
+        return base
+    seen = {t.id for t in extras}
+    return (extras + [t for t in base if t.id not in seen])[:limit]
 
 
 @router.get("/tonight", response_model=CatalogTonightResponse)
@@ -296,7 +323,7 @@ def preview_framing(
     req: FramingPreviewRequest,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> FramingAnalysis:
-    target = c.catalog.get(req.target_id)
+    target = c.resolve_target(req.target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     rig = c.rigs.get(req.rig_id)
@@ -317,7 +344,7 @@ def get_target(
     target_id: str,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> Target:
-    target = c.catalog.get(target_id)
+    target = c.resolve_target(target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     return target
@@ -328,7 +355,7 @@ def get_target_requirements(
     target_id: str,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> TargetRequirements:
-    target = c.catalog.get(target_id)
+    target = c.resolve_target(target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     return estimate_requirements(target)
@@ -339,7 +366,7 @@ async def get_target_reference_image(
     target_id: str,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> TargetReferenceImage:
-    target = c.catalog.get(target_id)
+    target = c.resolve_target(target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     return await c.target_image.get_reference_image(target)
@@ -350,7 +377,7 @@ async def get_target_reference_image_file(
     target_id: str,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> Response:
-    target = c.catalog.get(target_id)
+    target = c.resolve_target(target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     res = await c.target_image.fetch_image_file(target)
@@ -376,17 +403,20 @@ def get_target_night_detail(
     custom_pa_deg: float | None = None,
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> TargetNightDetail:
-    target = c.catalog.get(target_id)
-    if target is None:
-        raise HTTPException(status_code=404, detail="Objet introuvable.")
     site = c.sites.get(site_id)
     if site is None:
         raise HTTPException(status_code=404, detail="Site introuvable.")
     rig = c.rigs.get(rig_id)
     if rig is None:
         raise HTTPException(status_code=404, detail="Rig introuvable.")
-
     night_bounds = compute_night_bounds(site, night_date, twilight_mode)
+    mid_utc = night_bounds.night_start_utc + (
+        (night_bounds.night_end_utc - night_bounds.night_start_utc) / 2
+    )
+    target = c.resolve_target(target_id, night_date=night_date, when_utc=mid_utc)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
+
     moon = compute_moon_ephemeris(site, night_bounds)
     optics = compute_optics(rig)
     vis = compute_targets_visibility(site, [target], night_bounds, step_minutes=5)[target.id]
@@ -432,7 +462,7 @@ async def get_target_thumbnail(
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> Response:
     """Miniature : photo Wikimedia réduite si elle existe, sinon vignette du relevé recommandé."""
-    target = c.catalog.get(target_id)
+    target = c.resolve_target(target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     res = await c.target_image.fetch_thumbnail(target)
@@ -466,7 +496,7 @@ def get_nearby_targets(
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> list[NearbyTarget]:
     """Objets proches de `target_id` (curatés en priorité) pour le cadrage multi-cibles."""
-    target = c.catalog.get(target_id)
+    target = c.resolve_target(target_id)
     if target is None:
         raise HTTPException(status_code=404, detail="Objet introuvable.")
     return find_nearby_targets(target, c.catalog.list_all(), radius_deg=radius_deg, limit=limit)
@@ -481,18 +511,21 @@ def compare_rigs_for_target(
     c: AppContainer = Depends(get_container),  # noqa: B008
 ) -> list[RigComparisonItem]:
     """Compare tous les rigs enregistrés pour cette cible, ce site et cette nuit."""
-    target = c.catalog.get(target_id)
-    if target is None:
-        raise HTTPException(status_code=404, detail="Objet introuvable.")
     site = c.sites.get(site_id)
     if site is None:
         raise HTTPException(status_code=404, detail="Site introuvable.")
+    night_bounds = compute_night_bounds(site, night_date, twilight_mode)
+    mid_utc = night_bounds.night_start_utc + (
+        (night_bounds.night_end_utc - night_bounds.night_start_utc) / 2
+    )
+    target = c.resolve_target(target_id, night_date=night_date, when_utc=mid_utc)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Objet introuvable.")
 
     all_rigs = c.rigs.list_all()
     if not all_rigs:
         return []
 
-    night_bounds = compute_night_bounds(site, night_date, twilight_mode)
     moon = compute_moon_ephemeris(site, night_bounds)
     vis = compute_targets_visibility(site, [target], night_bounds, step_minutes=10)[target.id]
     proj = c.journal.status_map().get(target.id)

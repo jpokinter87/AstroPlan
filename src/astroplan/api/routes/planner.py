@@ -172,11 +172,13 @@ def generate_plan(
     if rig is None:
         raise HTTPException(status_code=404, detail="Rig introuvable.")
 
-    # Cibles candidates = catalogue curaté + toute cible OpenNGC épinglée par l'utilisateur
+    # Cibles candidates = catalogue curaté + cibles perso/comètes/OpenNGC épinglées
     targets_map: dict[str, Target] = {t.id: t for t in c.catalog.list_curated()}
+    nb_ref = compute_night_bounds(site, req.night_date, req.twilight_mode)
+    mid_utc = nb_ref.night_start_utc + ((nb_ref.night_end_utc - nb_ref.night_start_utc) / 2)
     resolved_pins: list[str] = []
     for raw_pin in req.pinned_target_ids:
-        found = c.catalog.get(raw_pin)
+        found = c.resolve_target(raw_pin, night_date=req.night_date, when_utc=mid_utc)
         if found is None:
             raise HTTPException(status_code=400, detail=f"Cible épinglée inconnue : {raw_pin}")
         targets_map[found.id] = found
@@ -251,10 +253,14 @@ def evaluate_plan(
         raise HTTPException(status_code=404, detail="Rig introuvable.")
 
     free_by_id = _resolve_free_targets(c, req.free_targets)
+    nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
+    mid_utc = nb.night_start_utc + ((nb.night_end_utc - nb.night_start_utc) / 2)
     targets_by_id: dict[str, Target] = {}
     normalized_specs: list[CustomSlotSpec] = []
     for spec in req.slots:
-        found = free_by_id.get(spec.target_id.strip()) or c.catalog.get(spec.target_id)
+        found = free_by_id.get(spec.target_id.strip()) or c.resolve_target(
+            spec.target_id, night_date=req.night_date, when_utc=mid_utc
+        )
         if found is None:
             raise HTTPException(status_code=404, detail=f"Cible inconnue : {spec.target_id}")
         targets_by_id[found.id] = found
@@ -272,7 +278,6 @@ def evaluate_plan(
         framing_center_by_target=c.rigs.framing_center_map(rig.id),
         logged_minutes_by_filter=c.journal.minutes_by_filter_map(),
     )
-    nb = compute_night_bounds(site, req.night_date, req.twilight_mode)
     evaluated = evaluate_custom_plan(
         plan_req,
         normalized_specs,

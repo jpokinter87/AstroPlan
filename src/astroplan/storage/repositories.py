@@ -12,11 +12,13 @@ from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
+from astroplan.domain.comets import CometElements
 from astroplan.domain.horizon import normalize_horizon
 from astroplan.domain.models import (
     FilterCode,
     HorizonPoint,
     NightPlan,
+    ObjectType,
     ObservationLog,
     ObservationProject,
     ProjectStatus,
@@ -24,6 +26,7 @@ from astroplan.domain.models import (
     RigCategory,
     SensorType,
     Site,
+    Target,
     TwilightMode,
 )
 from astroplan.storage.database import Database
@@ -763,6 +766,278 @@ class JournalRepository:
         """Retourne `{target_id: {filter_code: minutes}}` pour guider la répartition par filtre."""
         projects = self.list_projects()
         return {p.target_id: dict(p.minutes_by_filter) for p in projects if p.minutes_by_filter}
+
+
+class CustomTarget(BaseModel):
+    """Cible personnalisée enregistrée localement (AD/Déc J2000)."""
+
+    id: str = ""
+    name: str = Field(min_length=1, max_length=80)
+    object_type: ObjectType = ObjectType.MIX
+    constellation: str = Field(default="", max_length=16)
+    ra_deg: float = Field(ge=0.0, lt=360.0, allow_inf_nan=False)
+    dec_deg: float = Field(ge=-90.0, le=90.0, allow_inf_nan=False)
+    major_axis_arcmin: float = Field(default=15.0, gt=0.0, le=720.0, allow_inf_nan=False)
+    minor_axis_arcmin: float = Field(default=15.0, gt=0.0, le=720.0, allow_inf_nan=False)
+    position_angle_deg: float | None = Field(default=None, ge=0.0, lt=360.0, allow_inf_nan=False)
+    magnitude: float | None = Field(default=None, ge=-30.0, le=30.0, allow_inf_nan=False)
+    notes: str = Field(default="", max_length=500)
+    created_at: str = ""
+
+    def to_target(self) -> Target:
+        major = max(self.major_axis_arcmin, self.minor_axis_arcmin)
+        minor = min(self.major_axis_arcmin, self.minor_axis_arcmin)
+        desc = self.notes.strip() or f"Cible personnalisée ({self.name})."
+        return Target(
+            id=self.id,
+            catalog_ids=[self.id, self.name],
+            common_name_fr=self.name,
+            constellation=self.constellation.strip(),
+            ra_deg=self.ra_deg,
+            dec_deg=self.dec_deg,
+            major_axis_arcmin=major,
+            minor_axis_arcmin=minor,
+            position_angle_deg=self.position_angle_deg,
+            magnitude=self.magnitude,
+            object_type=self.object_type,
+            description_fr=desc,
+        )
+
+
+class CustomTargetRepository:
+    def __init__(self, db: Database) -> None:
+        self.db = db
+
+    @staticmethod
+    def _from_row(row: sqlite3.Row) -> CustomTarget:
+        return CustomTarget(
+            id=row["id"],
+            name=row["name"],
+            object_type=ObjectType(row["object_type"]),
+            constellation=row["constellation"],
+            ra_deg=float(row["ra_deg"]),
+            dec_deg=float(row["dec_deg"]),
+            major_axis_arcmin=float(row["major_axis_arcmin"]),
+            minor_axis_arcmin=float(row["minor_axis_arcmin"]),
+            position_angle_deg=(
+                float(row["position_angle_deg"]) if row["position_angle_deg"] is not None else None
+            ),
+            magnitude=float(row["magnitude"]) if row["magnitude"] is not None else None,
+            notes=row["notes"],
+            created_at=row["created_at"],
+        )
+
+    def list_all(self) -> list[CustomTarget]:
+        with self.db.connect() as conn:
+            rows = conn.execute("SELECT * FROM custom_targets ORDER BY name ASC").fetchall()
+            return [self._from_row(r) for r in rows]
+
+    def get(self, target_id: str) -> CustomTarget | None:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM custom_targets WHERE UPPER(id) = UPPER(?)", (target_id.strip(),)
+            ).fetchone()
+            return self._from_row(row) if row else None
+
+    def create(self, custom: CustomTarget) -> CustomTarget:
+        cid = f"PERSO_{str(uuid.uuid4())[:6].upper()}"
+        created_at = _now_iso()
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO custom_targets (
+                    id, name, object_type, constellation, ra_deg, dec_deg,
+                    major_axis_arcmin, minor_axis_arcmin, position_angle_deg,
+                    magnitude, notes, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    cid,
+                    custom.name.strip(),
+                    custom.object_type.value,
+                    custom.constellation.strip(),
+                    custom.ra_deg,
+                    custom.dec_deg,
+                    custom.major_axis_arcmin,
+                    custom.minor_axis_arcmin,
+                    custom.position_angle_deg,
+                    custom.magnitude,
+                    custom.notes.strip(),
+                    created_at,
+                ),
+            )
+        created = self.get(cid)
+        assert created is not None
+        return created
+
+    def update(self, target_id: str, custom: CustomTarget) -> CustomTarget | None:
+        existing = self.get(target_id)
+        if existing is None:
+            return None
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                UPDATE custom_targets SET
+                    name = ?, object_type = ?, constellation = ?, ra_deg = ?, dec_deg = ?,
+                    major_axis_arcmin = ?, minor_axis_arcmin = ?, position_angle_deg = ?,
+                    magnitude = ?, notes = ?
+                WHERE id = ?
+                """,
+                (
+                    custom.name.strip(),
+                    custom.object_type.value,
+                    custom.constellation.strip(),
+                    custom.ra_deg,
+                    custom.dec_deg,
+                    custom.major_axis_arcmin,
+                    custom.minor_axis_arcmin,
+                    custom.position_angle_deg,
+                    custom.magnitude,
+                    custom.notes.strip(),
+                    existing.id,
+                ),
+            )
+        return self.get(existing.id)
+
+    def delete(self, target_id: str) -> bool:
+        with self.db.connect() as conn:
+            cur = conn.execute(
+                "DELETE FROM custom_targets WHERE UPPER(id) = UPPER(?)", (target_id.strip(),)
+            )
+            return cur.rowcount > 0
+
+
+class CometRepository:
+    def __init__(self, db: Database) -> None:
+        self.db = db
+
+    @staticmethod
+    def _from_row(row: sqlite3.Row) -> CometElements:
+        return CometElements(
+            id=row["id"],
+            designation=row["designation"],
+            name=row["name"],
+            perihelion_year=int(row["perihelion_year"]),
+            perihelion_month=int(row["perihelion_month"]),
+            perihelion_day=float(row["perihelion_day"]),
+            q_au=float(row["q_au"]),
+            eccentricity=float(row["eccentricity"]),
+            arg_perihelion_deg=float(row["arg_perihelion_deg"]),
+            asc_node_deg=float(row["asc_node_deg"]),
+            inclination_deg=float(row["inclination_deg"]),
+            abs_mag=float(row["abs_mag"]),
+            slope_param=float(row["slope_param"]),
+            updated_at=row["updated_at"],
+        )
+
+    def list_all(self) -> list[CometElements]:
+        with self.db.connect() as conn:
+            rows = conn.execute("SELECT * FROM comets ORDER BY abs_mag ASC, name ASC").fetchall()
+            return [self._from_row(r) for r in rows]
+
+    def get(self, comet_id: str) -> CometElements | None:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM comets WHERE UPPER(id) = UPPER(?) OR UPPER(designation) = UPPER(?)",
+                (comet_id.strip(), comet_id.strip()),
+            ).fetchone()
+            return self._from_row(row) if row else None
+
+    def last_updated_at(self) -> str | None:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT MAX(updated_at) AS ts FROM comets").fetchone()
+            return str(row["ts"]) if row and row["ts"] else None
+
+    def replace_all(self, comets: list[CometElements]) -> int:
+        ts = _now_iso()
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM comets")
+            conn.executemany(
+                """
+                INSERT INTO comets (
+                    id, designation, name, perihelion_year, perihelion_month, perihelion_day,
+                    q_au, eccentricity, arg_perihelion_deg, asc_node_deg, inclination_deg,
+                    abs_mag, slope_param, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        c.id,
+                        c.designation,
+                        c.name,
+                        c.perihelion_year,
+                        c.perihelion_month,
+                        c.perihelion_day,
+                        c.q_au,
+                        c.eccentricity,
+                        c.arg_perihelion_deg,
+                        c.asc_node_deg,
+                        c.inclination_deg,
+                        c.abs_mag,
+                        c.slope_param,
+                        c.updated_at or ts,
+                    )
+                    for c in comets
+                ],
+            )
+        return len(comets)
+
+    def upsert_many(self, comets: list[CometElements]) -> int:
+        ts = _now_iso()
+        with self.db.connect() as conn:
+            conn.executemany(
+                """
+                INSERT INTO comets (
+                    id, designation, name, perihelion_year, perihelion_month, perihelion_day,
+                    q_au, eccentricity, arg_perihelion_deg, asc_node_deg, inclination_deg,
+                    abs_mag, slope_param, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (id) DO UPDATE SET
+                    designation = excluded.designation,
+                    name = excluded.name,
+                    perihelion_year = excluded.perihelion_year,
+                    perihelion_month = excluded.perihelion_month,
+                    perihelion_day = excluded.perihelion_day,
+                    q_au = excluded.q_au,
+                    eccentricity = excluded.eccentricity,
+                    arg_perihelion_deg = excluded.arg_perihelion_deg,
+                    asc_node_deg = excluded.asc_node_deg,
+                    inclination_deg = excluded.inclination_deg,
+                    abs_mag = excluded.abs_mag,
+                    slope_param = excluded.slope_param,
+                    updated_at = excluded.updated_at
+                """,
+                [
+                    (
+                        c.id,
+                        c.designation,
+                        c.name,
+                        c.perihelion_year,
+                        c.perihelion_month,
+                        c.perihelion_day,
+                        c.q_au,
+                        c.eccentricity,
+                        c.arg_perihelion_deg,
+                        c.asc_node_deg,
+                        c.inclination_deg,
+                        c.abs_mag,
+                        c.slope_param,
+                        c.updated_at or ts,
+                    )
+                    for c in comets
+                ],
+            )
+        return len(comets)
+
+    def delete(self, comet_id: str) -> bool:
+        with self.db.connect() as conn:
+            cur = conn.execute("DELETE FROM comets WHERE UPPER(id) = UPPER(?)", (comet_id.strip(),))
+            return cur.rowcount > 0
+
+    def clear(self) -> int:
+        with self.db.connect() as conn:
+            cur = conn.execute("DELETE FROM comets")
+            return cur.rowcount
 
 
 def seed_starter_data_if_empty(db: Database) -> None:

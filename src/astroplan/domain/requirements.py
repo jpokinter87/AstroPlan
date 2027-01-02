@@ -87,6 +87,10 @@ def _estimate_min_sky(target: Target) -> SkyLevel:
         return _galaxy_sky(target)
     if t in _REFLECTION_TYPES:
         return SkyLevel.SUBURBAN if target.difficulty == Difficulty.EASY else SkyLevel.RURAL
+    if t == ObjectType.COMET:
+        if target.magnitude is not None and target.magnitude <= 9.0:
+            return SkyLevel.SUBURBAN
+        return SkyLevel.RURAL
     return SkyLevel.DARK  # DN
 
 
@@ -95,6 +99,8 @@ def estimate_requirements(target: Target) -> TargetRequirements:
     min_sky = target.min_sky or _estimate_min_sky(target)
     if target.integration_hours is not None:
         low, high = target.integration_hours
+    elif target.object_type == ObjectType.COMET:
+        low, high = (0.5, 2.0)
     else:
         low, high = INTEGRATION_HOURS_BY_DIFFICULTY[target.difficulty]
         if min_sky == SkyLevel.DARK:

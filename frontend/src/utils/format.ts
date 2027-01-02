@@ -18,9 +18,20 @@ export const OBJECT_TYPE_LABELS: Record<ObjectType, string> = {
   GCl: "Amas globulaire",
   OCl: "Amas ouvert",
   MIX: "Nébuleuse mixte",
+  COMET: "Comète",
 };
 
-export const ALL_OBJECT_TYPES = Object.keys(OBJECT_TYPE_LABELS) as ObjectType[];
+export const ALL_OBJECT_TYPES: ObjectType[] = [
+  "HII",
+  "SNR",
+  "PN",
+  "RN",
+  "DN",
+  "G",
+  "GCl",
+  "OCl",
+  "MIX",
+];
 
 /** Coche ou décoche un type (choix cumulable) ; liste vide = tous les types. */
 export function toggleObjectType(types: ObjectType[], type: ObjectType): ObjectType[] {

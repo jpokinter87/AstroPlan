@@ -11,6 +11,8 @@ import { TargetImageModal } from "../components/TargetImageModal";
 import { TargetThumbnail } from "../components/TargetThumbnail";
 import type {
   CatalogTonightResponse,
+  CometsNightResponse,
+  CustomTarget,
   ObjectType,
   RigComparisonItem,
   RigWithOptics,
@@ -21,7 +23,9 @@ import type {
   TwilightMode,
 } from "../types/astro";
 import { constellationName } from "../utils/constellations";
+import { parseDecInput, parseRaInput } from "../utils/coordinates";
 import {
+  ALL_OBJECT_TYPES,
   CATALOG_SORT_LABELS,
   type CatalogSort,
   DIRECTIONS,
@@ -104,6 +108,38 @@ export function CatalogPage({
   const [journalMsg, setJournalMsg] = useState<string | null>(null);
   const [hdTarget, setHdTarget] = useState<Target | null>(null);
   const [skyChartMode, setSkyChartMode] = useState<"altitude" | "allsky">("altitude");
+
+  // Onglet interne : Catalogue DSO / Mes cibles / Comètes
+  const [catalogMode, setCatalogMode] = useState<"dso" | "custom" | "comets">("dso");
+
+  // Cibles personnalisées
+  const [customTargets, setCustomTargets] = useState<CustomTarget[]>([]);
+  const [customEditId, setCustomEditId] = useState<string | null>(null);
+  const [customName, setCustomName] = useState("");
+  const [customRaStr, setCustomRaStr] = useState("");
+  const [customDecStr, setCustomDecStr] = useState("");
+  const [customType, setCustomType] = useState<ObjectType>("MIX");
+  const [customConst, setCustomConst] = useState("");
+  const [customMajor, setCustomMajor] = useState("15");
+  const [customMinor, setCustomMinor] = useState("15");
+  const [customMag, setCustomMag] = useState("");
+  const [customNotes, setCustomNotes] = useState("");
+  const [customSaving, setCustomSaving] = useState(false);
+  const [customMsg, setCustomMsg] = useState<string | null>(null);
+  const [customError, setCustomError] = useState<string | null>(null);
+
+  // Comètes (MPC Soft00Cmt.txt)
+  const [cometsData, setCometsData] = useState<CometsNightResponse | null>(null);
+  const [cometsLoading, setCometsLoading] = useState(false);
+  const [cometsSyncing, setCometsSyncing] = useState(false);
+  const [cometQuery, setCometQuery] = useState("");
+  const [cometMaxMag, setCometMaxMag] = useState<number>(14);
+  const [cometVisibleOnly, setCometVisibleOnly] = useState<boolean>(false);
+  const [cometMsg, setCometMsg] = useState<string | null>(null);
+  const [cometError, setCometError] = useState<string | null>(null);
+  const [cometImportOpen, setCometImportOpen] = useState(false);
+  const [cometImportText, setCometImportText] = useState("");
+  const [cometsReloadKey, setCometsReloadKey] = useState(0);
 
   const activeSite = sites.find((s) => s.id === activeSiteId) ?? sites[0];
   const year = Number(nightDate.slice(0, 4));
@@ -214,6 +250,190 @@ export function CatalogPage({
     };
   }, [selectedId, activeSiteId, nightDate, twilightMode, rigs.length]);
 
+  // Charge les cibles personnalisées (à l'ouverture de l'onglet ou au montage pour le compteur)
+  const loadCustomTargets = async () => {
+    if (!api.listCustomTargets) return;
+    try {
+      const list = await api.listCustomTargets();
+      setCustomTargets(list);
+    } catch {
+      // ignore silently in background
+    }
+  };
+
+  useEffect(() => {
+    void loadCustomTargets();
+  }, []);
+
+  // Charge la liste des comètes calculées hors-ligne pour la nuit
+  useEffect(() => {
+    if (catalogMode !== "comets" || !activeSiteId || !api.listComets) return;
+    let cancelled = false;
+    setCometsLoading(true);
+    setCometError(null);
+    api
+      .listComets({
+        siteId: activeSiteId,
+        nightDate,
+        twilightMode,
+        maxMagnitude: cometMaxMag,
+        visibleOnly: cometVisibleOnly,
+        q: cometQuery,
+      })
+      .then((res) => {
+        if (cancelled) return;
+        setCometsData(res);
+        if (res.items.length > 0 && (!selectedId || !res.items.some((i) => i.comet.id === selectedId))) {
+          setSelectedId(res.items[0].comet.id);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setCometError(err instanceof Error ? err.message : String(err));
+      })
+      .finally(() => {
+        if (!cancelled) setCometsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    catalogMode,
+    activeSiteId,
+    nightDate,
+    twilightMode,
+    cometMaxMag,
+    cometVisibleOnly,
+    cometQuery,
+    cometsReloadKey,
+  ]);
+
+  const parsedCustomRa = parseRaInput(customRaStr);
+  const parsedCustomDec = parseDecInput(customDecStr);
+
+  const resetCustomForm = () => {
+    setCustomEditId(null);
+    setCustomName("");
+    setCustomRaStr("");
+    setCustomDecStr("");
+    setCustomType("MIX");
+    setCustomConst("");
+    setCustomMajor("15");
+    setCustomMinor("15");
+    setCustomMag("");
+    setCustomNotes("");
+    setCustomError(null);
+  };
+
+  const startEditCustom = (ct: CustomTarget) => {
+    setCustomEditId(ct.id);
+    setCustomName(ct.name);
+    setCustomRaStr(ct.ra_deg.toFixed(4));
+    setCustomDecStr(ct.dec_deg.toFixed(4));
+    setCustomType(ct.object_type);
+    setCustomConst(ct.constellation);
+    setCustomMajor(String(ct.major_axis_arcmin));
+    setCustomMinor(String(ct.minor_axis_arcmin));
+    setCustomMag(ct.magnitude != null ? String(ct.magnitude) : "");
+    setCustomNotes(ct.notes);
+    setCustomError(null);
+    setCustomMsg(null);
+  };
+
+  const handleSaveCustom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCustomError(null);
+    setCustomMsg(null);
+    if (!customName.trim()) {
+      setCustomError("Indique un nom pour la cible.");
+      return;
+    }
+    if (parsedCustomRa === null) {
+      setCustomError("AD invalide (ex. 83.822 ou 05h 35m 17s ou 05:35:17).");
+      return;
+    }
+    if (parsedCustomDec === null) {
+      setCustomError("Déc invalide (ex. -5.391 ou -05° 23' 28\" ou +41:16:09).");
+      return;
+    }
+    const major = Math.max(0.5, Number(customMajor.replace(",", ".")) || 15);
+    const minor = Math.max(0.5, Number(customMinor.replace(",", ".")) || major);
+    const magVal = customMag.trim() ? Number(customMag.replace(",", ".")) : null;
+    const payload = {
+      name: customName.trim(),
+      object_type: customType,
+      constellation: customConst.trim(),
+      ra_deg: parsedCustomRa,
+      dec_deg: parsedCustomDec,
+      major_axis_arcmin: major,
+      minor_axis_arcmin: minor,
+      position_angle_deg: null,
+      magnitude: magVal !== null && Number.isFinite(magVal) ? magVal : null,
+      notes: customNotes.trim(),
+    };
+    setCustomSaving(true);
+    try {
+      const saved = customEditId
+        ? await api.updateCustomTarget(customEditId, payload)
+        : await api.createCustomTarget(payload);
+      await loadCustomTargets();
+      setSelectedId(saved.id);
+      setCustomMsg(customEditId ? `Cible « ${saved.name} » mise à jour.` : `Cible « ${saved.name} » enregistrée.`);
+      resetCustomForm();
+    } catch (err) {
+      setCustomError(err instanceof Error ? err.message : "Erreur d'enregistrement.");
+    } finally {
+      setCustomSaving(false);
+    }
+  };
+
+  const handleDeleteCustom = async (ct: CustomTarget) => {
+    if (!window.confirm(`Supprimer la cible personnalisée « ${ct.name} » ?`)) return;
+    setCustomError(null);
+    try {
+      await api.deleteCustomTarget(ct.id);
+      await loadCustomTargets();
+      if (selectedId === ct.id) setSelectedId(null);
+      if (customEditId === ct.id) resetCustomForm();
+      setCustomMsg(`Cible « ${ct.name} » supprimée.`);
+    } catch (err) {
+      setCustomError(err instanceof Error ? err.message : "Suppression impossible.");
+    }
+  };
+
+  const handleSyncMpc = async () => {
+    setCometsSyncing(true);
+    setCometError(null);
+    setCometMsg(null);
+    try {
+      const res = await api.syncCometsMpc();
+      setCometMsg(res.message_fr);
+      setCometsReloadKey((k) => k + 1);
+    } catch (err) {
+      setCometError(err instanceof Error ? err.message : "Impossible de synchroniser depuis le MPC.");
+    } finally {
+      setCometsSyncing(false);
+    }
+  };
+
+  const handleImportCometText = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!cometImportText.trim()) return;
+    setCometsSyncing(true);
+    setCometError(null);
+    setCometMsg(null);
+    try {
+      const res = await api.importCometsText(cometImportText, false);
+      setCometMsg(res.message_fr);
+      setCometImportText("");
+      setCometImportOpen(false);
+      setCometsReloadKey((k) => k + 1);
+    } catch (err) {
+      setCometError(err instanceof Error ? err.message : "Import MPC impossible.");
+    } finally {
+      setCometsSyncing(false);
+    }
+  };
+
   const handleAddJournal = async (targetId: string) => {
     try {
       const created = await api.createProject({
@@ -237,7 +457,293 @@ export function CatalogPage({
 
   return (
     <div className="col" style={{ gap: "1rem" }}>
-      {loadError && <div className="alert alert-error">Catalogue non calculé : {loadError}</div>}
+      <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.6rem" }}>
+        <div className="segmented">
+          <button
+            type="button"
+            className={catalogMode === "dso" ? "active" : ""}
+            onClick={() => setCatalogMode("dso")}
+          >
+            Catalogue DSO
+          </button>
+          <button
+            type="button"
+            className={catalogMode === "custom" ? "active" : ""}
+            onClick={() => {
+              setCatalogMode("custom");
+              if (customTargets.length > 0 && !customTargets.some((c) => c.id === selectedId)) {
+                setSelectedId(customTargets[0].id);
+              }
+            }}
+          >
+            Mes cibles ({customTargets.length})
+          </button>
+          <button
+            type="button"
+            className={catalogMode === "comets" ? "active" : ""}
+            onClick={() => setCatalogMode("comets")}
+          >
+            ☄ Comètes{cometsData ? ` (${cometsData.items.length})` : ""}
+          </button>
+        </div>
+        {catalogMode !== "dso" && (
+          <label className="row" style={{ gap: "0.4rem", fontSize: "0.84rem" }}>
+            <span className="muted">Matériel actif :</span>
+            <select value={activeRigId} onChange={(e) => onChangeRig(e.target.value)}>
+              {rigs.map(({ rig, optics }) => (
+                <option key={rig.id} value={rig.id}>
+                  {rig.name} ({optics.fov_width_deg.toFixed(2)}°×{optics.fov_height_deg.toFixed(2)}°)
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+
+      {catalogMode === "dso" && loadError && (
+        <div className="alert alert-error">Catalogue non calculé : {loadError}</div>
+      )}
+
+      {catalogMode === "custom" && (
+        <form className="card col" style={{ gap: "0.65rem" }} onSubmit={(e) => void handleSaveCustom(e)}>
+          <div className="card-header" style={{ marginBottom: 0 }}>
+            <strong style={{ fontSize: "0.96rem" }}>
+              {customEditId ? "Modifier une cible personnalisée" : "Nouvelle cible personnalisée (AD / Déc J2000)"}
+            </strong>
+            {customEditId && (
+              <button type="button" className="btn btn-sm" onClick={resetCustomForm}>
+                Annuler l'édition
+              </button>
+            )}
+          </div>
+          {customError && <div className="alert alert-error">{customError}</div>}
+          {customMsg && (
+            <div className="badge badge-success" style={{ padding: "0.45rem 0.75rem" }}>
+              {customMsg}
+            </div>
+          )}
+          <div className="grid-4" style={{ gap: "0.6rem" }}>
+            <label className="field">
+              Nom de la cible
+              <input
+                required
+                placeholder="Ex: Ou4 (Calamar), Arp 273..."
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              AD J2000 (HMS ou degrés)
+              <input
+                required
+                placeholder="05h 35m 17s ou 83.822"
+                value={customRaStr}
+                onChange={(e) => setCustomRaStr(e.target.value)}
+              />
+              {parsedCustomRa !== null && (
+                <span className="muted mono" style={{ fontSize: "0.74rem" }}>
+                  → {formatRaHms(parsedCustomRa)} ({parsedCustomRa.toFixed(4)}°)
+                </span>
+              )}
+            </label>
+            <label className="field">
+              Déc J2000 (DMS ou degrés)
+              <input
+                required
+                placeholder="-05° 23' 28&quot; ou -5.391"
+                value={customDecStr}
+                onChange={(e) => setCustomDecStr(e.target.value)}
+              />
+              {parsedCustomDec !== null && (
+                <span className="muted mono" style={{ fontSize: "0.74rem" }}>
+                  → {formatDecDms(parsedCustomDec)} ({parsedCustomDec.toFixed(4)}°)
+                </span>
+              )}
+            </label>
+            <label className="field">
+              Type d'objet
+              <select
+                value={customType}
+                onChange={(e) => setCustomType(e.target.value as ObjectType)}
+              >
+                {ALL_OBJECT_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {OBJECT_TYPE_LABELS[t]} ({t})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              Grand axe (arcmin)
+              <input
+                type="number"
+                step="0.5"
+                min="0.5"
+                max="720"
+                value={customMajor}
+                onChange={(e) => setCustomMajor(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              Petit axe (arcmin)
+              <input
+                type="number"
+                step="0.5"
+                min="0.5"
+                max="720"
+                value={customMinor}
+                onChange={(e) => setCustomMinor(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              Magnitude (optionnel)
+              <input
+                type="number"
+                step="0.1"
+                placeholder="ex. 12.5"
+                value={customMag}
+                onChange={(e) => setCustomMag(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              Constellation (optionnel)
+              <input
+                placeholder="Ex: Cep, Cyg, Ori"
+                value={customConst}
+                onChange={(e) => setCustomConst(e.target.value)}
+              />
+            </label>
+          </div>
+          <div className="row" style={{ alignItems: "flex-end", gap: "0.6rem" }}>
+            <label className="field" style={{ flex: 1 }}>
+              Notes
+              <input
+                placeholder="Ex: Très faible en OIII, poser sous ciel noir..."
+                value={customNotes}
+                onChange={(e) => setCustomNotes(e.target.value)}
+              />
+            </label>
+            <button type="submit" className="btn btn-primary" disabled={customSaving}>
+              {customSaving ? "Enregistrement..." : customEditId ? "Enregistrer les modifications" : "+ Créer la cible"}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {catalogMode === "comets" && (
+        <div className="card col" style={{ gap: "0.65rem" }}>
+          <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: "0.5rem" }}>
+            <div>
+              <strong style={{ fontSize: "0.96rem" }}>
+                Comètes brillantes (éléments orbitaux MPC — calcul 100 % hors-ligne)
+              </strong>
+              <div className="muted" style={{ fontSize: "0.8rem" }}>
+                {cometsData && cometsData.total_stored > 0
+                  ? `${cometsData.total_stored} comètes en base locale${
+                      cometsData.updated_at ? ` · MAJ ${cometsData.updated_at.slice(0, 10)}` : ""
+                    }`
+                  : "Aucune comète enregistrée : cliquez sur « Importer / MAJ depuis MPC »."}
+              </div>
+            </div>
+            <div className="row" style={{ gap: "0.4rem" }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={cometsSyncing}
+                onClick={() => void handleSyncMpc()}
+                title="Télécharge Soft00Cmt.txt depuis le Minor Planet Center (IAU)"
+              >
+                {cometsSyncing ? "Téléchargement MPC..." : "☄ Importer / MAJ depuis MPC"}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setCometImportOpen((v) => !v)}
+                title="Importer des lignes Soft00Cmt.txt locales en mode hors-ligne"
+              >
+                Coller / fichier MPC…
+              </button>
+            </div>
+          </div>
+
+          {cometError && <div className="alert alert-error">{cometError}</div>}
+          {cometMsg && (
+            <div className="badge badge-success" style={{ padding: "0.45rem 0.75rem" }}>
+              {cometMsg}
+            </div>
+          )}
+
+          {cometImportOpen && (
+            <form className="col" style={{ gap: "0.45rem" }} onSubmit={(e) => void handleImportCometText(e)}>
+              <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+                <span className="muted" style={{ fontSize: "0.8rem" }}>
+                  Collez une ou plusieurs lignes au format MPC <code>Soft00Cmt.txt</code> ou chargez un fichier :
+                </span>
+                <input
+                  type="file"
+                  accept=".txt,.cmt"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      void f.text().then(setCometImportText);
+                    }
+                  }}
+                />
+              </div>
+              <textarea
+                rows={4}
+                className="mono"
+                style={{ width: "100%", fontSize: "0.78rem" }}
+                placeholder="Coller ici le contenu de Soft00Cmt.txt..."
+                value={cometImportText}
+                onChange={(e) => setCometImportText(e.target.value)}
+              />
+              <div className="row">
+                <button type="submit" className="btn btn-sm btn-primary" disabled={cometsSyncing}>
+                  Importer ces lignes
+                </button>
+                <button type="button" className="btn btn-sm" onClick={() => setCometImportOpen(false)}>
+                  Fermer
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="row" style={{ alignItems: "flex-end", flexWrap: "wrap", gap: "0.6rem" }}>
+            <label className="field" style={{ flex: "1 1 200px" }}>
+              Rechercher une comète
+              <input
+                placeholder="Ex: 12P, C/2025, ATLAS, Lemmon..."
+                value={cometQuery}
+                onChange={(e) => setCometQuery(e.target.value)}
+              />
+            </label>
+            <label className="field" style={{ width: 170 }}>
+              Magnitude max
+              <select
+                value={cometMaxMag}
+                onChange={(e) => setCometMaxMag(Number(e.target.value))}
+              >
+                <option value={10}>≤ 10 (très brillantes)</option>
+                <option value={12}>≤ 12 (brillantes)</option>
+                <option value={14}>≤ 14 (imagerie)</option>
+                <option value={16}>≤ 16 (faibles)</option>
+                <option value={25}>Toutes</option>
+              </select>
+            </label>
+            <label className="row" style={{ fontSize: "0.86rem", cursor: "pointer", minHeight: 38 }}>
+              <input
+                type="checkbox"
+                checked={cometVisibleOnly}
+                onChange={(e) => setCometVisibleOnly(e.target.checked)}
+              />
+              Visibles ce soir uniquement
+            </label>
+          </div>
+        </div>
+      )}
+
+      {catalogMode === "dso" && (
       <CollapsibleSection
         title="Filtres du catalogue"
         storageKey="catalog-filters"
@@ -368,81 +874,192 @@ export function CatalogPage({
         </label>
         </div>
       </CollapsibleSection>
+      )}
 
-      {data && activeSite && (
+      {catalogMode === "dso" && data && activeSite && (
         <NightSummaryBanner summary={data.night_summary} timeZone={activeSite.timezone} />
       )}
 
       <div className="split-layout" style={{ "--split-left": "400px" } as CSSProperties}>
         <div className="card col" style={{ maxHeight: "75vh", overflowY: "auto" }}>
-          <div className="card-header" style={{ marginBottom: "0.3rem" }}>
-            <h2 className="card-title">
-              Cibles ({loading ? "..." : items.length})
-            </h2>
-          </div>
-          {skyFitOnly && darkerSkyCount > 0 && (
-            <div className="muted" style={{ fontSize: "0.8rem" }}>
-              {darkerSkyCount} cible{darkerSkyCount > 1 ? "s" : ""} de plus sous un ciel plus
-              noir.
-            </div>
+          {catalogMode === "dso" && (
+            <>
+              <div className="card-header" style={{ marginBottom: "0.3rem" }}>
+                <h2 className="card-title">
+                  Cibles ({loading ? "..." : items.length})
+                </h2>
+              </div>
+              {skyFitOnly && darkerSkyCount > 0 && (
+                <div className="muted" style={{ fontSize: "0.8rem" }}>
+                  {darkerSkyCount} cible{darkerSkyCount > 1 ? "s" : ""} de plus sous un ciel plus
+                  noir.
+                </div>
+              )}
+              {items.map((item) => {
+                const isPinned = pinnedTargetIds.includes(item.target.id);
+                return (
+                  <button
+                    key={item.target.id}
+                    type="button"
+                    className={`list-item ${selectedId === item.target.id ? "active" : ""}`}
+                    onClick={() => setSelectedId(item.target.id)}
+                  >
+                    <TargetThumbnail
+                      targetId={item.target.id}
+                      size={56}
+                      onOpen={() => setHdTarget(item.target)}
+                    />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div className="row" style={{ gap: "0.4rem" }}>
+                        <strong>{item.target.id}</strong>
+                        <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {item.target.common_name_fr}
+                        </span>
+                      </div>
+                      <div className="muted mono" style={{ fontSize: "0.78rem" }}>
+                        {item.target.object_type} ·{" "}
+                        {item.total_visible_minutes > 0
+                          ? `${formatDuration(item.total_visible_minutes)} (max ${item.max_altitude_deg.toFixed(0)}°)`
+                          : "Non visible"}
+                        {item.total_visible_minutes > 0 ? ` · ${exposureLabel(item.exposure)}` : ""}
+                        {item.framing.total_panels > 1
+                          ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
+                          : ""}
+                        {sort === "moon" && moonDistanceLabel(item)
+                          ? ` · ${moonDistanceLabel(item)}`
+                          : ""}
+                      </div>
+                    </div>
+                    <div className="col" style={{ gap: "0.25rem", alignItems: "flex-end" }}>
+                      {item.filters.moon_warning && (
+                        <span
+                          className="badge badge-warning"
+                          style={{ whiteSpace: "nowrap" }}
+                          title={`Sensible à la Lune : ${item.filters.moon_warning}`}
+                        >
+                          ☾ Lune
+                        </span>
+                      )}
+                      {item.target.extended && (
+                        <span className="badge" style={{ whiteSpace: "nowrap" }} title={EXTENDED_HINT}>
+                          Hors sélection
+                        </span>
+                      )}
+                      {isPinned && <span className="badge badge-accent">Épinglée</span>}
+                    </div>
+                  </button>
+                );
+              })}
+              {!loading && data && items.length === 0 && (
+                <div className="muted">Aucune cible ne correspond à ces filtres.</div>
+              )}
+            </>
           )}
-          {items.map((item) => {
-            const isPinned = pinnedTargetIds.includes(item.target.id);
-            return (
-              <button
-                key={item.target.id}
-                type="button"
-                className={`list-item ${selectedId === item.target.id ? "active" : ""}`}
-                onClick={() => setSelectedId(item.target.id)}
-              >
-                <TargetThumbnail
-                  targetId={item.target.id}
-                  size={56}
-                  onOpen={() => setHdTarget(item.target)}
-                />
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div className="row" style={{ gap: "0.4rem" }}>
-                    <strong>{item.target.id}</strong>
-                    <span className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {item.target.common_name_fr}
-                    </span>
-                  </div>
-                  <div className="muted mono" style={{ fontSize: "0.78rem" }}>
-                    {item.target.object_type} ·{" "}
-                    {item.total_visible_minutes > 0
-                      ? `${formatDuration(item.total_visible_minutes)} (max ${item.max_altitude_deg.toFixed(0)}°)`
-                      : "Non visible"}
-                    {item.total_visible_minutes > 0 ? ` · ${exposureLabel(item.exposure)}` : ""}
-                    {item.framing.total_panels > 1
-                      ? ` · Mosaïque ${item.framing.rows}×${item.framing.cols}`
-                      : ""}
-                    {sort === "moon" && moonDistanceLabel(item)
-                      ? ` · ${moonDistanceLabel(item)}`
-                      : ""}
-                  </div>
+
+          {catalogMode === "custom" && (
+            <>
+              <div className="card-header" style={{ marginBottom: "0.3rem" }}>
+                <h2 className="card-title">Mes cibles ({customTargets.length})</h2>
+              </div>
+              {customTargets.length === 0 ? (
+                <div className="muted">
+                  Aucune cible personnalisée. Créez-en une ci-dessus : elle sera aussitôt utilisable
+                  dans le simulateur de cadrage DSS2, la vue Ciel entier 360°, Planifier et le Journal.
                 </div>
-                <div className="col" style={{ gap: "0.25rem", alignItems: "flex-end" }}>
-                  {item.filters.moon_warning && (
-                    <span
-                      className="badge badge-warning"
-                      style={{ whiteSpace: "nowrap" }}
-                      title={`Sensible à la Lune : ${item.filters.moon_warning}`}
+              ) : (
+                customTargets.map((ct) => {
+                  const isPinned = pinnedTargetIds.includes(ct.id);
+                  return (
+                    <div
+                      key={ct.id}
+                      className={`list-item ${selectedId === ct.id ? "active" : ""}`}
+                      style={{ cursor: "pointer" }}
+                      onClick={() => setSelectedId(ct.id)}
                     >
-                      ☾ Lune
-                    </span>
-                  )}
-                  {item.target.extended && (
-                    <span className="badge" style={{ whiteSpace: "nowrap" }} title={EXTENDED_HINT}>
-                      Hors sélection
-                    </span>
-                  )}
-                  {isPinned && <span className="badge badge-accent">Épinglée</span>}
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="row" style={{ gap: "0.4rem" }}>
+                          <strong>{ct.name}</strong>
+                          <span className="badge">{ct.object_type}</span>
+                          {isPinned && <span className="badge badge-accent">★</span>}
+                        </div>
+                        <div className="muted mono" style={{ fontSize: "0.76rem" }}>
+                          {formatRaHms(ct.ra_deg)} · {formatDecDms(ct.dec_deg)} · {ct.major_axis_arcmin}′
+                        </div>
+                      </div>
+                      <div className="row" style={{ gap: "0.25rem" }} onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          className="btn btn-sm"
+                          onClick={() => startEditCustom(ct)}
+                          title="Modifier cette cible"
+                        >
+                          Éditer
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-danger"
+                          onClick={() => void handleDeleteCustom(ct)}
+                          title="Supprimer cette cible"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </>
+          )}
+
+          {catalogMode === "comets" && (
+            <>
+              <div className="card-header" style={{ marginBottom: "0.3rem" }}>
+                <h2 className="card-title">
+                  Comètes ({cometsLoading ? "..." : cometsData?.items.length ?? 0})
+                </h2>
+              </div>
+              {cometsLoading && !cometsData ? (
+                <div className="muted">Calcul des positions orbitales pour le {nightDate}…</div>
+              ) : !cometsData || cometsData.items.length === 0 ? (
+                <div className="muted">
+                  {cometsData && cometsData.total_stored > 0
+                    ? "Aucune comète ne correspond à ce filtre de magnitude / visibilité."
+                    : "Cliquez sur « ☄ Importer / MAJ depuis MPC » ci-dessus pour charger les comètes."}
                 </div>
-              </button>
-            );
-          })}
-          {!loading && data && items.length === 0 && (
-            <div className="muted">Aucune cible ne correspond à ces filtres.</div>
+              ) : (
+                cometsData.items.map((item) => {
+                  const isPinned = pinnedTargetIds.includes(item.comet.id);
+                  return (
+                    <button
+                      key={item.comet.id}
+                      type="button"
+                      className={`list-item ${selectedId === item.comet.id ? "active" : ""}`}
+                      onClick={() => setSelectedId(item.comet.id)}
+                    >
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div className="row" style={{ gap: "0.4rem", justifyContent: "space-between" }}>
+                          <strong>{item.comet.name}</strong>
+                          <span className="badge badge-accent mono">
+                            mag {item.ephemeris.magnitude.toFixed(1)}
+                          </span>
+                        </div>
+                        <div className="muted mono" style={{ fontSize: "0.76rem" }}>
+                          {item.total_visible_minutes > 0
+                            ? `${formatDuration(item.total_visible_minutes)} (max ${item.max_altitude_deg.toFixed(0)}°)`
+                            : "Non visible"}{" "}
+                          · élong. {item.ephemeris.elongation_deg.toFixed(0)}° ·{" "}
+                          {item.ephemeris.motion_arcsec_min.toFixed(1)}″/min
+                        </div>
+                        <div className="muted mono" style={{ fontSize: "0.73rem" }}>
+                          r={item.ephemeris.r_au.toFixed(2)} UA · Δ={item.ephemeris.delta_au.toFixed(2)} UA
+                        </div>
+                      </div>
+                      {isPinned && <span className="badge badge-accent">Épinglée</span>}
+                    </button>
+                  );
+                })
+              )}
+            </>
           )}
         </div>
 

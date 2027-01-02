@@ -100,6 +100,38 @@ CREATE TABLE IF NOT EXISTS observation_logs (
     created_at TEXT NOT NULL,
     FOREIGN KEY (target_id) REFERENCES observation_projects(target_id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS custom_targets (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    object_type TEXT NOT NULL DEFAULT 'MIX',
+    constellation TEXT NOT NULL DEFAULT '',
+    ra_deg REAL NOT NULL,
+    dec_deg REAL NOT NULL,
+    major_axis_arcmin REAL NOT NULL DEFAULT 15.0,
+    minor_axis_arcmin REAL NOT NULL DEFAULT 15.0,
+    position_angle_deg REAL,
+    magnitude REAL,
+    notes TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS comets (
+    id TEXT PRIMARY KEY,
+    designation TEXT NOT NULL,
+    name TEXT NOT NULL,
+    perihelion_year INTEGER NOT NULL,
+    perihelion_month INTEGER NOT NULL,
+    perihelion_day REAL NOT NULL,
+    q_au REAL NOT NULL,
+    eccentricity REAL NOT NULL,
+    arg_perihelion_deg REAL NOT NULL,
+    asc_node_deg REAL NOT NULL,
+    inclination_deg REAL NOT NULL,
+    abs_mag REAL NOT NULL DEFAULT 10.0,
+    slope_param REAL NOT NULL DEFAULT 4.0,
+    updated_at TEXT NOT NULL
+);
 """
 
 

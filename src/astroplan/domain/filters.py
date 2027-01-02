@@ -246,27 +246,39 @@ def recommend_filters(
                     "réserver le LRGB à une nuit sans Lune."
                 )
 
-    elif target_type in BROADBAND_FAINT_TYPES:
+    elif target_type in BROADBAND_FAINT_TYPES or target_type == ObjectType.COMET:
+        is_comet = target_type == ObjectType.COMET
         if sensor_type == SensorType.OSC:
             if high_pl:
                 ideal = [FilterCode.L_PRO, FilterCode.UV_IR_CUT]
                 strategy = "Anti-PL large bande (L-Pro) ou UV/IR Cut"
                 rationale = (
-                    "Objet à spectre continu (galaxie/réflexion/poussière) : éviter les filtres "
-                    "bande étroite qui coupent le signal utile."
+                    "Comète : spectre continu (poussière) et raies C2/CN — utiliser un filtre "
+                    "large bande et éviter la bande étroite Hα/OIII."
+                    if is_comet
+                    else (
+                        "Objet à spectre continu (galaxie/réflexion/poussière) : éviter les "
+                        "filtres bande étroite qui coupent le signal utile."
+                    )
                 )
             else:
                 ideal = [FilterCode.UV_IR_CUT]
                 strategy = "UV/IR Cut (large bande)"
                 rationale = (
-                    "Objet à spectre continu : un simple filtre UV/IR Cut maximise la lumière "
+                    "Comète : un filtre UV/IR Cut préserve la coma verte (C2) et la queue de "
+                    "poussière ; éviter les filtres bande étroite."
+                    if is_comet
+                    else "Objet à spectre continu : un simple filtre UV/IR Cut maximise la lumière "
                     "collectée sans altérer l'équilibre chromatique."
                 )
         else:
             ideal = [FilterCode.L, FilterCode.R, FilterCode.G, FilterCode.B]
             strategy = "LRGB" + (" (+ Ha optionnel)" if target_type == ObjectType.G else "")
             rationale = (
-                "Spectre continu en mono : la luminance L maximise le signal des faibles "
+                "Comète en monochrome : LRGB avec poses courtes pour éviter le filé dû au "
+                "déplacement propre de la comète."
+                if is_comet
+                else "Spectre continu en mono : la luminance L maximise le signal des faibles "
                 "extensions, complétée par RGB."
             )
 

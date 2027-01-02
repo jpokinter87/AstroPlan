@@ -476,6 +476,24 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 
 ![La Photo HD avec les cadres de trois rigs superposés au relevé Pan-STARRS (M51)](images/manuel/photo-hd-cadres.jpg)
 
+### Cibles personnalisées & Comètes brillantes
+
+En haut de l'onglet **Catalogue**, deux onglets complètent le catalogue DSO :
+
+- **Mes cibles** : ajoutez vos propres objets (astérismes, nébuleuses très faibles absentes du
+  catalogue, champs d'étoiles particuliers…) en saisissant leurs coordonnées **AD / Déc J2000**
+  (en degrés décimaux *ou* en format sexagésimal `05h 35m 17s` / `-05° 23' 28"`), leur taille
+  angulaire et vos notes. Elles profitent aussitôt de la courbe d'altitude, de la vue Ciel entier
+  360°, de l'aperçu DSS2, de l'épinglage dans *Planifier* et du *Journal*.
+- **Comètes** : cliquez sur **Importer / MAJ depuis MPC** pour récupérer en un clic les éléments
+  orbitaux officiels du *Minor Planet Center* (`Soft00Cmt.txt`), ou utilisez **Coller / fichier
+  MPC…** pour importer un fichier local hors ligne. AstroPlan calcule ensuite **100 % hors ligne**,
+  pour n'importe quelle nuit, la position J2000 (orbites elliptiques, paraboliques et
+  hyperboliques), la magnitude estimée, les distances Soleil/Terre (`r` et `Δ`), l'élongation
+  solaire, le déplacement apparent (`″/min`) et la visibilité réelle au-dessus de votre horizon.
+  Cliquez sur une comète pour afficher son cadrage DSS2 sur le champ d'étoiles traversé cette nuit
+  et l'épingler dans *Planifier* comme n'importe quelle cible DSO.
+
 ## 9. Suivre ses projets dans le Journal
 
 Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le compte :

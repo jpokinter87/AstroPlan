@@ -93,6 +93,8 @@ def _reference_hours(target: Target) -> float:
         return math.sqrt(max(0.25, low) * max(0.25, high))
     if target.object_type in CLUSTER_TYPES:
         return CLUSTER_HOURS
+    if target.object_type == ObjectType.COMET:
+        return 1.0
     if target.object_type == ObjectType.DN:
         hard = target.difficulty == Difficulty.HARD
         return DARK_NEBULA_HARD_HOURS if hard else DARK_NEBULA_HOURS
