@@ -4,6 +4,7 @@ Toutes les modifications notables du projet sont documentées ici (versioning s�
 
 | Version | Date | Changements |
 | :--- | :--- | :--- |
+| **0.65.0** | 2027-01-02 | [weather] météo astro enrichie (jet-stream, ΔT mise au point, aérosols CAMS, vent max par rig) |
 | **0.64.0** | 2027-01-02 | [ui] vue Ciel entier 360° (carte polaire Zénith–Horizon avec masque d'horizon et animation) |
 | **0.63.0** | 2027-01-02 | [framing] objets voisins dans le champ, décentrage mémorisé et comparateur multi-rigs |
 | **0.62.0** | 2027-01-02 | [journal] autocomplétion catalogue, pont Planifier → Journal et import FITS par en-têtes |
