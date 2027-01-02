@@ -103,8 +103,10 @@ export function App() {
     if (orientationChanged.current) setOrientationNonce((n) => n + 1);
     orientationChanged.current = false;
   };
-  // Épinglées pour la nuit (en mémoire, comme sur le PC), reprises par « Ce soir ».
+  // Épinglées et exclues pour la nuit (en mémoire, comme sur le PC), reprises par « Ce soir ».
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
+  const [excludedTargetIds, setExcludedTargetIds] = useState<string[]>([]);
+  const [nextNewMoonDate, setNextNewMoonDate] = useState<string | null>(null);
   // Programme affiché dans « Ce soir », que la feuille « Sessions » peut sauvegarder.
   const [shownPlan, setShownPlan] = useState<NightPlan | null>(null);
   // Session rouverte : son plan figé s'affiche tant que le contexte d'ouverture est inchangé.
@@ -112,6 +114,7 @@ export function App() {
     session: SavedSession;
     options: PlanOptions;
     pins: string[];
+    exclusions: string[];
   } | null>(null);
   const [update, setUpdate] = useState<AvailableUpdate | null>(null);
   const [updateLater, setUpdateLater] = useState(false);
@@ -221,7 +224,7 @@ export function App() {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   };
 
-  // Toute action sur le site, le matériel, la date, les options ou les épingles ferme la session.
+  // Toute action sur le site, le matériel, la date, les options, épingles ou exclusions ferme la session.
   useEffect(() => {
     if (!opened) return;
     const s = opened.session;
@@ -230,10 +233,11 @@ export function App() {
       selection.rigId !== s.rig_id ||
       nightDate !== s.night_date ||
       planOptions !== opened.options ||
-      pinnedTargetIds !== opened.pins
+      pinnedTargetIds !== opened.pins ||
+      excludedTargetIds !== opened.exclusions
     )
       setOpened(null);
-  }, [opened, selection, nightDate, planOptions, pinnedTargetIds]);
+  }, [opened, selection, nightDate, planOptions, pinnedTargetIds, excludedTargetIds]);
 
   /** Bascule sur le contexte de la session, dont le plan s'affiche figé. */
   const reopenSession = (session: SavedSession) => {
@@ -241,7 +245,7 @@ export function App() {
     setSelection({ siteId: session.site_id, rigId: session.rig_id });
     setNightDate(session.night_date);
     setPlanOptions(options);
-    setOpened({ session, options, pins: pinnedTargetIds });
+    setOpened({ session, options, pins: pinnedTargetIds, exclusions: excludedTargetIds });
     setSheet(null);
   };
 
@@ -249,14 +253,32 @@ export function App() {
   const recalcSession = (session: SavedSession) => {
     const ids = sessionTargetIds(session);
     setPinnedTargetIds(ids);
+    setExcludedTargetIds((ex) => ex.filter((id) => !ids.includes(id)));
     setPlanOptions((o) => withTargetCount(o, ids.length as TargetCount));
     setOpened(null);
   };
 
-  const togglePin = (targetId: string) =>
+  const togglePin = (targetId: string) => {
+    const removing = pinnedTargetIds.includes(targetId);
+    if (!removing) {
+      setExcludedTargetIds((ex) =>
+        ex.includes(targetId) ? ex.filter((id) => id !== targetId) : ex,
+      );
+    }
     setPinnedTargetIds((ids) =>
-      ids.includes(targetId) ? ids.filter((id) => id !== targetId) : [...ids, targetId],
+      removing ? ids.filter((id) => id !== targetId) : [...ids, targetId],
     );
+  };
+
+  const excludeTarget = (targetId: string) => {
+    setPinnedTargetIds((ids) => (ids.includes(targetId) ? ids.filter((id) => id !== targetId) : ids));
+    setExcludedTargetIds((ex) => (ex.includes(targetId) ? ex : [...ex, targetId]));
+  };
+
+  const unexcludeTarget = (targetId: string) =>
+    setExcludedTargetIds((ex) => ex.filter((id) => id !== targetId));
+
+  const clearExclusions = () => setExcludedTargetIds([]);
 
   const manage = (view: SettingsView) => {
     setSheet(null);
@@ -337,7 +359,12 @@ export function App() {
               onCloseSession={() => setOpened(null)}
               onRecalcSession={recalcSession}
               pinnedTargetIds={pinnedTargetIds}
-              onUnpin={togglePin}
+              excludedTargetIds={excludedTargetIds}
+              onTogglePin={togglePin}
+              onExclude={excludeTarget}
+              onUnexclude={unexcludeTarget}
+              onClearExclusions={clearExclusions}
+              onNextNewMoon={setNextNewMoonDate}
               onOpen={openTarget}
               refresh={orientationNonce}
             />
@@ -453,6 +480,7 @@ export function App() {
       {sheet === "date" && (
         <DateSheet
           nightDate={nightDate}
+          nextNewMoonDate={nextNewMoonDate}
           onPick={(d) => {
             setNightDate(d);
             setSheet(null);

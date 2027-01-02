@@ -9,7 +9,14 @@ import type {
   Site,
   TargetVisibility,
 } from "@shared/types/astro";
-import { formatDuration, formatExposureHours, formatLocalTime, slotExposureShare } from "@shared/utils/format";
+import {
+  formatDuration,
+  formatExposureHours,
+  formatLocalTime,
+  slotExposureShare,
+  todayIsoDate,
+} from "@shared/utils/format";
+import { describeLiveNight } from "@shared/utils/liveNight";
 import { sessionEvaluateRequest } from "@shared/utils/sessions";
 import {
   changedOptionCount,
@@ -43,25 +50,51 @@ export function TonightPage(props: {
   onCloseSession: () => void;
   onRecalcSession: (session: SavedSession) => void;
   pinnedTargetIds: string[];
-  onUnpin: (targetId: string) => void;
+  excludedTargetIds?: string[];
+  onTogglePin: (targetId: string) => void;
+  onExclude?: (targetId: string) => void;
+  onUnexclude?: (targetId: string) => void;
+  onClearExclusions?: () => void;
+  onNextNewMoon?: (isoDate: string | null) => void;
   onOpen: (targetId: string) => void;
   /** Change quand un angle mémorisé a changé : le programme est recalculé. */
   refresh: number;
+  /** Horloge injectée pour les tests (défaut : horloge système rafraîchie chaque minute). */
+  nowMs?: number;
 }) {
-  const { site, rigId, isSmartTelescope, nightDate, options, pinnedTargetIds, session } = props;
+  const {
+    site,
+    rigId,
+    isSmartTelescope,
+    nightDate,
+    options,
+    pinnedTargetIds,
+    excludedTargetIds = [],
+    session,
+    onNextNewMoon,
+  } = props;
   const siteId = site?.id ?? "";
   const [resp, setResp] = useState<PlanResponse | null>(null);
   const [planIdx, setPlanIdx] = useState(0);
-  /** Programme ajusté à la main sur la frise (réévalué par le serveur). */
+  /** Programme ajusté à la main sur la frise ou après un remplacement (réévalué par le serveur). */
   const [adjusted, setAdjusted] = useState<NightPlan | null>(null);
   const [adjustedCurves, setAdjustedCurves] = useState<Record<string, TargetVisibility>>({});
   const [adjustError, setAdjustError] = useState<string | null>(null);
+  const [replacingId, setReplacingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   /** Fenêtre dégagée imposée au programme affiché (null : toute la nuit). */
   const [usedWindow, setUsedWindow] = useState<{ start: string; end: string } | null>(null);
   const reqId = useRef(0);
+  const skipNextAutoRun = useRef(false);
+  const [clockMs, setClockMs] = useState(() => props.nowMs ?? Date.now());
+  useEffect(() => {
+    if (props.nowMs !== undefined) return;
+    const id = window.setInterval(() => setClockMs(Date.now()), 60_000);
+    return () => window.clearInterval(id);
+  }, [props.nowMs]);
+  const liveNowMs = props.nowMs ?? clockMs;
   /** Courbes du plan figé, rattachées à leur session (une autre session ne les réutilise pas). */
   const [sessionCurves, setSessionCurves] = useState<{
     id: string;
@@ -96,7 +129,12 @@ export function TonightPage(props: {
 
   // Recalcul à chaque changement ; une réponse dépassée par une demande plus récente est ignorée.
   const pins = pinnedTargetIds.join(",");
+  const exclusions = excludedTargetIds.join(",");
   useEffect(() => {
+    if (skipNextAutoRun.current) {
+      skipNextAutoRun.current = false;
+      return;
+    }
     if (!siteId || !rigId || !gateOpen) return;
     const id = ++reqId.current;
     setLoading(true);
@@ -112,6 +150,7 @@ export function TonightPage(props: {
         transition_minutes: options.transitionMinutes,
         allow_mosaics: options.allowMosaics,
         pinned_target_ids: pins ? pins.split(",") : [],
+        excluded_target_ids: exclusions ? exclusions.split(",") : [],
         object_types: options.objectTypes.length ? options.objectTypes : null,
         constellations: options.constellations.length ? options.constellations : null,
         far_from_moon: options.farFromMoon,
@@ -122,6 +161,7 @@ export function TonightPage(props: {
       .then((res) => {
         if (id !== reqId.current) return;
         setResp(res);
+        onNextNewMoon?.(res.next_new_moon_date ?? null);
         setUsedWindow(winStart && winEnd ? { start: winStart, end: winEnd } : null);
         setPlanIdx(0);
         setAdjusted(null);
@@ -133,7 +173,20 @@ export function TonightPage(props: {
       .finally(() => {
         if (id === reqId.current) setLoading(false);
       });
-  }, [siteId, rigId, nightDate, options, pins, attempt, gateOpen, winStart, winEnd, props.refresh]);
+  }, [
+    siteId,
+    rigId,
+    nightDate,
+    options,
+    pins,
+    exclusions,
+    attempt,
+    gateOpen,
+    winStart,
+    winEnd,
+    props.refresh,
+    onNextNewMoon,
+  ]);
 
   const plan = session ? session.plan : (adjusted ?? resp?.plans[planIdx] ?? null);
   // Pendant un recalcul, l'ancien programme ne correspond plus au contexte : rien à sauvegarder.
@@ -181,7 +234,78 @@ export function TonightPage(props: {
       if (id === reqId.current) setAdjustError(err instanceof Error ? err.message : String(err));
     }
   };
+  // Remplacer une cible tout en conservant les autres cibles du plan affiché.
+  const replaceSlot = async (slotIdx: number) => {
+    if (!plan || !siteId || !rigId || replacingId !== null) return;
+    const slot = plan.slots[slotIdx];
+    if (!slot) return;
+    const otherIds = plan.slots.filter((_, i) => i !== slotIdx).map((sl) => sl.target.id);
+    const nextExcluded = excludedTargetIds.includes(slot.target.id)
+      ? excludedTargetIds
+      : [...excludedTargetIds, slot.target.id];
+    const willMutateState =
+      nextExcluded !== excludedTargetIds || pinnedTargetIds.includes(slot.target.id);
+    if (willMutateState && props.onExclude) {
+      skipNextAutoRun.current = true;
+      props.onExclude(slot.target.id);
+    }
+
+    const id = ++reqId.current;
+    setReplacingId(slot.target.id);
+    setAdjustError(null);
+    try {
+      const res = await api.generatePlan({
+        site_id: siteId,
+        rig_id: rigId,
+        night_date: nightDate,
+        target_count: plan.slots.length,
+        twilight_mode: options.twilightMode,
+        min_slot_minutes: options.minSlotMinutes,
+        transition_minutes: options.transitionMinutes,
+        allow_mosaics: options.allowMosaics,
+        pinned_target_ids: otherIds,
+        excluded_target_ids: nextExcluded,
+        object_types: options.objectTypes.length ? options.objectTypes : null,
+        constellations: options.constellations.length ? options.constellations : null,
+        far_from_moon: options.farFromMoon,
+        fit_exposure: options.fitExposure,
+        exclude_completed: options.excludeCompleted,
+        ...(winStart && winEnd ? { window_start_utc: winStart, window_end_utc: winEnd } : {}),
+      });
+      if (id !== reqId.current) return;
+      if (res.plans.length > 0) {
+        setAdjusted(res.plans[0]);
+        setAdjustedCurves((prev) => ({ ...prev, ...res.curves_by_target }));
+        setAdjustError(null);
+      } else {
+        setAdjustError(
+          res.warnings_fr[0] ??
+            `Aucune cible de remplacement disponible en conservant ${otherIds.join(", ")}.`,
+        );
+      }
+    } catch (err: unknown) {
+      if (id === reqId.current) {
+        setAdjustError(err instanceof Error ? err.message : String(err));
+      }
+    } finally {
+      if (id === reqId.current) setReplacingId(null);
+    }
+  };
+
   const changed = changedOptionCount(options);
+  const weatherHours = props.weather.forecast?.available ? props.weather.forecast.hours : undefined;
+  const liveStatus =
+    resp && plan
+      ? describeLiveNight({
+          nowMs: liveNowMs,
+          todayIso: todayIsoDate(),
+          nightBounds: resp.night_bounds,
+          slots: plan.slots,
+          moon: resp.moon,
+          isSmartTelescope,
+          timezone,
+        })
+      : null;
 
   return (
     <section className="m-page m-stack m-tonight">
@@ -222,11 +346,32 @@ export function TonightPage(props: {
               type="button"
               aria-pressed={true}
               aria-label={`Retirer l'épingle de ${pid}`}
-              onClick={() => props.onUnpin(pid)}
+              onClick={() => props.onTogglePin(pid)}
             >
               ★ {pid} ✕
             </button>
           ))}
+        </div>
+      )}
+
+      {excludedTargetIds.length > 0 && props.onUnexclude && (
+        <div className="m-chips" role="group" aria-label="Cibles exclues pour cette nuit">
+          {excludedTargetIds.map((eid) => (
+            <button
+              key={eid}
+              type="button"
+              className="m-chip-excluded"
+              aria-label={`Rétablir ${eid}`}
+              onClick={() => props.onUnexclude?.(eid)}
+            >
+              ✕ {eid}
+            </button>
+          ))}
+          {excludedTargetIds.length >= 2 && props.onClearExclusions && (
+            <button type="button" onClick={props.onClearExclusions}>
+              Effacer
+            </button>
+          )}
         </div>
       )}
 
@@ -339,6 +484,23 @@ export function TonightPage(props: {
                   Ajustement non pris en compte : {adjustError}
                 </p>
               )}
+              {liveStatus && (
+                <div className="m-live-banner" role="status">
+                  {liveStatus.phase === "before" ? (
+                    <span>⏳ {liveStatus.headlineFr}</span>
+                  ) : (
+                    <>
+                      <span className="m-live-head">
+                        <span className="m-live-dot" aria-hidden="true" />
+                        <strong>En direct</strong> · {liveStatus.statusFr}
+                      </span>
+                      {liveStatus.nextEventFr && (
+                        <span className="m-muted">Prochain : {liveStatus.nextEventFr}</span>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
               <div className="m-timeline">
                 <NightTimeline
                   nightBounds={resp.night_bounds}
@@ -346,6 +508,7 @@ export function TonightPage(props: {
                   slots={plan.slots}
                   onUpdateSlots={session ? undefined : updateSlots}
                   highlight={session ? null : usedWindow}
+                  nowMs={liveNowMs}
                 />
               </div>
               {chartCurves.length > 0 && site && (
@@ -356,13 +519,16 @@ export function TonightPage(props: {
                   curves={chartCurves}
                   slots={plan.slots}
                   isSmartTelescope={isSmartTelescope}
+                  nowMs={liveNowMs}
+                  weatherHours={weatherHours}
                 />
               )}
               <ul className="m-list m-targets">
                 {plan.slots.map((slot, idx) => {
                   const heading = slotHeading(slot, curves[slot.target.id]);
+                  const isPinned = pinnedTargetIds.includes(slot.target.id);
                   return (
-                    <li key={`${slot.target.id}-${idx}`}>
+                    <li key={`${slot.target.id}-${idx}`} className="m-slot-card">
                       <button
                         type="button"
                         className="m-list-item m-target-row m-slot"
@@ -396,9 +562,7 @@ export function TonightPage(props: {
                           )}
                           <span className="m-target-badges">
                             <span className="m-badge">Score {slot.score.total.toFixed(0)}</span>
-                            {pinnedTargetIds.includes(slot.target.id) && (
-                              <span className="m-badge">★ Épinglée</span>
-                            )}
+                            {isPinned && <span className="m-badge">★ Épinglée</span>}
                             {slot.meridian_flip_in_slot && (
                               <span className="m-badge">Flip méridien</span>
                             )}
@@ -411,6 +575,33 @@ export function TonightPage(props: {
                           ))}
                         </span>
                       </button>
+                      <div className="m-slot-actions" role="group" aria-label={`Actions pour ${slot.target.id}`}>
+                        <button
+                          type="button"
+                          aria-pressed={isPinned}
+                          onClick={() => props.onTogglePin(slot.target.id)}
+                        >
+                          {isPinned ? "★ Épinglée" : "☆ Épingler"}
+                        </button>
+                        {!session && plan.slots.length > 1 && props.onExclude && (
+                          <button
+                            type="button"
+                            disabled={replacingId !== null}
+                            onClick={() => void replaceSlot(idx)}
+                          >
+                            {replacingId === slot.target.id ? "⏳ Rempl.…" : "↻ Remplacer"}
+                          </button>
+                        )}
+                        {!session && props.onExclude && (
+                          <button
+                            type="button"
+                            disabled={replacingId !== null}
+                            onClick={() => props.onExclude?.(slot.target.id)}
+                          >
+                            ✕ Exclure
+                          </button>
+                        )}
+                      </div>
                     </li>
                   );
                 })}

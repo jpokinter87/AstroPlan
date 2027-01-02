@@ -1,4 +1,5 @@
 import { todayIsoDate } from "@shared/utils/format";
+import { formatShortDateFr } from "@shared/utils/liveNight";
 import type { RigWithOptics, Site } from "@shared/types/astro";
 import { Sheet } from "./Sheet";
 
@@ -70,9 +71,11 @@ export function RigSheet(props: {
 
 export function DateSheet(props: {
   nightDate: string;
+  nextNewMoonDate?: string | null;
   onPick: (isoDate: string) => void;
   onClose: () => void;
 }) {
+  const today = todayIsoDate();
   return (
     <Sheet title="Nuit du" onClose={props.onClose}>
       <input
@@ -81,9 +84,23 @@ export function DateSheet(props: {
         value={props.nightDate}
         onChange={(e) => e.target.value && props.onPick(e.target.value)}
       />
-      <button type="button" className="m-btn" onClick={() => props.onPick(todayIsoDate())}>
+      <button
+        type="button"
+        className="m-btn"
+        disabled={props.nightDate === today}
+        onClick={() => props.onPick(today)}
+      >
         Cette nuit
       </button>
+      {props.nextNewMoonDate && (
+        <button
+          type="button"
+          className="m-btn"
+          onClick={() => props.onPick(props.nextNewMoonDate!)}
+        >
+          🌑 Nouvelle Lune · {formatShortDateFr(props.nextNewMoonDate)}
+        </button>
+      )}
     </Sheet>
   );
 }

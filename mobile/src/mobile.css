@@ -900,6 +900,86 @@ button {
   color: var(--warning);
 }
 
+.m-slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.m-list .m-slot-card > .m-slot {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.m-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.m-slot-actions button {
+  flex: 1 1 auto;
+  min-height: 40px;
+  padding: 0 0.65rem;
+  width: auto;
+  text-align: center;
+  font-size: 0.85rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.m-slot-actions button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.m-slot-actions button:disabled {
+  opacity: 0.5;
+}
+
+.m-chips button.m-chip-excluded {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.m-live-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-left: 3px solid var(--danger);
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.m-live-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.m-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+  flex: none;
+}
+
 .m-shell .night-summary {
   padding: 0.6rem 0.75rem;
 }
@@ -982,6 +1062,11 @@ button {
   height: 8px;
   background: var(--horizon-fill);
   border-top: 1.5px solid var(--horizon-stroke);
+}
+
+.m-chart-legend i.m-chart-clouds {
+  height: 6px;
+  background: linear-gradient(90deg, var(--success) 0 33%, var(--warning) 33% 66%, var(--danger) 66% 100%);
 }
 
 .m-chart-note {

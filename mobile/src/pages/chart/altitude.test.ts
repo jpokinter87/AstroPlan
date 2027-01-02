@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { MoonSummary, PlannedSlot, Site, TargetVisibility } from "@shared/types/astro";
+import type {
+  MoonSummary,
+  PlannedSlot,
+  Site,
+  TargetVisibility,
+  WeatherHour,
+} from "@shared/types/astro";
 import { activeCurveAt, horizonText, readoutAt, type ChartCurve } from "./altitude";
 
 const at = (h: number) => Date.UTC(2026, 11, 19, h);
@@ -61,6 +67,15 @@ describe("readoutAt", () => {
     const r = readoutAt(site([[45, 5]]), moon, [a], [], at(18))!;
     expect(r.horizonDeg).toBe(20);
     expect(r.moonAltDeg).toBeNull();
+    expect(r.cloudPct).toBeNull();
+  });
+
+  it("lit la couverture nuageuse horaire à l'instant échantillonné", () => {
+    const hours = [
+      { time_utc: new Date(at(22)).toISOString(), cloud_cover_pct: 42 },
+    ] as WeatherHour[];
+    const r = readoutAt(site([[90, 35]]), moon, [a], [], at(22), hours)!;
+    expect(r.cloudPct).toBe(42);
   });
 });
 

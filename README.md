@@ -259,7 +259,7 @@ sur le téléphone, sans PC ni Internet sur le terrain.
 
 | Onglet | Ce qu'on y trouve |
 | :--- | :--- |
-| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), options (constellations, le plus loin possible de la Lune, pose réalisable dans la nuit…), courbe d'altitude au doigt, frise ajustable, cibles épinglées ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** pour limiter le programme à la fenêtre la plus dégagée ; bouton **« Sessions »** pour sauvegarder le programme et le rouvrir plus tard. |
+| **Ce soir** | Programme de 1 à 4 cibles (3 alternatives), actions directes sur chaque cible (**★ Épingler**, **↻ Remplacer**, **✕ Exclure** avec puces réversibles), raccourci **🌑 Nouvelle Lune** dans la date, **mode « En direct »** (bandeau temps réel + curseur « Maintenant » sur la frise et la courbe), **ruban nuageux horaire** sous la courbe d'altitude au doigt, options (constellations, le plus loin possible de la Lune, pose réalisable dans la nuit…), frise ajustable ; **météo** de la nuit (bandeau, détail heure par heure, 7 prochaines nuits) et bouton **« ☁ Fenêtre dégagée »** ; bouton **« Sessions »** pour sauvegarder et rouvrir un programme. |
 | **Cibles** | Catalogue complet avec recherche, filtres (Visibles, Débutant, Mon ciel, Saison, type, constellation, direction…), tri par distance à la Lune ou par pose réalisable cette nuit, fiche (temps de pose et créneau conseillés), photo plein écran et **aperçu de cadrage** (bouton « Cadrage » de la fiche, aussi depuis *Ce soir*). |
 | **Réglages** | Sites (GPS, horizon au doigt, importé ou **relevé au viseur**), matériel, échange de configuration avec le PC, thème, journaux. |
 

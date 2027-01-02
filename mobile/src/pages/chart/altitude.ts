@@ -1,6 +1,13 @@
 import { nearestSampleIndex, rawHorizonAt } from "@shared/components/AltitudeChart";
-import type { MoonSummary, PlannedSlot, Site, TargetVisibility } from "@shared/types/astro";
+import type {
+  MoonSummary,
+  PlannedSlot,
+  Site,
+  TargetVisibility,
+  WeatherHour,
+} from "@shared/types/astro";
 import { formatCardinal } from "@shared/utils/format";
+import { cloudCoverAt } from "@shared/utils/liveNight";
 
 export interface ChartCurve {
   id: string;
@@ -37,6 +44,7 @@ export interface Readout {
   obstacleDeg: number;
   horizonDeg: number;
   moonAltDeg: number | null;
+  cloudPct: number | null;
 }
 
 export function readoutAt(
@@ -45,6 +53,7 @@ export function readoutAt(
   curves: ChartCurve[],
   slots: PlannedSlot[],
   ms: number,
+  weatherHours?: WeatherHour[],
 ): Readout | null {
   const curve = activeCurveAt(curves, slots, ms);
   if (!curve) return null;
@@ -54,14 +63,17 @@ export function readoutAt(
   const obstacleDeg = rawHorizonAt(site, azDeg);
   const m = moon.sample_times_utc.length > 0 ? nearestSampleIndex(moon.sample_times_utc, ms) : -1;
   const moonAlt = m >= 0 ? (moon.sample_altitudes_deg[m] ?? -10) : -10;
+  const iso = v.sample_times_utc[i];
+  const sampleMs = Date.parse(iso);
   return {
-    iso: v.sample_times_utc[i],
+    iso,
     curve,
     altDeg: v.sample_altitudes_deg[i] ?? -10,
     azDeg,
     obstacleDeg,
     horizonDeg: Math.max(obstacleDeg, site.min_useful_altitude_deg),
     moonAltDeg: moonAlt >= 0 ? moonAlt : null,
+    cloudPct: cloudCoverAt(weatherHours, Number.isFinite(sampleMs) ? sampleMs : ms),
   };
 }
 

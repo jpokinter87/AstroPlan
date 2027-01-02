@@ -6,23 +6,35 @@ import {
   summarizeUnseenHorizon,
   type HorizonSample,
 } from "@shared/components/AltitudeChart";
-import type { MoonSummary, NightBounds, PlannedSlot, Site } from "@shared/types/astro";
+import type {
+  MoonSummary,
+  NightBounds,
+  PlannedSlot,
+  Site,
+  WeatherHour,
+} from "@shared/types/astro";
 import { formatCardinal, formatLocalTime, sectorCrossings } from "@shared/utils/format";
+import { cloudSegmentsForNight } from "@shared/utils/liveNight";
+import type { WeatherLevel } from "@shared/utils/weather";
 import { activeCurveAt, horizonText, readoutAt, type ChartCurve } from "./altitude";
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)"];
+const CLOUD_LEVEL_COLOR: Record<WeatherLevel, string> = {
+  good: "var(--success)",
+  mid: "var(--warning)",
+  bad: "var(--danger)",
+  na: "var(--border-strong)",
+};
 const W = 360;
-const H = 200;
 const ML = 28;
 const MR = 8;
 const MT = 10;
-const MB = 20;
 const PW = W - ML - MR;
-const PH = H - MT - MB;
+const PH = 170;
 
 /**
  * Courbe d'altitude pour le doigt : on touche ou on glisse sur la courbe, la lecture
- * (heure, cap, hauteur, obstacle, Lune) s'affiche dans un encart sous la courbe.
+ * (heure, cap, hauteur, obstacle, Lune, nuages) s'affiche dans un encart sous la courbe.
  */
 export function TouchAltitudeChart(props: {
   site: Site;
@@ -31,13 +43,32 @@ export function TouchAltitudeChart(props: {
   curves: ChartCurve[];
   slots?: PlannedSlot[];
   isSmartTelescope?: boolean;
+  /** Instant courant (ms) pour afficher le curseur « Maintenant » pendant la nuit. */
+  nowMs?: number | null;
+  /** Prévisions horaires pour le ruban nuageux sous l'axe 0°. */
+  weatherHours?: WeatherHour[];
 }) {
-  const { site, nightBounds, moon, curves, slots = [], isSmartTelescope = false } = props;
+  const {
+    site,
+    nightBounds,
+    moon,
+    curves,
+    slots = [],
+    isSmartTelescope = false,
+    nowMs = null,
+    weatherHours,
+  } = props;
   const [cursorMs, setCursorMs] = useState<number | null>(null);
   const dragging = useRef(false);
 
   const tStart = Date.parse(nightBounds.night_start_utc);
-  const span = Math.max(60_000, Date.parse(nightBounds.night_end_utc) - tStart);
+  const tEnd = Date.parse(nightBounds.night_end_utc);
+  const span = Math.max(60_000, tEnd - tStart);
+  const cloudSegments = cloudSegmentsForNight(weatherHours, tStart, tEnd);
+  const hasCloudRibbon = cloudSegments.length > 0;
+  const MB = hasCloudRibbon ? 30 : 20;
+  const H = MT + PH + MB;
+  const showNow = nowMs !== null && nowMs >= tStart && nowMs <= tEnd;
   const xOfMs = (ms: number) => ML + Math.max(0, Math.min(1, (ms - tStart) / span)) * PW;
   const xOf = (iso: string) => xOfMs(Date.parse(iso));
   const yOf = (alt: number) => MT + (1 - Math.max(0, Math.min(90, alt)) / 90) * PH;
@@ -71,7 +102,8 @@ export function TouchAltitudeChart(props: {
         )
       : [];
 
-  const readout = cursorMs === null ? null : readoutAt(site, moon, curves, slots, cursorMs);
+  const readout =
+    cursorMs === null ? null : readoutAt(site, moon, curves, slots, cursorMs, weatherHours);
 
   const moveTo = (e: PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -210,6 +242,50 @@ export function TouchAltitudeChart(props: {
           </g>
         ))}
 
+        {hasCloudRibbon && (
+          <g aria-label="Couverture nuageuse horaire">
+            {cloudSegments.map((seg, i) => (
+              <rect
+                key={i}
+                x={ML + seg.startFrac * PW}
+                y={MT + PH + 4}
+                width={Math.max(1, (seg.endFrac - seg.startFrac) * PW)}
+                height={6}
+                fill={CLOUD_LEVEL_COLOR[seg.level]}
+                opacity={0.82}
+              />
+            ))}
+          </g>
+        )}
+
+        {showNow && nowMs !== null && (() => {
+          const xNow = xOfMs(nowMs);
+          const labelLeft = xNow > ML + PW - 64;
+          return (
+            <g pointerEvents="none" className="m-chart-now">
+              <line
+                x1={xNow}
+                y1={MT}
+                x2={xNow}
+                y2={MT + PH}
+                stroke="var(--danger)"
+                strokeWidth={1.6}
+                strokeDasharray="4 2"
+              />
+              <text
+                x={labelLeft ? xNow - 3 : xNow + 3}
+                y={MT + 10}
+                textAnchor={labelLeft ? "end" : "start"}
+                fill="var(--danger)"
+                fontSize={9}
+                fontWeight={700}
+              >
+                Maintenant
+              </text>
+            </g>
+          );
+        })()}
+
         {readout && (
           <g pointerEvents="none">
             <line
@@ -254,6 +330,7 @@ export function TouchAltitudeChart(props: {
             <span className="m-muted">
               {horizonText(site, readout)}
               {readout.moonAltDeg !== null ? ` · Lune ${readout.moonAltDeg.toFixed(0)}°` : ""}
+              {readout.cloudPct !== null ? ` · Nuages ${Math.round(readout.cloudPct)} %` : ""}
             </span>
           </>
         ) : (
@@ -280,6 +357,12 @@ export function TouchAltitudeChart(props: {
           <span>
             <i className="m-chart-horizon" />
             Horizon dans l'axe
+          </span>
+        )}
+        {hasCloudRibbon && (
+          <span>
+            <i className="m-chart-clouds" />
+            Ruban nuageux
           </span>
         )}
       </div>
