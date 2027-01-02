@@ -1256,6 +1256,24 @@ html[data-theme="day"] .modal-backdrop {
   flex-shrink: 0;
 }
 
+.fits-modal-box {
+  max-width: 980px;
+}
+
+.drop-zone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 1.1rem;
+  text-align: center;
+  background: var(--bg);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.drop-zone.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
 .timeline-slot {
   position: absolute;
   top: 4px;

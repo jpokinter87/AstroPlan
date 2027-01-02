@@ -13,6 +13,8 @@ import { WeatherGrid } from "../components/WeatherGrid";
 import { WeekAheadList } from "../components/WeekAheadList";
 import { NumberInput } from "../components/NumberInput";
 import type {
+  FilterCode,
+  JournalLogDraft,
   NightPlan,
   ObjectType,
   PlannedSlot,
@@ -68,6 +70,7 @@ interface PlannerPageProps {
   onChangeTwilight: (m: TwilightMode) => void;
   onTogglePin: (targetId: string) => void;
   onClearPins: () => void;
+  onLogSession?: (drafts: JournalLogDraft[]) => void;
 }
 
 export function PlannerPage({
@@ -84,6 +87,7 @@ export function PlannerPage({
   onChangeTwilight,
   onTogglePin,
   onClearPins,
+  onLogSession,
 }: PlannerPageProps) {
   const [targetCount, setTargetCount] = useState<1 | 2 | 3 | 4>(2);
   const [minSlotMinutes, setMinSlotMinutes] = useState<number>(90);
@@ -536,6 +540,27 @@ export function PlannerPage({
         err instanceof Error ? err.message : `${slot.target.id} est déjà dans le journal.`,
       );
     }
+  };
+
+  const draftFromSlot = (
+    slot: PlannedSlot,
+    dateIso: string,
+    siteId: string,
+    rigId: string,
+  ): JournalLogDraft => {
+    const flt: FilterCode =
+      slot.filters.matched_owned_filters[0] ?? slot.filters.ideal_filters[0] ?? "UV_IR_CUT";
+    return {
+      target_id: slot.target.id,
+      target_label: slot.target.common_name_fr
+        ? `${slot.target.id} — ${slot.target.common_name_fr}`
+        : slot.target.id,
+      session_date: dateIso,
+      site_id: siteId,
+      rig_id: rigId,
+      filter_used: flt,
+      duration_minutes: slot.duration_minutes,
+    };
   };
 
   const todayIso = todayIsoDate();
@@ -1264,6 +1289,20 @@ export function PlannerPage({
                         ? "✓ Journal"
                         : "+ Journal"}
                     </button>
+                    {onLogSession && activeSite && activeRigEntry && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        onClick={() =>
+                          onLogSession([
+                            draftFromSlot(slot, nightDate, activeSite.id, activeRigEntry.rig.id),
+                          ])
+                        }
+                        title="Ouvrir le journal pré-rempli pour consigner les poses de cette cible"
+                      >
+                        Logger
+                      </button>
+                    )}
                     {!opened && displayedPlan.slots.length > 1 && (
                       <button
                         type="button"
@@ -1423,6 +1462,22 @@ export function PlannerPage({
                     >
                       Rouvrir
                     </button>
+                    {onLogSession && s.plan.slots.length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-sm"
+                        title="Consigner les poses de cette session dans le journal"
+                        onClick={() =>
+                          onLogSession(
+                            s.plan.slots.map((sl) =>
+                              draftFromSlot(sl, s.night_date, s.site_id, s.rig_id),
+                            ),
+                          )
+                        }
+                      >
+                        Consigner
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn btn-sm btn-danger"

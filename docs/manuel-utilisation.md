@@ -448,11 +448,11 @@ Cliquez sur une cible pour ouvrir sa **fiche** :
 
 Une belle image demande souvent plusieurs nuits. L'onglet **Journal** garde le compte :
 
-1. **Ajouter une cible au suivi** : tapez son nom (ex. M31). L'**objectif en heures** se remplit
-   avec un temps d'intégration indicatif ; modifiez-le si vous le souhaitez. Depuis la fiche du
-   Catalogue, **+ Journal** reprend le temps de pose conseillé sans Lune, plus précis.
-2. Après chaque séance : **+ Logger des poses** (date, site, matériel, filtre utilisé, nombre de
-   poses retenues et durée de chaque pose).
+1. **Ajouter une cible au suivi** : tapez son nom ou identifiant (ex. M31, Andromède…) et choisissez-la dans l'autocomplétion. L'**objectif en heures** se remplit avec un temps d'intégration indicatif ; modifiez-le si vous le souhaitez. Depuis la fiche du Catalogue ou du programme, **+ Journal** reprend le temps de pose conseillé sans Lune, plus précis.
+2. **Consigner une séance** : trois façons rapides :
+   - **Depuis le Journal** : cliquez sur **+ Logger des poses** sur un projet (date, site, matériel, filtre utilisé, nombre de poses retenues et durée de chaque pose).
+   - **Depuis Planifier** : cliquez sur **Logger** sur une fiche du programme ou sur **Consigner** sur une session sauvegardée ; le formulaire s'ouvre pré-rempli (date, site, matériel, filtre conseillé) et enchaîne automatiquement toutes les cibles d'une session multi-cibles.
+   - **Importer depuis vos fichiers FITS** : cliquez sur **Importer FITS…**, puis choisissez des fichiers `.fit`/`.fits`, un dossier entier ou glissez-déposez vos images. Seuls les en-têtes FITS sont lus (rapide même sur plusieurs centaines de brutes, fonctionne aussi à distance sur un Raspberry Pi) : AstroPlan reconnaît les brutes **et** les masters empilés (Seestar, Siril…), ignore automatiquement les darks / flats / bias, regroupe les séances par cible, nuit, filtre et durée unitaire et affiche un tableau modifiable avant d'enregistrer.
 3. La barre de progression montre où vous en êtes. Passez le projet en **Terminé** une fois
    l'objectif atteint.
 

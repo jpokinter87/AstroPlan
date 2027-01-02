@@ -482,6 +482,45 @@ export interface ObservationProject {
   logs: ObservationLog[];
 }
 
+export interface JournalLogDraft {
+  target_id: string;
+  target_label?: string;
+  session_date: string;
+  site_id: string;
+  rig_id: string;
+  filter_used: FilterCode;
+  duration_minutes?: number;
+}
+
+export interface FitsHeaderInput {
+  filename: string;
+  header_text: string;
+}
+
+export interface FitsSessionCandidate {
+  target_id: string;
+  known_in_catalog: boolean;
+  common_name_fr: string;
+  session_date: string;
+  filter_used: FilterCode;
+  exposure_count: number;
+  sub_exposure_sec: number;
+  total_minutes: number;
+  rig_id: string | null;
+  instrument_hint: string;
+  file_count: number;
+  is_stacked: boolean;
+}
+
+export interface ParseFitsResponse {
+  sessions: FitsSessionCandidate[];
+  total_files: number;
+  parsed_light_files: number;
+  ignored_calibration: number;
+  ignored_invalid: number;
+  warnings_fr: string[];
+}
+
 export type UpdateCheckStatus = "up_to_date" | "update_available" | "offline" | "unconfigured";
 
 export interface VersionInfo {

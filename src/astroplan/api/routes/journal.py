@@ -7,8 +7,17 @@ from pydantic import BaseModel, Field
 
 from astroplan.api.deps import AppContainer, get_container
 from astroplan.domain.models import ObservationLog, ObservationProject, ProjectStatus
+from astroplan.services.fits_import import (
+    FitsHeaderInput,
+    ParseFitsResponse,
+    parse_fits_headers,
+)
 
 router = APIRouter(prefix="/journal", tags=["journal"])
+
+
+class ParseFitsRequest(BaseModel):
+    files: list[FitsHeaderInput] = Field(min_length=1, max_length=2000)
 
 
 class UpsertProjectRequest(BaseModel):
@@ -93,3 +102,11 @@ def delete_log(
     if not c.journal.delete_log(log_id):
         raise HTTPException(status_code=404, detail="Entrée de journal introuvable.")
     return Response(status_code=204)
+
+
+@router.post("/parse-fits", response_model=ParseFitsResponse)
+def parse_fits(
+    req: ParseFitsRequest,
+    c: AppContainer = Depends(get_container),  # noqa: B008
+) -> ParseFitsResponse:
+    return parse_fits_headers(req.files, c.catalog, c.rigs.list_all())

@@ -1,5 +1,6 @@
 import type {
   CatalogTonightResponse,
+  FitsHeaderInput,
   FramingAnalysis,
   HorizonPoint,
   ImportReport,
@@ -8,6 +9,7 @@ import type {
   ObservationLog,
   ObservationProject,
   OpticsSummary,
+  ParseFitsResponse,
   PlanResponse,
   PresetsResponse,
   ProjectStatus,
@@ -319,6 +321,11 @@ export const api = {
     }),
   deleteLog: (logId: string) =>
     request<void>(`/api/journal/logs/${logId}`, { method: "DELETE" }),
+  parseFitsHeaders: (files: FitsHeaderInput[]) =>
+    request<ParseFitsResponse>("/api/journal/parse-fits", {
+      method: "POST",
+      body: JSON.stringify({ files }),
+    }),
 
   // System / Versioning / MAJ / Logs
   getHealth: () => request<{ status: string; version: string }>("/api/health"),

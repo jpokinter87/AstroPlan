@@ -975,3 +975,31 @@ def test_plan_exclusions_and_next_new_moon_date(tmp_path: Path) -> None:
     assert second.status_code == 200
     for plan in second.json()["plans"]:
         assert rejected not in [sl["target"]["id"] for sl in plan["slots"]]
+
+
+def test_journal_parse_fits_endpoint(tmp_path: Path) -> None:
+    from astropy.io import fits
+
+    client = _make_client(tmp_path)
+    hdr = fits.Header()
+    hdr["SIMPLE"] = True
+    hdr["BITPIX"] = 16
+    hdr["NAXIS"] = 2
+    hdr["IMAGETYP"] = "LIGHT"
+    hdr["OBJECT"] = "M 42"
+    hdr["EXPTIME"] = 60.0
+    hdr["FILTER"] = "Dual"
+    hdr["DATE-OBS"] = "2026-12-15T22:30:00"
+
+    res = client.post(
+        "/api/journal/parse-fits",
+        json={"files": [{"filename": "Light_M42_60s.fit", "header_text": str(hdr.tostring())}]},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["parsed_light_files"] == 1
+    assert len(body["sessions"]) == 1
+    assert body["sessions"][0]["target_id"] == "M42"
+    assert body["sessions"][0]["filter_used"] == "DUAL_HA_OIII"
+    assert body["sessions"][0]["exposure_count"] == 1
+    assert body["sessions"][0]["sub_exposure_sec"] == 60.0

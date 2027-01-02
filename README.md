@@ -124,7 +124,9 @@
 <details>
 <summary><strong>5. Journal d'observations multi-nuits & exports terrain</strong></summary>
 
-- **Suivi de projets** : ajoutez n'importe quelle cible au journal (`À faire`, `En cours`, `Terminé`), fixez un objectif d'intégration (ex. `6 h`) et consignez vos poses par nuit, filtre, temps unitaire et nombre d'images.
+- **Suivi de projets** : ajoutez n'importe quelle cible au journal (`À faire`, `En cours`, `Terminé`) avec **autocomplétion catalogue**, fixez un objectif d'intégration (ex. `6 h`) et consignez vos poses par nuit, filtre, temps unitaire et nombre d'images.
+- **Pont Planifier → Journal** : consignez directement une cible (**« Logger »** sur sa fiche du programme) ou toute une soirée sauvegardée (**« Consigner »** dans *Sessions sauvegardées*) avec date, site, matériel et filtre pré-remplis (et enchaînement automatique sur les sessions multi-cibles).
+- **Import FITS rapide** *(bouton « Importer FITS… »)* : sélectionnez des fichiers `.fit`/`.fits`/`.fts`, un dossier entier ou glissez-déposez vos images ; seuls les **en-têtes FITS** sont lus localement (rapide même sur 500 brutes, compatible Raspberry Pi/LAN). Reconnaît les brutes **et** les masters empilés Seestar / Siril (`STACKCNT`/`NCOMBINE`), ignore automatiquement les darks / flats / bias, regroupe par cible, nuit astronomique, filtre et pose unitaire dans un aperçu modifiable avant enregistrement.
 - **Export PDF imprimable** : fiche de soirée structurée avec résumé site/matériel/Lune/météo, **graphique vectoriel d'altitude**, paramètres de chaque créneau, filtres recommandés et tableau complet des panneaux de mosaïque.
 - **Exports JSON & CSV** : exploitables directement dans un tableur ou des scripts d'automatisation.
 

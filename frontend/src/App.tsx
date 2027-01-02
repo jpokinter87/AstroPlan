@@ -7,6 +7,7 @@ import { RigsPage } from "./pages/RigsPage";
 import { SitesPage } from "./pages/SitesPage";
 import { NightRedFilter } from "./components/NightRedFilter";
 import type {
+  JournalLogDraft,
   PresetsResponse,
   RigWithOptics,
   Site,
@@ -39,6 +40,7 @@ export function App() {
   const [nightDate, setNightDate] = useState(todayIsoDate());
   const [twilightMode, setTwilightMode] = useState<TwilightMode>("astronomical");
   const [pinnedTargetIds, setPinnedTargetIds] = useState<string[]>([]);
+  const [pendingJournalDrafts, setPendingJournalDrafts] = useState<JournalLogDraft[] | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
 
   // Version & mise à jour (style DriftApp)
@@ -184,6 +186,12 @@ export function App() {
     setPinnedTargetIds((prev) =>
       prev.includes(targetId) ? prev.filter((id) => id !== targetId) : [...prev, targetId],
     );
+  };
+
+  const handleOpenJournalLog = (drafts: JournalLogDraft[]) => {
+    if (drafts.length === 0) return;
+    setPendingJournalDrafts(drafts);
+    setTab("journal");
   };
 
   const handleApplyUpdate = async () => {
@@ -426,6 +434,7 @@ export function App() {
             onChangeTwilight={setTwilightMode}
             onTogglePin={togglePin}
             onClearPins={() => setPinnedTargetIds([])}
+            onLogSession={handleOpenJournalLog}
           />
         )}
 
@@ -460,7 +469,17 @@ export function App() {
           />
         )}
 
-        {serverChecked && !serverBehind && tab === "journal" && <JournalPage sites={sites} rigs={rigs} presets={presets} />}
+        {serverChecked && !serverBehind && tab === "journal" && (
+          <JournalPage
+            sites={sites}
+            rigs={rigs}
+            presets={presets}
+            activeSiteId={activeSiteId}
+            activeRigId={activeRigId}
+            pendingDrafts={pendingJournalDrafts}
+            onClearPendingDrafts={() => setPendingJournalDrafts(null)}
+          />
+        )}
       </main>
 
       <footer className="app-footer">
